@@ -94,49 +94,55 @@ class HomeLiveScores extends Component
         ));
 
         $provider = (string) config('services.cricketapi.provider');
-        $matchBundle = Cache::flexible("home:matches_bundle:v1:{$provider}", [10, 60], function () use (
-            $provider,
-            $formatList,
-            $liveController,
-            $upcomingController,
-            $finishedController,
-            $apiService
-        ) {
+
+        $liveMatches = Cache::remember("home:matches_live:v1:{$provider}", 5, function () use ($provider, $formatList, $liveController, $apiService) {
             if ($provider === 'api-cricket.com') {
                 $apiCricket = app(\App\Services\Cricket\ApiCricketService::class);
-                $liveMatches = $formatList($apiCricket->getLiveScores());
+                $list = $formatList($apiCricket->getLiveScores());
+                usort($list, fn ($a, $b) => ($a['start_time_ist'] ?? 0) <=> ($b['start_time_ist'] ?? 0));
+            } else {
+                $list = $apiService->enrichMatchesWithTossState($formatList($liveController->getLiveMatches()), false);
+            }
+            return $apiService->filterAllowedMatches($list);
+        });
+
+        $upcomingBundle = Cache::remember("home:matches_upcoming:v1:{$provider}", 60, function () use ($provider, $formatList, $upcomingController, $apiService) {
+            if ($provider === 'api-cricket.com') {
+                $apiCricket = app(\App\Services\Cricket\ApiCricketService::class);
                 $events = $apiCricket->getEvents(
                     now('Asia/Kolkata')->subDay()->format('Y-m-d'),
                     now('Asia/Kolkata')->addDay()->format('Y-m-d')
                 );
-                $upcomingMatches = $formatList($events['upcoming'] ?? []);
-                $todayUpcomingMatches = $formatList($apiService->filterTodayUpcomingMatches($upcomingMatches));
-                $finishedMatches = $formatList($events['recent'] ?? []);
-
-                // Time sort, no pinning
-                usort($liveMatches, fn ($a, $b) => ($a['start_time_ist'] ?? 0) <=> ($b['start_time_ist'] ?? 0));
-                usort($upcomingMatches, fn ($a, $b) => ($a['start_time_ist'] ?? 0) <=> ($b['start_time_ist'] ?? 0));
-                usort($finishedMatches, fn ($a, $b) => ($b['start_time_ist'] ?? 0) <=> ($a['start_time_ist'] ?? 0));
+                $upcoming = $formatList($events['upcoming'] ?? []);
+                $todayUpcoming = $formatList($apiService->filterTodayUpcomingMatches($upcoming));
+                usort($upcoming, fn ($a, $b) => ($a['start_time_ist'] ?? 0) <=> ($b['start_time_ist'] ?? 0));
             } else {
-                $liveMatches = $apiService->enrichMatchesWithTossState($formatList($liveController->getLiveMatches()), false);
-                $upcomingMatches = $formatList($upcomingController->getUpcomingMatches());
-                $todayUpcomingMatches = $apiService->enrichMatchesWithTossState($formatList($apiService->filterTodayUpcomingMatches($upcomingMatches)), false);
-                $finishedMatches = $formatList($finishedController->getFinishedMatches());
+                $upcoming = $formatList($upcomingController->getUpcomingMatches());
+                $todayUpcoming = $apiService->enrichMatchesWithTossState($formatList($apiService->filterTodayUpcomingMatches($upcoming)), false);
             }
-
-            // Never show Not Covered (is_covered = false) or skipped-series matches anywhere on the homescreen
             return [
-                'liveMatches' => $apiService->filterAllowedMatches($liveMatches),
-                'upcomingMatches' => $apiService->filterAllowedMatches($upcomingMatches),
-                'todayUpcomingMatches' => $apiService->filterAllowedMatches($todayUpcomingMatches),
-                'finishedMatches' => $apiService->filterAllowedMatches($finishedMatches),
+                'upcomingMatches' => $apiService->filterAllowedMatches($upcoming),
+                'todayUpcomingMatches' => $apiService->filterAllowedMatches($todayUpcoming),
             ];
         });
 
-        $liveMatches = $matchBundle['liveMatches'];
-        $upcomingMatches = $matchBundle['upcomingMatches'];
-        $todayUpcomingMatches = $matchBundle['todayUpcomingMatches'];
-        $finishedMatches = $matchBundle['finishedMatches'];
+        $finishedMatches = Cache::remember("home:matches_finished:v1:{$provider}", 300, function () use ($provider, $formatList, $finishedController, $apiService) {
+            if ($provider === 'api-cricket.com') {
+                $apiCricket = app(\App\Services\Cricket\ApiCricketService::class);
+                $events = $apiCricket->getEvents(
+                    now('Asia/Kolkata')->subDay()->format('Y-m-d'),
+                    now('Asia/Kolkata')->addDay()->format('Y-m-d')
+                );
+                $list = $formatList($events['recent'] ?? []);
+                usort($list, fn ($a, $b) => ($b['start_time_ist'] ?? 0) <=> ($a['start_time_ist'] ?? 0));
+            } else {
+                $list = $formatList($finishedController->getFinishedMatches());
+            }
+            return $apiService->filterAllowedMatches($list);
+        });
+
+        $upcomingMatches = $upcomingBundle['upcomingMatches'];
+        $todayUpcomingMatches = $upcomingBundle['todayUpcomingMatches'];
 
         // Pagination bounds calculation
         $upcomingTotal = count($upcomingMatches);

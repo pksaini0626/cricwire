@@ -3,6 +3,7 @@
 namespace App\Helpers;
 
 use App\Services\Cricket\CricketLiveApiService;
+use App\Services\Cricket\MatchStateNormalizer;
 
 class CricketMatchFormatter
 {
@@ -17,8 +18,14 @@ class CricketMatchFormatter
         }
         $str = trim((string) $overs);
         $clean = trim(preg_replace('/\s*ov(?:ers)?\b/i', '', $str));
-        if (preg_match('/^(\d+)\.6$/', $clean, $matches)) {
-            return (string) ((int) $matches[1] + 1);
+        if (preg_match('/^(\d+)\.(\d+)$/', $clean, $matches)) {
+            $overInt = (int) $matches[1];
+            $balls = (int) $matches[2];
+            if ($balls >= 6) {
+                $overInt += intdiv($balls, 6);
+                $rem = $balls % 6;
+                return $rem === 0 ? (string) $overInt : "{$overInt}.{$rem}";
+            }
         }
         return $clean;
     }
@@ -32,17 +39,17 @@ class CricketMatchFormatter
         if ($score === null || $score === '') {
             return '';
         }
-        // Match (X.6 ov) or (X.6)
-        $normalized = preg_replace_callback('/\((\d+)\.6(\s*ov)?\)/i', function ($matches) {
-            $next = (int) $matches[1] + 1;
+        // Match (X.Y ov) or (X.Y)
+        $normalized = preg_replace_callback('/\((\d+\.\d+)(\s*ov)?\)/i', function ($matches) {
+            $norm = self::normalizeOvers($matches[1]);
             $suffix = !empty($matches[2]) ? $matches[2] : ' ov';
-            return "({$next}{$suffix})";
+            return "({$norm}{$suffix})";
         }, $score);
 
-        // Also replace bare X.6 ov outside parentheses if present
-        $normalized = preg_replace_callback('/(?<=\s|^)(\d+)\.6\s*ov\b/i', function ($matches) {
-            $next = (int) $matches[1] + 1;
-            return "{$next} ov";
+        // Also replace bare X.Y ov outside parentheses if present
+        $normalized = preg_replace_callback('/(?<=\s|^)(\d+\.\d+)\s*ov\b/i', function ($matches) {
+            $norm = self::normalizeOvers($matches[1]);
+            return "{$norm} ov";
         }, $normalized);
 
         return $normalized;
@@ -74,43 +81,30 @@ class CricketMatchFormatter
         $teamAImg = $m['team_a_img'] ?? $m['team_a_flag'] ?? $m['team1_flag'] ?? $m['raw']['first_team']['team_image_url'] ?? '';
         $teamBImg = $m['team_b_img'] ?? $m['team_b_flag'] ?? $m['team2_flag'] ?? $m['raw']['second_team']['team_image_url'] ?? '';
 
-        // Raw scores & overs
-        $rawScoreA = (string) ($m['team_a_scores'] ?? $m['score_a'] ?? $m['team_a_score'] ?? $m['score'] ?? $m['raw']['first_team']['score'] ?? '');
-        $rawScoreB = (string) ($m['team_b_scores'] ?? $m['score_b'] ?? $m['team_b_score'] ?? $m['raw']['second_team']['score'] ?? '');
-
+        // Normalized scores via single source of truth (MatchStateNormalizer)
+        $bucket = MatchStateNormalizer::classify($m);
+        $normalizedScores = MatchStateNormalizer::normalizeScores($m, [], $bucket);
         $overA = (string) ($m['team_a_over'] ?? $m['over_a'] ?? '');
         $overB = (string) ($m['team_b_over'] ?? $m['over_b'] ?? '');
-
-        // If score string contains formatted overs e.g. "109/4 (9.6 ov)", separate them cleanly
-        // For combined scores with '&' (e.g. Test matches "434-9 d & 61-1" or "400/10 (101.2 ov) & 168/10 (55.3 ov)"),
-        // preserve the entire combined multi-innings score string without truncating it.
-        $scoreA = $rawScoreA;
-        if (!str_contains($rawScoreA, '&')) {
-            if (preg_match('/^(.*?)\s*\(([0-9.]+(?:\s*ov)?)\)$/i', trim($rawScoreA), $mA)) {
-                $scoreA = trim($mA[1]);
-                if ($overA === '') {
-                    $overA = $mA[2];
-                }
-            }
-        }
-
-        $scoreB = $rawScoreB;
-        if (!str_contains($rawScoreB, '&')) {
-            if (preg_match('/^(.*?)\s*\(([0-9.]+(?:\s*ov)?)\)$/i', trim($rawScoreB), $mB)) {
-                $scoreB = trim($mB[1]);
-                if ($overB === '') {
-                    $overB = $mB[2];
-                }
-            }
-        }
-
-        // Clean over strings and normalize .6 rollover
         $cleanOverA = self::normalizeOvers(preg_replace('/\s*ov\b/i', '', $overA));
         $cleanOverB = self::normalizeOvers(preg_replace('/\s*ov\b/i', '', $overB));
-        $scoreA = self::normalizeScoreString($scoreA);
-        $scoreB = self::normalizeScoreString($scoreB);
-        $rawScoreA = self::normalizeScoreString($rawScoreA);
-        $rawScoreB = self::normalizeScoreString($rawScoreB);
+
+        $scoreA = self::normalizeScoreString(MatchStateNormalizer::formatScoreWithOvers(
+            $normalizedScores['score_a'],
+            $m,
+            'home',
+            [],
+            $cleanOverA !== '' ? $cleanOverA : null
+        ));
+        $scoreB = self::normalizeScoreString(MatchStateNormalizer::formatScoreWithOvers(
+            $normalizedScores['score_b'],
+            $m,
+            'away',
+            [],
+            $cleanOverB !== '' ? $cleanOverB : null
+        ));
+        $rawScoreA = self::normalizeScoreString((string) ($m['team_a_scores'] ?? $m['score_a'] ?? $m['team_a_score'] ?? $m['score'] ?? $m['raw']['first_team']['score'] ?? ''));
+        $rawScoreB = self::normalizeScoreString((string) ($m['team_b_scores'] ?? $m['score_b'] ?? $m['team_b_score'] ?? $m['raw']['second_team']['score'] ?? ''));
 
         // State / Status / Result
         $state = (string) ($m['state'] ?? $m['raw']['state'] ?? '');
@@ -174,8 +168,16 @@ class CricketMatchFormatter
             'show_toss_banner' => (bool) ($m['show_toss_banner'] ?? false),
             'toss_status' => (string) ($m['toss_status'] ?? ''),
             'toss_text' => (string) ($m['toss_text'] ?? ''),
-            'is_live' => (bool) ($m['is_live'] ?? false),
-            'is_completed' => (bool) ($m['is_completed'] ?? false),
+            'is_live' => $bucket === MatchStateNormalizer::BUCKET_LIVE,
+            'is_completed' => $bucket === MatchStateNormalizer::BUCKET_FINISHED,
+            'start_time_ist' => $m['start_time_ist'] ?? null,
+            'timestamp' => $m['timestamp'] ?? $m['start_timestamp'] ?? null,
+            'event_status_info' => $m['event_status_info'] ?? null,
+            'target' => $m['target'] ?? $m['target_runs'] ?? null,
+            'batters' => $m['batters'] ?? null,
+            'bowlers' => $m['bowlers'] ?? null,
+            'recent_balls' => $m['recent_balls'] ?? null,
+            'live_inning' => $m['live_inning'] ?? null,
             'server_updated_at' => $m['server_updated_at'] ?? ($m['updated_at'] ?? null),
         ];
     }

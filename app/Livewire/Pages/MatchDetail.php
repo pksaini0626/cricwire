@@ -432,8 +432,9 @@ class MatchDetail extends Component
             $pollSeconds = 0;
         } elseif ($isLive) {
             $pollSeconds = match ($this->tab) {
-                'commentary' => 15,
-                default => 30,
+                'commentary', 'scorecard' => 8,
+                'info', 'pointstable' => 0,
+                default => 8,
             };
         } else {
             $pollSeconds = !empty($tossState['show_toss_banner']) ? 15 : 0;

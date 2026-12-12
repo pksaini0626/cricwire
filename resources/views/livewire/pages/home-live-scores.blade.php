@@ -136,18 +136,17 @@
             if (this.pollInterval) clearInterval(this.pollInterval);
         },
         isUserActive() {
-            // Pause if document hidden or inactive for 2 minutes (120,000ms)
-            if (document.hidden) return false;
-            return (Date.now() - this.lastActivityTime) < 120000;
+            // Pause only when document is hidden
+            return !document.hidden;
         },
         startPoller() {
             if (this.isLocal && !this.hasAutoPollParam) return;
             if (this.pollInterval) clearInterval(this.pollInterval);
             this.pollInterval = setInterval(() => {
-                if (!document.hidden && this.activeTab === 'live' && this.isUserActive()) {
+                if (!document.hidden && this.activeTab === 'live') {
                     this.fetchHomeData();
                 }
-            }, 12000);
+            }, 10000);
         },
         async refreshOnce() {
             this.isRefreshing = true;

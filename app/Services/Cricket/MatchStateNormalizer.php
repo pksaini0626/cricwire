@@ -198,16 +198,6 @@ class MatchStateNormalizer
             }
         }
 
-        // Stale Live Timeout Guard
-        if (self::isStaleLiveMatch($match, $state, $status, $result)) {
-            try {
-                Log::debug('MatchStateNormalizer: stale live timeout', ['match_id' => $match['match_id'] ?? $match['id'] ?? null]);
-            } catch (\Throwable) {
-            }
-
-            return true;
-        }
-
         return false;
     }
 

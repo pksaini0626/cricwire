@@ -320,45 +320,7 @@ class CricketLiveApiService
      */
     public static function isCompletedMatch(array $match): bool
     {
-        $state = strtolower(trim((string) ($match['state'] ?? '')));
-        $status = strtolower(trim((string) ($match['status'] ?? '')));
-        $matchStatus = strtolower(trim((string) ($match['match_status'] ?? '')));
-        $result = strtolower(trim((string) ($match['result'] ?? $match['status_note'] ?? '')));
-
-        // Check state and match_status for completion keywords
-        $completedStates = ['complete', 'finished', 'result', 'abandon', 'cancel', 'draw', 'tie', 'no result', '3'];
-        foreach ($completedStates as $term) {
-            if ($term !== '' && (str_contains($state, $term) || str_contains($matchStatus, $term))) {
-                return true;
-            }
-        }
-
-        // Check result or status text for completed result patterns
-        $resultPatterns = [
-            'won by',
-            'match drawn',
-            'match tied',
-            'no result',
-            'abandoned',
-            'match ended',
-            'beat ',
-            'defeated',
-            'series drawn',
-            'awarded',
-        ];
-
-        foreach ($resultPatterns as $pattern) {
-            if (str_contains($result, $pattern) || str_contains($status, $pattern)) {
-                return true;
-            }
-        }
-
-        // Any non-empty result string that signifies an outcome
-        if (!empty($result) && (str_contains($result, 'won') || str_contains($result, 'tie') || str_contains($result, 'draw') || str_contains($result, 'abandon') || str_contains($result, 'lost'))) {
-            return true;
-        }
-
-        return self::detectMatchCompletion($match)['is_completed'];
+        return MatchStateNormalizer::classify($match) === MatchStateNormalizer::BUCKET_FINISHED;
     }
 
     /**
@@ -443,94 +405,7 @@ class CricketLiveApiService
      */
     public static function isLiveMatch(array $match): bool
     {
-        if (self::isCompletedMatch($match)) {
-            return false;
-        }
-
-        $state = strtolower(trim((string) ($match['state'] ?? '')));
-        $status = strtolower(trim((string) ($match['status'] ?? '')));
-        $matchStatus = strtolower(trim((string) ($match['match_status'] ?? '')));
-        $statusNote = strtolower(trim((string) ($match['status_note'] ?? '')));
-        $combinedStatus = trim($state . ' ' . $status . ' ' . $matchStatus . ' ' . $statusNote);
-
-        // Live scores exist without a final result
-        $scoreA = trim((string) ($match['score_a'] ?? $match['team_a_scores'] ?? $match['team_a_score'] ?? ''));
-        $scoreB = trim((string) ($match['score_b'] ?? $match['team_b_scores'] ?? $match['team_b_score'] ?? ''));
-        $score = trim((string) ($match['score'] ?? ''));
-
-        $isRealScore = function (string $s): bool {
-            if ($s === '') return false;
-            $lower = strtolower($s);
-            if ($lower === 'yet to bat' || $lower === 'null' || $lower === '0/0 (0)' || $lower === '0/0') {
-                return false;
-            }
-            return preg_match('/[0-9]/', $s) === 1;
-        };
-
-        $hasRealScore = $isRealScore($scoreA) || $isRealScore($scoreB) || $isRealScore($score);
-
-        // Explicit upcoming / not-started indicators
-        $upcomingTerms = [
-            'upcoming',
-            'scheduled',
-            'fixture',
-            'not started',
-            'match starts at',
-            'starts at',
-            'preview',
-        ];
-
-        foreach ($upcomingTerms as $term) {
-            if (str_contains($combinedStatus, $term) && !$hasRealScore) {
-                return false;
-            }
-        }
-
-        if ($hasRealScore) {
-            return true;
-        }
-
-        // Exact numeric live codes (avoid matching dates/times like "Nov 25" or "15th")
-        if (in_array($state, ['1', '2'], true) || in_array($matchStatus, ['1', '2'], true)) {
-            return true;
-        }
-
-        $liveTerms = [
-            'in progress',
-            'in_progress',
-            'inprogress',
-            'playing',
-            'innings break',
-            'innings_break',
-            'stumps',
-            'lunch',
-            'tea',
-            'drinks',
-            'day ',
-            'rain',
-            'delay',
-            'toss',
-            'opt to',
-            'elected to',
-        ];
-
-        foreach ($liveTerms as $term) {
-            if (str_contains($combinedStatus, $term)) {
-                return true;
-            }
-        }
-
-        // Only treat 'live' as live if not accompanied by 'yet to bat' on both sides with no active play
-        if ($state === 'live' || $matchStatus === 'live') {
-            $bothYetToBat = (strtolower($scoreA) === 'yet to bat' || $scoreA === '')
-                && (strtolower($scoreB) === 'yet to bat' || $scoreB === '')
-                && $score === '';
-            if (!$bothYetToBat) {
-                return true;
-            }
-        }
-
-        return false;
+        return MatchStateNormalizer::classify($match) === MatchStateNormalizer::BUCKET_LIVE;
     }
 
     /**
@@ -539,15 +414,7 @@ class CricketLiveApiService
      */
     public static function classifyMatchBucket(array $m): string
     {
-        if (self::isCompletedMatch($m)) {
-            return 'finished';
-        }
-
-        if (self::isLiveMatch($m)) {
-            return 'live';
-        }
-
-        return 'upcoming';
+        return MatchStateNormalizer::classify($m);
     }
 
     /**

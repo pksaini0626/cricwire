@@ -45,7 +45,7 @@
 
     $lastUpper = strtoupper($lastBallLabel);
     $centerBallClass = match (true) {
-        $lastUpper === '6' => 'text-4xl font-bold text-emerald-400',
+        $lastUpper === '6' => 'text-4xl sm:text-5xl font-bold text-emerald-400',
         str_contains($lastUpper, 'W') => 'text-3xl font-semibold text-rose-400',
         $lastUpper === '4' => 'text-3xl font-semibold text-blue-400',
         default => 'text-2xl font-medium text-slate-200',
@@ -85,7 +85,7 @@
                 </a>
                 <span class="truncate text-slate-400">{{ $leagueDisplay }}</span>
             </div>
-            <h1 class="text-sm sm:text-base font-bold text-white tracking-tight">{{ $matchTitleLine }}</h1>
+            <h1 class="text-base sm:text-xl font-bold text-white tracking-tight">{{ $matchTitleLine }}</h1>
         </div>
 
         <!-- 1. MATCH SCREEN BOX -->
