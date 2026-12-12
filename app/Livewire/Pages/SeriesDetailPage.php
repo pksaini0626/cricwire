@@ -68,11 +68,28 @@ class SeriesDetailPage extends Component
         $this->selectedTeamSquadIndex = $index;
     }
 
-    public function render(CricketLiveApiService $service)
+    public function render(CricketLiveApiService $service, \App\Services\Cricket\ApiCricketService $apiCricketService)
     {
         $series = $service->getSeriesHubData($this->seriesSlug);
         if (!$series) {
             abort(404);
+        }
+
+        // Fetch series matches from ApiCricketService (-90 to +90 days, cached 300s in Redis)
+        $apiMatches = $apiCricketService->getSeriesMatches(
+            isset($series['series_id']) ? (string) $series['series_id'] : null,
+            $series['series_name'] ?? null,
+            $this->seriesSlug
+        );
+        if (!empty($apiMatches['live']) || !empty($apiMatches['upcoming']) || !empty($apiMatches['completed'])) {
+            $series['matches'] = [
+                'live' => $apiMatches['live'],
+                'upcoming' => $apiMatches['upcoming'],
+                'completed' => $apiMatches['completed'],
+            ];
+            if (!empty($apiMatches['series_name'])) {
+                $series['series_name'] = $apiMatches['series_name'];
+            }
         }
 
         // Points Table

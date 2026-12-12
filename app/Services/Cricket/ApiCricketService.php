@@ -201,6 +201,112 @@ class ApiCricketService
     }
 
     /**
+     * Get series matches across a -90 to +90 day IST window, cached in Redis for 300s.
+     *
+     * @return array{live:array,upcoming:array,completed:array,series_name:string,league_key:string}
+     */
+    public function getSeriesMatches(?string $leagueKey, ?string $leagueName, string $urlSlug): array
+    {
+        $slug = \Illuminate\Support\Str::slug($urlSlug);
+        $resolvedKey = trim((string) $leagueKey);
+
+        if ($resolvedKey === '' && $slug !== '') {
+            try {
+                $managed = \App\Models\ManagedMatch::where('series_slug', $slug)
+                    ->whereNotNull('series_id')
+                    ->first(['series_id', 'series_name']);
+                if ($managed && !empty($managed->series_id)) {
+                    $resolvedKey = (string) $managed->series_id;
+                    $leagueName = $leagueName ?: (string) ($managed->series_name ?? '');
+                }
+            } catch (\Throwable $e) {
+                // Ignore DB lookup errors
+            }
+        }
+
+        $cacheId = $resolvedKey !== '' ? $resolvedKey : ($slug !== '' ? $slug : 'unknown');
+        $cacheKey = "cricket:series:matches:{$cacheId}";
+
+        $cached = $this->redisGetJson($cacheKey);
+        if (is_array($cached) && isset($cached['live'], $cached['upcoming'], $cached['completed'])) {
+            return $cached;
+        }
+
+        $nowIst = Carbon::now('Asia/Kolkata');
+        $dateStart = $nowIst->copy()->subDays(90)->format('Y-m-d');
+        $dateStop = $nowIst->copy()->addDays(90)->format('Y-m-d');
+
+        $events = $this->getEvents($dateStart, $dateStop);
+        $allMatches = $events['all'] ?? [];
+
+        $live = [];
+        $upcoming = [];
+        $completed = [];
+        $resolvedSeriesName = trim((string) $leagueName);
+
+        $cutoffUpcoming = $nowIst->copy()->subMinutes(15)->timestamp;
+
+        foreach ($allMatches as $m) {
+            $mKey = trim((string) ($m['series_id'] ?? ''));
+            $mName = trim((string) ($m['series_name'] ?? ''));
+            $mSlug = \Illuminate\Support\Str::slug($mName);
+
+            $keyMatches = ($resolvedKey !== '' && $mKey === $resolvedKey);
+            $slugMatches = ($slug !== '' && $mSlug === $slug);
+
+            if (!$keyMatches && !$slugMatches) {
+                continue;
+            }
+
+            if ($resolvedSeriesName === '' && $mName !== '') {
+                $resolvedSeriesName = $mName;
+            }
+            if ($resolvedKey === '' && $mKey !== '') {
+                $resolvedKey = $mKey;
+            }
+
+            $classified = MatchStateNormalizer::classifyApiCricketStatus($m);
+            $isTerminal = ($classified === 'Finished');
+            $isLiveFlag = ((string) ($m['event_live'] ?? '0') === '1');
+
+            if ($isTerminal) {
+                $completed[] = $m;
+            } elseif ($isLiveFlag) {
+                $live[] = $m;
+            } else {
+                $startTs = !empty($m['start_time_ist']) ? strtotime((string) $m['start_time_ist']) : 0;
+                if ($startTs === 0 || $startTs >= $cutoffUpcoming) {
+                    $upcoming[] = $m;
+                }
+            }
+        }
+
+        usort($upcoming, static function (array $a, array $b): int {
+            $ta = !empty($a['start_time_ist']) ? strtotime((string) $a['start_time_ist']) : PHP_INT_MAX;
+            $tb = !empty($b['start_time_ist']) ? strtotime((string) $b['start_time_ist']) : PHP_INT_MAX;
+            return $ta <=> $tb;
+        });
+
+        usort($completed, static function (array $a, array $b): int {
+            $ta = !empty($a['start_time_ist']) ? strtotime((string) $a['start_time_ist']) : 0;
+            $tb = !empty($b['start_time_ist']) ? strtotime((string) $b['start_time_ist']) : 0;
+            return $tb <=> $ta;
+        });
+
+        $result = [
+            'live' => $live,
+            'upcoming' => array_slice($upcoming, 0, 10),
+            'completed' => array_slice($completed, 0, 10),
+            'series_name' => $resolvedSeriesName,
+            'league_key' => $resolvedKey,
+        ];
+
+        $this->redisSetJson($cacheKey, $result, 300);
+
+        return $result;
+    }
+
+    /**
      * Single-source Match Detail loader:
      * A) Redis Fast Path (cricket:redis:match:{eventKey})
      * B) DB Archive Path (FinishedMatch)

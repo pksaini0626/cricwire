@@ -118,4 +118,67 @@ class ApiCricketRulesTest extends TestCase
         $this->assertSame(['251', '307/7d'], $normalized['score_a_innings']);
         $this->assertSame(['224', '319'], $normalized['score_b_innings']);
     }
+
+    public function test_get_series_matches_splits_and_sorts_ilt20_correctly(): void
+    {
+        $now = \Carbon\Carbon::now('Asia/Kolkata');
+        $service = new class extends ApiCricketService {
+            public function getEvents(string $dateStart, string $dateStop, ?string $eventKey = null): array
+            {
+                $now = \Carbon\Carbon::now('Asia/Kolkata');
+                return [
+                    'all' => [
+                        [
+                            'match_id' => '1',
+                            'series_id' => '999',
+                            'series_name' => 'International League T20',
+                            'event_status' => 'Finished',
+                            'event_live' => '1', // terminal must win
+                            'start_time_ist' => $now->copy()->subDays(10)->toIso8601String(),
+                        ],
+                        [
+                            'match_id' => '2',
+                            'series_id' => '999',
+                            'series_name' => 'International League T20',
+                            'event_status' => 'Finished',
+                            'event_live' => '0',
+                            'start_time_ist' => $now->copy()->subDays(2)->toIso8601String(),
+                        ],
+                        [
+                            'match_id' => '3',
+                            'series_id' => '999',
+                            'series_name' => 'International League T20',
+                            'event_status' => '',
+                            'event_live' => '0',
+                            'start_time_ist' => $now->copy()->addDays(15)->toIso8601String(),
+                        ],
+                        [
+                            'match_id' => '4',
+                            'series_id' => '999',
+                            'series_name' => 'International League T20',
+                            'event_status' => '',
+                            'event_live' => '0',
+                            'start_time_ist' => $now->copy()->addDays(5)->toIso8601String(),
+                        ],
+                        [
+                            'match_id' => '5',
+                            'series_id' => '999',
+                            'series_name' => 'International League T20',
+                            'event_status' => 'In Progress',
+                            'event_live' => '1',
+                            'start_time_ist' => $now->copy()->subHours(1)->toIso8601String(),
+                        ],
+                    ],
+                ];
+            }
+        };
+
+        $res = $service->getSeriesMatches(null, null, 'international-league-t20');
+        $this->assertCount(1, $res['live']);
+        $this->assertSame('5', $res['live'][0]['match_id']);
+        $this->assertCount(2, $res['upcoming']);
+        $this->assertSame('4', $res['upcoming'][0]['match_id']); // earliest first
+        $this->assertCount(2, $res['completed']);
+        $this->assertSame('2', $res['completed'][0]['match_id']); // latest first
+    }
 }
