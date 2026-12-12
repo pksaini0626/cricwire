@@ -52,31 +52,8 @@
     };
 @endphp
 
-<style>
-    .cw-recent-balls-strip {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        overflow-x: auto;
-        white-space: nowrap;
-        padding: 8px 4px;
-        scrollbar-width: none;
-        -ms-overflow-style: none;
-        -webkit-overflow-scrolling: touch;
-        scroll-snap-type: x proximity;
-        cursor: grab;
-        user-select: none;
-    }
-    .cw-recent-balls-strip::-webkit-scrollbar {
-        display: none;
-    }
-    .cw-recent-balls-strip.is-dragging {
-        cursor: grabbing;
-    }
-</style>
-
 <div
-    class="min-h-screen bg-[#070B12] text-[#F8FAFC] flex flex-col"
+    class="min-h-screen bg-[var(--cp-bg)] text-[var(--cp-text)] flex flex-col"
     @if($pollSeconds > 0) wire:poll.{{ $pollSeconds }}s @endif
     x-data="{
         winProb: @js($match['win_probability'] ?? ['available' => false])
@@ -86,7 +63,7 @@
 
     <main class="flex-1 w-full max-w-7xl mx-auto px-3 sm:px-5 py-3.5 pb-24 sm:pb-12">
         @if(!empty($loadFailed))
-            <section class="rounded-2xl bg-[#111B2B] border border-[#253248] p-6 text-center space-y-3 my-6">
+            <section class="rounded-2xl bg-[var(--cp-panel)] border border-[var(--cp-line)] p-6 text-center space-y-3 my-6">
                 <p class="text-sm text-slate-300">Score unavailable right now. Please refresh.</p>
                 <button
                     type="button"
@@ -112,7 +89,7 @@
         </div>
 
         <!-- 1. MATCH SCREEN BOX -->
-        <section class="rounded-2xl bg-[#111B2B] border {{ $isNoBall ? 'border-amber-400 animate-pulse' : 'border-[#253248]' }} p-3.5 sm:p-4 shadow-lg flex flex-col justify-between min-h-[156px]">
+        <section class="rounded-2xl bg-[var(--cp-panel)] border {{ $isNoBall ? 'border-amber-400 animate-pulse' : 'border-[var(--cp-line)]' }} p-4 shadow-lg flex flex-col justify-between min-h-[156px]">
             <!-- Top Row: Right Live Indicator (12px, 2px green blinking dot) -->
             <div class="flex items-center justify-end gap-2">
 
@@ -145,7 +122,7 @@
             </div>
 
             <!-- Center: Last Ball Update -->
-            <div class="py-4 flex flex-col items-center justify-center text-center">
+            <div class="py-4 flex flex-col items-center justify-center text-center" aria-live="polite" role="status">
                 @if($isNoBall)
                     <div class="text-sm font-semibold text-amber-300 tracking-wide animate-pulse">
                         NO BALL • FREE HIT
@@ -171,7 +148,7 @@
                     @else
                         <span class="w-6 h-6 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-300 text-[10px] font-bold flex items-center justify-center shrink-0">{{ $homeInitials }}</span>
                     @endif
-                    <span class="text-amcsber-400 font-medium">{{ $teamAShort }}</span>
+                    <span class="text-amber-400 font-medium">{{ $teamAShort }}</span>
                     <span>{{ $scoreA !== '' ? $scoreA : ($isUpcoming ? 'Yet to bat' : '-') }}</span>
                     @if($homeRr !== '')
                         <span class="text-[11px] text-slate-400">RR {{ $homeRr }}</span>

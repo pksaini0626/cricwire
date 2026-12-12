@@ -1,14 +1,45 @@
 @import 'tailwindcss';
 @import './theme.css';
+@import './components/match-detail.css';
+@import './components/home-dashboard.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 @source '../**/*.blade.php';
 @source '../**/*.js';
 
+:root,
+[data-theme="dark"] {
+    --cp-bg: #070B12;
+    --cp-panel: #111B2B;
+    --cp-surface: #0D1422;
+    --cp-line: #253248;
+    --cp-muted: #94A3B8;
+    --cp-text: #F8FAFC;
+    --cp-accent: #F59E0B;
+    --cp-live: #EF233C;
+    --cp-success: #22C55E;
+    --cp-warning: #FBBF24;
+    --cp-error: #EF4444;
+    --cp-radius: 12px;
+    --cp-radius-lg: 16px;
+    --cp-transition: 150ms ease;
+}
+
 @theme {
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
+    --color-cp-bg: var(--cp-bg);
+    --color-cp-panel: var(--cp-panel);
+    --color-cp-surface: var(--cp-surface);
+    --color-cp-line: var(--cp-line);
+    --color-cp-muted: var(--cp-muted);
+    --color-cp-text: var(--cp-text);
+    --color-cp-accent: var(--cp-accent);
+    --color-cp-live: var(--cp-live);
+    --color-cp-success: var(--cp-success);
+    --color-cp-warning: var(--cp-warning);
+    --color-cp-error: var(--cp-error);
 }
 
 [x-cloak] {
