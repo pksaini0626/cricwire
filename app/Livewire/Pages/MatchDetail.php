@@ -193,7 +193,7 @@ class MatchDetail extends Component
 
         $state = strtolower((string) ($match['state'] ?? $match['status'] ?? $match['match_status'] ?? ''));
         $result = trim((string) ($match['result'] ?? ''));
-        $completedKeywords = ['finished', 'complete', 'completed', 'won', 'abandoned', 'no result', 'draw', 'tie'];
+        $completedKeywords = ['finished', 'complete', 'completed', 'won', 'abandoned', 'no result', 'draw', 'drawn', 'tie', 'cancelled', 'canceled'];
 
         $isCompletedStatus = in_array($state, ['finished', 'completed', 'complete', '3'], true);
         foreach ($completedKeywords as $kw) {
@@ -213,16 +213,11 @@ class MatchDetail extends Component
             }
         }
 
-        $completion = CricketLiveApiService::detectMatchCompletion($match, $match['scorecard'] ?? []);
-        if ($isEventLive) {
-            $this->isCompleted = false;
-        } else {
-            $this->isCompleted = $isCompletedStatus
-                || $isCompletedResult
-                || !empty($completion['is_completed'])
-                || CompletedMatchController::isFinishedMatch($match)
-                || $apiService->isFinishedMatch($this->matchId);
-        }
+        $apiStatus = MatchStateNormalizer::classifyApiCricketStatus($match);
+        $this->isCompleted = ($apiStatus === 'Finished')
+            || $isCompletedStatus
+            || $isCompletedResult
+            || CompletedMatchController::isFinishedMatch($match);
 
         $scorecardData = is_array($match['scorecard'] ?? null) ? $match['scorecard'] : [];
         $commentaryData = is_array($match['commentary'] ?? null) ? $match['commentary'] : [];

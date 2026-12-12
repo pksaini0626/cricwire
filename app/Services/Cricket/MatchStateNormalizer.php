@@ -533,11 +533,20 @@ class MatchStateNormalizer
         $status = trim((string) ($raw['event_status'] ?? ''));
         $isLiveFlag = (string) ($raw['event_live'] ?? '0') === '1';
 
+        // 1. Terminal states (never live again; event_live NEVER overrides terminal)
+        if (preg_match('/Finished|Complete|Drawn|Abandoned|No\s*Result|Cancell?ed/i', $status)
+            || preg_match('/\bWon\b/i', $status)
+        ) {
+            return 'Finished';
+        }
+
+        // 2. Test-continue: Stumps = Live bucket, not Finished
         if (preg_match('/Stumps/i', $status)) {
             return 'Live-Stumps';
         }
 
-        if (preg_match('/Innings\s*Break|Drinks\s*Break|Lunch|Tea|Interval|Stumps/i', $status)) {
+        // 3. Live-break: Innings Break, Drinks, Lunch, Tea, Interval, Rain, Delay = Live bucket
+        if (preg_match('/Innings\s*Break|Drinks(?:\s*Break)?|Lunch|Tea|Interval/i', $status)) {
             return 'Live-Interval';
         }
 
@@ -545,13 +554,8 @@ class MatchStateNormalizer
             return 'Live-Rain';
         }
 
-        if (preg_match('/Finished|Drawn|Abandoned|No Result|Complete|Cancell?ed/i', $status)
-            || preg_match('/\bWon\s+by\b|\bWon\s*$/i', $status)
-        ) {
-            return 'Finished';
-        }
-
-        if ($isLiveFlag || preg_match('/\bLive\b|In\s*Progress|Day\s*\d/i', $status)) {
+        // 4. Else if event_live == "1" => Live, else Upcoming
+        if ($isLiveFlag) {
             return 'Live';
         }
 
@@ -1059,17 +1063,20 @@ class MatchStateNormalizer
         if ($explicitOvers !== null) {
             $explicitClean = trim(str_ireplace(['overs', 'ovs', 'ov', '(', ')'], '', $explicitOvers));
             if ($explicitClean !== '' && is_numeric($explicitClean) && (float) $explicitClean > 0) {
+                $normalizedExplicit = self::ballsToOvers(self::oversToBalls($explicitClean));
                 if (preg_match('/\(([\d.]+)\)\s*$/', $score)) {
-                    return $score;
+                    return preg_replace('/\(([\d.]+)\)\s*$/', "({$normalizedExplicit})", $score) ?? $score;
                 }
 
-                return "{$score} ({$explicitClean})";
+                return "{$score} ({$normalizedExplicit})";
             }
         }
 
-        // If score already has non-zero overs in parentheses, keep it
+        // If score already has non-zero overs in parentheses, normalize it
         if (preg_match('/\(([\d.]+)\)/', $score, $m) && (float) $m[1] > 0) {
-            return $score;
+            $normalizedExisting = self::ballsToOvers(self::oversToBalls($m[1]));
+
+            return preg_replace('/\(([\d.]+)\)/', "({$normalizedExisting})", $score, 1) ?? $score;
         }
 
         $overs = '';
@@ -1261,23 +1268,15 @@ class MatchStateNormalizer
             $fixedRates = [6.0, 8.0, 10.0];
         }
 
-        $oversClean = trim($oversStr);
-        $oversInt = 0;
-        $ballsPart = 0;
-        if (str_contains($oversClean, '.')) {
-            [$o, $b] = explode('.', $oversClean, 2);
-            $oversInt = (int) $o;
-            $ballsPart = min(5, max(0, (int) $b));
-        } else {
-            $oversInt = (int) $oversClean;
-        }
-
-        $ballsBowled = ($oversInt * 6) + $ballsPart;
+        $ballsBowled = self::oversToBalls($oversStr);
         if ($ballsBowled <= 0) {
             return null;
         }
 
         $totalBalls = $totalOvers * 6;
+        if ($ballsBowled >= $totalBalls) {
+            return null;
+        }
         $remainingBalls = max(0, $totalBalls - $ballsBowled);
         $oversDecimalForCalc = $ballsBowled / 6.0;
         $crr = $currentRuns / $oversDecimalForCalc;
@@ -1345,10 +1344,21 @@ class MatchStateNormalizer
         $curOvers = (string) ($currentInning['overs'] ?? $match['current_overs'] ?? '');
         $curBalls = self::oversToBalls($curOvers);
 
+        $wicketsCount = (int) ($currentInning['wickets'] ?? 0);
+        if ($wicketsCount === 0 && !empty($currentInning['score']) && preg_match('/\d+\s*\/\s*(\d+)/', (string) $currentInning['score'], $wm)) {
+            $wicketsCount = (int) $wm[1];
+        }
+        if ($wicketsCount === 0 && empty($currentInning)) {
+            $fallbackScore = trim((string) ($match['score_b'] ?? $match['score_a'] ?? ''));
+            if (preg_match('/\d+\s*\/\s*(\d+)/', $fallbackScore, $wm)) {
+                $wicketsCount = (int) $wm[1];
+            }
+        }
+
         // 1. Partnership
         $partRuns = null;
         $partBalls = null;
-        if (empty($fowList) && ($curRuns > 0 || $curBalls > 0)) {
+        if (empty($fowList) && $wicketsCount === 0 && ($curRuns > 0 || $curBalls > 0)) {
             $partRuns = $curRuns;
             $partBalls = $curBalls;
         } elseif (!empty($fowList) && $curRuns > 0) {
@@ -1373,6 +1383,24 @@ class MatchStateNormalizer
             $partBalls = $sumB;
         }
 
+        if ($partRuns === null && $wicketsCount > 0 && !empty($battingList)) {
+            $sumR = 0;
+            $sumB = 0;
+            $foundNotOut = false;
+            foreach ($battingList as $bat) {
+                $dismissal = trim((string) ($bat['dismissal'] ?? $bat['status'] ?? ''));
+                if ($dismissal === '' || stripos($dismissal, 'not out') !== false) {
+                    $sumR += (int) ($bat['runs'] ?? $bat['R'] ?? 0);
+                    $sumB += (int) ($bat['balls'] ?? $bat['B'] ?? 0);
+                    $foundNotOut = true;
+                }
+            }
+            if ($foundNotOut) {
+                $partRuns = $sumR;
+                $partBalls = $sumB;
+            }
+        }
+
         $batterParts = [];
         foreach (array_slice($liveBatters, 0, 2) as $b) {
             $name = trim((string) ($b['name'] ?? ''));
@@ -1385,7 +1413,7 @@ class MatchStateNormalizer
         $partnershipBatters = implode(', ', $batterParts);
 
         // 2. Last Wicket
-        $lastWicketText = 'No wicket fallen yet';
+        $lastWicketText = $wicketsCount > 0 ? '-' : 'No wicket fallen yet';
         if (!empty($fowList)) {
             $lastFow = end($fowList);
             $maxBalls = -1;
@@ -1431,6 +1459,25 @@ class MatchStateNormalizer
             } elseif ($left !== '' || $right !== '') {
                 $lastWicketText = $left !== '' ? "OUT ! {$left}" : $right;
             }
+        } elseif ($wicketsCount > 0 && !empty($battingList)) {
+            $lastOut = null;
+            foreach ($battingList as $bat) {
+                $dismissal = trim((string) ($bat['dismissal'] ?? $bat['status'] ?? ''));
+                if ($dismissal !== '' && stripos($dismissal, 'not out') === false) {
+                    $lastOut = $bat;
+                }
+            }
+            if ($lastOut !== null) {
+                $pName = trim((string) ($lastOut['name'] ?? $lastOut['batsman'] ?? ''));
+                $pDiss = trim((string) ($lastOut['dismissal'] ?? $lastOut['status'] ?? ''));
+                $pR = $lastOut['runs'] ?? $lastOut['R'] ?? null;
+                $pB = $lastOut['balls'] ?? $lastOut['B'] ?? null;
+                $rb = ($pR !== null && $pB !== null) ? "{$pR}({$pB})" : '';
+                $parts = array_filter([$pName, $pDiss, $rb], fn ($v) => $v !== '');
+                if (!empty($parts)) {
+                    $lastWicketText = 'OUT ! ' . implode(' ', $parts);
+                }
+            }
         }
 
         // 3. Toss
@@ -1449,7 +1496,7 @@ class MatchStateNormalizer
     }
 
     /**
-     * Convert an overs string (e.g. "28.5") to total balls bowled.
+     * Convert an overs string (e.g. "28.5" or "19.6") to total balls bowled.
      */
     public static function oversToBalls(string $ov): int
     {
@@ -1460,10 +1507,25 @@ class MatchStateNormalizer
         if (str_contains($ov, '.')) {
             [$o, $b] = explode('.', $ov, 2);
 
-            return ((int) $o * 6) + min(5, max(0, (int) $b));
+            return ((int) $o * 6) + max(0, (int) $b);
         }
 
         return (int) $ov * 6;
+    }
+
+    /**
+     * Convert total balls bowled to canonical overs string (e.g. 120 -> "20", 119 -> "19.5").
+     */
+    public static function ballsToOvers(int $balls): string
+    {
+        if ($balls <= 0) {
+            return '0';
+        }
+
+        $overs = intdiv($balls, 6);
+        $rem = $balls % 6;
+
+        return $rem === 0 ? (string) $overs : "{$overs}.{$rem}";
     }
 
     /**

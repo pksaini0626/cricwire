@@ -622,7 +622,7 @@ class ApiCricketService
         $matchId = (string) ($raw['event_key'] ?? '');
         $seriesName = trim((string) ($raw['league_name'] ?? ''));
         $seriesId = (string) ($raw['league_key'] ?? '');
-        $matchDesc = trim((string) (($raw['event_status_info'] ?? '') ?: ($raw['league_round'] ?? '') ?: ($raw['event_type'] ?? '')));
+        $matchDesc = trim((string) ($raw['league_round'] ?? ''));
         $format = $this->normalizeFormat((string) ($raw['event_type'] ?? ''));
 
         $startTimeIst = $this->parseIstTime(
@@ -678,38 +678,30 @@ class ApiCricketService
         $scoreAInnings = $scoreA !== '' ? array_values(array_filter(array_map('trim', explode(' & ', $scoreA)))) : [];
         $scoreBInnings = $scoreB !== '' ? array_values(array_filter(array_map('trim', explode(' & ', $scoreB)))) : [];
 
-        $statusNote = trim((string) (($raw['event_status_info'] ?? '') ?: ($raw['event_status'] ?? '')));
+        $statusNote = trim((string) ($raw['event_status_info'] ?? ''));
 
         $eventStatus = trim((string) ($raw['event_status'] ?? ''));
-        $matchResult = $eventStatus;
-        if ($matchStatus === 'Finished' && $statusNote !== '') {
-            $matchResult = ($eventStatus !== '' && stripos($statusNote, $eventStatus) === false)
-                ? "{$eventStatus} - {$statusNote}"
-                : $statusNote;
-        }
+        $matchResult = $matchStatus === 'Finished'
+            ? ($statusNote !== '' ? $statusNote : $eventStatus)
+            : $eventStatus;
 
         $base = [
             'mode' => $mode,
             'match_id' => $matchId,
             'series_name' => $seriesName,
             'series_id' => $seriesId,
-            'league_season' => trim((string) ($raw['league_season'] ?? '')),
-            'league_round' => trim((string) ($raw['league_round'] ?? '')),
+            'league_round' => $matchDesc,
             'match_desc' => $matchDesc,
             'format' => $format,
             'match_date' => $matchDate,
             'match_time' => $matchTime,
             'start_time_ist' => $startTimeIst,
             'team_a' => $teamA,
-            'home_team_key' => (string) ($raw['home_team_key'] ?? ''),
             'team_a_short' => $this->makeShortCode($teamA),
             'team_a_img' => (string) ($raw['event_home_team_logo'] ?? ''),
             'team_b' => $teamB,
-            'away_team_key' => (string) ($raw['away_team_key'] ?? ''),
             'team_b_short' => $this->makeShortCode($teamB),
             'team_b_img' => (string) ($raw['event_away_team_logo'] ?? ''),
-            'event_service_home' => (string) ($raw['event_service_home'] ?? ''),
-            'event_service_away' => (string) ($raw['event_service_away'] ?? ''),
             'score_a' => $scoreA,
             'score_a_innings' => $scoreAInnings,
             'score_b' => $scoreB,
@@ -750,8 +742,11 @@ class ApiCricketService
         if (!empty($scorecardInnings)) {
             $lastInnings = end($scorecardInnings);
             $currentRuns = $lastInnings['runs'] ?? null;
-            $currentOvers = (string) ($lastInnings['overs'] ?? '');
-            if (count($scorecardInnings) >= 2 && isset($scorecardInnings[0]['runs'])) {
+            $rawCurOvers = (string) ($lastInnings['overs'] ?? '');
+            $currentOvers = $rawCurOvers !== ''
+                ? MatchStateNormalizer::ballsToOvers(MatchStateNormalizer::oversToBalls($rawCurOvers))
+                : '';
+            if (isset($scorecardInnings[0]['runs'])) {
                 $target = (int) $scorecardInnings[0]['runs'] + 1;
             }
         }
