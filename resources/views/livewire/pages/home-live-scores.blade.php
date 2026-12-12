@@ -1486,7 +1486,7 @@
                 @endif
 
                 <!-- Live & Upcoming Captain Battles Horizontal Slider -->
-                <section class="cricket-card mt-2">
+                <section class="cricket-card mt-2" style="content-visibility: auto; contain-intrinsic-size: auto 220px;">
                     <div class="cricket-card-header">
                         <h2 class="text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center gap-2">
                             <span>⚔️</span> Live &amp; Upcoming Captain Battles

@@ -31,6 +31,7 @@
         <!-- Google Tag Manager / gtag (deferred until idle/interaction) -->
 <script>
   window.dataLayer = window.dataLayer || [];
+  window.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
 </script>

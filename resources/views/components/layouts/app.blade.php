@@ -31,6 +31,7 @@
         <!-- Google Tag Manager / gtag (deferred until idle/interaction) -->
         <script>
             window.dataLayer = window.dataLayer || [];
+            window.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
             function gtag(){dataLayer.push(arguments);}
             gtag('js', new Date());
         </script>
@@ -98,9 +99,9 @@
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
         <meta name="apple-mobile-web-app-title" content="Cricwire">
 
-        <!-- Tailwind CSS CDN fallback & Vite assets -->
+        <!-- Tailwind CSS CDN fallback & Vite CSS -->
         @if (file_exists(public_path('build/manifest.json')) || file_exists(public_path('hot')))
-            @vite(['resources/css/app.css', 'resources/js/app.js'])
+            @vite(['resources/css/app.css'])
         @else
             <script src="https://cdn.tailwindcss.com"></script>
             <script>
@@ -223,13 +224,17 @@
                 });
                 window.addEventListener('load', function () {
                     if ('requestIdleCallback' in window) {
-                        requestIdleCallback(loadDeferred, { timeout: 3000 });
+                        requestIdleCallback(loadDeferred, { timeout: 7000 });
                     } else {
-                        setTimeout(loadDeferred, 2500);
+                        setTimeout(loadDeferred, 7000);
                     }
                 }, { once: true });
             })();
         </script>
+
+        @if (file_exists(public_path('build/manifest.json')) || file_exists(public_path('hot')))
+            @vite(['resources/js/app.js'])
+        @endif
 
         @livewireScripts
 

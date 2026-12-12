@@ -94,7 +94,7 @@ class HomeLiveScores extends Component
         ));
 
         $provider = (string) config('services.cricketapi.provider');
-        $matchBundle = Cache::remember("home:matches_bundle:v1:{$provider}", 8, function () use (
+        $matchBundle = Cache::flexible("home:matches_bundle:v1:{$provider}", [10, 60], function () use (
             $provider,
             $formatList,
             $liveController,
@@ -252,17 +252,21 @@ class HomeLiveScores extends Component
         }
 
         // Bottom Homepage Slider: Live, Upcoming Draft, & Recent Settled Captain Battles
-        $recentSquadBattles = SquadBattle::with(['challenger', 'opponent', 'winner'])
-            ->whereIn('status', [
-                SquadBattle::STATUS_DRAFTING,
-                SquadBattle::STATUS_LOCKED_LIVE,
-                SquadBattle::STATUS_SETTLED,
-            ])
-            ->latest('id')
-            ->take(10)
-            ->get();
+        $recentSquadBattles = Cache::flexible('home:recent_squad_battles:v1', [30, 120], function () {
+            return SquadBattle::with(['challenger', 'opponent', 'winner'])
+                ->whereIn('status', [
+                    SquadBattle::STATUS_DRAFTING,
+                    SquadBattle::STATUS_LOCKED_LIVE,
+                    SquadBattle::STATUS_SETTLED,
+                ])
+                ->latest('id')
+                ->take(10)
+                ->get();
+        });
 
-        $recentResultStories = $this->buildLast24HoursResultStories($finishedMatches);
+        $recentResultStories = Cache::flexible('home:recent_result_stories:v1', [60, 300], function () use ($finishedMatches) {
+            return $this->buildLast24HoursResultStories($finishedMatches);
+        });
 
         return view('livewire.pages.home-live-scores', [
             'activeTab' => $this->activeTab,
