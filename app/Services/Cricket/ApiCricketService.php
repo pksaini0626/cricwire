@@ -783,11 +783,11 @@ class ApiCricketService
         $matchTime = '';
         if ($rawDateStart !== '') {
             try {
-                $dtStart = Carbon::parse($rawTime !== '' ? "{$rawDateStart} {$rawTime}" : "{$rawDateStart} 00:00", 'UTC')
+                $dtStart = Carbon::parse($rawTime !== '' ? "{$rawDateStart} {$rawTime}" : "{$rawDateStart} 00:00", 'Europe/Berlin')
                     ->setTimezone('Asia/Kolkata');
                 $matchDate = $dtStart->format('d M Y');
                 if ($rawDateStop !== '' && $rawDateStop !== $rawDateStart) {
-                    $dtStop = Carbon::parse($rawDateStop, 'UTC')->setTimezone('Asia/Kolkata');
+                    $dtStop = Carbon::parse($rawDateStop, 'Europe/Berlin')->setTimezone('Asia/Kolkata');
                     $matchDate .= ' - ' . $dtStop->format('d M Y');
                 }
                 if ($rawTime !== '') {
@@ -1013,7 +1013,7 @@ class ApiCricketService
 
         try {
             $dtString = $time !== '' ? "{$dateStart} {$time}" : "{$dateStart} 00:00";
-            return Carbon::parse($dtString, 'UTC')->setTimezone('Asia/Kolkata')->toIso8601String();
+            return Carbon::parse($dtString, 'Europe/Berlin')->setTimezone('Asia/Kolkata')->toIso8601String();
         } catch (\Throwable $e) {
             return $dateStart;
         }
@@ -1111,10 +1111,12 @@ class ApiCricketService
                     if (!is_array($w)) {
                         continue;
                     }
+                    $fallRaw = trim((string) ($w['fall'] ?? ''));
+                    $fallClean = trim((string) preg_replace('/\s*ov\s*$/i', '', $fallRaw));
                     $wicketsList[] = [
-                        'fall' => trim((string) ($w['fall'] ?? '')),
-                        'over' => trim((string) ($w['over'] ?? $w['overs'] ?? '')),
-                        'overs' => trim((string) ($w['overs'] ?? $w['over'] ?? '')),
+                        'fall' => $fallRaw,
+                        'over' => trim((string) (($w['over'] ?? '') !== '' ? $w['over'] : (($w['overs'] ?? '') !== '' ? $w['overs'] : $fallClean))),
+                        'overs' => trim((string) (($w['overs'] ?? '') !== '' ? $w['overs'] : (($w['over'] ?? '') !== '' ? $w['over'] : $fallClean))),
                         'balwer' => trim((string) ($w['balwer'] ?? '')),
                         'player' => trim((string) ($w['balwer'] ?? '')),
                         'dismissal' => trim((string) ($w['batsman'] ?? '')),
@@ -1254,6 +1256,7 @@ class ApiCricketService
     {
         [$wicketMap, $latestWicketMap] = $this->buildWicketMap($wicketsRaw);
         $inningsMap = [];
+        $prevBallsByLabel = [];
         $nextInningsNo = 1;
         $grouped = [];
 
@@ -1274,14 +1277,20 @@ class ApiCricketService
                     $label = '1';
                 }
 
+                $over = self::normalizeOvers($c['overs'] ?? '');
+                $curBalls = self::oversToBalls($over);
+
                 if (!isset($inningsMap[$label])) {
                     $inningsMap[$label] = $nextInningsNo++;
+                } elseif (isset($prevBallsByLabel[$label]) && $curBalls > 0 && $curBalls < $prevBallsByLabel[$label] && ($prevBallsByLabel[$label] - $curBalls) > 6) {
+                    // Innings rollover within same label (e.g. 'Live' 19.6 -> 0.1)
+                    $inningsMap[$label] = $nextInningsNo++;
                 }
+                $prevBallsByLabel[$label] = $curBalls;
                 $inningsNo = $inningsMap[$label];
 
                 $post = html_entity_decode(strip_tags((string) ($c['post'] ?? '')), ENT_QUOTES | ENT_HTML5, 'UTF-8');
                 $runs = trim((string) ($c['runs'] ?? '0'));
-                $over = self::normalizeOvers($c['overs'] ?? '');
                 $commentInnings = trim((string) ($c['innings'] ?? ''));
                 $wicket = $wicketMap["{$label}|{$over}"]
                     ?? ($commentInnings !== '' ? ($wicketMap["{$commentInnings}|{$over}"] ?? null) : null)

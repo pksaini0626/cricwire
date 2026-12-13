@@ -1,0 +1,1874 @@
+{
+    "success": 1,
+    "result": [
+        {
+            "event_key": "27092",
+            "event_date_start": "2026-12-13",
+            "event_date_stop": "2026-12-13",
+            "event_time": "15:30",
+            "event_home_team": "Desert Vipers",
+            "home_team_key": "760",
+            "event_away_team": "Gulf Giants",
+            "away_team_key": "759",
+            "event_service_home": "",
+            "event_service_away": "",
+            "event_home_final_result": "173\/5",
+            "event_away_final_result": "35\/3",
+            "event_home_rr": "8.65",
+            "event_away_rr": "6.36",
+            "event_status": "In Progress",
+            "event_status_info": "Giants need 139 runs in 85 balls.",
+            "league_name": "International League T20",
+            "league_key": "8464",
+            "league_round": "",
+            "league_season": "2026-27",
+            "event_live": "1",
+            "event_type": "T20",
+            "event_toss": "Gulf Giants, elected to bowl first",
+            "event_man_of_match": "",
+            "event_stadium": "Dubai International Cricket Stadium",
+            "event_home_team_logo": null,
+            "event_away_team_logo": "https:\/\/apiv2.api-cricket.com\/logo\/759_gulf-giants.png",
+            "scorecard": {
+                "Desert Vipers 1 INN": [
+                    {
+                        "innings": "Desert Vipers 1 INN",
+                        "player": "AGS Gous",
+                        "type": "Batsman",
+                        "status": "c Miller b Joseph",
+                        "R": "11",
+                        "B": "12",
+                        "Min": "0",
+                        "4s": "1",
+                        "6s": "0",
+                        "O": null,
+                        "M": null,
+                        "W": null,
+                        "SR": "91.66",
+                        "ER": null
+                    },
+                    {
+                        "innings": "Desert Vipers 1 INN",
+                        "player": "Babar Azam",
+                        "type": "Batsman",
+                        "status": "b Haider Razzaq",
+                        "R": "28",
+                        "B": "26",
+                        "Min": "0",
+                        "4s": "3",
+                        "6s": "0",
+                        "O": null,
+                        "M": null,
+                        "W": null,
+                        "SR": "107.69",
+                        "ER": null
+                    },
+                    {
+                        "innings": "Desert Vipers 1 INN",
+                        "player": "HT Tector",
+                        "type": "Batsman",
+                        "status": "c Ibrahim Zadran b Livingstone",
+                        "R": "20",
+                        "B": "24",
+                        "Min": "0",
+                        "4s": "1",
+                        "6s": "0",
+                        "O": null,
+                        "M": null,
+                        "W": null,
+                        "SR": "83.33",
+                        "ER": null
+                    },
+                    {
+                        "innings": "Desert Vipers 1 INN",
+                        "player": "SO Hetmyer",
+                        "type": "Batsman",
+                        "status": "c Ibrahim Zadran b Joseph",
+                        "R": "55",
+                        "B": "33",
+                        "Min": "0",
+                        "4s": "2",
+                        "6s": "4",
+                        "O": null,
+                        "M": null,
+                        "W": null,
+                        "SR": "166.66",
+                        "ER": null
+                    },
+                    {
+                        "innings": "Desert Vipers 1 INN",
+                        "player": "Shadab Khan",
+                        "type": "Batsman",
+                        "status": "c Ranjane b Haider Razzaq",
+                        "R": "45",
+                        "B": "19",
+                        "Min": "0",
+                        "4s": "3",
+                        "6s": "3",
+                        "O": null,
+                        "M": null,
+                        "W": null,
+                        "SR": "236.84",
+                        "ER": null
+                    },
+                    {
+                        "innings": "Desert Vipers 1 INN",
+                        "player": "TK Curran",
+                        "type": "Batsman",
+                        "status": "not out",
+                        "R": "3",
+                        "B": "3",
+                        "Min": "0",
+                        "4s": "0",
+                        "6s": "0",
+                        "O": null,
+                        "M": null,
+                        "W": null,
+                        "SR": "100.00",
+                        "ER": null
+                    },
+                    {
+                        "innings": "Desert Vipers 1 INN",
+                        "player": "Hasan Nawaz",
+                        "type": "Batsman",
+                        "status": "not out",
+                        "R": "5",
+                        "B": "3",
+                        "Min": "0",
+                        "4s": "1",
+                        "6s": "0",
+                        "O": null,
+                        "M": null,
+                        "W": null,
+                        "SR": "166.66",
+                        "ER": null
+                    },
+                    {
+                        "innings": "Desert Vipers 1 INN",
+                        "player": "Akeal Hosein",
+                        "type": "Bowler",
+                        "status": "",
+                        "R": "18",
+                        "B": null,
+                        "Min": null,
+                        "4s": null,
+                        "6s": null,
+                        "O": "3.00",
+                        "M": "0",
+                        "W": "0",
+                        "SR": null,
+                        "ER": "6.00"
+                    },
+                    {
+                        "innings": "Desert Vipers 1 INN",
+                        "player": "Alzarri Joseph",
+                        "type": "Bowler",
+                        "status": "",
+                        "R": "39",
+                        "B": null,
+                        "Min": null,
+                        "4s": null,
+                        "6s": null,
+                        "O": "4.00",
+                        "M": "0",
+                        "W": "2",
+                        "SR": null,
+                        "ER": "9.75"
+                    },
+                    {
+                        "innings": "Desert Vipers 1 INN",
+                        "player": "Wahidullah Zadran",
+                        "type": "Bowler",
+                        "status": "",
+                        "R": "20",
+                        "B": null,
+                        "Min": null,
+                        "4s": null,
+                        "6s": null,
+                        "O": "4.00",
+                        "M": "0",
+                        "W": "0",
+                        "SR": null,
+                        "ER": "5.00"
+                    },
+                    {
+                        "innings": "Desert Vipers 1 INN",
+                        "player": "Haider Razzaq",
+                        "type": "Bowler",
+                        "status": "",
+                        "R": "36",
+                        "B": null,
+                        "Min": null,
+                        "4s": null,
+                        "6s": null,
+                        "O": "4.00",
+                        "M": "0",
+                        "W": "2",
+                        "SR": null,
+                        "ER": "9.00"
+                    },
+                    {
+                        "innings": "Desert Vipers 1 INN",
+                        "player": "Shubham Ranjane",
+                        "type": "Bowler",
+                        "status": "",
+                        "R": "24",
+                        "B": null,
+                        "Min": null,
+                        "4s": null,
+                        "6s": null,
+                        "O": "2.00",
+                        "M": "0",
+                        "W": "0",
+                        "SR": null,
+                        "ER": "12.00"
+                    },
+                    {
+                        "innings": "Desert Vipers 1 INN",
+                        "player": "Liam Livingstone",
+                        "type": "Bowler",
+                        "status": "",
+                        "R": "15",
+                        "B": null,
+                        "Min": null,
+                        "4s": null,
+                        "6s": null,
+                        "O": "2.00",
+                        "M": "0",
+                        "W": "1",
+                        "SR": null,
+                        "ER": "7.50"
+                    },
+                    {
+                        "innings": "Desert Vipers 1 INN",
+                        "player": "Curtis Campher",
+                        "type": "Bowler",
+                        "status": "",
+                        "R": "20",
+                        "B": null,
+                        "Min": null,
+                        "4s": null,
+                        "6s": null,
+                        "O": "1.00",
+                        "M": "0",
+                        "W": "0",
+                        "SR": null,
+                        "ER": "20.00"
+                    }
+                ],
+                "Gulf Giants 1 INN": [
+                    {
+                        "innings": "Gulf Giants 1 INN",
+                        "player": "Imran Mir",
+                        "type": "Batsman",
+                        "status": "b Curran",
+                        "R": "4",
+                        "B": "6",
+                        "Min": "0",
+                        "4s": "0",
+                        "6s": "0",
+                        "O": null,
+                        "M": null,
+                        "W": null,
+                        "SR": "66.66",
+                        "ER": null
+                    },
+                    {
+                        "innings": "Gulf Giants 1 INN",
+                        "player": "Ibrahim Zadran",
+                        "type": "Batsman",
+                        "status": "c Hasan Nawaz b Curran",
+                        "R": "11",
+                        "B": "7",
+                        "Min": "0",
+                        "4s": "2",
+                        "6s": "0",
+                        "O": null,
+                        "M": null,
+                        "W": null,
+                        "SR": "157.14",
+                        "ER": null
+                    },
+                    {
+                        "innings": "Gulf Giants 1 INN",
+                        "player": "S Kalyan",
+                        "type": "Batsman",
+                        "status": "c Hasan Nawaz b Mujeeb Ur Rahman",
+                        "R": "16",
+                        "B": "11",
+                        "Min": "0",
+                        "4s": "1",
+                        "6s": "1",
+                        "O": null,
+                        "M": null,
+                        "W": null,
+                        "SR": "145.45",
+                        "ER": null
+                    },
+                    {
+                        "innings": "Gulf Giants 1 INN",
+                        "player": "H Klaasen",
+                        "type": "Batsman",
+                        "status": "not out",
+                        "R": "1",
+                        "B": "9",
+                        "Min": "0",
+                        "4s": "0",
+                        "6s": "0",
+                        "O": null,
+                        "M": null,
+                        "W": null,
+                        "SR": "11.11",
+                        "ER": null
+                    },
+                    {
+                        "innings": "Gulf Giants 1 INN",
+                        "player": "DA Miller",
+                        "type": "Batsman",
+                        "status": "not out",
+                        "R": "1",
+                        "B": "2",
+                        "Min": "0",
+                        "4s": "0",
+                        "6s": "0",
+                        "O": null,
+                        "M": null,
+                        "W": null,
+                        "SR": "50.00",
+                        "ER": null
+                    },
+                    {
+                        "innings": "Gulf Giants 1 INN",
+                        "player": "Tom Curran",
+                        "type": "Bowler",
+                        "status": "",
+                        "R": "12",
+                        "B": null,
+                        "Min": null,
+                        "4s": null,
+                        "6s": null,
+                        "O": "2.00",
+                        "M": "0",
+                        "W": "2",
+                        "SR": null,
+                        "ER": "6.00"
+                    },
+                    {
+                        "innings": "Gulf Giants 1 INN",
+                        "player": "Sanjay Pahal",
+                        "type": "Bowler",
+                        "status": "",
+                        "R": "18",
+                        "B": null,
+                        "Min": null,
+                        "4s": null,
+                        "6s": null,
+                        "O": "2.00",
+                        "M": "0",
+                        "W": "0",
+                        "SR": null,
+                        "ER": "9.00"
+                    },
+                    {
+                        "innings": "Gulf Giants 1 INN",
+                        "player": "Faheem Ashraf",
+                        "type": "Bowler",
+                        "status": "",
+                        "R": "1",
+                        "B": null,
+                        "Min": null,
+                        "4s": null,
+                        "6s": null,
+                        "O": "1.00",
+                        "M": "0",
+                        "W": "0",
+                        "SR": null,
+                        "ER": "1.00"
+                    },
+                    {
+                        "innings": "Gulf Giants 1 INN",
+                        "player": "Mujeeb Ur Rahman",
+                        "type": "Bowler",
+                        "status": "",
+                        "R": "4",
+                        "B": null,
+                        "Min": null,
+                        "4s": null,
+                        "6s": null,
+                        "O": "0.50",
+                        "M": "0",
+                        "W": "1",
+                        "SR": null,
+                        "ER": "4.80"
+                    }
+                ]
+            },
+            "comments": {
+                "Live": [
+                    {
+                        "innings": "Live",
+                        "balls": "2",
+                        "overs": "0.2",
+                        "ended": "No",
+                        "runs": "1",
+                        "post": "Hosein to Gous"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "1",
+                        "overs": "0.1",
+                        "ended": "No",
+                        "runs": "0",
+                        "post": "Hosein to Gous"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "3",
+                        "overs": "0.3",
+                        "ended": "No",
+                        "runs": "2",
+                        "post": "Hosein to Babar Azam"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "5",
+                        "overs": "0.5",
+                        "ended": "No",
+                        "runs": "0",
+                        "post": "Hosein to Gous"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "4",
+                        "overs": "0.4",
+                        "ended": "No",
+                        "runs": "1",
+                        "post": "Hosein to Babar Azam"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "6",
+                        "overs": "0.6",
+                        "ended": "Yes",
+                        "runs": "1",
+                        "post": "Hosein to Gous"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "1",
+                        "overs": "1.1",
+                        "ended": "No",
+                        "runs": "4",
+                        "post": "Alzarri Joseph to Gous"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "2",
+                        "overs": "1.2",
+                        "ended": "No",
+                        "runs": "1",
+                        "post": "Alzarri Joseph to Gous"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "3",
+                        "overs": "1.3",
+                        "ended": "No",
+                        "runs": "0",
+                        "post": "Alzarri Joseph to Babar Azam"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "4",
+                        "overs": "1.3",
+                        "ended": "No",
+                        "runs": "2",
+                        "post": "Alzarri Joseph to Babar Azam"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "5",
+                        "overs": "1.4",
+                        "ended": "No",
+                        "runs": "1",
+                        "post": "Alzarri Joseph to Babar Azam"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "6",
+                        "overs": "1.5",
+                        "ended": "No",
+                        "runs": "0",
+                        "post": "Alzarri Joseph to Gous"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "7",
+                        "overs": "1.6",
+                        "ended": "No",
+                        "runs": "0",
+                        "post": "Alzarri Joseph to Gous"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "2",
+                        "overs": "2.2",
+                        "ended": "No",
+                        "runs": "4",
+                        "post": "Hosein to Babar Azam"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "1",
+                        "overs": "2.1",
+                        "ended": "No",
+                        "runs": "0",
+                        "post": "Hosein to Babar Azam"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "3",
+                        "overs": "2.3",
+                        "ended": "No",
+                        "runs": "4",
+                        "post": "Hosein to Babar Azam"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "6",
+                        "overs": "2.6",
+                        "ended": "Yes",
+                        "runs": "1",
+                        "post": "Hosein to Babar Azam"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "5",
+                        "overs": "2.5",
+                        "ended": "No",
+                        "runs": "0",
+                        "post": "Hosein to Babar Azam"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "4",
+                        "overs": "2.4",
+                        "ended": "No",
+                        "runs": "0",
+                        "post": "Hosein to Babar Azam"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "1",
+                        "overs": "3.1",
+                        "ended": "No",
+                        "runs": "1",
+                        "post": "Wahidullah Zadran to Babar Azam"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "2",
+                        "overs": "3.2",
+                        "ended": "No",
+                        "runs": "1",
+                        "post": "Wahidullah Zadran to Gous"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "3",
+                        "overs": "3.3",
+                        "ended": "No",
+                        "runs": "0",
+                        "post": "Wahidullah Zadran to Babar Azam"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "5",
+                        "overs": "3.5",
+                        "ended": "No",
+                        "runs": "0",
+                        "post": "Wahidullah Zadran to Babar Azam"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "4",
+                        "overs": "3.4",
+                        "ended": "No",
+                        "runs": "0",
+                        "post": "Wahidullah Zadran to Babar Azam"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "6",
+                        "overs": "3.6",
+                        "ended": "Yes",
+                        "runs": "0",
+                        "post": "Wahidullah Zadran to Babar Azam"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "2",
+                        "overs": "4.2",
+                        "ended": "No",
+                        "runs": "4",
+                        "post": "Alzarri Joseph to Babar Azam"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "1",
+                        "overs": "4.1",
+                        "ended": "No",
+                        "runs": "1",
+                        "post": "Alzarri Joseph to Gous"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "3",
+                        "overs": "4.3",
+                        "ended": "No",
+                        "runs": "1",
+                        "post": "Alzarri Joseph to Babar Azam"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "4",
+                        "overs": "4.4",
+                        "ended": "No",
+                        "runs": "2",
+                        "post": "Alzarri Joseph to Gous"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "5",
+                        "overs": "4.5",
+                        "ended": "No",
+                        "runs": "0",
+                        "post": "Alzarri Joseph to Gous"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "6",
+                        "overs": "4.6",
+                        "ended": "Yes",
+                        "runs": "1",
+                        "post": "Alzarri Joseph to Harry Tector"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "2",
+                        "overs": "5.2",
+                        "ended": "No",
+                        "runs": "1",
+                        "post": "Wahidullah Zadran to Harry Tector"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "1",
+                        "overs": "5.1",
+                        "ended": "No",
+                        "runs": "0",
+                        "post": "Wahidullah Zadran to Harry Tector"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "3",
+                        "overs": "5.3",
+                        "ended": "No",
+                        "runs": "0",
+                        "post": "Wahidullah Zadran to Babar Azam"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "4",
+                        "overs": "5.4",
+                        "ended": "No",
+                        "runs": "2",
+                        "post": "Wahidullah Zadran to Babar Azam"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "5",
+                        "overs": "5.5",
+                        "ended": "No",
+                        "runs": "0",
+                        "post": "Wahidullah Zadran to Babar Azam"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "1",
+                        "overs": "6.1",
+                        "ended": "No",
+                        "runs": "1",
+                        "post": "Hosein to Harry Tector"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "6",
+                        "overs": "5.6",
+                        "ended": "Yes",
+                        "runs": "2",
+                        "post": "Wahidullah Zadran to Babar Azam"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "2",
+                        "overs": "6.2",
+                        "ended": "No",
+                        "runs": "1",
+                        "post": "Hosein to Babar Azam"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "5",
+                        "overs": "6.5",
+                        "ended": "No",
+                        "runs": "1",
+                        "post": "Hosein to Harry Tector"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "4",
+                        "overs": "6.4",
+                        "ended": "No",
+                        "runs": "0",
+                        "post": "Hosein to Harry Tector"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "3",
+                        "overs": "6.3",
+                        "ended": "No",
+                        "runs": "0",
+                        "post": "Hosein to Harry Tector"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "6",
+                        "overs": "6.6",
+                        "ended": "Yes",
+                        "runs": "1",
+                        "post": "Hosein to Babar Azam"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "1",
+                        "overs": "7.1",
+                        "ended": "No",
+                        "runs": "0",
+                        "post": "Haider Razzaq to Babar Azam"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "2",
+                        "overs": "7.2",
+                        "ended": "No",
+                        "runs": "1",
+                        "post": "Haider Razzaq to Babar Azam"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "3",
+                        "overs": "7.3",
+                        "ended": "No",
+                        "runs": "0",
+                        "post": "Haider Razzaq to Harry Tector"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "4",
+                        "overs": "7.4",
+                        "ended": "No",
+                        "runs": "0",
+                        "post": "Haider Razzaq to Harry Tector"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "5",
+                        "overs": "7.5",
+                        "ended": "No",
+                        "runs": "1",
+                        "post": "Haider Razzaq to Harry Tector"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "6",
+                        "overs": "7.6",
+                        "ended": "Yes",
+                        "runs": "0",
+                        "post": "Haider Razzaq to Babar Azam"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "1",
+                        "overs": "8.1",
+                        "ended": "No",
+                        "runs": "1",
+                        "post": "Wahidullah Zadran to Harry Tector"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "2",
+                        "overs": "8.2",
+                        "ended": "No",
+                        "runs": "1",
+                        "post": "Wahidullah Zadran to Hetmyer"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "3",
+                        "overs": "8.3",
+                        "ended": "No",
+                        "runs": "1",
+                        "post": "Wahidullah Zadran to Harry Tector"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "4",
+                        "overs": "8.4",
+                        "ended": "No",
+                        "runs": "1",
+                        "post": "Wahidullah Zadran to Hetmyer"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "5",
+                        "overs": "8.5",
+                        "ended": "No",
+                        "runs": "2",
+                        "post": "Wahidullah Zadran to Harry Tector"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "6",
+                        "overs": "8.6",
+                        "ended": "Yes",
+                        "runs": "1",
+                        "post": "Wahidullah Zadran to Harry Tector"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "2",
+                        "overs": "9.2",
+                        "ended": "No",
+                        "runs": "0",
+                        "post": "Haider Razzaq to Hetmyer"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "1",
+                        "overs": "9.1",
+                        "ended": "No",
+                        "runs": "1",
+                        "post": "Haider Razzaq to Harry Tector"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "3",
+                        "overs": "9.3",
+                        "ended": "No",
+                        "runs": "0",
+                        "post": "Haider Razzaq to Hetmyer"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "5",
+                        "overs": "9.5",
+                        "ended": "No",
+                        "runs": "1",
+                        "post": "Haider Razzaq to Harry Tector"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "4",
+                        "overs": "9.4",
+                        "ended": "No",
+                        "runs": "1",
+                        "post": "Haider Razzaq to Hetmyer"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "6",
+                        "overs": "9.6",
+                        "ended": "Yes",
+                        "runs": "0",
+                        "post": "Haider Razzaq to Hetmyer"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "1",
+                        "overs": "10.1",
+                        "ended": "No",
+                        "runs": "1",
+                        "post": "Wahidullah Zadran to Harry Tector"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "3",
+                        "overs": "10.3",
+                        "ended": "No",
+                        "runs": "3",
+                        "post": "Wahidullah Zadran to Hetmyer"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "2",
+                        "overs": "10.2",
+                        "ended": "No",
+                        "runs": "0",
+                        "post": "Wahidullah Zadran to Hetmyer"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "4",
+                        "overs": "10.4",
+                        "ended": "No",
+                        "runs": "1",
+                        "post": "Wahidullah Zadran to Harry Tector"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "6",
+                        "overs": "10.6",
+                        "ended": "Yes",
+                        "runs": "1",
+                        "post": "Wahidullah Zadran to Harry Tector"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "5",
+                        "overs": "10.5",
+                        "ended": "No",
+                        "runs": "0",
+                        "post": "Wahidullah Zadran to Hetmyer"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "3",
+                        "overs": "11.3",
+                        "ended": "No",
+                        "runs": "1",
+                        "post": "Ranjane to Harry Tector"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "2",
+                        "overs": "11.2",
+                        "ended": "No",
+                        "runs": "4",
+                        "post": "Ranjane to Harry Tector"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "1",
+                        "overs": "11.1",
+                        "ended": "No",
+                        "runs": "0",
+                        "post": "Ranjane to Harry Tector"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "5",
+                        "overs": "11.5",
+                        "ended": "No",
+                        "runs": "1",
+                        "post": "Ranjane to Hetmyer"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "4",
+                        "overs": "11.4",
+                        "ended": "No",
+                        "runs": "2",
+                        "post": "Ranjane to Hetmyer"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "6",
+                        "overs": "11.6",
+                        "ended": "Yes",
+                        "runs": "0",
+                        "post": "Ranjane to Harry Tector"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "1",
+                        "overs": "12.1",
+                        "ended": "No",
+                        "runs": "6",
+                        "post": "Livingstone to Hetmyer"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "2",
+                        "overs": "12.2",
+                        "ended": "No",
+                        "runs": "0",
+                        "post": "Livingstone to Hetmyer"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "3",
+                        "overs": "12.3",
+                        "ended": "No",
+                        "runs": "1",
+                        "post": "Livingstone to Hetmyer"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "4",
+                        "overs": "12.4",
+                        "ended": "No",
+                        "runs": "0",
+                        "post": "Livingstone to Harry Tector"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "5",
+                        "overs": "12.5",
+                        "ended": "No",
+                        "runs": "1",
+                        "post": "Livingstone to Shadab"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "6",
+                        "overs": "12.6",
+                        "ended": "Yes",
+                        "runs": "1",
+                        "post": "Livingstone to Hetmyer"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "1",
+                        "overs": "13.1",
+                        "ended": "No",
+                        "runs": "6",
+                        "post": "Ranjane to Hetmyer"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "2",
+                        "overs": "13.2",
+                        "ended": "No",
+                        "runs": "1",
+                        "post": "Ranjane to Hetmyer"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "4",
+                        "overs": "13.4",
+                        "ended": "No",
+                        "runs": "4",
+                        "post": "Ranjane to Shadab"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "3",
+                        "overs": "13.3",
+                        "ended": "No",
+                        "runs": "2",
+                        "post": "Ranjane to Shadab"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "5",
+                        "overs": "13.5",
+                        "ended": "No",
+                        "runs": "0",
+                        "post": "Ranjane to Shadab"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "6",
+                        "overs": "13.5",
+                        "ended": "No",
+                        "runs": "1",
+                        "post": "Ranjane to Shadab"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "7",
+                        "overs": "13.6",
+                        "ended": "No",
+                        "runs": "1",
+                        "post": "Ranjane to Hetmyer"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "1",
+                        "overs": "14.1",
+                        "ended": "No",
+                        "runs": "0",
+                        "post": "Livingstone to Hetmyer"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "3",
+                        "overs": "14.2",
+                        "ended": "No",
+                        "runs": "0",
+                        "post": "Livingstone to Hetmyer"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "2",
+                        "overs": "14.2",
+                        "ended": "No",
+                        "runs": "0",
+                        "post": "Livingstone to Hetmyer"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "4",
+                        "overs": "14.3",
+                        "ended": "No",
+                        "runs": "1",
+                        "post": "Livingstone to Hetmyer"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "5",
+                        "overs": "14.4",
+                        "ended": "No",
+                        "runs": "1",
+                        "post": "Livingstone to Shadab"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "7",
+                        "overs": "14.5",
+                        "ended": "No",
+                        "runs": "1",
+                        "post": "Livingstone to Hetmyer"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "6",
+                        "overs": "14.5",
+                        "ended": "No",
+                        "runs": "0",
+                        "post": "Livingstone to Hetmyer"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "8",
+                        "overs": "14.6",
+                        "ended": "No",
+                        "runs": "1",
+                        "post": "Livingstone to Shadab"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "1",
+                        "overs": "15.1",
+                        "ended": "No",
+                        "runs": "1",
+                        "post": "Haider Razzaq to Shadab"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "2",
+                        "overs": "15.2",
+                        "ended": "No",
+                        "runs": "4",
+                        "post": "Haider Razzaq to Hetmyer"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "3",
+                        "overs": "15.3",
+                        "ended": "No",
+                        "runs": "1",
+                        "post": "Haider Razzaq to Hetmyer"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "4",
+                        "overs": "15.4",
+                        "ended": "No",
+                        "runs": "6",
+                        "post": "Haider Razzaq to Shadab"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "5",
+                        "overs": "15.5",
+                        "ended": "No",
+                        "runs": "1",
+                        "post": "Haider Razzaq to Shadab"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "1",
+                        "overs": "16.1",
+                        "ended": "No",
+                        "runs": "1",
+                        "post": "Alzarri Joseph to Shadab"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "6",
+                        "overs": "15.6",
+                        "ended": "Yes",
+                        "runs": "4",
+                        "post": "Haider Razzaq to Hetmyer"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "2",
+                        "overs": "16.2",
+                        "ended": "No",
+                        "runs": "6",
+                        "post": "Alzarri Joseph to Hetmyer"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "3",
+                        "overs": "16.3",
+                        "ended": "No",
+                        "runs": "1",
+                        "post": "Alzarri Joseph to Hetmyer"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "4",
+                        "overs": "16.4",
+                        "ended": "No",
+                        "runs": "4",
+                        "post": "Alzarri Joseph to Shadab"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "5",
+                        "overs": "16.5",
+                        "ended": "No",
+                        "runs": "1",
+                        "post": "Alzarri Joseph to Shadab"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "6",
+                        "overs": "16.6",
+                        "ended": "Yes",
+                        "runs": "1",
+                        "post": "Alzarri Joseph to Hetmyer"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "1",
+                        "overs": "17.1",
+                        "ended": "No",
+                        "runs": "1",
+                        "post": "Campher to Hetmyer"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "2",
+                        "overs": "17.2",
+                        "ended": "No",
+                        "runs": "1",
+                        "post": "Campher to Shadab"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "3",
+                        "overs": "17.3",
+                        "ended": "No",
+                        "runs": "0",
+                        "post": "Campher to Hetmyer"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "4",
+                        "overs": "17.3",
+                        "ended": "No",
+                        "runs": "6",
+                        "post": "Campher to Hetmyer"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "5",
+                        "overs": "17.4",
+                        "ended": "No",
+                        "runs": "3",
+                        "post": "Campher to Hetmyer"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "6",
+                        "overs": "17.5",
+                        "ended": "No",
+                        "runs": "6",
+                        "post": "Campher to Shadab"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "7",
+                        "overs": "17.6",
+                        "ended": "No",
+                        "runs": "2",
+                        "post": "Campher to Shadab"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "1",
+                        "overs": "18.1",
+                        "ended": "No",
+                        "runs": "1",
+                        "post": "Haider Razzaq to Hetmyer"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "2",
+                        "overs": "18.2",
+                        "ended": "No",
+                        "runs": "6",
+                        "post": "Haider Razzaq to Shadab"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "4",
+                        "overs": "18.4",
+                        "ended": "No",
+                        "runs": "4",
+                        "post": "Haider Razzaq to Shadab"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "3",
+                        "overs": "18.3",
+                        "ended": "No",
+                        "runs": "2",
+                        "post": "Haider Razzaq to Shadab"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "5",
+                        "overs": "18.5",
+                        "ended": "No",
+                        "runs": "0",
+                        "post": "Haider Razzaq to Shadab"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "6",
+                        "overs": "18.6",
+                        "ended": "Yes",
+                        "runs": "1",
+                        "post": "Haider Razzaq to Tom Curran"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "1",
+                        "overs": "19.1",
+                        "ended": "No",
+                        "runs": "1",
+                        "post": "Alzarri Joseph to Tom Curran"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "3",
+                        "overs": "19.3",
+                        "ended": "No",
+                        "runs": "4",
+                        "post": "Alzarri Joseph to Hasan Nawaz"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "2",
+                        "overs": "19.2",
+                        "ended": "No",
+                        "runs": "0",
+                        "post": "Alzarri Joseph to Hetmyer"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "4",
+                        "overs": "19.4",
+                        "ended": "No",
+                        "runs": "1",
+                        "post": "Alzarri Joseph to Hasan Nawaz"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "5",
+                        "overs": "19.5",
+                        "ended": "No",
+                        "runs": "1",
+                        "post": "Alzarri Joseph to Tom Curran"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "1",
+                        "overs": "0.1",
+                        "ended": "No",
+                        "runs": "0",
+                        "post": "Tom Curran to Imran Mir"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "6",
+                        "overs": "19.6",
+                        "ended": "Yes",
+                        "runs": "0",
+                        "post": "Alzarri Joseph to Hasan Nawaz"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "2",
+                        "overs": "0.2",
+                        "ended": "No",
+                        "runs": "0",
+                        "post": "Tom Curran to Imran Mir"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "3",
+                        "overs": "0.3",
+                        "ended": "No",
+                        "runs": "2",
+                        "post": "Tom Curran to Imran Mir"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "5",
+                        "overs": "0.5",
+                        "ended": "No",
+                        "runs": "2",
+                        "post": "Tom Curran to Imran Mir"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "4",
+                        "overs": "0.4",
+                        "ended": "No",
+                        "runs": "0",
+                        "post": "Tom Curran to Imran Mir"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "6",
+                        "overs": "0.6",
+                        "ended": "Yes",
+                        "runs": "0",
+                        "post": "Tom Curran to Imran Mir"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "2",
+                        "overs": "1.2",
+                        "ended": "No",
+                        "runs": "0",
+                        "post": "Pahal to Kalyan"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "1",
+                        "overs": "1.1",
+                        "ended": "No",
+                        "runs": "1",
+                        "post": "Pahal to Ibrahim Zadran"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "3",
+                        "overs": "1.3",
+                        "ended": "No",
+                        "runs": "1",
+                        "post": "Pahal to Kalyan"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "4",
+                        "overs": "1.4",
+                        "ended": "No",
+                        "runs": "0",
+                        "post": "Pahal to Ibrahim Zadran"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "5",
+                        "overs": "1.5",
+                        "ended": "No",
+                        "runs": "4",
+                        "post": "Pahal to Ibrahim Zadran"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "6",
+                        "overs": "1.6",
+                        "ended": "Yes",
+                        "runs": "0",
+                        "post": "Pahal to Ibrahim Zadran"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "1",
+                        "overs": "2.1",
+                        "ended": "No",
+                        "runs": "1",
+                        "post": "Tom Curran to Kalyan"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "2",
+                        "overs": "2.2",
+                        "ended": "No",
+                        "runs": "2",
+                        "post": "Tom Curran to Ibrahim Zadran"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "3",
+                        "overs": "2.3",
+                        "ended": "No",
+                        "runs": "0",
+                        "post": "Tom Curran to Ibrahim Zadran"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "4",
+                        "overs": "2.3",
+                        "ended": "No",
+                        "runs": "4",
+                        "post": "Tom Curran to Ibrahim Zadran"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "5",
+                        "overs": "2.4",
+                        "ended": "No",
+                        "runs": "0",
+                        "post": "Tom Curran to Ibrahim Zadran"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "6",
+                        "overs": "2.5",
+                        "ended": "No",
+                        "runs": "0",
+                        "post": "Tom Curran to Klaasen"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "7",
+                        "overs": "2.6",
+                        "ended": "No",
+                        "runs": "0",
+                        "post": "Tom Curran to Klaasen"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "2",
+                        "overs": "3.2",
+                        "ended": "No",
+                        "runs": "4",
+                        "post": "Pahal to Kalyan"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "1",
+                        "overs": "3.1",
+                        "ended": "No",
+                        "runs": "0",
+                        "post": "Pahal to Kalyan"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "3",
+                        "overs": "3.3",
+                        "ended": "No",
+                        "runs": "6",
+                        "post": "Pahal to Kalyan"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "4",
+                        "overs": "3.4",
+                        "ended": "No",
+                        "runs": "2",
+                        "post": "Pahal to Kalyan"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "5",
+                        "overs": "3.5",
+                        "ended": "No",
+                        "runs": "0",
+                        "post": "Pahal to Kalyan"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "6",
+                        "overs": "3.6",
+                        "ended": "Yes",
+                        "runs": "0",
+                        "post": "Pahal to Kalyan"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "2",
+                        "overs": "4.1",
+                        "ended": "No",
+                        "runs": "0",
+                        "post": "Faheem to Klaasen"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "1",
+                        "overs": "4.1",
+                        "ended": "No",
+                        "runs": "0",
+                        "post": "Faheem to Klaasen"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "4",
+                        "overs": "4.3",
+                        "ended": "No",
+                        "runs": "0",
+                        "post": "Faheem to Klaasen"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "3",
+                        "overs": "4.2",
+                        "ended": "No",
+                        "runs": "0",
+                        "post": "Faheem to Klaasen"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "5",
+                        "overs": "4.4",
+                        "ended": "No",
+                        "runs": "0",
+                        "post": "Faheem to Klaasen"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "6",
+                        "overs": "4.5",
+                        "ended": "No",
+                        "runs": "0",
+                        "post": "Faheem to Klaasen"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "7",
+                        "overs": "4.6",
+                        "ended": "No",
+                        "runs": "0",
+                        "post": "Faheem to Klaasen"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "2",
+                        "overs": "5.2",
+                        "ended": "No",
+                        "runs": "0",
+                        "post": "Mujeeb to Kalyan"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "1",
+                        "overs": "5.1",
+                        "ended": "No",
+                        "runs": "2",
+                        "post": "Mujeeb to Kalyan"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "5",
+                        "overs": "5.5",
+                        "ended": "No",
+                        "runs": "1",
+                        "post": "Mujeeb to Klaasen"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "4",
+                        "overs": "5.4",
+                        "ended": "No",
+                        "runs": "1",
+                        "post": "Mujeeb to Miller"
+                    },
+                    {
+                        "innings": "Live",
+                        "balls": "3",
+                        "overs": "5.3",
+                        "ended": "No",
+                        "runs": "0",
+                        "post": "Mujeeb to Miller"
+                    }
+                ]
+            },
+            "wickets": {
+                "Desert Vipers 1 INN": [
+                    {
+                        "innings": "Desert Vipers 1 INN",
+                        "fall": "4.5 ov",
+                        "balwer": "AGS Gous",
+                        "batsman": " c Miller b Joseph 11 ",
+                        "score": "33\/1"
+                    },
+                    {
+                        "innings": "Desert Vipers 1 INN",
+                        "fall": "7.6 ov",
+                        "balwer": "Babar Azam",
+                        "batsman": " b Haider Razzaq 28 ",
+                        "score": "45\/2"
+                    },
+                    {
+                        "innings": "Desert Vipers 1 INN",
+                        "fall": "12.4 ov",
+                        "balwer": "HT Tector",
+                        "batsman": " c Ibrahim Zadran b Livingstone 20 ",
+                        "score": "77\/3"
+                    },
+                    {
+                        "innings": "Desert Vipers 1 INN",
+                        "fall": "19.2 ov",
+                        "balwer": "SO Hetmyer",
+                        "batsman": " c Ibrahim Zadran b Joseph 55 ",
+                        "score": "167\/5"
+                    },
+                    {
+                        "innings": "Desert Vipers 1 INN",
+                        "fall": "18.5 ov",
+                        "balwer": "Shadab Khan",
+                        "batsman": " c Ranjane b Haider Razzaq 45 ",
+                        "score": "165\/4"
+                    }
+                ],
+                "Gulf Giants 1 INN": [
+                    {
+                        "innings": "Gulf Giants 1 INN",
+                        "fall": "0.6 ov",
+                        "balwer": "Imran Mir",
+                        "batsman": " b Curran 4 ",
+                        "score": "4\/1"
+                    },
+                    {
+                        "innings": "Gulf Giants 1 INN",
+                        "fall": "2.4 ov",
+                        "balwer": "Ibrahim Zadran",
+                        "batsman": " c Hasan Nawaz b Curran 11 ",
+                        "score": "18\/2"
+                    },
+                    {
+                        "innings": "Gulf Giants 1 INN",
+                        "fall": "5.2 ov",
+                        "balwer": "S Kalyan",
+                        "batsman": " c Hasan Nawaz b Mujeeb Ur Rahman 16 ",
+                        "score": "33\/3"
+                    }
+                ]
+            },
+            "extra": {
+                "Desert Vipers 1 INN": [
+                    {
+                        "innings": "Desert Vipers 1 INN",
+                        "nr": "6.00",
+                        "text": "(w 5, lb 1)",
+                        "total_overs": "20",
+                        "total": "173 ( 20 )",
+                        "percent_over": null
+                    }
+                ],
+                "Gulf Giants 1 INN": [
+                    {
+                        "innings": "Gulf Giants 1 INN",
+                        "nr": "2.00",
+                        "text": "(w 2, )",
+                        "total_overs": "5.5",
+                        "total": "35 ( 5.5 )",
+                        "percent_over": null
+                    }
+                ]
+            },
+            "lineups": {
+                "home_team": {
+                    "starting_lineups": [
+                        {
+                            "player": "AGS Gous"
+                        },
+                        {
+                            "player": "Babar Azam"
+                        },
+                        {
+                            "player": "HT Tector"
+                        },
+                        {
+                            "player": "SO Hetmyer"
+                        },
+                        {
+                            "player": "Shadab Khan"
+                        },
+                        {
+                            "player": "TK Curran"
+                        },
+                        {
+                            "player": "Hasan Nawaz"
+                        },
+                        {
+                            "player": "EC D'Souza"
+                        },
+                        {
+                            "player": "S Pahal"
+                        },
+                        {
+                            "player": "Mujeeb Ur Rahman"
+                        },
+                        {
+                            "player": "Nangeyalia Khan"
+                        },
+                        {
+                            "player": "Faheem Ashraf"
+                        }
+                    ]
+                },
+                "away_team": {
+                    "starting_lineups": [
+                        {
+                            "player": "Imran Mir"
+                        },
+                        {
+                            "player": "Ibrahim Zadran"
+                        },
+                        {
+                            "player": "S Kalyan"
+                        },
+                        {
+                            "player": "H Klaasen"
+                        },
+                        {
+                            "player": "DA Miller"
+                        },
+                        {
+                            "player": "C Campher"
+                        },
+                        {
+                            "player": "LS Livingstone"
+                        },
+                        {
+                            "player": "SS Ranjane"
+                        },
+                        {
+                            "player": "AS Joseph"
+                        },
+                        {
+                            "player": "AJ Hosein"
+                        },
+                        {
+                            "player": "Haider Razzaq"
+                        },
+                        {
+                            "player": "Wahidullah Zadran"
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

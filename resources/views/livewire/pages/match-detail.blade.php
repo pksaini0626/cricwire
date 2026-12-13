@@ -576,8 +576,13 @@
                         $inBowlers = $inning['bowlers'] ?? $inning['bolwer'] ?? $inning['bowler'] ?? [];
                         $extrasText = '';
                         if (is_array($inExtras)) {
-                            $exTotal = $inExtras['total'] ?? $inExtras['t'] ?? array_sum(array_map('intval', $inExtras));
-                            $extrasText = (string) $exTotal;
+                            $exText = trim((string) ($inExtras['text'] ?? ''));
+                            if ($exText !== '') {
+                                $extrasText = $exText;
+                            } else {
+                                $exTotal = $inExtras['t'] ?? array_sum(array_map('intval', $inExtras));
+                                $extrasText = (string) $exTotal;
+                            }
                         } elseif ($inExtras !== null) {
                             $extrasText = trim((string) preg_replace('/^extras\s*:\s*/i', '', (string) $inExtras));
                         }

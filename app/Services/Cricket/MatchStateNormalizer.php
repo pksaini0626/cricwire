@@ -1363,9 +1363,24 @@ class MatchStateNormalizer
             $partBalls = $curBalls;
         } elseif (!empty($fowList) && $curRuns > 0) {
             $lastFow = end($fowList);
+            $maxFowBalls = -1;
+            foreach ($fowList as $fowItem) {
+                if (!is_array($fowItem)) {
+                    continue;
+                }
+                $ovRaw = trim((string) ($fowItem['over'] ?? $fowItem['overs'] ?? $fowItem['fall'] ?? ''));
+                $ovClean = trim((string) preg_replace('/\s*ov\s*$/i', '', $ovRaw));
+                $b = self::oversToBalls($ovClean);
+                if ($b > $maxFowBalls) {
+                    $maxFowBalls = $b;
+                    $lastFow = $fowItem;
+                }
+            }
             $fowScoreStr = (string) ($lastFow['score'] ?? '');
             $fowRuns = (int) explode('/', $fowScoreStr)[0];
-            $fowBalls = self::oversToBalls((string) ($lastFow['over'] ?? $lastFow['overs'] ?? ''));
+            $fowOverRaw = trim((string) ($lastFow['over'] ?? $lastFow['overs'] ?? $lastFow['fall'] ?? ''));
+            $fowOverClean = trim((string) preg_replace('/\s*ov\s*$/i', '', $fowOverRaw));
+            $fowBalls = self::oversToBalls($fowOverClean);
             if ($curRuns >= $fowRuns && $curBalls >= $fowBalls) {
                 $partRuns = $curRuns - $fowRuns;
                 $partBalls = $curBalls - $fowBalls;
