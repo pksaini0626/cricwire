@@ -1,0 +1,323 @@
+<div class="rounded-2xl bg-slate-900/95 border border-white/10 p-4 sm:p-6 shadow-2xl space-y-6">
+    @if($user)
+        {{-- Header & Required Info Badge --}}
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-800 pb-4">
+            <div>
+                <h3 class="text-base sm:text-lg font-black text-white flex items-center gap-2">
+                    <span>🏏</span>
+                    <span>Cricket Profile</span>
+                </h3>
+                <p class="text-xs text-slate-400 mt-0.5">Customize your playing style, location, social links, and squad memberships.</p>
+            </div>
+
+            @if($missingRequired)
+                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-300 text-[11px] font-black uppercase tracking-wider shrink-0">
+                    <span>⚠️</span>
+                    <span>Complete Required Info: State, City &amp; Age</span>
+                </span>
+            @else
+                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[11px] font-black uppercase tracking-wider shrink-0">
+                    <span>✓</span>
+                    <span>Profile Complete</span>
+                </span>
+            @endif
+        </div>
+
+        {{-- Profile Form --}}
+        <form wire:submit="saveProfile" class="space-y-6">
+            {{-- 1. Avatar & Username Editor --}}
+            <div class="flex flex-col sm:flex-row sm:items-center gap-4 p-4 rounded-xl bg-slate-950/70 border border-slate-800">
+                <div class="flex items-center gap-4">
+                    @if($profilePhoto)
+                        <img src="{{ $profilePhoto->temporaryUrl() }}" alt="Preview" class="w-16 h-16 rounded-full object-cover border-2 border-amber-400 shadow-lg" />
+                    @else
+                        <x-user-avatar :user="$user" size="lg" class="ring-2 ring-amber-400/30" />
+                    @endif
+
+                    <div>
+                        <label class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 cursor-pointer transition">
+                            <span>📷</span>
+                            <span>Change Photo</span>
+                            <input type="file" wire:model="profilePhoto" accept="image/png,image/jpeg,image/webp" class="hidden" />
+                        </label>
+                        <div class="text-[11px] text-slate-500 mt-1">JPG, PNG, WEBP up to 2MB</div>
+                        <div wire:loading wire:target="profilePhoto" class="text-[11px] text-amber-300 font-semibold mt-1">Uploading preview...</div>
+                        @error('profilePhoto') <div class="text-[11px] text-rose-400 font-semibold mt-1">{{ $message }}</div> @enderror
+                    </div>
+                </div>
+
+                <div class="flex-1 sm:ml-4">
+                    <label for="captainUsername" class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
+                        Username / Captain Handle <span class="text-rose-400">*</span>
+                    </label>
+                    <input
+                        id="captainUsername"
+                        type="text"
+                        wire:model="captainUsername"
+                        maxlength="24"
+                        placeholder="e.g. Rohit_45"
+                        class="w-full bg-slate-900 border border-slate-700 focus:border-amber-400 rounded-xl px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-amber-400"
+                    />
+                    <div class="text-[11px] text-slate-500 mt-1">3–24 characters (letters, numbers, underscores only)</div>
+                    @error('captainUsername') <div class="text-[11px] text-rose-400 font-semibold mt-1">{{ $message }}</div> @enderror
+                </div>
+            </div>
+
+            {{-- 2. Mandatory Location & Age Section --}}
+            <div class="space-y-3">
+                <h4 class="text-xs font-black uppercase tracking-wider text-amber-300">Location &amp; Age (Required)</h4>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label for="profileState" class="block text-xs font-bold text-slate-300 mb-1">
+                            State <span class="text-rose-400">*</span>
+                        </label>
+                        <input
+                            id="profileState"
+                            type="text"
+                            wire:model="state"
+                            placeholder="e.g. Maharashtra"
+                            class="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-amber-400"
+                        />
+                        @error('state') <div class="text-[11px] text-rose-400 font-semibold mt-1">{{ $message }}</div> @enderror
+                    </div>
+
+                    <div>
+                        <label for="profileCity" class="block text-xs font-bold text-slate-300 mb-1">
+                            City <span class="text-rose-400">*</span>
+                        </label>
+                        <input
+                            id="profileCity"
+                            type="text"
+                            wire:model="city"
+                            placeholder="e.g. Mumbai"
+                            class="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-amber-400"
+                        />
+                        @error('city') <div class="text-[11px] text-rose-400 font-semibold mt-1">{{ $message }}</div> @enderror
+                    </div>
+
+                    <div>
+                        <label for="profileAge" class="block text-xs font-bold text-slate-300 mb-1">
+                            Age <span class="text-rose-400">*</span>
+                        </label>
+                        <input
+                            id="profileAge"
+                            type="number"
+                            min="8"
+                            max="90"
+                            wire:model="age"
+                            placeholder="8 - 90"
+                            class="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-amber-400"
+                        />
+                        @error('age') <div class="text-[11px] text-rose-400 font-semibold mt-1">{{ $message }}</div> @enderror
+                    </div>
+                </div>
+            </div>
+
+            {{-- 3. Cricket Playing Style & Technique Selector --}}
+            <div class="space-y-4">
+                <h4 class="text-xs font-black uppercase tracking-wider text-emerald-300">Cricket Playing Style &amp; Role</h4>
+
+                {{-- Batting Style --}}
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-2">Batting Style</label>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        @foreach($battingStyles as $key => $label)
+                            <label class="cursor-pointer">
+                                <input type="radio" wire:model="battingStyle" value="{{ $key }}" class="peer sr-only" />
+                                <div class="px-3.5 py-2.5 rounded-xl border border-slate-700 bg-slate-950/80 text-xs font-bold text-slate-300 text-center transition peer-checked:border-amber-400 peer-checked:bg-amber-500/15 peer-checked:text-amber-300">
+                                    {{ $label }}
+                                </div>
+                            </label>
+                        @endforeach
+                    </div>
+                    @error('battingStyle') <div class="text-[11px] text-rose-400 font-semibold mt-1">{{ $message }}</div> @enderror
+                </div>
+
+                {{-- Bowling Style --}}
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-2">Bowling Style</label>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                        @foreach($bowlingStyles as $key => $label)
+                            <label class="cursor-pointer">
+                                <input type="radio" wire:model="bowlingStyle" value="{{ $key }}" class="peer sr-only" />
+                                <div class="px-3 py-2 rounded-xl border border-slate-700 bg-slate-950/80 text-[11px] font-bold text-slate-300 text-center transition peer-checked:border-emerald-400 peer-checked:bg-emerald-500/15 peer-checked:text-emerald-300">
+                                    {{ $label }}
+                                </div>
+                            </label>
+                        @endforeach
+                    </div>
+                    @error('bowlingStyle') <div class="text-[11px] text-rose-400 font-semibold mt-1">{{ $message }}</div> @enderror
+                </div>
+
+                {{-- Playing Role --}}
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-2">Technique / Playing Role</label>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                        @foreach($playingRoles as $key => $label)
+                            <label class="cursor-pointer">
+                                <input type="radio" wire:model="playingRole" value="{{ $key }}" class="peer sr-only" />
+                                <div class="px-3 py-2.5 rounded-xl border border-slate-700 bg-slate-950/80 text-xs font-bold text-slate-300 text-center transition peer-checked:border-amber-400 peer-checked:bg-amber-500/15 peer-checked:text-amber-300">
+                                    {{ $label }}
+                                </div>
+                            </label>
+                        @endforeach
+                    </div>
+                    @error('playingRole') <div class="text-[11px] text-rose-400 font-semibold mt-1">{{ $message }}</div> @enderror
+                </div>
+            </div>
+
+            {{-- 4. Social Media Accounts --}}
+            <div class="space-y-3">
+                <h4 class="text-xs font-black uppercase tracking-wider text-slate-300">Social Media Links</h4>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="instagramUrl" class="block text-xs font-bold text-slate-300 mb-1">Instagram (Handle or URL)</label>
+                        <div class="flex items-center gap-2">
+                            <span class="px-2.5 py-2 rounded-xl bg-pink-500/15 border border-pink-500/30 text-pink-300 text-xs font-bold">IG</span>
+                            <input
+                                id="instagramUrl"
+                                type="text"
+                                wire:model="instagramUrl"
+                                placeholder="e.g. rohit_cricket or https://instagram.com/..."
+                                class="flex-1 bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-amber-400"
+                            />
+                        </div>
+                        @error('instagramUrl') <div class="text-[11px] text-rose-400 font-semibold mt-1">{{ $message }}</div> @enderror
+                    </div>
+
+                    <div>
+                        <label for="facebookUrl" class="block text-xs font-bold text-slate-300 mb-1">Facebook (Handle or URL)</label>
+                        <div class="flex items-center gap-2">
+                            <span class="px-2.5 py-2 rounded-xl bg-blue-500/15 border border-blue-500/30 text-blue-300 text-xs font-bold">FB</span>
+                            <input
+                                id="facebookUrl"
+                                type="text"
+                                wire:model="facebookUrl"
+                                placeholder="e.g. rohit.cricket or https://facebook.com/..."
+                                class="flex-1 bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-amber-400"
+                            />
+                        </div>
+                        @error('facebookUrl') <div class="text-[11px] text-rose-400 font-semibold mt-1">{{ $message }}</div> @enderror
+                    </div>
+                </div>
+
+                @if($user->instagram_url || $user->facebook_url)
+                    <div class="flex flex-wrap items-center gap-2 pt-1">
+                        @if($user->instagram_url)
+                            <a href="{{ $user->instagram_url }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-pink-500/15 border border-pink-500/30 text-pink-300 text-xs font-bold hover:bg-pink-500/25 transition">
+                                <span>Instagram</span>
+                                <span>↗</span>
+                            </a>
+                        @endif
+                        @if($user->facebook_url)
+                            <a href="{{ $user->facebook_url }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-500/15 border border-blue-500/30 text-blue-300 text-xs font-bold hover:bg-blue-500/25 transition">
+                                <span>Facebook</span>
+                                <span>↗</span>
+                            </a>
+                        @endif
+                    </div>
+                @endif
+            </div>
+
+            {{-- Save Button & Toast --}}
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-800">
+                <div>
+                    @if($successMessage)
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-bold">
+                            <span>✓</span>
+                            <span>{{ $successMessage }}</span>
+                        </span>
+                    @endif
+                    @if($errorMessage)
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs font-bold">
+                            <span>{{ $errorMessage }}</span>
+                        </span>
+                    @endif
+                </div>
+
+                <button
+                    type="submit"
+                    wire:loading.attr="disabled"
+                    class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 text-xs font-black uppercase tracking-wider shadow-lg shadow-amber-500/20 transition active:scale-95"
+                >
+                    <span wire:loading.remove wire:target="saveProfile">Save Cricket Profile</span>
+                    <span wire:loading wire:target="saveProfile">Saving...</span>
+                </button>
+            </div>
+        </form>
+
+        {{-- 5. My Teams & Leave Team Section --}}
+        <div class="pt-5 border-t border-slate-800 space-y-3">
+            <div class="flex items-center justify-between">
+                <h4 class="text-xs font-black uppercase tracking-wider text-slate-300">Teams Listed In</h4>
+                <span class="text-[11px] font-bold text-slate-500">{{ count($teams) }} {{ \Illuminate\Support\Str::plural('Team', count($teams)) }}</span>
+            </div>
+
+            @if($teamActionMessage)
+                <div class="px-3.5 py-2 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-bold">
+                    {{ $teamActionMessage }}
+                </div>
+            @endif
+            @if($teamActionError)
+                <div class="px-3.5 py-2 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs font-bold">
+                    {{ $teamActionError }}
+                </div>
+            @endif
+
+            @if(empty($teams))
+                <div class="p-4 rounded-xl bg-slate-950/60 border border-slate-800 text-center text-xs text-slate-400 font-semibold">
+                    Not listed in any team yet.
+                </div>
+            @else
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    @foreach($teams as $team)
+                        <div class="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-950/80 border border-slate-800">
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-sm font-black text-white truncate">{{ $team['name'] }}</span>
+                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider {{ $team['is_captain'] ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30' : ($team['is_vice_captain'] ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' : 'bg-slate-800 text-slate-300 border border-slate-700') }}">
+                                        {{ $team['badge'] }}
+                                    </span>
+                                </div>
+                                @if(!empty($team['city']) || !empty($team['state']))
+                                    <div class="text-[11px] text-slate-400 mt-0.5 truncate">
+                                        {{ collect([$team['city'], $team['state']])->filter()->implode(', ') }}
+                                    </div>
+                                @endif
+                            </div>
+
+                            <div class="shrink-0">
+                                @if($confirmLeaveTeamId === $team['id'])
+                                    <div class="flex items-center gap-1.5">
+                                        <button
+                                            type="button"
+                                            wire:click="leaveTeam({{ $team['id'] }})"
+                                            class="px-2.5 py-1.5 rounded-lg bg-rose-500 hover:bg-rose-400 text-white text-[11px] font-black transition"
+                                        >
+                                            Confirm
+                                        </button>
+                                        <button
+                                            type="button"
+                                            wire:click="cancelLeave"
+                                            class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] font-bold transition"
+                                        >
+                                            Cancel
+                                        </button>
+                                    </div>
+                                @else
+                                    <button
+                                        type="button"
+                                        wire:click="confirmLeave({{ $team['id'] }})"
+                                        class="px-3 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-300 text-[11px] font-bold transition"
+                                    >
+                                        Leave Team
+                                    </button>
+                                @endif
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            @endif
+        </div>
+    @endif
+</div>

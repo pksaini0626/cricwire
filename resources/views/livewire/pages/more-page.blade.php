@@ -146,6 +146,7 @@
             <!-- PLAYER HUB & GAMING DASHBOARD (Top Section) -->
             @if($user)
                 <section class="space-y-4 max-w-md mx-auto md:max-w-none">
+                    <livewire:components.user-cricket-profile />
                     <!-- 1. Player Identity + QR Network Hero Card -->
                     <div class="relative rounded-2xl bg-gradient-to-br from-slate-900 via-slate-900/95 to-emerald-950/30 border border-white/10 p-4 sm:p-6 shadow-2xl overflow-hidden">
                         <div class="absolute -top-16 -right-16 w-44 h-44 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>

@@ -1,0 +1,295 @@
+<?php
+
+namespace App\Livewire\Components;
+
+use App\Models\LocalTeam;
+use App\Models\LocalTeamMember;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
+use Livewire\Component;
+use Livewire\WithFileUploads;
+
+class UserCricketProfile extends Component
+{
+    use WithFileUploads;
+
+    public $profilePhoto = null;
+    public string $captainUsername = '';
+    public string $state = '';
+    public string $city = '';
+    public $age = '';
+    public ?string $battingStyle = null;
+    public ?string $bowlingStyle = null;
+    public ?string $playingRole = null;
+    public string $instagramUrl = '';
+    public string $facebookUrl = '';
+
+    public ?string $successMessage = null;
+    public ?string $errorMessage = null;
+    public ?string $teamActionMessage = null;
+    public ?string $teamActionError = null;
+    public ?int $confirmLeaveTeamId = null;
+
+    /** @var array<int, array<string, mixed>> */
+    public array $teams = [];
+
+    public const BATTING_STYLES = [
+        'left_handed_bat' => 'Left Handed Bat',
+        'right_handed_bat' => 'Right Handed Bat',
+    ];
+
+    public const BOWLING_STYLES = [
+        'right_hand_pace' => 'Right Hand Pace',
+        'left_hand_pace' => 'Left Hand Pace',
+        'right_hand_fast_medium' => 'Right Hand Fast Medium',
+        'left_hand_fast_medium' => 'Left Hand Fast Medium',
+        'right_hand_medium_fast' => 'Right Hand Medium Fast',
+        'left_hand_medium_fast' => 'Left Hand Medium Fast',
+        'right_hand_spin' => 'Right Hand Spin',
+        'left_hand_spin' => 'Left Hand Spin',
+    ];
+
+    public const PLAYING_ROLES = [
+        'batsman' => 'Batsman',
+        'bowler' => 'Bowler',
+        'wicket_keeper' => 'Wicket Keeper',
+        'all_rounder' => 'All Rounder',
+    ];
+
+    public function mount(): void
+    {
+        $user = Auth::user();
+        if (!$user) {
+            return;
+        }
+
+        $this->captainUsername = (string) ($user->captain_username ?? '');
+        $this->state = (string) ($user->state ?? '');
+        $this->city = (string) ($user->city ?? '');
+        $this->age = $user->age !== null ? (string) $user->age : '';
+        $this->battingStyle = $user->batting_style;
+        $this->bowlingStyle = $user->bowling_style;
+        $this->playingRole = $user->playing_role;
+        $this->instagramUrl = (string) ($user->instagram_url ?? '');
+        $this->facebookUrl = (string) ($user->facebook_url ?? '');
+
+        $this->loadTeams();
+    }
+
+    public function loadTeams(): void
+    {
+        $user = Auth::user();
+        if (!$user) {
+            $this->teams = [];
+            return;
+        }
+
+        $memberships = LocalTeamMember::query()
+            ->with('team')
+            ->where('user_id', $user->id)
+            ->where('status', 'active')
+            ->get();
+
+        $this->teams = $memberships
+            ->filter(fn ($m) => $m->team !== null)
+            ->map(function (LocalTeamMember $membership) use ($user) {
+                $team = $membership->team;
+                $isCaptain = (int) $team->captain_user_id === (int) $user->id;
+                $isViceCaptain = (int) $team->vice_captain_user_id === (int) $user->id;
+
+                $badge = 'Player';
+                if ($isCaptain) {
+                    $badge = 'Captain';
+                } elseif ($isViceCaptain) {
+                    $badge = 'Vice Captain';
+                }
+
+                return [
+                    'id' => $team->id,
+                    'name' => $team->name,
+                    'city' => $team->city,
+                    'state' => $team->state,
+                    'badge' => $badge,
+                    'is_captain' => $isCaptain,
+                    'is_vice_captain' => $isViceCaptain,
+                ];
+            })
+            ->values()
+            ->all();
+    }
+
+    public function saveProfile(): void
+    {
+        $this->successMessage = null;
+        $this->errorMessage = null;
+
+        $user = Auth::user();
+        if (!$user) {
+            return;
+        }
+
+        $this->captainUsername = trim($this->captainUsername);
+        $this->state = trim($this->state);
+        $this->city = trim($this->city);
+
+        $validated = $this->validate([
+            'profilePhoto' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'captainUsername' => [
+                'required',
+                'string',
+                'min:3',
+                'max:24',
+                'regex:/^[A-Za-z0-9_]+$/',
+                Rule::unique('users', 'captain_username')->ignore($user->id),
+            ],
+            'state' => ['required', 'string', 'min:2', 'max:100'],
+            'city' => ['required', 'string', 'min:2', 'max:100'],
+            'age' => ['required', 'integer', 'min:8', 'max:90'],
+            'battingStyle' => ['nullable', Rule::in(array_keys(self::BATTING_STYLES))],
+            'bowlingStyle' => ['nullable', Rule::in(array_keys(self::BOWLING_STYLES))],
+            'playingRole' => ['nullable', Rule::in(array_keys(self::PLAYING_ROLES))],
+            'instagramUrl' => ['nullable', 'string', 'max:255'],
+            'facebookUrl' => ['nullable', 'string', 'max:255'],
+        ], [
+            'captainUsername.regex' => 'Username may only contain letters, numbers, and underscores.',
+            'age.min' => 'Age must be between 8 and 90.',
+            'age.max' => 'Age must be between 8 and 90.',
+        ]);
+
+        $normalizedInstagram = $this->normalizeSocialUrl($this->instagramUrl, 'instagram.com', 'instagramUrl');
+        $normalizedFacebook = $this->normalizeSocialUrl($this->facebookUrl, 'facebook.com', 'facebookUrl');
+
+        $avatarPath = $user->avatar;
+        if ($this->profilePhoto) {
+            $newPath = $this->profilePhoto->store('avatars', 'public');
+            if ($avatarPath && !Str::startsWith($avatarPath, ['http://', 'https://'])) {
+                Storage::disk('public')->delete($avatarPath);
+            }
+            $avatarPath = $newPath;
+            $this->profilePhoto = null;
+        }
+
+        $user->update([
+            'avatar' => $avatarPath,
+            'captain_username' => $validated['captainUsername'],
+            'state' => $validated['state'],
+            'city' => $validated['city'],
+            'age' => (int) $validated['age'],
+            'batting_style' => $validated['battingStyle'] ?: null,
+            'bowling_style' => $validated['bowlingStyle'] ?: null,
+            'playing_role' => $validated['playingRole'] ?: null,
+            'instagram_url' => $normalizedInstagram,
+            'facebook_url' => $normalizedFacebook,
+        ]);
+
+        $this->instagramUrl = (string) ($normalizedInstagram ?? '');
+        $this->facebookUrl = (string) ($normalizedFacebook ?? '');
+
+        $this->loadTeams();
+        $this->successMessage = 'Cricket Profile saved successfully!';
+        $this->dispatch('cricket-profile-updated');
+    }
+
+    public function confirmLeave(int $teamId): void
+    {
+        $this->teamActionMessage = null;
+        $this->teamActionError = null;
+        $this->confirmLeaveTeamId = $teamId;
+    }
+
+    public function cancelLeave(): void
+    {
+        $this->confirmLeaveTeamId = null;
+    }
+
+    public function leaveTeam(int $teamId): void
+    {
+        $this->teamActionMessage = null;
+        $this->teamActionError = null;
+        $this->confirmLeaveTeamId = null;
+
+        $user = Auth::user();
+        if (!$user) {
+            return;
+        }
+
+        $team = LocalTeam::find($teamId);
+        if (!$team) {
+            $this->teamActionError = 'Team not found.';
+            $this->loadTeams();
+            return;
+        }
+
+        if ((int) $team->captain_user_id === (int) $user->id || (int) $team->vice_captain_user_id === (int) $user->id) {
+            $this->teamActionError = 'Please transfer Captain / Vice-Captain role before leaving this team.';
+            return;
+        }
+
+        DB::transaction(function () use ($teamId, $user) {
+            LocalTeamMember::where('local_team_id', $teamId)
+                ->where('user_id', $user->id)
+                ->update(['status' => 'left']);
+        });
+
+        $this->loadTeams();
+        $this->teamActionMessage = "You have left {$team->name}.";
+    }
+
+    private function normalizeSocialUrl(string $input, string $domain, string $field): ?string
+    {
+        $value = trim($input);
+        if ($value === '') {
+            return null;
+        }
+
+        if (preg_match('/^\s*(javascript|data|vbscript):/i', $value)) {
+            throw ValidationException::withMessages([
+                $field => 'Unsafe URL scheme is not allowed.',
+            ]);
+        }
+
+        if (Str::startsWith(strtolower($value), 'http://')) {
+            $value = 'https://' . substr($value, 7);
+        }
+
+        if (!Str::startsWith(strtolower($value), 'https://')) {
+            $handle = ltrim($value, '@/');
+            if ($handle === '' || preg_match('/\s/', $handle)) {
+                throw ValidationException::withMessages([
+                    $field => 'Please enter a valid handle or https:// URL.',
+                ]);
+            }
+            $value = "https://{$domain}/{$handle}";
+        }
+
+        if (!filter_var($value, FILTER_VALIDATE_URL)) {
+            throw ValidationException::withMessages([
+                $field => 'Please enter a valid URL.',
+            ]);
+        }
+
+        return $value;
+    }
+
+    public function render()
+    {
+        $user = Auth::user();
+        $missingRequired = $user && (
+            empty(trim((string) $user->state)) ||
+            empty(trim((string) $user->city)) ||
+            empty($user->age)
+        );
+
+        return view('livewire.components.user-cricket-profile', [
+            'user' => $user,
+            'missingRequired' => $missingRequired,
+            'battingStyles' => self::BATTING_STYLES,
+            'bowlingStyles' => self::BOWLING_STYLES,
+            'playingRoles' => self::PLAYING_ROLES,
+        ]);
+    }
+}

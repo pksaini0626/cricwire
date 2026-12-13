@@ -35,6 +35,14 @@ class User extends Authenticatable implements FilamentUser
         'last_streak_date',
         'battles_played',
         'battles_won',
+        'state',
+        'city',
+        'age',
+        'batting_style',
+        'bowling_style',
+        'playing_role',
+        'instagram_url',
+        'facebook_url',
     ];
 
     /**
@@ -64,6 +72,7 @@ class User extends Authenticatable implements FilamentUser
             'last_streak_date' => 'date:Y-m-d',
             'battles_played' => 'integer',
             'battles_won' => 'integer',
+            'age' => 'integer',
         ];
     }
 
