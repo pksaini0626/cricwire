@@ -345,11 +345,6 @@
         <!-- Top Optional Highlights / Pinned Banner (only takes space when banner exists) -->
         <x-pinned-banner />
 
-        <!-- Local Cricket Hero Banner -->
-        <section aria-label="Local Cricket Live" class="mb-5">
-            <x-local-cricket-banner />
-        </section>
-
         <!-- 2-Column Responsive Layout Grid -->
         <div class="cricket-grid">
 
@@ -1438,6 +1433,7 @@
 
             <!-- SIDEBAR RAIL: Sports Pulse & Community Widgets (Right, 4-cols on desktop) -->
             <aside class="cricket-rail">
+                <x-local-cricket-banner class="mb-4" />
 
                 <!-- 1. Featured Tournaments & Hubs Card (Desktop Sidebar — mobile uses Top Hubs strip) -->
                 <section class="cricket-card hidden lg:block">
