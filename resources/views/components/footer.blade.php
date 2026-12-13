@@ -35,34 +35,16 @@
                 </ul>
             </div>
 
-            <!-- Col 3: Follow Us On (col-span-3) -->
+            <!-- Col 3: Local Cricket (col-span-3) -->
             <div class="col-span-3 space-y-3.5">
-                <h3 class="text-xs font-black uppercase tracking-widest text-white">FOLLOW US ON</h3>
-                <ul class="space-y-2.5 text-xs">
-                    <li>
-                        <a href="https://t.me/cricwireofficial" target="_blank" rel="noopener noreferrer" class="flex items-center space-x-2 text-slate-300 hover:text-sky-400 transition">
-                            <span class="w-4 h-4 rounded bg-sky-500 flex items-center justify-center text-[10px] text-white font-bold">✈️</span>
-                            <span class="font-medium">Telegram</span>
-                        </a>
-                    </li>
-                    <li>
-                        <a href="https://www.youtube.com/@cricwire.official" target="_blank" rel="noopener noreferrer" class="flex items-center space-x-2 text-slate-300 hover:text-red-400 transition">
-                            <span class="w-4 h-4 rounded bg-red-600 flex items-center justify-center text-[10px] text-white font-bold">▶</span>
-                            <span class="font-medium">YouTube</span>
-                        </a>
-                    </li>
-                    <li>
-                        <a href="https://instagram.com/cricwire.in" target="_blank" rel="noopener noreferrer" class="flex items-center space-x-2 text-slate-300 hover:text-pink-400 transition">
-                            <span class="w-4 h-4 rounded bg-gradient-to-tr from-yellow-500 via-pink-500 to-purple-600 flex items-center justify-center text-[10px] text-white">📸</span>
-                            <span class="font-medium">Instagram</span>
-                        </a>
-                    </li>
-                    <li>
-                        <a href="https://x.com/cricwire" target="_blank" rel="noopener noreferrer" class="flex items-center space-x-2 text-slate-300 hover:text-white transition">
-                            <span class="w-4 h-4 flex items-center justify-center font-bold text-white text-xs">𝕏</span>
-                            <span class="font-medium">X (Twitter)</span>
-                        </a>
-                    </li>
+                <h3 class="text-xs font-black uppercase tracking-widest text-white">LOCAL CRICKET</h3>
+                <ul class="space-y-2 text-xs text-slate-300">
+                    <li><a href="{{ route('local-cricket.landing') }}" wire:navigate class="text-emerald-400 hover:text-emerald-300 font-semibold transition">Local Cricket</a></li>
+                    <li><a href="{{ route('local-cricket.dashboard') }}" wire:navigate class="hover:text-amber-400 transition">List Your Team</a></li>
+                    <li><a href="{{ route('local-cricket.tournaments.create') }}" wire:navigate class="hover:text-amber-400 transition">Organise a Tournament</a></li>
+                    <li><a href="{{ route('contact') }}" wire:navigate class="hover:text-amber-400 transition">Contact Us</a></li>
+                    <li><a href="{{ route('advertise') }}" wire:navigate class="hover:text-amber-400 transition">Advertise With Us</a></li>
+                    <li><a href="mailto:admin@cricwire.in" class="hover:text-amber-400 transition">admin@cricwire.in</a></li>
                 </ul>
             </div>
 
@@ -81,6 +63,23 @@
                 </ul>
             </div>
 
+        </div>
+
+        <!-- Social Media Single Row -->
+        <div class="mt-8 pt-6 border-t border-slate-900/90 flex flex-wrap items-center justify-center sm:justify-start gap-6 text-xs">
+            <span class="text-[11px] font-black uppercase tracking-widest text-slate-400">Follow Us:</span>
+            <a href="https://t.me/cricwireofficial" target="_blank" rel="noopener noreferrer" class="flex items-center space-x-2 text-slate-300 hover:text-sky-400 transition">
+                <span class="w-4 h-4 rounded bg-sky-500 flex items-center justify-center text-[10px] text-white font-bold">✈️</span>
+                <span class="font-medium">Telegram</span>
+            </a>
+            <a href="https://www.youtube.com/@cricwire.official" target="_blank" rel="noopener noreferrer" class="flex items-center space-x-2 text-slate-300 hover:text-red-400 transition">
+                <span class="w-4 h-4 rounded bg-red-600 flex items-center justify-center text-[10px] text-white font-bold">▶</span>
+                <span class="font-medium">YouTube</span>
+            </a>
+            <a href="https://instagram.com/cricwire.in" target="_blank" rel="noopener noreferrer" class="flex items-center space-x-2 text-slate-300 hover:text-pink-400 transition">
+                <span class="w-4 h-4 rounded bg-gradient-to-tr from-yellow-500 via-pink-500 to-purple-600 flex items-center justify-center text-[10px] text-white">📸</span>
+                <span class="font-medium">Instagram</span>
+            </a>
         </div>
 
         <!-- Strict Statutory Bottom Disclaimer Strip -->

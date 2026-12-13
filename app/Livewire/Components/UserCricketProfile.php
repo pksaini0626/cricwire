@@ -18,6 +18,7 @@ class UserCricketProfile extends Component
     use WithFileUploads;
 
     public $profilePhoto = null;
+    public string $name = '';
     public string $captainUsername = '';
     public string $state = '';
     public string $city = '';
@@ -26,7 +27,10 @@ class UserCricketProfile extends Component
     public ?string $bowlingStyle = null;
     public ?string $playingRole = null;
     public string $instagramUrl = '';
+    public string $youtubeUrl = '';
     public string $facebookUrl = '';
+    public string $whatsappNumber = '';
+    public string $whatsappVisibility = 'hide';
 
     public ?string $successMessage = null;
     public ?string $errorMessage = null;
@@ -67,6 +71,7 @@ class UserCricketProfile extends Component
             return;
         }
 
+        $this->name = (string) ($user->name ?? '');
         $this->captainUsername = (string) ($user->captain_username ?? '');
         $this->state = (string) ($user->state ?? '');
         $this->city = (string) ($user->city ?? '');
@@ -75,7 +80,12 @@ class UserCricketProfile extends Component
         $this->bowlingStyle = $user->bowling_style;
         $this->playingRole = $user->playing_role;
         $this->instagramUrl = (string) ($user->instagram_url ?? '');
+        $this->youtubeUrl = (string) ($user->youtube_url ?? '');
         $this->facebookUrl = (string) ($user->facebook_url ?? '');
+        $this->whatsappNumber = (string) ($user->whatsapp_number ?? '');
+        $this->whatsappVisibility = in_array($user->whatsapp_visibility, ['teammates', 'hide'], true)
+            ? $user->whatsapp_visibility
+            : 'hide';
 
         $this->loadTeams();
     }
@@ -138,6 +148,7 @@ class UserCricketProfile extends Component
 
         $validated = $this->validate([
             'profilePhoto' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'name' => ['required', 'string', 'min:2', 'max:100'],
             'captainUsername' => [
                 'required',
                 'string',
@@ -153,14 +164,19 @@ class UserCricketProfile extends Component
             'bowlingStyle' => ['nullable', Rule::in(array_keys(self::BOWLING_STYLES))],
             'playingRole' => ['nullable', Rule::in(array_keys(self::PLAYING_ROLES))],
             'instagramUrl' => ['nullable', 'string', 'max:255'],
+            'youtubeUrl' => ['nullable', 'string', 'max:255'],
             'facebookUrl' => ['nullable', 'string', 'max:255'],
+            'whatsappNumber' => ['nullable', 'regex:/^[0-9]{10}$/'],
+            'whatsappVisibility' => ['required', Rule::in(['teammates', 'hide'])],
         ], [
             'captainUsername.regex' => 'Username may only contain letters, numbers, and underscores.',
+            'whatsappNumber.regex' => 'WhatsApp number must be a valid 10-digit number.',
             'age.min' => 'Age must be between 8 and 90.',
             'age.max' => 'Age must be between 8 and 90.',
         ]);
 
         $normalizedInstagram = $this->normalizeSocialUrl($this->instagramUrl, 'instagram.com', 'instagramUrl');
+        $normalizedYoutube = $this->normalizeSocialUrl($this->youtubeUrl, 'youtube.com', 'youtubeUrl');
         $normalizedFacebook = $this->normalizeSocialUrl($this->facebookUrl, 'facebook.com', 'facebookUrl');
 
         $avatarPath = $user->avatar;
@@ -175,6 +191,7 @@ class UserCricketProfile extends Component
 
         $user->update([
             'avatar' => $avatarPath,
+            'name' => trim($validated['name']),
             'captain_username' => $validated['captainUsername'],
             'state' => $validated['state'],
             'city' => $validated['city'],
@@ -183,10 +200,14 @@ class UserCricketProfile extends Component
             'bowling_style' => $validated['bowlingStyle'] ?: null,
             'playing_role' => $validated['playingRole'] ?: null,
             'instagram_url' => $normalizedInstagram,
+            'youtube_url' => $normalizedYoutube,
             'facebook_url' => $normalizedFacebook,
+            'whatsapp_number' => $validated['whatsappNumber'] ? trim($validated['whatsappNumber']) : null,
+            'whatsapp_visibility' => $validated['whatsappVisibility'],
         ]);
 
         $this->instagramUrl = (string) ($normalizedInstagram ?? '');
+        $this->youtubeUrl = (string) ($normalizedYoutube ?? '');
         $this->facebookUrl = (string) ($normalizedFacebook ?? '');
 
         $this->loadTeams();

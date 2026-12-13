@@ -128,6 +128,8 @@ Route::get('/local-cricket/match/{id}', App\Livewire\Pages\LocalMatchShow::class
 Route::view('/privacy-policy', 'legal.privacy', ['title' => 'Privacy Policy & Disclaimers | Cricwire'])->name('privacy.policy');
 Route::view('/terms-and-conditions', 'legal.terms', ['title' => 'Terms and Conditions | Cricwire'])->name('terms');
 Route::view('/about-us', 'legal.about', ['title' => 'About Cricwire | Cricwire'])->name('about');
+Route::view('/contact-us', 'legal.contact', ['title' => 'Contact Us | Cricwire'])->name('contact');
+Route::view('/advertise-with-us', 'legal.advertise', ['title' => 'Advertise With Us | Cricwire'])->name('advertise');
 // Backward compatibility route alias
 Route::get('/privacy', fn () => redirect()->route('privacy.policy', [], 301))->name('privacy');
 

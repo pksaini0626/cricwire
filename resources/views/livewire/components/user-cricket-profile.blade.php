@@ -46,20 +46,67 @@
                     </div>
                 </div>
 
-                <div class="flex-1 sm:ml-4">
-                    <label for="captainUsername" class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
-                        Username / Captain Handle <span class="text-rose-400">*</span>
-                    </label>
-                    <input
-                        id="captainUsername"
-                        type="text"
-                        wire:model="captainUsername"
-                        maxlength="24"
-                        placeholder="e.g. Rohit_45"
-                        class="w-full bg-slate-900 border border-slate-700 focus:border-amber-400 rounded-xl px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-amber-400"
-                    />
-                    <div class="text-[11px] text-slate-500 mt-1">3–24 characters (letters, numbers, underscores only)</div>
-                    @error('captainUsername') <div class="text-[11px] text-rose-400 font-semibold mt-1">{{ $message }}</div> @enderror
+                <div class="flex-1 sm:ml-4 space-y-3">
+                    <div>
+                        <label for="profileName" class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
+                            Full Name <span class="text-rose-400">*</span>
+                        </label>
+                        <input
+                            id="profileName"
+                            type="text"
+                            wire:model="name"
+                            maxlength="100"
+                            placeholder="Your full name"
+                            class="w-full bg-slate-900 border border-slate-700 focus:border-amber-400 rounded-xl px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-amber-400"
+                        />
+                        @error('name') <div class="text-[11px] text-rose-400 font-semibold mt-1">{{ $message }}</div> @enderror
+                    </div>
+
+                    <div>
+                        <label for="captainUsername" class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
+                            Player Name / Handle <span class="text-rose-400">*</span>
+                        </label>
+                        <input
+                            id="captainUsername"
+                            type="text"
+                            wire:model="captainUsername"
+                            maxlength="24"
+                            placeholder="e.g. Rohit_45"
+                            class="w-full bg-slate-900 border border-slate-700 focus:border-amber-400 rounded-xl px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-amber-400"
+                        />
+                        <div class="text-[11px] text-slate-500 mt-1">3–24 characters (letters, numbers, underscores only)</div>
+                        @error('captainUsername') <div class="text-[11px] text-rose-400 font-semibold mt-1">{{ $message }}</div> @enderror
+                    </div>
+
+                    @if($user && $user->player_code)
+                        <div class="flex flex-wrap items-center justify-between gap-2 pt-1" x-data="{ copiedProfileId: false, copiedProfileLink: false }">
+                            <button
+                                type="button"
+                                @click="navigator.clipboard.writeText('{{ $user->player_code }}').then(() => { copiedProfileId = true; setTimeout(() => copiedProfileId = false, 2000); })"
+                                class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs font-mono font-bold text-amber-300 hover:border-amber-500/50 transition"
+                            >
+                                <span>ID: {{ $user->player_code }}</span>
+                                <span x-show="!copiedProfileId" class="text-slate-400">📋</span>
+                                <span x-show="copiedProfileId" x-cloak class="text-emerald-400">✓ Copied</span>
+                            </button>
+
+                            <button
+                                type="button"
+                                @click="
+                                    const url = '{{ url('/more?add_friend=' . $user->player_code . '&ref=' . $user->player_code) }}';
+                                    if (navigator.share) {
+                                        navigator.share({ title: 'Join me on Cricwire!', text: 'My Player ID: {{ $user->player_code }}', url }).catch(() => {});
+                                    } else {
+                                        navigator.clipboard.writeText(url).then(() => { copiedProfileLink = true; setTimeout(() => copiedProfileLink = false, 2000); });
+                                    }
+                                "
+                                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black transition active:scale-95"
+                            >
+                                <span x-show="!copiedProfileLink">Share Profile</span>
+                                <span x-show="copiedProfileLink" x-cloak>Link copied</span>
+                            </button>
+                        </div>
+                    @endif
                 </div>
             </div>
 
@@ -186,6 +233,21 @@
                     </div>
 
                     <div>
+                        <label for="youtubeUrl" class="block text-xs font-bold text-slate-300 mb-1">YouTube (Channel or URL)</label>
+                        <div class="flex items-center gap-2">
+                            <span class="px-2.5 py-2 rounded-xl bg-red-500/15 border border-red-500/30 text-red-300 text-xs font-bold">YT</span>
+                            <input
+                                id="youtubeUrl"
+                                type="text"
+                                wire:model="youtubeUrl"
+                                placeholder="e.g. https://youtube.com/@..."
+                                class="flex-1 bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-amber-400"
+                            />
+                        </div>
+                        @error('youtubeUrl') <div class="text-[11px] text-rose-400 font-semibold mt-1">{{ $message }}</div> @enderror
+                    </div>
+
+                    <div>
                         <label for="facebookUrl" class="block text-xs font-bold text-slate-300 mb-1">Facebook (Handle or URL)</label>
                         <div class="flex items-center gap-2">
                             <span class="px-2.5 py-2 rounded-xl bg-blue-500/15 border border-blue-500/30 text-blue-300 text-xs font-bold">FB</span>
@@ -201,11 +263,17 @@
                     </div>
                 </div>
 
-                @if($user->instagram_url || $user->facebook_url)
+                @if($user->instagram_url || $user->youtube_url || $user->facebook_url)
                     <div class="flex flex-wrap items-center gap-2 pt-1">
                         @if($user->instagram_url)
                             <a href="{{ $user->instagram_url }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-pink-500/15 border border-pink-500/30 text-pink-300 text-xs font-bold hover:bg-pink-500/25 transition">
                                 <span>Instagram</span>
+                                <span>↗</span>
+                            </a>
+                        @endif
+                        @if($user->youtube_url)
+                            <a href="{{ $user->youtube_url }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-500/15 border border-red-500/30 text-red-300 text-xs font-bold hover:bg-red-500/25 transition">
+                                <span>YouTube</span>
                                 <span>↗</span>
                             </a>
                         @endif
@@ -217,6 +285,41 @@
                         @endif
                     </div>
                 @endif
+            </div>
+
+            {{-- WhatsApp Number & Privacy --}}
+            <div class="space-y-3 pt-2 border-t border-slate-800/80">
+                <h4 class="text-xs font-black uppercase tracking-wider text-emerald-300">WhatsApp Contact</h4>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="whatsappNumber" class="block text-xs font-bold text-slate-300 mb-1">WhatsApp Number</label>
+                        <div class="flex items-center gap-2">
+                            <span class="px-2.5 py-2 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-bold">+91</span>
+                            <input
+                                id="whatsappNumber"
+                                type="tel"
+                                maxlength="10"
+                                wire:model="whatsappNumber"
+                                placeholder="10-digit number"
+                                class="flex-1 bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-amber-400"
+                            />
+                        </div>
+                        @error('whatsappNumber') <div class="text-[11px] text-rose-400 font-semibold mt-1">{{ $message }}</div> @enderror
+                    </div>
+
+                    <div>
+                        <label for="whatsappVisibility" class="block text-xs font-bold text-slate-300 mb-1">Privacy</label>
+                        <select
+                            id="whatsappVisibility"
+                            wire:model="whatsappVisibility"
+                            class="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:ring-1 focus:ring-amber-400"
+                        >
+                            <option value="hide">Hide</option>
+                            <option value="teammates">Show to Teammates Only</option>
+                        </select>
+                        @error('whatsappVisibility') <div class="text-[11px] text-rose-400 font-semibold mt-1">{{ $message }}</div> @enderror
+                    </div>
+                </div>
             </div>
 
             {{-- Save Button & Toast --}}
