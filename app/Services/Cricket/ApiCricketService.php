@@ -26,6 +26,46 @@ class ApiCricketService
         $this->apiKey = (string) config('services.cricketapi.key', '');
     }
 
+    public static function normalizeOvers(string|float|null $rawOvers): string
+    {
+        $clean = trim(str_ireplace(['ov', '(', ')'], '', (string) ($rawOvers ?? '')));
+        if ($clean === '' || $clean === '-') {
+            return '0.0';
+        }
+        $parts = explode('.', $clean);
+        $whole = (int) ($parts[0] ?? 0);
+        $balls = (int) ($parts[1] ?? 0);
+        if ($balls >= 6) {
+            $whole += intdiv($balls, 6);
+            $balls = $balls % 6;
+        }
+        return "{$whole}.{$balls}";
+    }
+
+    public static function oversToBalls(string|float|null $rawOvers): int
+    {
+        $clean = trim(str_ireplace(['ov', '(', ')'], '', (string) ($rawOvers ?? '')));
+        if ($clean === '' || $clean === '-') {
+            return 0;
+        }
+        $parts = explode('.', $clean);
+        return ((int) ($parts[0] ?? 0) * 6) + (int) ($parts[1] ?? 0);
+    }
+
+    public static function ballsToOvers(int $balls): string
+    {
+        $safe = max(0, $balls);
+        return intdiv($safe, 6) . '.' . ($safe % 6);
+    }
+
+    public static function calculateRunRate(int $runs, int $ballsBowled): string
+    {
+        if ($ballsBowled <= 0) {
+            return '0.00';
+        }
+        return number_format(($runs / $ballsBowled) * 6, 2);
+    }
+
     /**
      * Single bulk source of truth: fetches all events for the active date window in ONE API call.
      * Cached in Redis for 300s under cricket:v2:bulk:events:{dateStart}:{dateStop}.
@@ -1241,7 +1281,7 @@ class ApiCricketService
 
                 $post = html_entity_decode(strip_tags((string) ($c['post'] ?? '')), ENT_QUOTES | ENT_HTML5, 'UTF-8');
                 $runs = trim((string) ($c['runs'] ?? '0'));
-                $over = trim((string) ($c['overs'] ?? ''));
+                $over = self::normalizeOvers($c['overs'] ?? '');
                 $commentInnings = trim((string) ($c['innings'] ?? ''));
                 $wicket = $wicketMap["{$label}|{$over}"]
                     ?? ($commentInnings !== '' ? ($wicketMap["{$commentInnings}|{$over}"] ?? null) : null)
@@ -1277,7 +1317,7 @@ class ApiCricketService
         krsort($grouped, SORT_NUMERIC);
         $list = [];
         foreach ($grouped as $balls) {
-            usort($balls, fn ($a, $b) => (float) ($b['overs'] ?? 0) <=> (float) ($a['overs'] ?? 0));
+            usort($balls, fn ($a, $b) => self::oversToBalls($b['overs'] ?? 0) <=> self::oversToBalls($a['overs'] ?? 0));
             foreach ($balls as $b) {
                 $list[] = $b;
             }

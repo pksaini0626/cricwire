@@ -139,56 +139,60 @@
                 @endif
             </div>
 
-            <!-- Bottom: Team 1 Score & Team 2 Score with Logos / Initials Fallback -->
-            <div class="flex items-center justify-between gap-3 pt-2.5 border-t border-slate-800/80 text-xs sm:text-sm">
-                <div class="flex items-center gap-2 font-mono text-slate-100 truncate">
-                    @if($homeLogo !== '')
-                        <img src="{{ $homeLogo }}" alt="{{ $homeTeamName }}" width="24" height="24" class="w-6 h-6 rounded-full object-cover bg-slate-800 shrink-0" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
-                        <span style="display:none" class="w-6 h-6 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-300 text-[10px] font-bold items-center justify-center shrink-0">{{ $homeInitials }}</span>
-                    @else
-                        <span class="w-6 h-6 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-300 text-[10px] font-bold flex items-center justify-center shrink-0">{{ $homeInitials }}</span>
-                    @endif
-                    <span class="text-amber-400 font-medium">{{ $teamAShort }}</span>
-                    <span>{{ $scoreA !== '' ? $scoreA : ($isUpcoming ? 'Yet to bat' : '-') }}</span>
-                    @if($homeRr !== '')
-                        <span class="text-[11px] text-slate-400">RR {{ $homeRr }}</span>
-                    @endif
-                </div>
-                @if($scoreB !== '')
-                    <div class="flex items-center gap-2 font-mono text-slate-100 truncate text-right">
-                        @if($awayRr !== '')
-                            <span class="text-[11px] text-slate-400">RR {{ $awayRr }}</span>
-                        @endif
-                        <span class="text-cyan-400 font-medium">{{ $teamBShort }}</span>
-                        <span>{{ $scoreB !== '' ? $scoreB : ($isUpcoming ? 'Yet to bat' : '-') }}</span>
-                        <!-- <span>{{ $scoreB }}</span> -->
-                        @if($awayLogo !== '')
-                            <img src="{{ $awayLogo }}" alt="{{ $awayTeamName }}" width="24" height="24" class="w-6 h-6 rounded-full object-cover bg-slate-800 shrink-0" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
-                            <span style="display:none" class="w-6 h-6 rounded-full bg-cyan-500/20 border border-cyan-500/40 text-cyan-300 text-[10px] font-bold items-center justify-center shrink-0">{{ $awayInitials }}</span>
+            <!-- Middle: Clean 2-Line Stacked Team Scores (Zero Overflow) -->
+            <div class="space-y-2.5 pt-3 border-t border-slate-800/80 text-sm">
+                <!-- Line 1 (Team A) -->
+                <div class="flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        @if($homeLogo !== '')
+                            <img src="{{ $homeLogo }}" alt="{{ $homeTeamName }}" width="24" height="24" class="w-6 h-6 rounded-full object-cover bg-slate-800 shrink-0" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <span style="display:none" class="w-6 h-6 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-300 text-[10px] font-bold items-center justify-center shrink-0">{{ $homeInitials }}</span>
                         @else
-                            <span class="w-6 h-6 rounded-full bg-cyan-500/20 border border-cyan-500/40 text-cyan-300 text-[10px] font-bold flex items-center justify-center shrink-0">{{ $awayInitials }}</span>
+                            <span class="w-6 h-6 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-300 text-[10px] font-bold flex items-center justify-center shrink-0">{{ $homeInitials }}</span>
                         @endif
+                        <span class="font-semibold text-slate-200 truncate">{{ $teamAShort }}</span>
+                    </div>
+                    <span class="font-bold text-white tabular-nums shrink-0">{{ $scoreA !== '' ? $scoreA : ($isUpcoming ? 'Yet to bat' : '-') }}</span>
+                </div>
+
+                <!-- Line 2 (Team B) -->
+                @if($scoreB !== '')
+                    <div class="flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            @if($awayLogo !== '')
+                                <img src="{{ $awayLogo }}" alt="{{ $awayTeamName }}" width="24" height="24" class="w-6 h-6 rounded-full object-cover bg-slate-800 shrink-0" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                <span style="display:none" class="w-6 h-6 rounded-full bg-cyan-500/20 border border-cyan-500/40 text-cyan-300 text-[10px] font-bold items-center justify-center shrink-0">{{ $awayInitials }}</span>
+                            @else
+                                <span class="w-6 h-6 rounded-full bg-cyan-500/20 border border-cyan-500/40 text-cyan-300 text-[10px] font-bold flex items-center justify-center shrink-0">{{ $awayInitials }}</span>
+                            @endif
+                            <span class="font-semibold text-slate-200 truncate">{{ $teamBShort }}</span>
+                        </div>
+                        <span class="font-bold text-amber-400 tabular-nums shrink-0">{{ $scoreB }}</span>
                     </div>
                 @endif
             </div>
+
+            <!-- Bottom Footer Strip (Single Dedicated Line — No Duplication) -->
             @if($isLive && ($needText !== '' || $currentRR !== null || $rrrData !== null))
-                <div class="mt-2 pt-2 border-t border-[#253248] flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div class="border-t border-slate-800/70 pt-3 mt-3 flex flex-wrap items-center justify-between gap-2 text-xs">
                     @if($isSecondInnings && $needText !== '')
                         <span class="text-amber-300 font-medium">{{ $needText }}</span>
-                    @elseif(!$isSecondInnings && $currentRR !== null)
-                        <span class="text-slate-300 font-mono">CRR {{ $currentRR }}</span>
                     @else
                         <span></span>
                     @endif
                     <div class="flex items-center gap-2 font-mono text-slate-300">
-                        @if($currentRR !== null && $isSecondInnings)
-                            <span>RR {{ $currentRR }}</span>
+                        @if($currentRR !== null)
+                            <span>CRR: {{ $currentRR }}</span>
                         @endif
                         @if($isSecondInnings && $rrrData !== null && ($rrrData['rrr'] ?? '') !== '')
                             @if($currentRR !== null)
                                 <span class="text-slate-500">&bull;</span>
                             @endif
-                            <span class="text-cyan-300">RRR {{ $rrrData['rrr'] }}</span>
+                            <span class="text-cyan-300">RRR: {{ $rrrData['rrr'] }}</span>
+                        @endif
+                        @if($isSecondInnings && $rrrData !== null && ($rrrData['pending_overs'] ?? '') !== '')
+                            <span class="text-slate-500">&bull;</span>
+                            <span class="text-slate-400">{{ $rrrData['pending_overs'] }} ov left</span>
                         @endif
                     </div>
                 </div>
