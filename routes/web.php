@@ -92,6 +92,12 @@ Route::get('/games/battle/{slug}', App\Livewire\Pages\BattleRoom::class)->name('
 Route::get('/more', App\Livewire\Pages\MorePage::class)->name('more');
 Route::get('/profile', fn () => redirect()->route('more', [], 301))->name('profile');
 
+// Local Cricket Landing & Report
+Route::get('/local-cricket', App\Livewire\Pages\LocalCricketLanding::class)
+    ->name('local-cricket.landing');
+Route::get('/local-cricket/report', App\Livewire\Pages\LocalCricketReportPage::class)
+    ->name('local-cricket.report');
+
 // Local Cricket Dashboard (Roles Foundation)
 Route::get('/local-cricket/dashboard', App\Livewire\Pages\LocalCricketDashboard::class)
     ->middleware('auth')
@@ -106,6 +112,10 @@ Route::get('/local-cricket/tournament/create', App\Livewire\Pages\LocalTournamen
 
 Route::get('/local-cricket/tournament/{slug}', App\Livewire\Pages\LocalTournamentShow::class)
     ->name('local-cricket.tournaments.show');
+
+Route::get('/local-cricket/join-team/{token}', App\Livewire\Pages\LocalTeamJoin::class)
+    ->middleware('auth')
+    ->name('local-cricket.join-team');
 
 Route::get('/local-cricket/match/create', App\Livewire\Pages\LocalMatchCreate::class)
     ->middleware('auth')

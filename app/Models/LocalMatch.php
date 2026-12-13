@@ -29,6 +29,10 @@ class LocalMatch extends Model
         'scheduled_at',
         'ended_at',
         'man_of_match_user_id',
+        'last_edited_by_user_id',
+        'last_edited_at',
+        'is_edit_unlocked',
+        'unlock_reason',
     ];
 
     protected function casts(): array
@@ -41,6 +45,8 @@ class LocalMatch extends Model
             'overs_per_pair' => 'integer',
             'scheduled_at' => 'datetime',
             'ended_at' => 'datetime',
+            'last_edited_at' => 'datetime',
+            'is_edit_unlocked' => 'boolean',
         ];
     }
 
@@ -87,6 +93,16 @@ class LocalMatch extends Model
     public function manOfMatch(): BelongsTo
     {
         return $this->belongsTo(User::class, 'man_of_match_user_id');
+    }
+
+    public function lastEditedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'last_edited_by_user_id');
+    }
+
+    public function edits(): HasMany
+    {
+        return $this->hasMany(LocalMatchEdit::class, 'local_match_id');
     }
 
     public function scorers(): HasMany

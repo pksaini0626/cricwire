@@ -48,6 +48,8 @@ class LocalTournament extends Model
         'ball_type',
         'match_type',
         'pitch_type',
+        'state',
+        'city',
         'ground_name',
         'ground_city',
         'ground_address',
@@ -84,6 +86,11 @@ class LocalTournament extends Model
     public function organizer(): BelongsTo
     {
         return $this->belongsTo(User::class, 'organizer_id');
+    }
+
+    public function teamInvites(): HasMany
+    {
+        return $this->hasMany(LocalTeamInvite::class, 'local_tournament_id');
     }
 
     public function teams(): BelongsToMany

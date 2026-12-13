@@ -23,6 +23,8 @@ class LocalTournamentCreate extends Component
     public string $prize_first = '';
     public string $prize_second = '';
     public string $prize_third = '';
+    public string $state = '';
+    public string $city = '';
     public string $ground_name = '';
     public string $ground_city = '';
     public string $ground_address = '';
@@ -40,6 +42,12 @@ class LocalTournamentCreate extends Component
 
     public function mount(): void
     {
+        if (auth()->user()?->isLocalBlocked()) {
+            session()->flash('error', auth()->user()->localBlockedMessage());
+            $this->redirect(route('local-cricket.dashboard'), navigate: true);
+            return;
+        }
+
         abort_unless(auth()->user()?->hasRole('organizer'), 403, 'Only organizers can create tournaments.');
     }
 
@@ -76,7 +84,9 @@ class LocalTournamentCreate extends Component
             'prize_first' => ['nullable', 'string', 'max:120'],
             'prize_second' => ['nullable', 'string', 'max:120'],
             'prize_third' => ['nullable', 'string', 'max:120'],
-            'ground_name' => ['nullable', 'string', 'max:150'],
+            'state' => ['required', 'string', 'min:2', 'max:100'],
+            'city' => ['required', 'string', 'min:2', 'max:100'],
+            'ground_name' => ['required', 'string', 'min:2', 'max:150'],
             'ground_city' => ['nullable', 'string', 'max:100'],
             'ground_address' => ['nullable', 'string', 'max:500'],
             'ball_type' => ['required', Rule::in(array_keys(LocalTournament::BALL_TYPES))],
@@ -125,8 +135,10 @@ class LocalTournamentCreate extends Component
             'ball_type' => $this->ball_type,
             'match_type' => $this->match_type,
             'pitch_type' => $this->pitch_type,
-            'ground_name' => $this->ground_name ?: null,
-            'ground_city' => $this->ground_city ?: null,
+            'state' => $this->state,
+            'city' => $this->city,
+            'ground_name' => $this->ground_name,
+            'ground_city' => $this->ground_city ?: $this->city,
             'ground_address' => $this->ground_address ?: null,
             'tournament_rules' => $this->tournament_rules ?: null,
             'organizer_names' => $this->parseCommaList($this->organizer_names_input),

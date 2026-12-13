@@ -1,5 +1,12 @@
 <div class="min-h-screen bg-slate-950 text-slate-100 pb-24">
     <div class="max-w-6xl mx-auto px-4 py-6 space-y-6">
+        <x-local-cricket-disclaimer :tournamentId="$tournament->id" :reportedUserId="$tournament->organizer_user_id" />
+        <div class="flex justify-end">
+            <a href="{{ route('local-cricket.report', ['tournament_id' => $tournament->id, 'reported_user_id' => $tournament->organizer_user_id]) }}"
+               class="inline-flex items-center gap-1.5 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2 text-xs font-bold text-rose-300 hover:bg-rose-500/20 transition">
+                Report Organiser / Fraud
+            </a>
+        </div>
         {{-- Banner & Header --}}
         <div class="rounded-2xl bg-slate-900 border border-slate-800 overflow-hidden">
             <div class="h-44 sm:h-56 bg-slate-800 relative">
@@ -223,6 +230,74 @@
                     @endforeach
                 </div>
             @endif
+        </div>
+
+        @if ($this->isOrganizer)
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 mt-6 space-y-5">
+                <div>
+                    <h2 class="text-lg font-bold text-white">Team Slot Invites</h2>
+                    <p class="text-xs text-slate-400">Create team slot names and share invite links with Team Creators.</p>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <input type="text" wire:model="slotName" placeholder="e.g. Chandigarh Kings" class="flex-1 rounded-xl bg-slate-950 border border-slate-800 px-3.5 py-2.5 text-sm text-white">
+                    <button wire:click="createTeamSlot" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-sm">
+                        + Add Team Slot
+                    </button>
+                </div>
+                @error('slotName') <p class="text-xs text-rose-400">{{ $message }}</p> @enderror
+
+                @if ($teamInvites->isNotEmpty())
+                    <div class="space-y-3">
+                        @foreach ($teamInvites as $invite)
+                            <div class="rounded-xl bg-slate-950 border border-slate-800 p-4 space-y-3">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <div>
+                                        <span class="font-semibold text-white">{{ $invite->team_slot_name }}</span>
+                                        <span class="ml-2 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-900 border border-slate-700 text-amber-400 uppercase">
+                                            {{ $invite->status }}
+                                        </span>
+                                        @if ($invite->invitedCreator)
+                                            <span class="ml-2 text-xs text-slate-400">Creator: {{ $invite->invitedCreator->name }}</span>
+                                        @endif
+                                    </div>
+
+                                    <div class="flex items-center gap-2">
+                                        <input type="text" readonly value="{{ route('local-cricket.join-team', $invite->invite_token) }}" class="w-48 sm:w-64 rounded-lg bg-slate-900 border border-slate-800 px-2.5 py-1 text-xs text-slate-300">
+                                        <button type="button" onclick="navigator.clipboard.writeText('{{ route('local-cricket.join-team', $invite->invite_token) }}')" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-white">
+                                            Copy Link
+                                        </button>
+                                    </div>
+                                </div>
+
+                                @if ($invite->status === 'pending')
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <input type="text" wire:model="slotCreatorUsernames.{{ $invite->id }}" placeholder="Search creator captain_username..." class="rounded-lg bg-slate-900 border border-slate-800 px-3 py-1.5 text-xs text-white">
+                                        <button wire:click="sendSlotInvite({{ $invite->id }})" class="px-3 py-1.5 rounded-lg bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30 text-xs font-semibold">
+                                            Assign Creator
+                                        </button>
+                                        @error('slotCreator_' . $invite->id) <span class="text-xs text-rose-400">{{ $message }}</span> @enderror
+                                    </div>
+                                @elseif ($invite->status === 'submitted')
+                                    <div class="flex flex-wrap items-center gap-2 pt-1">
+                                        <button wire:click="approveSubmittedTeam({{ $invite->id }})" class="px-3.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold">
+                                            Approve Team
+                                        </button>
+                                        <input type="text" wire:model="rejectionReasons.{{ $invite->id }}" placeholder="Rejection reason (optional)" class="rounded-lg bg-slate-900 border border-slate-800 px-3 py-1.5 text-xs text-white">
+                                        <button wire:click="rejectSubmittedTeam({{ $invite->id }})" class="px-3.5 py-1.5 rounded-lg bg-rose-500/20 text-rose-300 hover:bg-rose-500/30 text-xs font-semibold">
+                                            Reject
+                                        </button>
+                                    </div>
+                                @endif
+                            </div>
+                        @endforeach
+                    </div>
+                @endif
+            </div>
+        @endif
+
+        <div class="mt-8 rounded-xl bg-slate-900/60 border border-slate-800 px-4 py-3 text-xs text-slate-400">
+            CricWire is a free platform. CricWire does not charge any fees for creating tournaments, teams, or live scoring. Scores and commentary are entered by the Scorer / Organizer. CricWire is not responsible for any incorrect score, wrong player entry, or dispute between teams. In case of dispute, Organizer and teams will resolve it among themselves.
         </div>
     </div>
 </div>

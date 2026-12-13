@@ -2,6 +2,18 @@
     <x-header />
 
     <main class="max-w-5xl mx-auto px-4 py-6 space-y-6">
+        @if(session('error'))
+            <div class="rounded-2xl border border-rose-500/40 bg-rose-500/10 p-4 text-sm text-rose-300 font-medium">
+                {{ session('error') }}
+            </div>
+        @elseif($user->isLocalBlocked())
+            <div class="rounded-2xl border border-rose-500/40 bg-rose-500/10 p-4 text-sm text-rose-300 font-medium">
+                {{ $user->localBlockedMessage() }}
+            </div>
+        @endif
+
+        <x-local-cricket-disclaimer />
+
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div class="flex items-center gap-3">
                 <x-user-avatar :user="$user" size="md" />

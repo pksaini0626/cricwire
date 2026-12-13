@@ -10,6 +10,8 @@
             </a>
         </div>
 
+        <x-local-cricket-disclaimer class="mb-6" />
+
         <form wire:submit="save" class="space-y-6 bg-slate-900/90 border border-slate-800 rounded-2xl p-6 shadow-xl">
             <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                 <div>
@@ -127,13 +129,23 @@
 
             <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
                 <div>
-                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Ground Name</label>
-                    <input type="text" wire:model="ground_name" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3.5 py-2.5 text-sm text-white">
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">State *</label>
+                    <input type="text" wire:model="state" placeholder="e.g. Punjab" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3.5 py-2.5 text-sm text-white focus:border-amber-500 focus:outline-none">
+                    @error('state') <p class="text-xs text-rose-400 mt-1">{{ $message }}</p> @enderror
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Ground City</label>
-                    <input type="text" wire:model="ground_city" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3.5 py-2.5 text-sm text-white">
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">City *</label>
+                    <input type="text" wire:model="city" placeholder="e.g. Chandigarh" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3.5 py-2.5 text-sm text-white focus:border-amber-500 focus:outline-none">
+                    @error('city') <p class="text-xs text-rose-400 mt-1">{{ $message }}</p> @enderror
                 </div>
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Ground Name *</label>
+                    <input type="text" wire:model="ground_name" placeholder="e.g. Sector 16 Stadium" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3.5 py-2.5 text-sm text-white focus:border-amber-500 focus:outline-none">
+                    @error('ground_name') <p class="text-xs text-rose-400 mt-1">{{ $message }}</p> @enderror
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                 <div>
                     <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Ground Address</label>
                     <input type="text" wire:model="ground_address" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3.5 py-2.5 text-sm text-white">

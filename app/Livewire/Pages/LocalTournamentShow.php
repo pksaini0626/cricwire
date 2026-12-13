@@ -6,10 +6,12 @@ use App\Enums\LocalMatchType;
 use App\Models\LocalMatch;
 use App\Models\LocalMatchScorer;
 use App\Models\LocalTeam;
+use App\Models\LocalTeamInvite;
 use App\Models\LocalTeamMember;
 use App\Models\LocalTournament;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 
@@ -23,6 +25,11 @@ class LocalTournamentShow extends Component
     public array $teamCaptains = [];
     public array $teamViceCaptains = [];
     public array $teamCoaches = [];
+
+    // Team Slot Invites (Ravi Flow)
+    public string $slotName = '';
+    public array $slotCreatorUsernames = [];
+    public array $rejectionReasons = [];
 
     // Step 7: Create fixture
     public ?int $fixture_team_a_id = null;
@@ -203,6 +210,113 @@ class LocalTournamentShow extends Component
         $this->syncTeamInputs();
     }
 
+    public function createTeamSlot(): void
+    {
+        if (!$this->isOrganizer) {
+            return;
+        }
+
+        $this->validate([
+            'slotName' => ['required', 'string', 'min:2', 'max:150'],
+        ]);
+
+        LocalTeamInvite::create([
+            'local_tournament_id' => $this->tournament->id,
+            'team_slot_name' => trim($this->slotName),
+            'invite_token' => Str::random(40),
+            'status' => 'pending',
+            'created_by' => auth()->id(),
+            'expires_at' => now()->addDays(30),
+        ]);
+
+        $this->slotName = '';
+        $this->refreshTournament();
+    }
+
+    public function sendSlotInvite(int $inviteId): void
+    {
+        if (!$this->isOrganizer) {
+            return;
+        }
+
+        $username = trim((string) ($this->slotCreatorUsernames[$inviteId] ?? ''));
+        if ($username === '') {
+            return;
+        }
+
+        $creator = User::where('captain_username', $username)->first();
+        if (!$creator) {
+            $this->addError('slotCreator_' . $inviteId, 'Creator not found with captain_username: ' . $username);
+            return;
+        }
+
+        LocalTeamInvite::where('id', $inviteId)
+            ->where('local_tournament_id', $this->tournament->id)
+            ->update(['invited_creator_id' => $creator->id]);
+
+        $this->slotCreatorUsernames[$inviteId] = '';
+        $this->refreshTournament();
+    }
+
+    public function approveSubmittedTeam(int $inviteId): void
+    {
+        if (!$this->isOrganizer) {
+            return;
+        }
+
+        $invite = LocalTeamInvite::where('id', $inviteId)
+            ->where('local_tournament_id', $this->tournament->id)
+            ->firstOrFail();
+
+        DB::transaction(function () use ($invite) {
+            $invite->update(['status' => 'approved', 'rejection_reason' => null]);
+
+            $team = LocalTeam::where('name', $invite->team_slot_name)
+                ->where('created_by', $invite->invited_creator_id)
+                ->first();
+
+            if ($team) {
+                DB::table('local_tournament_teams')
+                    ->where('local_tournament_id', $this->tournament->id)
+                    ->where('local_team_id', $team->id)
+                    ->update(['status' => 'approved', 'rejection_reason' => null, 'updated_at' => now()]);
+            }
+        });
+
+        $this->refreshTournament();
+    }
+
+    public function rejectSubmittedTeam(int $inviteId): void
+    {
+        if (!$this->isOrganizer) {
+            return;
+        }
+
+        $invite = LocalTeamInvite::where('id', $inviteId)
+            ->where('local_tournament_id', $this->tournament->id)
+            ->firstOrFail();
+
+        $reason = trim((string) ($this->rejectionReasons[$inviteId] ?? 'Please review squad and resubmit.'));
+
+        DB::transaction(function () use ($invite, $reason) {
+            $invite->update(['status' => 'rejected', 'rejection_reason' => $reason]);
+
+            $team = LocalTeam::where('name', $invite->team_slot_name)
+                ->where('created_by', $invite->invited_creator_id)
+                ->first();
+
+            if ($team) {
+                DB::table('local_tournament_teams')
+                    ->where('local_tournament_id', $this->tournament->id)
+                    ->where('local_team_id', $team->id)
+                    ->update(['status' => 'rejected', 'rejection_reason' => $reason, 'updated_at' => now()]);
+            }
+        });
+
+        $this->rejectionReasons[$inviteId] = '';
+        $this->refreshTournament();
+    }
+
     public function render()
     {
         $availableTeams = $this->isOrganizer
@@ -213,6 +327,7 @@ class LocalTournamentShow extends Component
 
         return view('livewire.pages.local-tournament-show', [
             'availableTeams' => $availableTeams,
+            'teamInvites' => $this->tournament->teamInvites()->with('invitedCreator')->latest()->get(),
             'matchTypeLabel' => $matchTypeEnum?->label() ?? ucfirst($this->tournament->match_type),
             'categories' => LocalTournament::CATEGORIES,
             'ballTypes' => LocalTournament::BALL_TYPES,

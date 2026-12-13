@@ -34,6 +34,12 @@ class LocalMatchCreate extends Component
 
     public function mount(): void
     {
+        if (auth()->user()?->isLocalBlocked()) {
+            session()->flash('error', auth()->user()->localBlockedMessage());
+            $this->redirect(route('local-cricket.dashboard'), navigate: true);
+            return;
+        }
+
         abort_unless(auth()->user()?->hasAnyRole(['creator', 'organizer']), 403, 'Only creators or organizers can create matches.');
     }
 

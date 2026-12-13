@@ -28,6 +28,10 @@ class LocalCricketDashboard extends Component
 
     public function toggleRole(string $role): void
     {
+        if (auth()->user()?->isLocalBlocked()) {
+            session()->flash('error', auth()->user()->localBlockedMessage());
+            return;
+        }
         if (!in_array($role, LocalUserRole::ALLOWED_ROLES, true)) {
             return;
         }
@@ -42,6 +46,10 @@ class LocalCricketDashboard extends Component
     public function saveRoles(): void
     {
         $user = Auth::user();
+        if ($user?->isLocalBlocked()) {
+            session()->flash('error', $user->localBlockedMessage());
+            return;
+        }
         $validRoles = array_values(array_intersect($this->selectedRoles, LocalUserRole::ALLOWED_ROLES));
 
         $user->roles()->whereNotIn('role', $validRoles)->delete();

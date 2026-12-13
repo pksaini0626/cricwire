@@ -43,6 +43,10 @@ class User extends Authenticatable implements FilamentUser
         'playing_role',
         'instagram_url',
         'facebook_url',
+        'is_local_blocked',
+        'local_blocked_reason',
+        'local_blocked_at',
+        'local_blocked_by',
     ];
 
     /**
@@ -73,6 +77,8 @@ class User extends Authenticatable implements FilamentUser
             'battles_played' => 'integer',
             'battles_won' => 'integer',
             'age' => 'integer',
+            'is_local_blocked' => 'boolean',
+            'local_blocked_at' => 'datetime',
         ];
     }
 
@@ -212,5 +218,32 @@ class User extends Authenticatable implements FilamentUser
         }
 
         return $this->roles()->whereIn('role', $roles)->exists();
+    }
+
+    public function isLocalBlocked(): bool
+    {
+        return (bool) ($this->is_local_blocked ?? false);
+    }
+
+    public function localBlockedMessage(): string
+    {
+        $reason = $this->local_blocked_reason ?: 'Policy violation';
+
+        return "Your Local Cricket organizer/creator privileges have been suspended by CricWire Admin due to policy violations. Reason: {$reason}.";
+    }
+
+    public function localUserRoles()
+    {
+        return $this->hasMany(LocalUserRole::class);
+    }
+
+    public function localTournaments()
+    {
+        return $this->hasMany(LocalTournament::class, 'organizer_user_id');
+    }
+
+    public function localMatches()
+    {
+        return $this->hasMany(LocalMatch::class, 'created_by_user_id');
     }
 }

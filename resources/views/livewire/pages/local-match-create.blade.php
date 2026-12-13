@@ -1,5 +1,6 @@
 <div class="min-h-screen bg-slate-950 text-slate-100 pb-24">
     <div class="max-w-4xl mx-auto px-4 py-8">
+        <x-local-cricket-disclaimer class="mb-6" />
         <div class="mb-6">
             <h1 class="text-2xl font-bold text-white tracking-tight">Create Normal Match</h1>
             <p class="text-sm text-slate-400 mt-1">Schedule a standalone local cricket match without a tournament</p>

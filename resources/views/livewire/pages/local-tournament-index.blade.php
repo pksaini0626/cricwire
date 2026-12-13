@@ -1,5 +1,6 @@
 <div class="min-h-screen bg-slate-950 text-slate-100 pb-24">
     <div class="max-w-6xl mx-auto px-4 py-8">
+        <x-local-cricket-disclaimer class="mb-6" />
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
             <div>
                 <h1 class="text-2xl font-bold text-white tracking-tight">Local Cricket Tournaments</h1>
@@ -58,6 +59,9 @@
                                 @endif
                             </div>
                             <h2 class="text-base font-bold text-white group-hover:text-amber-400 transition line-clamp-1">{{ $tournament->name }}</h2>
+                            <span class="inline-block mt-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                                Free Feature - No Fees by CricWire
+                            </span>
                             <p class="text-xs text-slate-400 mt-1">
                                 {{ $categories[$tournament->category] ?? ucfirst($tournament->category) }}
                                 @if($tournament->ground_city) • {{ $tournament->ground_city }} @endif
