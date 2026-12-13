@@ -1,5 +1,6 @@
 <div class="min-h-screen bg-slate-950 text-slate-100 pb-24">
-    <div class="max-w-6xl mx-auto px-4 py-8">
+    <x-header />
+    <main class="max-w-6xl mx-auto px-4 py-6 sm:py-8 space-y-6 sm:space-y-8">
         <x-local-cricket-disclaimer class="mb-6" />
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
             <div>
@@ -78,5 +79,7 @@
                 {{ $tournaments->links() }}
             </div>
         @endif
-    </div>
+    </main>
+    <x-footer />
+    <x-bottom-nav />
 </div>

@@ -1,149 +1,213 @@
-<div wire:poll.5s="heartbeat" class="max-w-xl mx-auto px-4 py-6 space-y-5">
-    <x-local-cricket-disclaimer />
-    <div class="flex items-center justify-between">
-        <div>
-            <h1 class="text-lg font-bold text-slate-900 dark:text-white">
-                {{ $match->teamA?->name ?? 'Team A' }} vs {{ $match->teamB?->name ?? 'Team B' }}
-            </h1>
-            <p class="text-xs text-slate-500">{{ $match->match_type }} &bull; Status: <span class="uppercase font-semibold">{{ $match->status }}</span></p>
-        </div>
-        @if ($isActive)
-            <button type="button" wire:click="releaseScoring"
-                    class="px-3 py-1.5 rounded-lg border border-amber-300 text-amber-700 text-xs font-semibold hover:bg-amber-50">
-                Release Scoring
-            </button>
-        @endif
-    </div>
+<div wire:poll.5s="heartbeat" class="min-h-screen bg-slate-950 text-slate-100 pb-24">
+    <x-header />
 
-    @if (session('success'))
-        <div class="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs">{{ session('success') }}</div>
-    @endif
-    @if (session('error'))
-        <div class="p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-xs">{{ session('error') }}</div>
-    @endif
+    <main class="max-w-6xl mx-auto px-4 py-6 sm:py-8 space-y-6 sm:space-y-8">
+        <div class="max-w-xl mx-auto space-y-5">
+            <x-local-cricket-disclaimer />
 
-    @if (! $isActive)
-        <div class="p-4 rounded-xl border border-amber-300 bg-amber-50 flex items-center justify-between gap-3">
-            <div class="text-xs text-amber-900 font-medium">
-                {{ $activeScorer?->user?->name ?? 'Primary scorer' }} scoring kar raha hai (View-only)
-            </div>
-            <button type="button" wire:click="takeOver"
-                    class="px-3 py-1.5 rounded-lg bg-amber-600 text-white text-xs font-semibold hover:bg-amber-700 shrink-0">
-                Take Over
-            </button>
-        </div>
-    @endif
-
-    {{-- Scoreboard --}}
-    <div class="p-5 rounded-2xl bg-slate-900 text-white space-y-2">
-        <div class="flex items-baseline justify-between">
-            <div class="text-3xl font-extrabold">{{ $inning->total_runs }}/{{ $inning->wickets }}</div>
-            <div class="text-sm text-slate-300">Overs: <strong>{{ $inning->overs_display }}</strong> &bull; CRR: <strong>{{ $crr }}</strong></div>
-        </div>
-        <div class="grid grid-cols-3 gap-2 pt-2 text-xs">
-            <div>
-                <span class="text-slate-400 block">Striker *</span>
-                <input type="text" wire:model.live="strikerName" class="w-full bg-slate-800 rounded px-2 py-1 text-white text-xs border border-slate-700">
-            </div>
-            <div>
-                <span class="text-slate-400 block">Non-Striker</span>
-                <input type="text" wire:model.live="nonStrikerName" class="w-full bg-slate-800 rounded px-2 py-1 text-white text-xs border border-slate-700">
-            </div>
-            <div>
-                <span class="text-slate-400 block">Bowler</span>
-                <input type="text" wire:model.live="bowlerName" class="w-full bg-slate-800 rounded px-2 py-1 text-white text-xs border border-slate-700">
-            </div>
-        </div>
-    </div>
-
-    {{-- Scoring Pad --}}
-    @if ($isActive && $match->status !== 'completed')
-        <div class="space-y-3">
-            <input type="text" wire:model="manualCommentary" placeholder="Optional manual commentary..."
-                   class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-sm text-slate-900 dark:text-white">
-
-            <div class="grid grid-cols-3 gap-2.5">
-                @foreach ([0, 1, 2, 3, 4, 6] as $run)
-                    <button type="button" wire:click="scoreBall({{ $run }})"
-                            class="py-4 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-lg font-bold text-slate-900 dark:text-white hover:border-emerald-500 active:scale-95 transition">
-                        {{ $run }}
-                    </button>
-                @endforeach
-                <button type="button" wire:click="scoreBall(0, 'wide')"
-                        class="py-3.5 rounded-xl bg-amber-50 border border-amber-200 text-sm font-bold text-amber-800 hover:bg-amber-100">
-                    Wd
-                </button>
-                <button type="button" wire:click="scoreBall(0, 'noball')"
-                        class="py-3.5 rounded-xl bg-amber-50 border border-amber-200 text-sm font-bold text-amber-800 hover:bg-amber-100">
-                    NB
-                </button>
-                <button type="button" wire:click="openWicketModal"
-                        class="py-3.5 rounded-xl bg-red-600 text-white text-sm font-bold hover:bg-red-700">
-                    W
-                </button>
-            </div>
-
-            <div class="flex gap-2">
-                <button type="button" wire:click="undoLastBall"
-                        class="flex-1 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50">
-                    Undo Last Ball
-                </button>
-                <button type="button" wire:click="completeMatch" wire:confirm="Mark match as completed?"
-                        class="px-4 py-2.5 rounded-xl bg-slate-800 text-white text-xs font-semibold hover:bg-slate-700">
-                    Complete Match
-                </button>
-            </div>
-        </div>
-    @endif
-
-    {{-- Wicket Modal --}}
-    @if ($showWicketModal)
-        <div class="p-4 rounded-xl border border-red-300 bg-red-50 space-y-3">
-            <div class="text-sm font-bold text-red-900">Wicket Details</div>
-            <select wire:model="wicketType" class="w-full px-3 py-2 rounded-lg border border-red-200 bg-white text-sm">
-                <option value="Bowled">Bowled</option>
-                <option value="Caught">Caught</option>
-                <option value="Run Out">Run Out</option>
-                <option value="LBW">LBW</option>
-                <option value="Stumped">Stumped</option>
-            </select>
-            <input type="text" wire:model="newBatsmanName" placeholder="New batsman name"
-                   class="w-full px-3 py-2 rounded-lg border border-red-200 bg-white text-sm">
-            <div class="flex gap-2">
-                <button type="button" wire:click="confirmWicket" class="px-4 py-2 rounded-lg bg-red-600 text-white text-xs font-semibold">Confirm Wicket</button>
-                <button type="button" wire:click="$set('showWicketModal', false)" class="px-4 py-2 rounded-lg border border-slate-300 text-xs">Cancel</button>
-            </div>
-        </div>
-    @endif
-
-    {{-- Over End Bowler Modal --}}
-    @if ($showBowlerModal)
-        <div class="p-4 rounded-xl border border-sky-300 bg-sky-50 space-y-3">
-            <div class="text-sm font-bold text-sky-900">Over Complete — Next Bowler</div>
-            <input type="text" wire:model="nextBowlerName" placeholder="Enter next bowler name"
-                   class="w-full px-3 py-2 rounded-lg border border-sky-200 bg-white text-sm">
-            <button type="button" wire:click="confirmNextBowler" class="px-4 py-2 rounded-lg bg-sky-600 text-white text-xs font-semibold">Set Bowler</button>
-        </div>
-    @endif
-
-    {{-- Recent Commentary --}}
-    <div class="p-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 space-y-2">
-        <h2 class="text-sm font-semibold text-slate-900 dark:text-white">Recent Balls</h2>
-        <div class="divide-y divide-slate-100 dark:divide-slate-700 text-xs">
-            @forelse ($recentBalls as $ball)
-                <div class="py-2 flex justify-between gap-2">
-                    <span class="text-slate-700 dark:text-slate-300">{{ $ball->commentary }}</span>
-                    <span class="font-bold shrink-0 {{ $ball->is_wicket ? 'text-red-600' : 'text-slate-900 dark:text-white' }}">
-                        {{ $ball->is_wicket ? 'W' : ($ball->runs + $ball->extras) }}
-                    </span>
+            <div class="flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                    <h1 class="text-lg sm:text-xl font-extrabold text-white truncate">
+                        {{ $match->teamA?->name ?? 'Team A' }} vs {{ $match->teamB?->name ?? 'Team B' }}
+                    </h1>
+                    <p class="text-xs text-slate-400 mt-0.5">
+                        {{ $match->match_type }} &bull;
+                        <span class="uppercase font-bold text-amber-400">{{ $match->status }}</span>
+                    </p>
                 </div>
-            @empty
-                <p class="py-2 text-slate-400">No balls scored yet.</p>
-            @endforelse
-        </div>
-    </div>
+                @if ($isActive)
+                    <button type="button" wire:click="releaseScoring"
+                            class="rounded-xl border border-amber-500/30 bg-amber-500/10 px-3.5 py-2 text-xs font-bold text-amber-400 hover:bg-amber-500/20 transition shrink-0">
+                        Release Scoring
+                    </button>
+                @endif
+            </div>
 
-    <div class="text-center text-xs text-slate-500 pt-2">
-        Scored by: {{ $scorerNames ?: 'Assigned Scorer' }}
-    </div>
+            @if (session('success'))
+                <div class="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-xs text-emerald-400">{{ session('success') }}</div>
+            @endif
+            @if (session('error'))
+                <div class="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-xs text-red-400">{{ session('error') }}</div>
+            @endif
+
+            @if (! $isActive)
+                <div class="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 flex items-center justify-between gap-3">
+                    <div class="text-xs text-amber-300 font-semibold">
+                        {{ $activeScorer?->user?->name ?? 'Primary scorer' }} scoring kar raha hai (View-only)
+                    </div>
+                    <button type="button" wire:click="takeOver"
+                            class="rounded-xl bg-amber-500 px-4 py-2 text-xs font-extrabold text-slate-950 hover:bg-amber-400 transition shrink-0">
+                        Take Over
+                    </button>
+                </div>
+            @endif
+
+            {{-- Top Sticky Scoreboard --}}
+            <div class="sticky top-2 z-20 rounded-2xl border border-slate-800 bg-slate-900/95 backdrop-blur p-4 sm:p-5 shadow-xl space-y-3">
+                <div class="flex items-baseline justify-between gap-2">
+                    <div class="text-3xl sm:text-4xl font-black text-white tracking-tight">
+                        {{ $inning->total_runs }}/{{ $inning->wickets }}
+                    </div>
+                    <div class="text-right text-xs sm:text-sm text-slate-300">
+                        <span class="font-bold text-amber-400">{{ $inning->overs_display }} ov</span>
+                        <span class="mx-1.5 text-slate-600">&bull;</span>
+                        <span>CRR: <strong class="text-emerald-400">{{ $crr }}</strong></span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-800 text-xs">
+                    <div>
+                        <label class="text-[11px] font-bold text-amber-400 block mb-1">Striker *</label>
+                        <input type="text" wire:model.live="strikerName"
+                               class="w-full rounded-xl bg-slate-950 border border-slate-800 px-2.5 py-2 text-xs text-white focus:border-amber-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="text-[11px] font-bold text-slate-400 block mb-1">Non-Striker</label>
+                        <input type="text" wire:model.live="nonStrikerName"
+                               class="w-full rounded-xl bg-slate-950 border border-slate-800 px-2.5 py-2 text-xs text-white focus:border-amber-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="text-[11px] font-bold text-slate-400 block mb-1">Bowler</label>
+                        <input type="text" wire:model.live="bowlerName"
+                               class="w-full rounded-xl bg-slate-950 border border-slate-800 px-2.5 py-2 text-xs text-white focus:border-amber-500 outline-none">
+                    </div>
+                </div>
+            </div>
+
+            {{-- Current Over / Recent Balls Pills --}}
+            <div class="rounded-2xl border border-slate-800 bg-slate-900 p-4 space-y-2.5">
+                <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Recent Balls</div>
+                <div class="flex flex-wrap items-center gap-2">
+                    @forelse ($recentBalls->take(6) as $ball)
+                        @php
+                            $label = $ball->is_wicket ? 'W' : ($ball->runs + $ball->extras);
+                            $pillClass = $ball->is_wicket
+                                ? 'bg-red-500/20 border-red-500/40 text-red-400'
+                                : ($label == 6 ? 'bg-amber-500/20 border-amber-500/40 text-amber-400'
+                                : ($label == 4 ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-400'
+                                : 'bg-slate-950 border-slate-700 text-slate-200'));
+                        @endphp
+                        <span class="inline-flex h-9 w-9 items-center justify-center rounded-full border text-xs font-extrabold {{ $pillClass }}">
+                            {{ $label }}
+                        </span>
+                    @empty
+                        <span class="text-xs text-slate-500">No balls scored yet.</span>
+                    @endforelse
+                </div>
+            </div>
+
+            {{-- Mobile-First Scoring Pad --}}
+            @if ($isActive && $match->status !== 'completed')
+                <div class="rounded-2xl border border-slate-800 bg-slate-900 p-4 space-y-3">
+                    <input type="text" wire:model="manualCommentary" placeholder="Optional manual commentary..."
+                           class="w-full rounded-xl bg-slate-950 border border-slate-800 px-4 py-3 text-sm text-white placeholder:text-slate-500 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 outline-none">
+
+                    <button type="button" wire:click="undoLastBall" wire:loading.attr="disabled"
+                            class="w-full py-3 rounded-xl border border-red-500/40 bg-red-500/10 text-xs font-extrabold text-red-400 hover:bg-red-500/20 transition">
+                        Undo Last Ball
+                    </button>
+
+                    <div class="grid grid-cols-4 gap-2">
+                        @foreach ([0, 1, 2, 3, 4, 6] as $run)
+                            <button type="button" wire:click="scoreBall({{ $run }})" wire:loading.attr="disabled"
+                                    class="h-14 text-lg font-extrabold rounded-xl bg-slate-950 border border-slate-700 text-white active:bg-amber-500 active:text-slate-950 hover:border-amber-500/40 transition touch-manipulation">
+                                {{ $run }}
+                            </button>
+                        @endforeach
+                        <button type="button" wire:click="scoreBall(0, 'wide')" wire:loading.attr="disabled"
+                                class="h-14 text-sm font-extrabold rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-400 active:bg-amber-500 active:text-slate-950 transition touch-manipulation">
+                            Wd
+                        </button>
+                        <button type="button" wire:click="scoreBall(0, 'noball')" wire:loading.attr="disabled"
+                                class="h-14 text-sm font-extrabold rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-400 active:bg-amber-500 active:text-slate-950 transition touch-manipulation">
+                            NB
+                        </button>
+                        <button type="button" wire:click="openWicketModal" wire:loading.attr="disabled"
+                                class="col-span-4 h-14 text-base font-extrabold rounded-xl bg-red-600 text-white hover:bg-red-500 active:bg-red-700 transition touch-manipulation">
+                            W (Wicket)
+                        </button>
+                    </div>
+
+                    <button type="button" wire:click="completeMatch" wire:confirm="Mark match as completed?"
+                            class="w-full py-3 rounded-xl border border-slate-700 bg-slate-950 text-xs font-bold text-slate-300 hover:border-amber-400/50 hover:text-white transition">
+                        Complete Match
+                    </button>
+                </div>
+            @endif
+
+            {{-- Wicket Bottom Sheet Modal --}}
+            @if ($showWicketModal)
+                <div class="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+                    <div class="w-full max-w-md rounded-2xl border border-red-500/30 bg-slate-900 p-5 space-y-4 shadow-2xl">
+                        <div class="text-base font-extrabold text-red-400">Wicket Details</div>
+                        <div>
+                            <label class="text-xs font-bold text-slate-300 mb-1.5 block">Dismissal Type</label>
+                            <select wire:model="wicketType"
+                                    class="w-full rounded-xl bg-slate-950 border border-slate-800 px-4 py-3 text-sm text-white focus:border-amber-500 outline-none">
+                                <option value="Bowled">Bowled</option>
+                                <option value="Caught">Caught</option>
+                                <option value="Run Out">Run Out</option>
+                                <option value="LBW">LBW</option>
+                                <option value="Stumped">Stumped</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="text-xs font-bold text-slate-300 mb-1.5 block">New Batsman</label>
+                            <input type="text" wire:model="newBatsmanName" placeholder="New batsman name"
+                                   class="w-full rounded-xl bg-slate-950 border border-slate-800 px-4 py-3 text-sm text-white placeholder:text-slate-500 focus:border-amber-500 outline-none">
+                        </div>
+                        <div class="flex gap-2 pt-1">
+                            <button type="button" wire:click="$set('showWicketModal', false)"
+                                    class="flex-1 rounded-xl border border-slate-700 bg-slate-950 py-3 text-xs font-bold text-slate-300">
+                                Cancel
+                            </button>
+                            <button type="button" wire:click="confirmWicket"
+                                    class="flex-1 rounded-xl bg-red-600 py-3 text-xs font-extrabold text-white hover:bg-red-500">
+                                Confirm Wicket
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            @endif
+
+            {{-- Over End Bowler Bottom Sheet Modal --}}
+            @if ($showBowlerModal)
+                <div class="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+                    <div class="w-full max-w-md rounded-2xl border border-amber-500/30 bg-slate-900 p-5 space-y-4 shadow-2xl">
+                        <div class="text-base font-extrabold text-amber-400">Over Complete — Next Bowler</div>
+                        <input type="text" wire:model="nextBowlerName" placeholder="Enter next bowler name"
+                               class="w-full rounded-xl bg-slate-950 border border-slate-800 px-4 py-3 text-sm text-white placeholder:text-slate-500 focus:border-amber-500 outline-none">
+                        <button type="button" wire:click="confirmNextBowler"
+                                class="w-full rounded-xl bg-amber-500 py-3 text-sm font-extrabold text-slate-950 hover:bg-amber-400 transition">
+                            Set Bowler
+                        </button>
+                    </div>
+                </div>
+            @endif
+
+            {{-- Recent Commentary --}}
+            <div class="rounded-2xl border border-slate-800 bg-slate-900 p-5 space-y-3">
+                <h2 class="text-sm font-extrabold text-white">Commentary</h2>
+                <div class="divide-y divide-slate-800 text-xs">
+                    @forelse ($recentBalls as $ball)
+                        <div class="py-2.5 flex justify-between gap-3">
+                            <span class="text-slate-300">{{ $ball->commentary }}</span>
+                            <span class="font-extrabold shrink-0 {{ $ball->is_wicket ? 'text-red-400' : 'text-amber-400' }}">
+                                {{ $ball->is_wicket ? 'W' : ($ball->runs + $ball->extras) }}
+                            </span>
+                        </div>
+                    @empty
+                        <p class="py-2 text-slate-500">No balls scored yet.</p>
+                    @endforelse
+                </div>
+            </div>
+
+            <div class="text-center text-xs text-slate-500">
+                Scored by: {{ $scorerNames ?: 'Assigned Scorer' }}
+            </div>
+        </div>
+    </main>
+
+    <x-footer />
+    <x-bottom-nav />
 </div>

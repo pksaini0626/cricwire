@@ -293,4 +293,7 @@
             </div>
         </section>
     </main>
+
+    <x-footer />
+    <x-bottom-nav />
 </div>

@@ -1,4 +1,6 @@
-<div class="min-h-screen bg-slate-950 text-slate-100 py-8 px-4">
+<div class="min-h-screen bg-slate-950 text-slate-100 pb-24">
+    <x-header />
+    <main class="max-w-6xl mx-auto px-4 py-6 sm:py-8 space-y-6 sm:space-y-8">
     <div class="max-w-2xl mx-auto space-y-6">
         <div class="flex items-center justify-between">
             <a href="{{ route('local-cricket.landing') }}" class="text-xs font-semibold text-slate-400 hover:text-amber-400 transition">
@@ -71,4 +73,7 @@
             @endif
         </div>
     </div>
+    </main>
+    <x-footer />
+    <x-bottom-nav />
 </div>

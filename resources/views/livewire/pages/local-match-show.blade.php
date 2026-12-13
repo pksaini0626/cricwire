@@ -1,5 +1,7 @@
 <div class="min-h-screen bg-slate-950 text-slate-100 pb-24">
-    <div class="max-w-4xl mx-auto px-4 py-8 space-y-6">
+    <x-header />
+    <main class="max-w-6xl mx-auto px-4 py-6 sm:py-8 space-y-6 sm:space-y-8">
+    <div class="max-w-4xl mx-auto space-y-6">
         <x-local-cricket-disclaimer :tournamentId="$match->local_tournament_id" :reportedUserId="$match->created_by_user_id" />
         <div class="flex justify-end">
             <a href="{{ route('local-cricket.report', ['tournament_id' => $match->local_tournament_id, 'reported_user_id' => $match->created_by_user_id]) }}"
@@ -112,4 +114,7 @@
             CricWire is a free platform. CricWire does not charge any fees for creating tournaments, teams, or live scoring. Scores and commentary are entered by the Scorer / Organizer. CricWire is not responsible for any incorrect score, wrong player entry, or dispute between teams. In case of dispute, Organizer and teams will resolve it among themselves.
         </div>
     </div>
+    </main>
+    <x-footer />
+    <x-bottom-nav />
 </div>
