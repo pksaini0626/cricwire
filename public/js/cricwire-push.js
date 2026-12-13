@@ -31,7 +31,6 @@ window.CricwirePush = {
             // Register unified root-scope Service Worker (/sw.js imports /firebase-messaging-sw.js)
             await navigator.serviceWorker.register('/sw.js', { scope: '/' });
             this.swRegistration = await navigator.serviceWorker.ready;
-            console.log('[CricwirePush] Unified Service Worker ready:', this.swRegistration.scope);
 
             // Fetch Firebase web config
             const response = await fetch('/api/firebase/config', { cache: 'no-store' });

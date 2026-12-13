@@ -11,6 +11,7 @@ class ImageOptimizeController extends Controller
     private const ALLOWED_HOSTS = [
         'cricketliveapi.com',
         'www.cricketliveapi.com',
+        'apiv2.api-cricket.com',
         'cricwire.in',
         'www.cricwire.in',
     ];
