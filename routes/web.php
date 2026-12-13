@@ -97,6 +97,23 @@ Route::get('/local-cricket/dashboard', App\Livewire\Pages\LocalCricketDashboard:
     ->middleware('auth')
     ->name('local-cricket.dashboard');
 
+Route::get('/local-cricket/tournaments', App\Livewire\Pages\LocalTournamentIndex::class)
+    ->name('local-cricket.tournaments.index');
+
+Route::get('/local-cricket/tournament/create', App\Livewire\Pages\LocalTournamentCreate::class)
+    ->middleware('auth')
+    ->name('local-cricket.tournaments.create');
+
+Route::get('/local-cricket/tournament/{slug}', App\Livewire\Pages\LocalTournamentShow::class)
+    ->name('local-cricket.tournaments.show');
+
+Route::get('/local-cricket/match/create', App\Livewire\Pages\LocalMatchCreate::class)
+    ->middleware('auth')
+    ->name('local-cricket.matches.create');
+
+Route::get('/local-cricket/match/{id}', App\Livewire\Pages\LocalMatchShow::class)
+    ->name('local-cricket.matches.show');
+
 // Legal & Informational Pages
 Route::view('/privacy-policy', 'legal.privacy', ['title' => 'Privacy Policy & Disclaimers | Cricwire'])->name('privacy.policy');
 Route::view('/terms-and-conditions', 'legal.terms', ['title' => 'Terms and Conditions | Cricwire'])->name('terms');

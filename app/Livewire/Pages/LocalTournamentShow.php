@@ -1,0 +1,222 @@
+<?php
+
+namespace App\Livewire\Pages;
+
+use App\Enums\LocalMatchType;
+use App\Models\LocalMatch;
+use App\Models\LocalMatchScorer;
+use App\Models\LocalTeam;
+use App\Models\LocalTeamMember;
+use App\Models\LocalTournament;
+use App\Models\User;
+use Illuminate\Support\Facades\DB;
+use Livewire\Attributes\Layout;
+use Livewire\Component;
+
+#[Layout('layouts.app')]
+class LocalTournamentShow extends Component
+{
+    public LocalTournament $tournament;
+
+    // Step 5: Add team to tournament
+    public ?int $selected_team_id = null;
+    public array $teamCaptains = [];
+    public array $teamViceCaptains = [];
+    public array $teamCoaches = [];
+
+    // Step 7: Create fixture
+    public ?int $fixture_team_a_id = null;
+    public ?int $fixture_team_b_id = null;
+    public string $fixture_ground_name = '';
+    public ?string $fixture_scheduled_at = null;
+    public string $fixture_scorer_1_username = '';
+    public string $fixture_scorer_2_username = '';
+
+    public function mount(string $slug): void
+    {
+        $this->tournament = LocalTournament::with([
+            'organizer',
+            'teams.members.user',
+            'matches.teamA',
+            'matches.teamB',
+            'award.manOfSeries',
+        ])->where('slug', $slug)->firstOrFail();
+
+        $this->syncTeamInputs();
+        $this->fixture_ground_name = $this->tournament->ground_name ?? '';
+    }
+
+    public function getIsOrganizerProperty(): bool
+    {
+        return auth()->check() && (int) auth()->id() === (int) $this->tournament->organizer_id;
+    }
+
+    private function syncTeamInputs(): void
+    {
+        foreach ($this->tournament->teams as $team) {
+            $this->teamCaptains[$team->id] = $team->pivot->captain_user_id;
+            $this->teamViceCaptains[$team->id] = $team->pivot->vice_captain_user_id;
+            $this->teamCoaches[$team->id] = $team->pivot->coach_name ?? '';
+        }
+    }
+
+    public function addTeam(): void
+    {
+        abort_unless($this->isOrganizer, 403);
+
+        $this->validate([
+            'selected_team_id' => ['required', 'integer', 'exists:local_teams,id'],
+        ]);
+
+        if ($this->tournament->teams()->where('local_team_id', $this->selected_team_id)->exists()) {
+            $this->addError('selected_team_id', 'This team is already added to the tournament.');
+            return;
+        }
+
+        $team = LocalTeam::findOrFail($this->selected_team_id);
+
+        $this->tournament->teams()->attach($team->id, [
+            'captain_user_id' => $team->captain_user_id,
+            'vice_captain_user_id' => $team->vice_captain_user_id,
+        ]);
+
+        $this->selected_team_id = null;
+        $this->refreshTournament();
+    }
+
+    public function updateTeamRoles(int $teamId): void
+    {
+        abort_unless($this->isOrganizer, 403);
+
+        $captainId = $this->teamCaptains[$teamId] ?: null;
+        $viceCaptainId = $this->teamViceCaptains[$teamId] ?: null;
+        $coachName = trim((string) ($this->teamCoaches[$teamId] ?? '')) ?: null;
+
+        if ($captainId !== null) {
+            $isMember = LocalTeamMember::where('local_team_id', $teamId)->where('user_id', $captainId)->exists();
+            if (!$isMember) {
+                $this->addError("team_role_{$teamId}", 'Captain must be a member of this team.');
+                return;
+            }
+        }
+
+        if ($viceCaptainId !== null) {
+            $isMember = LocalTeamMember::where('local_team_id', $teamId)->where('user_id', $viceCaptainId)->exists();
+            if (!$isMember) {
+                $this->addError("team_role_{$teamId}", 'Vice Captain must be a member of this team.');
+                return;
+            }
+        }
+
+        $this->tournament->teams()->updateExistingPivot($teamId, [
+            'captain_user_id' => $captainId,
+            'vice_captain_user_id' => $viceCaptainId,
+            'coach_name' => $coachName,
+        ]);
+
+        $this->refreshTournament();
+    }
+
+    public function removeTeam(int $teamId): void
+    {
+        abort_unless($this->isOrganizer, 403);
+        $this->tournament->teams()->detach($teamId);
+        $this->refreshTournament();
+    }
+
+    public function createFixture(): void
+    {
+        abort_unless($this->isOrganizer, 403);
+
+        $this->validate([
+            'fixture_team_a_id' => ['required', 'integer', 'exists:local_teams,id'],
+            'fixture_team_b_id' => ['required', 'integer', 'exists:local_teams,id', 'different:fixture_team_a_id'],
+            'fixture_ground_name' => ['nullable', 'string', 'max:150'],
+            'fixture_scheduled_at' => ['nullable', 'date'],
+            'fixture_scorer_1_username' => ['required', 'string'],
+            'fixture_scorer_2_username' => ['nullable', 'string', 'different:fixture_scorer_1_username'],
+        ]);
+
+        $scorer1 = User::where('captain_username', trim($this->fixture_scorer_1_username))->first();
+        if (!$scorer1 || !$scorer1->hasRole('scorer')) {
+            $this->addError('fixture_scorer_1_username', 'Scorer 1 must be a valid user with the scorer role.');
+            return;
+        }
+
+        $scorer2 = null;
+        if (trim($this->fixture_scorer_2_username) !== '') {
+            $scorer2 = User::where('captain_username', trim($this->fixture_scorer_2_username))->first();
+            if (!$scorer2 || !$scorer2->hasRole('scorer')) {
+                $this->addError('fixture_scorer_2_username', 'Scorer 2 must be a valid user with the scorer role.');
+                return;
+            }
+        }
+
+        $teamAPivot = $this->tournament->teams->firstWhere('id', $this->fixture_team_a_id)?->pivot;
+        $teamBPivot = $this->tournament->teams->firstWhere('id', $this->fixture_team_b_id)?->pivot;
+
+        DB::transaction(function () use ($scorer1, $scorer2, $teamAPivot, $teamBPivot) {
+            $match = LocalMatch::create([
+                'organizer_id' => $this->tournament->organizer_id,
+                'tournament_id' => $this->tournament->id,
+                'team_a_id' => $this->fixture_team_a_id,
+                'team_b_id' => $this->fixture_team_b_id,
+                'team_a_captain_id' => $teamAPivot?->captain_user_id,
+                'team_a_vice_captain_id' => $teamAPivot?->vice_captain_user_id,
+                'team_b_captain_id' => $teamBPivot?->captain_user_id,
+                'team_b_vice_captain_id' => $teamBPivot?->vice_captain_user_id,
+                'ground_name' => $this->fixture_ground_name ?: $this->tournament->ground_name,
+                'ground_city' => $this->tournament->ground_city,
+                'match_type' => $this->tournament->match_type,
+                'overs' => $this->tournament->max_overs,
+                'max_overs' => $this->tournament->max_overs,
+                'max_balls' => $this->tournament->max_balls,
+                'pairs_count' => $this->tournament->pairs_count,
+                'overs_per_pair' => $this->tournament->overs_per_pair,
+                'status' => 'upcoming',
+                'scheduled_at' => $this->fixture_scheduled_at ?: null,
+            ]);
+
+            LocalMatchScorer::create([
+                'local_match_id' => $match->id,
+                'user_id' => $scorer1->id,
+                'scorer_role' => 'primary',
+            ]);
+
+            if ($scorer2) {
+                LocalMatchScorer::create([
+                    'local_match_id' => $match->id,
+                    'user_id' => $scorer2->id,
+                    'scorer_role' => 'backup',
+                ]);
+            }
+        });
+
+        $this->reset(['fixture_team_a_id', 'fixture_team_b_id', 'fixture_scheduled_at', 'fixture_scorer_1_username', 'fixture_scorer_2_username']);
+        $this->refreshTournament();
+    }
+
+    private function refreshTournament(): void
+    {
+        $this->tournament->refresh();
+        $this->tournament->load(['organizer', 'teams.members.user', 'matches.teamA', 'matches.teamB', 'award.manOfSeries']);
+        $this->syncTeamInputs();
+    }
+
+    public function render()
+    {
+        $availableTeams = $this->isOrganizer
+            ? LocalTeam::whereNotIn('id', $this->tournament->teams->pluck('id'))->orderBy('name')->get()
+            : collect();
+
+        $matchTypeEnum = LocalMatchType::tryFrom($this->tournament->match_type);
+
+        return view('livewire.pages.local-tournament-show', [
+            'availableTeams' => $availableTeams,
+            'matchTypeLabel' => $matchTypeEnum?->label() ?? ucfirst($this->tournament->match_type),
+            'categories' => LocalTournament::CATEGORIES,
+            'ballTypes' => LocalTournament::BALL_TYPES,
+            'pitchTypes' => LocalTournament::PITCH_TYPES,
+        ]);
+    }
+}

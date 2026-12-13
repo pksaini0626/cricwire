@@ -10,16 +10,36 @@ class LocalMatch extends Model
 {
     protected $fillable = [
         'organizer_id',
+        'tournament_id',
+        'team_a_id',
+        'team_b_id',
+        'team_a_captain_id',
+        'team_a_vice_captain_id',
+        'team_b_captain_id',
+        'team_b_vice_captain_id',
+        'ground_name',
+        'ground_city',
         'match_type',
         'overs',
+        'max_overs',
+        'max_balls',
+        'pairs_count',
+        'overs_per_pair',
         'status',
+        'scheduled_at',
         'ended_at',
+        'man_of_match_user_id',
     ];
 
     protected function casts(): array
     {
         return [
             'overs' => 'integer',
+            'max_overs' => 'integer',
+            'max_balls' => 'integer',
+            'pairs_count' => 'integer',
+            'overs_per_pair' => 'integer',
+            'scheduled_at' => 'datetime',
             'ended_at' => 'datetime',
         ];
     }
@@ -27,6 +47,46 @@ class LocalMatch extends Model
     public function organizer(): BelongsTo
     {
         return $this->belongsTo(User::class, 'organizer_id');
+    }
+
+    public function tournament(): BelongsTo
+    {
+        return $this->belongsTo(LocalTournament::class, 'tournament_id');
+    }
+
+    public function teamA(): BelongsTo
+    {
+        return $this->belongsTo(LocalTeam::class, 'team_a_id');
+    }
+
+    public function teamB(): BelongsTo
+    {
+        return $this->belongsTo(LocalTeam::class, 'team_b_id');
+    }
+
+    public function teamACaptain(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'team_a_captain_id');
+    }
+
+    public function teamAViceCaptain(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'team_a_vice_captain_id');
+    }
+
+    public function teamBCaptain(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'team_b_captain_id');
+    }
+
+    public function teamBViceCaptain(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'team_b_vice_captain_id');
+    }
+
+    public function manOfMatch(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'man_of_match_user_id');
     }
 
     public function scorers(): HasMany

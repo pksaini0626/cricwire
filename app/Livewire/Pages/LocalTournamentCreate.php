@@ -1,0 +1,169 @@
+<?php
+
+namespace App\Livewire\Pages;
+
+use App\Enums\LocalMatchType;
+use App\Models\LocalTournament;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
+use Livewire\Attributes\Layout;
+use Livewire\Component;
+use Livewire\WithFileUploads;
+
+#[Layout('layouts.app')]
+class LocalTournamentCreate extends Component
+{
+    use WithFileUploads;
+
+    public string $category = 'open';
+    public string $name = '';
+    public string $organizer_names_input = '';
+    public string $umpires_input = '';
+    public string $tournament_rules = '';
+    public string $prize_first = '';
+    public string $prize_second = '';
+    public string $prize_third = '';
+    public string $ground_name = '';
+    public string $ground_city = '';
+    public string $ground_address = '';
+    public string $ball_type = 'leather';
+    public string $match_type = 'limited_overs';
+    public string $pitch_type = 'turf';
+    public ?int $max_overs = 20;
+    public ?int $pairs_count = 4;
+    public ?int $overs_per_pair = 3;
+    public ?string $start_date = null;
+    public ?string $end_date = null;
+
+    public $banner = null;
+    public $logo = null;
+
+    public function mount(): void
+    {
+        abort_unless(auth()->user()?->hasRole('organizer'), 403, 'Only organizers can create tournaments.');
+    }
+
+    public function updatedMatchType(string $value): void
+    {
+        $type = LocalMatchType::tryFrom($value);
+        if (!$type) {
+            return;
+        }
+
+        if ($type === LocalMatchType::BOX_CRICKET) {
+            $this->max_overs = 6;
+        } elseif ($type === LocalMatchType::LIMITED_OVERS) {
+            $this->max_overs = 20;
+        } elseif ($type === LocalMatchType::TEST_MATCH || $type === LocalMatchType::THE_HUNDRED) {
+            $this->max_overs = null;
+        } elseif ($type === LocalMatchType::PAIR_CRICKET) {
+            $this->pairs_count = 4;
+            $this->overs_per_pair = 3;
+            $this->max_overs = 12;
+        }
+    }
+
+    public function save(): void
+    {
+        abort_unless(auth()->user()?->hasRole('organizer'), 403);
+
+        $rules = [
+            'category' => ['required', Rule::in(array_keys(LocalTournament::CATEGORIES))],
+            'name' => ['required', 'string', 'max:150'],
+            'organizer_names_input' => ['nullable', 'string', 'max:500'],
+            'umpires_input' => ['nullable', 'string', 'max:500'],
+            'tournament_rules' => ['nullable', 'string'],
+            'prize_first' => ['nullable', 'string', 'max:120'],
+            'prize_second' => ['nullable', 'string', 'max:120'],
+            'prize_third' => ['nullable', 'string', 'max:120'],
+            'ground_name' => ['nullable', 'string', 'max:150'],
+            'ground_city' => ['nullable', 'string', 'max:100'],
+            'ground_address' => ['nullable', 'string', 'max:500'],
+            'ball_type' => ['required', Rule::in(array_keys(LocalTournament::BALL_TYPES))],
+            'match_type' => ['required', Rule::in(array_column(LocalMatchType::cases(), 'value'))],
+            'pitch_type' => ['required', Rule::in(array_keys(LocalTournament::PITCH_TYPES))],
+            'start_date' => ['nullable', 'date'],
+            'end_date' => ['nullable', 'date', 'after_or_equal:start_date'],
+            'banner' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:200'],
+            'logo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:100'],
+        ];
+
+        $type = LocalMatchType::from($this->match_type);
+        if ($type === LocalMatchType::BOX_CRICKET) {
+            $rules['max_overs'] = ['required', 'integer', 'min:4', 'max:8'];
+        } elseif ($type === LocalMatchType::LIMITED_OVERS) {
+            $rules['max_overs'] = ['required', 'integer', 'min:5', 'max:50'];
+        } elseif ($type === LocalMatchType::PAIR_CRICKET) {
+            $rules['pairs_count'] = ['required', 'integer', 'min:2', 'max:6'];
+            $rules['overs_per_pair'] = ['required', 'integer', 'min:2', 'max:5'];
+        }
+
+        $this->validate($rules);
+
+        $baseSlug = Str::slug($this->name) ?: 'tournament';
+        $slug = $baseSlug;
+        $counter = 1;
+        while (LocalTournament::where('slug', $slug)->exists()) {
+            $slug = "{$baseSlug}-{$counter}";
+            $counter++;
+        }
+
+        $bannerPath = $this->banner ? $this->banner->store('tournaments/banners', 'public') : null;
+        $logoPath = $this->logo ? $this->logo->store('tournaments/logos', 'public') : null;
+
+        $maxOvers = match ($type) {
+            LocalMatchType::TEST_MATCH, LocalMatchType::THE_HUNDRED => null,
+            LocalMatchType::PAIR_CRICKET => $this->pairs_count * $this->overs_per_pair,
+            default => $this->max_overs,
+        };
+
+        $tournament = LocalTournament::create([
+            'organizer_id' => auth()->id(),
+            'name' => $this->name,
+            'slug' => $slug,
+            'category' => $this->category,
+            'ball_type' => $this->ball_type,
+            'match_type' => $this->match_type,
+            'pitch_type' => $this->pitch_type,
+            'ground_name' => $this->ground_name ?: null,
+            'ground_city' => $this->ground_city ?: null,
+            'ground_address' => $this->ground_address ?: null,
+            'tournament_rules' => $this->tournament_rules ?: null,
+            'organizer_names' => $this->parseCommaList($this->organizer_names_input),
+            'umpires' => $this->parseCommaList($this->umpires_input),
+            'prizes' => array_filter([
+                'first' => $this->prize_first ?: null,
+                'second' => $this->prize_second ?: null,
+                'third' => $this->prize_third ?: null,
+            ]) ?: null,
+            'banner_path' => $bannerPath,
+            'logo_path' => $logoPath,
+            'start_date' => $this->start_date ?: null,
+            'end_date' => $this->end_date ?: null,
+            'status' => 'upcoming',
+            'max_overs' => $maxOvers,
+            'max_balls' => $type === LocalMatchType::THE_HUNDRED ? 100 : null,
+            'pairs_count' => $type === LocalMatchType::PAIR_CRICKET ? $this->pairs_count : null,
+            'overs_per_pair' => $type === LocalMatchType::PAIR_CRICKET ? $this->overs_per_pair : null,
+        ]);
+
+        $this->redirectRoute('local-cricket.tournaments.show', ['slug' => $tournament->slug], navigate: true);
+    }
+
+    private function parseCommaList(string $input): ?array
+    {
+        $items = array_values(array_filter(array_map('trim', explode(',', $input))));
+        return empty($items) ? null : $items;
+    }
+
+    public function render()
+    {
+        return view('livewire.pages.local-tournament-create', [
+            'categories' => LocalTournament::CATEGORIES,
+            'ballTypes' => LocalTournament::BALL_TYPES,
+            'pitchTypes' => LocalTournament::PITCH_TYPES,
+            'matchTypes' => LocalMatchType::cases(),
+            'limitedPresets' => LocalMatchType::limitedOversPresets(),
+        ]);
+    }
+}
