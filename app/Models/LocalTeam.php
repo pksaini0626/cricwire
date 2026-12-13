@@ -12,12 +12,18 @@ class LocalTeam extends Model
     use HasFactory;
 
     protected $fillable = [
+        'created_by',
         'name',
         'city',
         'state',
         'captain_user_id',
         'vice_captain_user_id',
     ];
+
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
 
     public function captain(): BelongsTo
     {

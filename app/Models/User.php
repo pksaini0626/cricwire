@@ -186,4 +186,31 @@ class User extends Authenticatable implements FilamentUser
     {
         return 'Captain ' . $this->captainDisplayName();
     }
+
+    public function roles()
+    {
+        return $this->hasMany(LocalUserRole::class);
+    }
+
+    public function hasRole(string $role): bool
+    {
+        if ($this->relationLoaded('roles')) {
+            return $this->roles->contains('role', $role);
+        }
+
+        return $this->roles()->where('role', $role)->exists();
+    }
+
+    public function hasAnyRole(array $roles): bool
+    {
+        if (empty($roles)) {
+            return false;
+        }
+
+        if ($this->relationLoaded('roles')) {
+            return $this->roles->whereIn('role', $roles)->isNotEmpty();
+        }
+
+        return $this->roles()->whereIn('role', $roles)->exists();
+    }
 }

@@ -92,6 +92,11 @@ Route::get('/games/battle/{slug}', App\Livewire\Pages\BattleRoom::class)->name('
 Route::get('/more', App\Livewire\Pages\MorePage::class)->name('more');
 Route::get('/profile', fn () => redirect()->route('more', [], 301))->name('profile');
 
+// Local Cricket Dashboard (Roles Foundation)
+Route::get('/local-cricket/dashboard', App\Livewire\Pages\LocalCricketDashboard::class)
+    ->middleware('auth')
+    ->name('local-cricket.dashboard');
+
 // Legal & Informational Pages
 Route::view('/privacy-policy', 'legal.privacy', ['title' => 'Privacy Policy & Disclaimers | Cricwire'])->name('privacy.policy');
 Route::view('/terms-and-conditions', 'legal.terms', ['title' => 'Terms and Conditions | Cricwire'])->name('terms');
