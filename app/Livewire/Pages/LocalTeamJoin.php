@@ -13,8 +13,10 @@ use Livewire\Component;
 #[Layout('layouts.app')]
 class LocalTeamJoin extends Component
 {
-    public LocalTeamInvite $invite;
+    public ?LocalTeamInvite $invite = null;
     public ?LocalTeam $team = null;
+    public bool $isPlayerInvite = false;
+    public string $joinStatus = '';
 
     public string $playerSearch = '';
     public ?int $captainUserId = null;
@@ -23,13 +25,56 @@ class LocalTeamJoin extends Component
 
     public function mount(string $token): void
     {
-        $this->invite = LocalTeamInvite::with(['tournament', 'invitedCreator'])
+        $invite = LocalTeamInvite::with(['tournament', 'invitedCreator'])
             ->where('invite_token', $token)
-            ->firstOrFail();
+            ->first();
 
-        if ($this->invite->invited_creator_id && $this->invite->invited_creator_id === auth()->id()) {
-            $this->loadTeam();
+        if ($invite) {
+            $this->invite = $invite;
+            if ($this->invite->invited_creator_id && $this->invite->invited_creator_id === auth()->id()) {
+                $this->loadTeam();
+            }
+            return;
         }
+
+        $this->team = LocalTeam::with(['captain'])
+            ->where('team_token', $token)
+            ->firstOrFail();
+        $this->isPlayerInvite = true;
+
+        $existing = LocalTeamMember::where('local_team_id', $this->team->id)
+            ->where('user_id', auth()->id())
+            ->first();
+        $this->joinStatus = $existing?->status ?? '';
+    }
+
+    public function requestToJoinTeam(): void
+    {
+        if (! $this->isPlayerInvite || ! $this->team || ! auth()->check()) {
+            return;
+        }
+
+        $user = auth()->user();
+        $existing = LocalTeamMember::where('local_team_id', $this->team->id)
+            ->where('user_id', $user->id)
+            ->first();
+
+        if ($existing) {
+            $this->joinStatus = $existing->status;
+            return;
+        }
+
+        LocalTeamMember::create([
+            'local_team_id' => $this->team->id,
+            'user_id' => $user->id,
+            'player_name' => $user->name,
+            'is_verified' => true,
+            'role_in_team' => 'player',
+            'status' => 'pending',
+        ]);
+
+        $this->joinStatus = 'pending';
+        session()->flash('success', 'Join request sent to the team captain.');
     }
 
     private function loadTeam(): void

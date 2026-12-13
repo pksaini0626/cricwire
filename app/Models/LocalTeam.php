@@ -13,16 +13,22 @@ class LocalTeam extends Model
 
     protected $fillable = [
         'created_by',
+        'created_by_user_id',
         'name',
+        'slug',
+        'team_token',
         'city',
         'state',
+        'logo_path',
         'captain_user_id',
         'vice_captain_user_id',
+        'coach_name',
     ];
 
     public function creator(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'created_by');
+        return $this->belongsTo(User::class, 'created_by_user_id')
+            ->withDefault(fn () => User::find($this->created_by));
     }
 
     public function captain(): BelongsTo

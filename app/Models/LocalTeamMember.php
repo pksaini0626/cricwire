@@ -13,8 +13,15 @@ class LocalTeamMember extends Model
     protected $fillable = [
         'local_team_id',
         'user_id',
+        'player_name',
+        'is_verified',
         'role_in_team',
+        'playing_role',
         'status',
+    ];
+
+    protected $casts = [
+        'is_verified' => 'boolean',
     ];
 
     public function team(): BelongsTo

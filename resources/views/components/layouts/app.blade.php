@@ -232,6 +232,8 @@
             @vite(['resources/js/app.js'])
         @endif
 
+        <x-bottom-nav />
+
         @livewireScripts
 
         <!-- Livewire 419 Auto-Recovery Handler -->

@@ -1,0 +1,319 @@
+<?php
+
+namespace App\Livewire\Pages;
+
+use App\Models\LocalTeam;
+use App\Models\LocalTeamMember;
+use App\Models\User;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Livewire\Attributes\Layout;
+use Livewire\Component;
+
+#[Layout('layouts.app')]
+class LocalTeamShow extends Component
+{
+    public LocalTeam $team;
+
+    public string $playerSearch = '';
+    public ?User $previewUser = null;
+    public string $searchError = '';
+
+    public string $unverifiedName = '';
+    public string $unverifiedPlayingRole = 'Batsman';
+
+    public function mount(string $slug): void
+    {
+        $this->team = LocalTeam::with(['captain', 'viceCaptain', 'creator'])
+            ->where('slug', $slug)
+            ->firstOrFail();
+    }
+
+    public function getIsCaptainProperty(): bool
+    {
+        return Auth::check() && (int) $this->team->captain_user_id === (int) Auth::id();
+    }
+
+    public function searchRegisteredPlayer(): void
+    {
+        $this->reset(['previewUser', 'searchError']);
+        $term = trim($this->playerSearch);
+
+        if ($term === '') {
+            $this->searchError = 'Enter a username, email, or user ID.';
+            return;
+        }
+
+        $query = User::query();
+        if (ctype_digit($term)) {
+            $query->where('id', (int) $term)
+                ->orWhere('captain_username', $term);
+        } else {
+            $query->where('captain_username', $term)
+                ->orWhere('email', $term);
+        }
+
+        $user = $query->first();
+        if (! $user) {
+            $this->searchError = 'No registered Cricwire user found.';
+            return;
+        }
+
+        $this->previewUser = $user;
+    }
+
+    public function addRegisteredPlayer(): void
+    {
+        if (! $this->isCaptain) {
+            return;
+        }
+        if (! $this->previewUser) {
+            return;
+        }
+
+        $exists = LocalTeamMember::where('local_team_id', $this->team->id)
+            ->where('user_id', $this->previewUser->id)
+            ->exists();
+
+        if ($exists) {
+            $this->searchError = 'This player is already in the team.';
+            return;
+        }
+
+        LocalTeamMember::create([
+            'local_team_id' => $this->team->id,
+            'user_id' => $this->previewUser->id,
+            'player_name' => $this->previewUser->name,
+            'is_verified' => true,
+            'role_in_team' => 'player',
+            'status' => 'active',
+        ]);
+
+        $this->reset(['playerSearch', 'previewUser', 'searchError']);
+        session()->flash('success', 'Verified player added to the squad.');
+    }
+
+    public function addUnverifiedPlayer(): void
+    {
+        if (! $this->isCaptain) {
+            return;
+        }
+
+        $this->validate([
+            'unverifiedName' => ['required', 'string', 'max:120'],
+            'unverifiedPlayingRole' => ['nullable', 'string', 'max:40'],
+        ]);
+
+        LocalTeamMember::create([
+            'local_team_id' => $this->team->id,
+            'user_id' => null,
+            'player_name' => trim($this->unverifiedName),
+            'is_verified' => false,
+            'role_in_team' => 'player',
+            'playing_role' => $this->unverifiedPlayingRole ?: null,
+            'status' => 'active',
+        ]);
+
+        $this->reset(['unverifiedName']);
+        session()->flash('success', 'Unverified player added by name.');
+    }
+
+    public function removeMember(int $memberId): void
+    {
+        if (! $this->isCaptain) {
+            return;
+        }
+
+        $member = LocalTeamMember::where('local_team_id', $this->team->id)
+            ->where('id', $memberId)
+            ->first();
+
+        if (! $member) {
+            return;
+        }
+
+        if ($member->user_id && (int) $member->user_id === (int) $this->team->captain_user_id) {
+            session()->flash('error', 'Captain cannot be removed. Transfer captaincy first.');
+            return;
+        }
+
+        if ($member->user_id && (int) $member->user_id === (int) $this->team->vice_captain_user_id) {
+            $this->team->update(['vice_captain_user_id' => null]);
+        }
+
+        $member->delete();
+        $this->team->refresh();
+        session()->flash('success', 'Player removed from the team.');
+    }
+
+    public function makeViceCaptain(int $memberId): void
+    {
+        if (! $this->isCaptain) {
+            return;
+        }
+
+        $member = LocalTeamMember::where('local_team_id', $this->team->id)
+            ->where('id', $memberId)
+            ->where('status', 'active')
+            ->first();
+
+        if (! $member || ! $member->user_id) {
+            session()->flash('error', 'Only verified Cricwire players can be Vice Captain.');
+            return;
+        }
+
+        if ((int) $member->user_id === (int) $this->team->captain_user_id) {
+            session()->flash('error', 'The Captain cannot also be Vice Captain.');
+            return;
+        }
+
+        DB::transaction(function () use ($member) {
+            LocalTeamMember::where('local_team_id', $this->team->id)
+                ->where('role_in_team', 'vice_captain')
+                ->update(['role_in_team' => 'player']);
+
+            $member->update(['role_in_team' => 'vice_captain']);
+            $this->team->update(['vice_captain_user_id' => $member->user_id]);
+        });
+
+        $this->team->refresh();
+        session()->flash('success', 'Vice Captain updated.');
+    }
+
+    public function transferCaptain(int $memberId): void
+    {
+        if (! $this->isCaptain) {
+            return;
+        }
+
+        $member = LocalTeamMember::where('local_team_id', $this->team->id)
+            ->where('id', $memberId)
+            ->where('status', 'active')
+            ->first();
+
+        if (! $member || ! $member->user_id) {
+            session()->flash('error', 'Only verified Cricwire players can become Captain.');
+            return;
+        }
+
+        if ((int) $member->user_id === (int) $this->team->captain_user_id) {
+            return;
+        }
+
+        DB::transaction(function () use ($member) {
+            LocalTeamMember::where('local_team_id', $this->team->id)
+                ->where('user_id', $this->team->captain_user_id)
+                ->update(['role_in_team' => 'player']);
+
+            $newViceId = (int) $this->team->vice_captain_user_id === (int) $member->user_id
+                ? null
+                : $this->team->vice_captain_user_id;
+
+            $member->update(['role_in_team' => 'captain']);
+            $this->team->update([
+                'captain_user_id' => $member->user_id,
+                'vice_captain_user_id' => $newViceId,
+            ]);
+        });
+
+        $this->team->refresh();
+        session()->flash('success', 'Captaincy transferred.');
+    }
+
+    public function approveRequest(int $memberId): void
+    {
+        if (! $this->isCaptain) {
+            return;
+        }
+
+        LocalTeamMember::where('local_team_id', $this->team->id)
+            ->where('id', $memberId)
+            ->where('status', 'pending')
+            ->update(['status' => 'active']);
+
+        session()->flash('success', 'Join request approved.');
+    }
+
+    public function rejectRequest(int $memberId): void
+    {
+        if (! $this->isCaptain) {
+            return;
+        }
+
+        LocalTeamMember::where('local_team_id', $this->team->id)
+            ->where('id', $memberId)
+            ->where('status', 'pending')
+            ->delete();
+
+        session()->flash('success', 'Join request rejected.');
+    }
+
+    public function leaveTeam(): mixed
+    {
+        $userId = Auth::id();
+        if (! $userId) {
+            return null;
+        }
+
+        if ((int) $this->team->captain_user_id === (int) $userId) {
+            session()->flash('error', 'Captain cannot leave the team without transferring captaincy first.');
+            return null;
+        }
+
+        if ((int) $this->team->vice_captain_user_id === (int) $userId) {
+            session()->flash('error', 'Vice Captain cannot leave the team without transferring the Vice Captain role first.');
+            return null;
+        }
+
+        LocalTeamMember::where('local_team_id', $this->team->id)
+            ->where('user_id', $userId)
+            ->delete();
+
+        session()->flash('success', 'You have left the team.');
+        return $this->redirectRoute('local-cricket.teams.index', navigate: true);
+    }
+
+    public function render()
+    {
+        $activeMembers = $this->team->members()
+            ->with('user')
+            ->where('status', 'active')
+            ->orderByRaw("FIELD(role_in_team, 'captain', 'vice_captain', 'player')")
+            ->get();
+
+        $pendingRequests = $this->team->members()
+            ->with('user')
+            ->where('status', 'pending')
+            ->get();
+
+        $counts = [
+            'Batsman' => 0,
+            'Bowler' => 0,
+            'All Rounder' => 0,
+            'Wicket Keeper' => 0,
+        ];
+
+        foreach ($activeMembers as $member) {
+            $role = $member->user?->playing_role ?? $member->playing_role ?? '';
+            $normalized = strtolower(trim($role));
+            if (str_contains($normalized, 'wicket') || $normalized === 'wk') {
+                $counts['Wicket Keeper']++;
+            } elseif (str_contains($normalized, 'all')) {
+                $counts['All Rounder']++;
+            } elseif (str_contains($normalized, 'bowl')) {
+                $counts['Bowler']++;
+            } elseif (str_contains($normalized, 'bat')) {
+                $counts['Batsman']++;
+            }
+        }
+
+        $isMember = Auth::check() && $activeMembers->contains(fn ($m) => (int) $m->user_id === (int) Auth::id());
+
+        return view('livewire.pages.local-team-show', [
+            'activeMembers' => $activeMembers,
+            'pendingRequests' => $pendingRequests,
+            'counts' => $counts,
+            'isMember' => $isMember,
+        ])->title($this->team->name . ' | Cricwire');
+    }
+}

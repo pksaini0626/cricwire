@@ -103,6 +103,16 @@ Route::get('/local-cricket/dashboard', App\Livewire\Pages\LocalCricketDashboard:
     ->middleware('auth')
     ->name('local-cricket.dashboard');
 
+Route::get('/local-cricket/teams', App\Livewire\Pages\LocalTeamIndex::class)
+    ->middleware('auth')
+    ->name('local-cricket.teams.index');
+Route::get('/local-cricket/team/create', App\Livewire\Pages\LocalTeamCreate::class)
+    ->middleware('auth')
+    ->name('local-cricket.teams.create');
+Route::get('/local-cricket/team/{slug}', App\Livewire\Pages\LocalTeamShow::class)
+    ->middleware('auth')
+    ->name('local-cricket.teams.show');
+
 Route::get('/local-cricket/tournaments', App\Livewire\Pages\LocalTournamentIndex::class)
     ->name('local-cricket.tournaments.index');
 

@@ -1,5 +1,37 @@
 <div class="min-h-screen bg-slate-950 text-slate-100 pb-24">
     <div class="max-w-3xl mx-auto px-4 py-8">
+        @if ($isPlayerInvite && $team)
+            <div class="mb-6">
+                <a href="{{ route('local-cricket.teams.index') }}" class="text-xs text-amber-400 hover:underline">&larr; All Local Teams</a>
+                <h1 class="text-2xl font-bold text-white mt-2">Join {{ $team->name }}</h1>
+                <p class="text-sm text-slate-400">
+                    Captain: {{ $team->captain?->name ?? 'N/A' }}
+                    @if ($team->city || $team->state)
+                        &bull; {{ collect([$team->city, $team->state])->filter()->implode(', ') }}
+                    @endif
+                </p>
+            </div>
+
+            @if (session()->has('success'))
+                <div class="mb-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 px-4 py-3 text-sm text-emerald-300">
+                    {{ session('success') }}
+                </div>
+            @endif
+
+            <div class="p-6 rounded-xl border border-slate-800 bg-slate-900 space-y-4">
+                @if ($joinStatus === 'active')
+                    <p class="text-sm text-emerald-300 font-medium">You are already an active member of this team.</p>
+                    <a href="{{ route('local-cricket.teams.show', $team->slug) }}" class="inline-block px-4 py-2 rounded-lg bg-emerald-600 text-white text-sm font-semibold">View Team</a>
+                @elseif ($joinStatus === 'pending')
+                    <p class="text-sm text-amber-300 font-medium">Your join request is pending approval from the team captain.</p>
+                @else
+                    <p class="text-sm text-slate-300">Click below to send a request to join <strong>{{ $team->name }}</strong>.</p>
+                    <button type="button" wire:click="requestToJoinTeam" class="px-5 py-2.5 rounded-lg bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700">
+                        Request to Join Team
+                    </button>
+                @endif
+            </div>
+        @else
         <div class="mb-6">
             <a href="{{ route('local-cricket.tournaments.show', $invite->tournament->slug) }}" class="text-xs text-amber-400 hover:underline">
                 &larr; Back to {{ $invite->tournament->name }}
@@ -118,6 +150,7 @@
             <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 text-center text-sm text-slate-400">
                 This team slot is currently managed by another creator.
             </div>
+        @endif
         @endif
     </div>
 </div>
