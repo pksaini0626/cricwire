@@ -3,8 +3,9 @@
     <x-header />
 
     <!-- Top Ad Slot (728x90 Desktop / 320x50 Mobile) with ZERO Whitespace Fallback -->
-    <div class="max-w-7xl mx-auto w-full px-3 sm:px-6 lg:px-8 pt-3">
+    <div class="max-w-7xl mx-auto w-full px-3 sm:px-6 lg:px-8 pt-3 space-y-3">
         <x-ad-slot slot="news_top" />
+        <x-local-cricket-banner />
     </div>
 
     <!-- Heading & Category Filter Row -->

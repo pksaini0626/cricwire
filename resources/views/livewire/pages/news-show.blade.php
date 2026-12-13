@@ -401,6 +401,7 @@
 
             <!-- RIGHT COLUMN: Sticky Sidebar (lg:col-span-4) -->
             <aside class="lg:col-span-4 space-y-6 lg:sticky lg:top-20">
+                <x-local-cricket-banner />
 
                 <!-- 1. Latest 3 News Items Widget -->
                 <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 backdrop-blur shadow-md space-y-3">

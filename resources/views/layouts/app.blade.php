@@ -184,11 +184,7 @@
                     window.addEventListener(ev, loadDeferred, { once: true, passive: true });
                 });
                 window.addEventListener('load', function () {
-                    if ('requestIdleCallback' in window) {
-                        requestIdleCallback(loadDeferred, { timeout: 3000 });
-                    } else {
-                        setTimeout(loadDeferred, 2500);
-                    }
+                    setTimeout(loadDeferred, 7000);
                 }, { once: true });
             })();
         </script>
@@ -215,10 +211,12 @@
         <script>
             if ('serviceWorker' in navigator) {
                 window.addEventListener('load', () => {
-                    navigator.serviceWorker.register('/sw.js')
-                        .catch((err) => {
-                            console.error('Cricwire SW registration failed:', err);
-                        });
+                    setTimeout(() => {
+                        navigator.serviceWorker.register('/sw.js')
+                            .catch((err) => {
+                                console.error('Cricwire SW registration failed:', err);
+                            });
+                    }, 4000);
                 });
             }
         </script>

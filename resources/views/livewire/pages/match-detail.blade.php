@@ -806,6 +806,8 @@
 
             <!-- RIGHT SIDEBAR (4 cols sticky on desktop, stacked below on mobile) -->
             <aside class="lg:col-span-4 lg:sticky lg:top-20 space-y-4">
+                <x-local-cricket-banner />
+
                 <!-- 1. Key Stats Card -->
                 <section class="rounded-2xl bg-[#111B2B] border border-[#253248] p-4 space-y-3">
                     <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300">Key Stats</h3>

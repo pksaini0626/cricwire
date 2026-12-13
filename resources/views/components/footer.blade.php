@@ -71,6 +71,7 @@
                 <h3 class="text-xs font-black uppercase tracking-widest text-white">QUICK LINKS</h3>
                 <ul class="space-y-2 text-xs text-slate-300">
                     <li><a href="/" wire:navigate class="hover:text-amber-400 transition">Home</a></li>
+                    <li><a href="{{ route('local-cricket.landing') }}" wire:navigate class="text-emerald-400 hover:text-emerald-300 font-semibold transition">Local Cricket</a></li>
                     <li><a href="/cricket-schedule" wire:navigate class="hover:text-amber-400 transition">Schedule</a></li>
                     <li><a href="{{ route('series.index') }}" wire:navigate class="hover:text-amber-400 transition">Series</a></li>
                     <li><a href="/cricket-news" wire:navigate class="hover:text-amber-400 transition">News</a></li>

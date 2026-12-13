@@ -345,6 +345,11 @@
         <!-- Top Optional Highlights / Pinned Banner (only takes space when banner exists) -->
         <x-pinned-banner />
 
+        <!-- Local Cricket Hero Banner -->
+        <section aria-label="Local Cricket Live" class="mb-5">
+            <x-local-cricket-banner />
+        </section>
+
         <!-- 2-Column Responsive Layout Grid -->
         <div class="cricket-grid">
 
