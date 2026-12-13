@@ -94,11 +94,16 @@
                                 {{ $previewUser->city ?? 'City N/A' }}
                             </div>
                         </div>
-                        <button type="button" wire:click="addRegisteredPlayer"
-                                class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700">
-                            Add
-                        </button>
+                        <div class="flex items-center gap-2">
+                            <input type="number" wire:model="registeredAge" min="10" max="80" placeholder="Age*" required
+                                   class="w-20 px-2 py-1.5 rounded-lg border border-slate-300 text-xs bg-white text-slate-900">
+                            <button type="button" wire:click="addRegisteredPlayer"
+                                    class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700">
+                                Add
+                            </button>
+                        </div>
                     </div>
+                    @error('registeredAge') <p class="text-xs text-red-500">{{ $message }}</p> @enderror
                 @endif
             </div>
 
@@ -109,6 +114,8 @@
                     <input type="text" wire:model="unverifiedName" placeholder="Player full name" required
                            class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm text-slate-900 dark:text-white">
                     <div class="flex gap-2">
+                        <input type="number" wire:model="unverifiedAge" min="10" max="80" placeholder="Age*" required
+                               class="w-24 px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm text-slate-900 dark:text-white">
                         <select wire:model="unverifiedPlayingRole"
                                 class="flex-1 px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm text-slate-900 dark:text-white">
                             <option value="Batsman">Batsman</option>
@@ -121,6 +128,7 @@
                             Add Name
                         </button>
                     </div>
+                    @error('unverifiedAge') <p class="text-xs text-red-500">{{ $message }}</p> @enderror
                 </form>
             </div>
         </div>
@@ -149,7 +157,7 @@
 
     {{-- Squad List --}}
     <div class="p-5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 space-y-3">
-        <h2 class="text-lg font-semibold text-slate-900 dark:text-white">Squad ({{ $activeMembers->count() }})</h2>
+        <h2 class="text-lg font-semibold text-slate-900 dark:text-white">Squad ({{ $activeMembers->count() }} / 15)</h2>
         <div class="divide-y divide-slate-200 dark:divide-slate-700">
             @forelse ($activeMembers as $member)
                 @php
@@ -176,6 +184,9 @@
                             </span>
                         </div>
                         <div class="text-xs text-slate-500 mt-0.5">
+                            @if ($member->age)
+                                Age: {{ $member->age }} &bull;
+                            @endif
                             @if ($isVerified)
                                 {{ collect([$member->user?->batting_style, $member->user?->bowling_style, $member->user?->city])->filter()->implode(' • ') ?: 'Profile details not set' }}
                             @else
@@ -184,21 +195,19 @@
                         </div>
                     </div>
 
-                    @if ($this->isCaptain && (int) $member->user_id !== (int) $team->captain_user_id)
+                    @if ($this->isCaptain && $member->role_in_team !== 'captain')
                         <div class="flex flex-wrap gap-2">
-                            @if ($isVerified)
-                                @if ((int) $member->user_id !== (int) $team->vice_captain_user_id)
-                                    <button type="button" wire:click="makeViceCaptain({{ $member->id }})"
-                                            class="px-2.5 py-1 rounded border border-sky-300 text-sky-700 text-xs font-medium hover:bg-sky-50">
-                                        Make Vice Captain
-                                    </button>
-                                @endif
-                                <button type="button" wire:click="transferCaptain({{ $member->id }})"
-                                        wire:confirm="Transfer captaincy to {{ $displayName }}?"
-                                        class="px-2.5 py-1 rounded border border-amber-300 text-amber-700 text-xs font-medium hover:bg-amber-50">
-                                    Transfer Captain
+                            @if ($member->role_in_team !== 'vice_captain')
+                                <button type="button" wire:click="makeViceCaptain({{ $member->id }})"
+                                        class="px-2.5 py-1 rounded border border-sky-300 text-sky-700 text-xs font-medium hover:bg-sky-50">
+                                    Make Vice Captain
                                 </button>
                             @endif
+                            <button type="button" wire:click="transferCaptain({{ $member->id }})"
+                                    wire:confirm="Transfer captaincy to {{ $displayName }}?"
+                                    class="px-2.5 py-1 rounded border border-amber-300 text-amber-700 text-xs font-medium hover:bg-amber-50">
+                                Transfer Captain
+                            </button>
                             <button type="button" wire:click="removeMember({{ $member->id }})"
                                     wire:confirm="Remove {{ $displayName }} from the team?"
                                     class="px-2.5 py-1 rounded border border-red-300 text-red-600 text-xs font-medium hover:bg-red-50">

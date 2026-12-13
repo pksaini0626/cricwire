@@ -36,6 +36,9 @@ return new class extends Migration
             if (!Schema::hasColumn('local_team_members', 'playing_role')) {
                 $table->string('playing_role', 40)->nullable()->after('role_in_team');
             }
+            if (!Schema::hasColumn('local_team_members', 'age')) {
+                $table->unsignedTinyInteger('age')->nullable()->after('playing_role');
+            }
         });
 
         // Make user_id nullable for unverified (name-only) players

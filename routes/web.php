@@ -133,6 +133,9 @@ Route::get('/local-cricket/match/create', App\Livewire\Pages\LocalMatchCreate::c
 
 Route::get('/local-cricket/match/{id}', App\Livewire\Pages\LocalMatchShow::class)
     ->name('local-cricket.matches.show');
+Route::get('/local-cricket/score/{match}', App\Livewire\Pages\LocalMatchScore::class)
+    ->middleware('auth')
+    ->name('local-cricket.matches.score');
 
 // Legal & Informational Pages
 Route::view('/privacy-policy', 'legal.privacy', ['title' => 'Privacy Policy & Disclaimers | Cricwire'])->name('privacy.policy');

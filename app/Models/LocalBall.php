@@ -1,0 +1,44 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+class LocalBall extends Model
+{
+    use HasFactory;
+
+    protected $fillable = [
+        'local_match_id',
+        'innings_id',
+        'scored_by_user_id',
+        'ball_number',
+        'over_number',
+        'ball_in_over',
+        'striker_name',
+        'non_striker_name',
+        'bowler_name',
+        'runs',
+        'extras',
+        'extra_type',
+        'is_wicket',
+        'wicket_type',
+        'commentary',
+    ];
+
+    protected $casts = [
+        'is_wicket' => 'boolean',
+    ];
+
+    public function inning(): BelongsTo
+    {
+        return $this->belongsTo(LocalInning::class, 'innings_id');
+    }
+
+    public function scorer(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'scored_by_user_id');
+    }
+}

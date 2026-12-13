@@ -17,6 +17,7 @@ class LocalTeamMember extends Model
         'is_verified',
         'role_in_team',
         'playing_role',
+        'age',
         'status',
     ];
 

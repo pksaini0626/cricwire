@@ -1,28 +1,10 @@
-@props(['tournamentId' => null, 'reportedUserId' => null])
-
-@php
-    $reportParams = array_filter([
-        'tournament_id' => $tournamentId,
-        'reported_user_id' => $reportedUserId,
-    ]);
-    $reportUrl = route('local-cricket.report', $reportParams);
-@endphp
-
-<div {{ $attributes->merge(['class' => 'rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 text-xs sm:text-sm text-slate-200']) }}>
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div class="space-y-1">
-            <p class="leading-relaxed">
-                <strong class="text-amber-400">100% Free Platform — No Fees or Subscription:</strong>
-                CricWire does not charge any subscription, registration, or scoring fees for Local Cricket.
-                If any organiser or creator asks you for money or charges in CricWire's name, please report them immediately.
-                Scores and commentary are entered by local organisers/scorers; CricWire is not responsible for score errors or team disputes.
-            </p>
-        </div>
-        <div class="shrink-0">
-            <a href="{{ $reportUrl }}"
-               class="inline-flex items-center gap-1.5 rounded-xl border border-amber-400/40 bg-amber-500/20 px-3.5 py-2 text-xs font-bold text-amber-300 hover:bg-amber-500/30 transition whitespace-nowrap">
-                Report Now →
-            </a>
-        </div>
-    </div>
+<div class="p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/50 text-xs text-slate-500 dark:text-slate-400 space-y-1">
+    <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-semibold">
+        Free Feature - No Fees by CricWire
+    </span>
+    <p>
+        CricWire is a free platform. CricWire does not charge any fees for creating tournaments, teams, or live scoring.
+        Scores and commentary are entered by the Scorer / Organizer. CricWire is not responsible for any incorrect score,
+        wrong player entry, or dispute between teams. In case of dispute, Organizer and teams will resolve it among themselves.
+    </p>
 </div>

@@ -13,6 +13,8 @@ use Livewire\Component;
 #[Layout('layouts.app')]
 class LocalTeamShow extends Component
 {
+    public const MAX_SQUAD_SIZE = 15;
+
     public LocalTeam $team;
 
     public string $playerSearch = '';
@@ -21,6 +23,8 @@ class LocalTeamShow extends Component
 
     public string $unverifiedName = '';
     public string $unverifiedPlayingRole = 'Batsman';
+    public ?int $registeredAge = null;
+    public ?int $unverifiedAge = null;
 
     public function mount(string $slug): void
     {
@@ -32,6 +36,11 @@ class LocalTeamShow extends Component
     public function getIsCaptainProperty(): bool
     {
         return Auth::check() && (int) $this->team->captain_user_id === (int) Auth::id();
+    }
+
+    private function isSquadFull(): bool
+    {
+        return $this->team->members()->where('status', 'active')->count() >= self::MAX_SQUAD_SIZE;
     }
 
     public function searchRegisteredPlayer(): void
@@ -64,12 +73,18 @@ class LocalTeamShow extends Component
 
     public function addRegisteredPlayer(): void
     {
-        if (! $this->isCaptain) {
+        if (! $this->isCaptain || ! $this->previewUser) {
             return;
         }
-        if (! $this->previewUser) {
+
+        if ($this->isSquadFull()) {
+            $this->searchError = 'Squad is full (maximum ' . self::MAX_SQUAD_SIZE . ' players allowed).';
             return;
         }
+
+        $this->validate([
+            'registeredAge' => ['required', 'integer', 'min:10', 'max:80'],
+        ]);
 
         $exists = LocalTeamMember::where('local_team_id', $this->team->id)
             ->where('user_id', $this->previewUser->id)
@@ -86,10 +101,11 @@ class LocalTeamShow extends Component
             'player_name' => $this->previewUser->name,
             'is_verified' => true,
             'role_in_team' => 'player',
+            'age' => $this->registeredAge,
             'status' => 'active',
         ]);
 
-        $this->reset(['playerSearch', 'previewUser', 'searchError']);
+        $this->reset(['playerSearch', 'previewUser', 'searchError', 'registeredAge']);
         session()->flash('success', 'Verified player added to the squad.');
     }
 
@@ -99,9 +115,15 @@ class LocalTeamShow extends Component
             return;
         }
 
+        if ($this->isSquadFull()) {
+            session()->flash('error', 'Squad is full (maximum ' . self::MAX_SQUAD_SIZE . ' players allowed).');
+            return;
+        }
+
         $this->validate([
             'unverifiedName' => ['required', 'string', 'max:120'],
             'unverifiedPlayingRole' => ['nullable', 'string', 'max:40'],
+            'unverifiedAge' => ['required', 'integer', 'min:10', 'max:80'],
         ]);
 
         LocalTeamMember::create([
@@ -111,10 +133,11 @@ class LocalTeamShow extends Component
             'is_verified' => false,
             'role_in_team' => 'player',
             'playing_role' => $this->unverifiedPlayingRole ?: null,
+            'age' => $this->unverifiedAge,
             'status' => 'active',
         ]);
 
-        $this->reset(['unverifiedName']);
+        $this->reset(['unverifiedName', 'unverifiedAge']);
         session()->flash('success', 'Unverified player added by name.');
     }
 
@@ -157,12 +180,11 @@ class LocalTeamShow extends Component
             ->where('status', 'active')
             ->first();
 
-        if (! $member || ! $member->user_id) {
-            session()->flash('error', 'Only verified Cricwire players can be Vice Captain.');
+        if (! $member) {
             return;
         }
 
-        if ((int) $member->user_id === (int) $this->team->captain_user_id) {
+        if ($member->role_in_team === 'captain' || ($member->user_id && (int) $member->user_id === (int) $this->team->captain_user_id)) {
             session()->flash('error', 'The Captain cannot also be Vice Captain.');
             return;
         }
@@ -191,21 +213,20 @@ class LocalTeamShow extends Component
             ->where('status', 'active')
             ->first();
 
-        if (! $member || ! $member->user_id) {
-            session()->flash('error', 'Only verified Cricwire players can become Captain.');
+        if (! $member) {
             return;
         }
 
-        if ((int) $member->user_id === (int) $this->team->captain_user_id) {
+        if ($member->role_in_team === 'captain' || ($member->user_id && (int) $member->user_id === (int) $this->team->captain_user_id)) {
             return;
         }
 
         DB::transaction(function () use ($member) {
             LocalTeamMember::where('local_team_id', $this->team->id)
-                ->where('user_id', $this->team->captain_user_id)
+                ->where('role_in_team', 'captain')
                 ->update(['role_in_team' => 'player']);
 
-            $newViceId = (int) $this->team->vice_captain_user_id === (int) $member->user_id
+            $newViceId = ($member->user_id && (int) $this->team->vice_captain_user_id === (int) $member->user_id)
                 ? null
                 : $this->team->vice_captain_user_id;
 
@@ -223,6 +244,11 @@ class LocalTeamShow extends Component
     public function approveRequest(int $memberId): void
     {
         if (! $this->isCaptain) {
+            return;
+        }
+
+        if ($this->isSquadFull()) {
+            session()->flash('error', 'Squad is full (maximum ' . self::MAX_SQUAD_SIZE . ' players allowed).');
             return;
         }
 
