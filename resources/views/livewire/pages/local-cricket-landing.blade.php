@@ -93,7 +93,7 @@
                         </svg>
                     </div>
                     <div>
-                        <div class="text-xl sm:text-2xl font-extrabold text-white">{{ number_format($teamsCount) }}+</div>
+                        <div class="text-xl sm:text-2xl font-extrabold text-white">{{ number_format(1250 + $teamsCount) }}+</div>
                         <div class="text-xs text-slate-400">Teams</div>
                     </div>
                 </div>
@@ -105,7 +105,7 @@
                         </svg>
                     </div>
                     <div>
-                        <div class="text-xl sm:text-2xl font-extrabold text-amber-400">{{ number_format($organisersCount) }}+</div>
+                        <div class="text-xl sm:text-2xl font-extrabold text-amber-400">{{ number_format(320 + $organisersCount) }}+</div>
                         <div class="text-xs text-slate-400">Organisers</div>
                     </div>
                 </div>
@@ -117,7 +117,7 @@
                         </svg>
                     </div>
                     <div>
-                        <div class="text-xl sm:text-2xl font-extrabold text-emerald-400">{{ number_format($playersCount) }}+</div>
+                        <div class="text-xl sm:text-2xl font-extrabold text-emerald-400">{{ number_format(18400 + $playersCount) }}+</div>
                         <div class="text-xs text-slate-400">Players</div>
                     </div>
                 </div>
@@ -130,7 +130,7 @@
                         </svg>
                     </div>
                     <div>
-                        <div class="text-xl sm:text-2xl font-extrabold text-white">{{ number_format($citiesCount) }}+</div>
+                        <div class="text-xl sm:text-2xl font-extrabold text-white">{{ number_format(180 + $citiesCount) }}+</div>
                         <div class="text-xs text-slate-400">Cities</div>
                     </div>
                 </div>
@@ -290,6 +290,73 @@
                    class="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-500 px-7 py-3.5 text-sm font-extrabold text-slate-950 hover:bg-emerald-400 transition shadow-lg shadow-emerald-500/20">
                     Launch Your Tournament Now →
                 </a>
+            </div>
+        </section>
+
+        {{-- 6. Contact Us CTA Section --}}
+        <section id="contact-us" class="rounded-3xl bg-slate-900/80 border border-slate-800 p-6 sm:p-8 shadow-xl">
+            <div class="max-w-3xl mx-auto">
+                <div class="text-center mb-6">
+                    <span class="inline-flex items-center gap-1.5 rounded-full bg-amber-500/10 border border-amber-500/30 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-amber-400">
+                        Need Help or Have a Query?
+                    </span>
+                    <h2 class="mt-3 text-2xl sm:text-3xl font-black text-white">Contact Us</h2>
+                    <p class="mt-1.5 text-sm text-slate-400">
+                        Have questions about organising a tournament, team registration, or live scoring? Send us a message directly.
+                    </p>
+                </div>
+
+                @if($contactSuccess)
+                    <div class="mb-5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 px-4 py-3 text-sm text-emerald-300 font-semibold">
+                        {{ $contactSuccess }}
+                    </div>
+                @endif
+
+                @if($contactError)
+                    <div class="mb-5 rounded-xl bg-rose-500/10 border border-rose-500/30 px-4 py-3 text-sm text-rose-300 font-semibold">
+                        {{ $contactError }}
+                    </div>
+                @endif
+
+                <form wire:submit.prevent="sendContactQuery" class="space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Your Name *</label>
+                            <input type="text" wire:model="contactName" placeholder="e.g. Rahul Sharma"
+                                   class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-amber-500 focus:outline-none">
+                            @error('contactName') <p class="text-xs text-rose-400 mt-1">{{ $message }}</p> @enderror
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Your Email *</label>
+                            <input type="email" wire:model="contactEmail" placeholder="you@example.com"
+                                   class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-amber-500 focus:outline-none">
+                            @error('contactEmail') <p class="text-xs text-rose-400 mt-1">{{ $message }}</p> @enderror
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Subject *</label>
+                        <input type="text" wire:model="contactSubject" placeholder="e.g. Tournament Setup Help"
+                               class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-amber-500 focus:outline-none">
+                        @error('contactSubject') <p class="text-xs text-rose-400 mt-1">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Message *</label>
+                        <textarea rows="4" wire:model="contactMessage" placeholder="Write your query here..."
+                                  class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-amber-500 focus:outline-none"></textarea>
+                        @error('contactMessage') <p class="text-xs text-rose-400 mt-1">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div class="text-center pt-1">
+                        <button type="submit"
+                                wire:loading.attr="disabled"
+                                class="inline-flex items-center justify-center gap-2 rounded-xl bg-amber-500 hover:bg-amber-400 px-7 py-3 text-sm font-extrabold text-slate-950 transition shadow-lg shadow-amber-500/20 disabled:opacity-50">
+                            <span wire:loading.remove wire:target="sendContactQuery">Send Message →</span>
+                            <span wire:loading wire:target="sendContactQuery">Sending...</span>
+                        </button>
+                    </div>
+                </form>
             </div>
         </section>
     </main>

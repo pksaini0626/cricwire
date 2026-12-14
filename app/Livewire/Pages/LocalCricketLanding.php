@@ -7,6 +7,7 @@ use App\Models\LocalTeamMember;
 use App\Models\LocalTournament;
 use App\Models\LocalUserRole;
 use App\Models\User;
+use Illuminate\Support\Facades\Mail;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -15,6 +16,45 @@ use Livewire\Component;
 #[Title('Local Cricket Live — 100% Free Scoring & Tournaments | CricWire')]
 class LocalCricketLanding extends Component
 {
+    public string $contactName = '';
+    public string $contactEmail = '';
+    public string $contactSubject = '';
+    public string $contactMessage = '';
+    public ?string $contactSuccess = null;
+    public ?string $contactError = null;
+
+    public function sendContactQuery(): void
+    {
+        $this->contactSuccess = null;
+        $this->contactError = null;
+
+        $validated = $this->validate([
+            'contactName' => ['required', 'string', 'min:2', 'max:100'],
+            'contactEmail' => ['required', 'email', 'max:150'],
+            'contactSubject' => ['required', 'string', 'min:3', 'max:150'],
+            'contactMessage' => ['required', 'string', 'min:10', 'max:2000'],
+        ]);
+
+        try {
+            $body = "New Local Cricket Query from CricWire\n\n"
+                . "Name: {$validated['contactName']}\n"
+                . "Email: {$validated['contactEmail']}\n"
+                . "Subject: {$validated['contactSubject']}\n\n"
+                . "Message:\n{$validated['contactMessage']}\n";
+
+            Mail::raw($body, function ($message) use ($validated) {
+                $message->to('pksaini67@gmail.com')
+                    ->replyTo($validated['contactEmail'], $validated['contactName'])
+                    ->subject('[CricWire Local Cricket] ' . $validated['contactSubject']);
+            });
+
+            $this->reset(['contactName', 'contactEmail', 'contactSubject', 'contactMessage']);
+            $this->contactSuccess = 'Your query has been sent to our admin team. We will get back to you soon!';
+        } catch (\Throwable $e) {
+            $this->contactError = 'Could not send your message right now. Please try again later.';
+        }
+    }
+
     public function render()
     {
         $teamsCount = LocalTeam::count();

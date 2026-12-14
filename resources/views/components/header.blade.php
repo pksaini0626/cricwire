@@ -14,12 +14,10 @@
 
             $navItems = [
                 ['label' => 'Live Scores', 'url' => url('/'), 'active' => request()->is('/') || $currentRoute === 'home'],
+                ['label' => 'Local Cricket', 'url' => route('local-cricket.landing'), 'active' => str_starts_with($currentPath, 'local-cricket') || str_starts_with((string) $currentRoute, 'local-cricket.')],
                 ['label' => 'Schedule', 'url' => route('schedule'), 'active' => str_starts_with($currentPath, 'cricket-schedule') || $currentRoute === 'schedule'],
-                ['label' => 'Series', 'url' => route('series.index'), 'active' => str_starts_with($currentPath, 'cricket-series') || $currentRoute === 'series.index' || $currentRoute === 'series.detail'],
                 ['label' => '🎮 Games', 'url' => route('games.index'), 'active' => str_starts_with($currentPath, 'games') || $currentRoute === 'games.index' || $currentRoute === 'games.battle.show'],
                 ['label' => 'News', 'url' => route('news.index'), 'active' => str_starts_with($currentPath, 'cricket-news') || $currentRoute === 'news.index'],
-                ['label' => 'Polls', 'url' => route('polls'), 'active' => str_starts_with($currentPath, 'polls') || $currentRoute === 'polls'],
-                ['label' => 'Rankings', 'url' => route('rankings'), 'active' => str_starts_with($currentPath, 'cricket-rankings') || $currentRoute === 'rankings'],
             ];
         @endphp
 
