@@ -226,7 +226,7 @@ class MatchDetail extends Component
         if ($this->isCompleted) {
             $match['is_live'] = false;
             $match['match_status'] = 'Finished';
-            $finalLabel = $completion['status_label'] ?: ($match['result'] ?? 'Completed');
+            $finalLabel = ($completion['status_label'] ?? null) ?: ($match['result'] ?? 'Completed');
             if (preg_match('/^(match in progress|live|ball in progress|in progress)$/i', trim((string) ($match['result'] ?? '')))) {
                 $match['result'] = $finalLabel;
             }
