@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\On;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 use Livewire\WithFileUploads;
@@ -22,8 +23,19 @@ class LocalTeamCreate extends Component
     public string $name = '';
     public string $city = '';
     public string $state = '';
+    public ?int $stateId = null;
+    public ?int $cityId = null;
     public string $coachName = '';
     public $logo = null;
+
+    #[On('location-updated')]
+    public function onLocationUpdated(?int $stateId, ?int $cityId, ?string $stateName, ?string $cityName): void
+    {
+        $this->stateId = $stateId;
+        $this->cityId = $cityId;
+        $this->state = $stateName ?? '';
+        $this->city = $cityName ?? '';
+    }
 
     protected function rules(): array
     {
@@ -31,6 +43,8 @@ class LocalTeamCreate extends Component
             'name' => ['required', 'string', 'max:150'],
             'city' => ['nullable', 'string', 'max:100'],
             'state' => ['nullable', 'string', 'max:100'],
+            'stateId' => ['nullable', 'integer', 'exists:states,id'],
+            'cityId' => ['nullable', 'integer', 'exists:cities,id'],
             'coachName' => ['nullable', 'string', 'max:120'],
             'logo' => ['nullable', 'image', 'max:100'], // max 100 KB
         ];
@@ -71,6 +85,8 @@ class LocalTeamCreate extends Component
                 'team_token' => Str::random(24),
                 'city' => trim($this->city) !== '' ? trim($this->city) : null,
                 'state' => trim($this->state) !== '' ? trim($this->state) : null,
+                'state_id' => $this->stateId,
+                'city_id' => $this->cityId,
                 'logo_path' => $logoPath,
                 'captain_user_id' => $user->id,
                 'vice_captain_user_id' => null,

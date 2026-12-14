@@ -31,21 +31,10 @@
                             @error('name') <p class="text-xs text-red-400 mt-1">{{ $message }}</p> @enderror
                         </div>
 
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <div>
-                                <label class="text-xs font-bold text-slate-300 mb-1.5 block">City <span class="text-slate-500 font-normal">(optional)</span></label>
-                                <input type="text" wire:model="city" maxlength="100"
-                                       class="w-full rounded-xl bg-slate-950 border border-slate-800 px-4 py-3 text-sm text-white placeholder:text-slate-500 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 outline-none"
-                                       placeholder="e.g. Pune">
-                                @error('city') <p class="text-xs text-red-400 mt-1">{{ $message }}</p> @enderror
-                            </div>
-                            <div>
-                                <label class="text-xs font-bold text-slate-300 mb-1.5 block">State <span class="text-slate-500 font-normal">(optional)</span></label>
-                                <input type="text" wire:model="state" maxlength="100"
-                                       class="w-full rounded-xl bg-slate-950 border border-slate-800 px-4 py-3 text-sm text-white placeholder:text-slate-500 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 outline-none"
-                                       placeholder="e.g. Maharashtra">
-                                @error('state') <p class="text-xs text-red-400 mt-1">{{ $message }}</p> @enderror
-                            </div>
+                        <div>
+                            <livewire:components.state-city-selector :state-id="$stateId" :city-id="$cityId" :required="false" />
+                            @error('stateId') <p class="text-xs text-red-400 mt-1">{{ $message }}</p> @enderror
+                            @error('cityId') <p class="text-xs text-red-400 mt-1">{{ $message }}</p> @enderror
                         </div>
 
                         <div>

@@ -7,6 +7,7 @@ use App\Models\LocalTournament;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\On;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 
@@ -25,6 +26,8 @@ class LocalTournamentCreate extends Component
     public string $prize_third = '';
     public string $state = '';
     public string $city = '';
+    public ?int $stateId = null;
+    public ?int $cityId = null;
     public string $ground_name = '';
     public string $ground_city = '';
     public string $ground_address = '';
@@ -71,6 +74,15 @@ class LocalTournamentCreate extends Component
         }
     }
 
+    #[On('location-updated')]
+    public function onLocationUpdated(?int $stateId, ?int $cityId, ?string $stateName, ?string $cityName): void
+    {
+        $this->stateId = $stateId;
+        $this->cityId = $cityId;
+        $this->state = $stateName ?? '';
+        $this->city = $cityName ?? '';
+    }
+
     public function save(): void
     {
         abort_unless(auth()->user()?->hasRole('organizer'), 403);
@@ -84,6 +96,8 @@ class LocalTournamentCreate extends Component
             'prize_first' => ['nullable', 'string', 'max:120'],
             'prize_second' => ['nullable', 'string', 'max:120'],
             'prize_third' => ['nullable', 'string', 'max:120'],
+            'stateId' => ['required', 'integer', 'exists:states,id'],
+            'cityId' => ['required', 'integer', 'exists:cities,id'],
             'state' => ['required', 'string', 'min:2', 'max:100'],
             'city' => ['required', 'string', 'min:2', 'max:100'],
             'ground_name' => ['required', 'string', 'min:2', 'max:150'],
@@ -137,6 +151,8 @@ class LocalTournamentCreate extends Component
             'pitch_type' => $this->pitch_type,
             'state' => $this->state,
             'city' => $this->city,
+            'state_id' => $this->stateId,
+            'city_id' => $this->cityId,
             'ground_name' => $this->ground_name,
             'ground_city' => $this->ground_city ?: $this->city,
             'ground_address' => $this->ground_address ?: null,

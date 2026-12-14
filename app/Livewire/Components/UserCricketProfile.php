@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
+use Livewire\Attributes\On;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 
@@ -22,6 +23,8 @@ class UserCricketProfile extends Component
     public string $captainUsername = '';
     public string $state = '';
     public string $city = '';
+    public ?int $stateId = null;
+    public ?int $cityId = null;
     public $age = '';
     public ?string $battingStyle = null;
     public ?string $bowlingStyle = null;
@@ -75,6 +78,8 @@ class UserCricketProfile extends Component
         $this->captainUsername = (string) ($user->captain_username ?? '');
         $this->state = (string) ($user->state ?? '');
         $this->city = (string) ($user->city ?? '');
+        $this->stateId = $user->state_id;
+        $this->cityId = $user->city_id;
         $this->age = $user->age !== null ? (string) $user->age : '';
         $this->battingStyle = $user->batting_style;
         $this->bowlingStyle = $user->bowling_style;
@@ -132,6 +137,15 @@ class UserCricketProfile extends Component
             ->all();
     }
 
+    #[On('location-updated')]
+    public function onLocationUpdated(?int $stateId, ?int $cityId, ?string $stateName, ?string $cityName): void
+    {
+        $this->stateId = $stateId;
+        $this->cityId = $cityId;
+        $this->state = $stateName ?? '';
+        $this->city = $cityName ?? '';
+    }
+
     public function saveProfile(): void
     {
         $this->successMessage = null;
@@ -157,6 +171,8 @@ class UserCricketProfile extends Component
                 'regex:/^[A-Za-z0-9_]+$/',
                 Rule::unique('users', 'captain_username')->ignore($user->id),
             ],
+            'stateId' => ['required', 'integer', 'exists:states,id'],
+            'cityId' => ['required', 'integer', 'exists:cities,id'],
             'state' => ['required', 'string', 'min:2', 'max:100'],
             'city' => ['required', 'string', 'min:2', 'max:100'],
             'age' => ['required', 'integer', 'min:8', 'max:90'],
@@ -195,6 +211,8 @@ class UserCricketProfile extends Component
             'captain_username' => $validated['captainUsername'],
             'state' => $validated['state'],
             'city' => $validated['city'],
+            'state_id' => $validated['stateId'],
+            'city_id' => $validated['cityId'],
             'age' => (int) $validated['age'],
             'batting_style' => $validated['battingStyle'] ?: null,
             'bowling_style' => $validated['bowlingStyle'] ?: null,

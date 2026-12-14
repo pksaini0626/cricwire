@@ -113,34 +113,13 @@
             {{-- 2. Mandatory Location & Age Section --}}
             <div class="space-y-3">
                 <h4 class="text-xs font-black uppercase tracking-wider text-amber-300">Location &amp; Age (Required)</h4>
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <div>
-                        <label for="profileState" class="block text-xs font-bold text-slate-300 mb-1">
-                            State <span class="text-rose-400">*</span>
-                        </label>
-                        <input
-                            id="profileState"
-                            type="text"
-                            wire:model="state"
-                            placeholder="e.g. Maharashtra"
-                            class="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-amber-400"
-                        />
-                        @error('state') <div class="text-[11px] text-rose-400 font-semibold mt-1">{{ $message }}</div> @enderror
-                    </div>
+                <div class="space-y-3">
+                    <livewire:components.state-city-selector :state-id="$stateId" :city-id="$cityId" :required="true" />
+                    @error('stateId') <div class="text-[11px] text-rose-400 font-semibold">{{ $message }}</div> @enderror
+                    @error('cityId') <div class="text-[11px] text-rose-400 font-semibold">{{ $message }}</div> @enderror
+                </div>
 
-                    <div>
-                        <label for="profileCity" class="block text-xs font-bold text-slate-300 mb-1">
-                            City <span class="text-rose-400">*</span>
-                        </label>
-                        <input
-                            id="profileCity"
-                            type="text"
-                            wire:model="city"
-                            placeholder="e.g. Mumbai"
-                            class="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-amber-400"
-                        />
-                        @error('city') <div class="text-[11px] text-rose-400 font-semibold mt-1">{{ $message }}</div> @enderror
-                    </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
 
                     <div>
                         <label for="profileAge" class="block text-xs font-bold text-slate-300 mb-1">
