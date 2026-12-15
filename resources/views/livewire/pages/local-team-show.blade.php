@@ -112,7 +112,7 @@
                         <input type="text" wire:model="playerSearch" placeholder="@username, User ID, or Email"
                                class="flex-1 rounded-xl bg-slate-950 border border-slate-800 px-4 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 outline-none">
                         <button type="button" wire:click="searchRegisteredPlayer" wire:loading.attr="disabled"
-                                class="rounded-xl bg-amber-500 px-4 py-2.5 text-xs font-extrabold text-slate-950 hover:bg-amber-400 transition disabled:opacity-50">
+                                class="cursor-pointer rounded-xl bg-amber-500 px-4 py-2.5 text-xs font-extrabold text-slate-950 hover:bg-amber-400 transition disabled:opacity-50 disabled:cursor-not-allowed">
                             Search
                         </button>
                     </div>
@@ -135,7 +135,7 @@
                                 <input type="number" wire:model="registeredAge" min="10" max="80" placeholder="Age*" required
                                        class="w-20 rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-xs text-white focus:border-amber-500 outline-none">
                                 <button type="button" wire:click="addRegisteredPlayer" wire:loading.attr="disabled"
-                                        class="rounded-xl bg-amber-500 px-4 py-2 text-xs font-extrabold text-slate-950 hover:bg-amber-400 transition">
+                                        class="cursor-pointer rounded-xl bg-amber-500 px-4 py-2 text-xs font-extrabold text-slate-950 hover:bg-amber-400 transition disabled:opacity-50 disabled:cursor-not-allowed">
                                     Add
                                 </button>
                             </div>
@@ -148,24 +148,28 @@
                 <div class="rounded-2xl border border-slate-800 bg-slate-900 p-5 space-y-3">
                     <h2 class="text-sm font-extrabold text-white">Add Unverified Player (Name Only)</h2>
                     <form wire:submit="addUnverifiedPlayer" class="space-y-3">
-                        <input type="text" wire:model="unverifiedName" placeholder="Player full name" required
-                               class="w-full rounded-xl bg-slate-950 border border-slate-800 px-4 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 outline-none">
-                        <div class="flex gap-2">
+                        <div>
+                            <input type="text" wire:model="unverifiedName" placeholder="Player full name" required
+                                   class="w-full rounded-xl bg-slate-950 border border-slate-800 px-4 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 outline-none">
+                            @error('unverifiedName') <p class="text-xs text-red-400 mt-1">{{ $message }}</p> @enderror
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-[5.5rem_1fr_auto] gap-2">
                             <input type="number" wire:model="unverifiedAge" min="10" max="80" placeholder="Age*" required
-                                   class="w-24 rounded-xl bg-slate-950 border border-slate-800 px-3 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-amber-500 outline-none">
+                                   class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-amber-500 outline-none">
                             <select wire:model="unverifiedPlayingRole"
-                                    class="flex-1 rounded-xl bg-slate-950 border border-slate-800 px-3 py-2.5 text-sm text-white focus:border-amber-500 outline-none">
+                                    class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2.5 text-sm text-white focus:border-amber-500 outline-none">
                                 <option value="Batsman">Batsman</option>
                                 <option value="Bowler">Bowler</option>
                                 <option value="All Rounder">All Rounder</option>
                                 <option value="Wicket Keeper">Wicket Keeper</option>
                             </select>
                             <button type="submit" wire:loading.attr="disabled"
-                                    class="rounded-xl bg-amber-500 px-4 py-2.5 text-xs font-extrabold text-slate-950 hover:bg-amber-400 transition shrink-0">
+                                    class="cursor-pointer rounded-xl bg-amber-500 px-5 py-2.5 text-xs font-extrabold text-slate-950 hover:bg-amber-400 transition shrink-0 disabled:opacity-50 disabled:cursor-not-allowed">
                                 Add
                             </button>
                         </div>
                         @error('unverifiedAge') <p class="text-xs text-red-400">{{ $message }}</p> @enderror
+                        @error('unverifiedPlayingRole') <p class="text-xs text-red-400">{{ $message }}</p> @enderror
                     </form>
                 </div>
             </div>
@@ -242,21 +246,21 @@
                         </div>
 
                         @if ($this->isCaptain && $member->role_in_team !== 'captain')
-                            <div class="flex flex-wrap gap-2">
+                            <div class="flex flex-wrap items-center gap-2 shrink-0">
                                 @if ($member->role_in_team !== 'vice_captain')
                                     <button type="button" wire:click="makeViceCaptain({{ $member->id }})"
-                                            class="rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs font-bold text-white hover:border-amber-400/50 transition">
+                                            class="cursor-pointer rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs font-bold text-white hover:border-amber-400/50 transition">
                                         Make Vice Captain
                                     </button>
                                 @endif
                                 <button type="button" wire:click="transferCaptain({{ $member->id }})"
                                         wire:confirm="Transfer captaincy to {{ $displayName }}?"
-                                        class="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-xs font-bold text-amber-400 hover:bg-amber-500/20 transition">
+                                        class="cursor-pointer rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-xs font-bold text-amber-400 hover:bg-amber-500/20 transition">
                                     Transfer Captain
                                 </button>
                                 <button type="button" wire:click="removeMember({{ $member->id }})"
                                         wire:confirm="Remove {{ $displayName }} from the team?"
-                                        class="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-1.5 text-xs font-bold text-red-400 hover:bg-red-500/20 transition">
+                                        class="cursor-pointer rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-1.5 text-xs font-bold text-red-400 hover:bg-red-500/20 transition">
                                     Remove
                                 </button>
                             </div>

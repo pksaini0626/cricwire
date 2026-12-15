@@ -147,24 +147,34 @@ class LocalTeamShow extends Component
             return;
         }
 
+        $this->unverifiedName = trim($this->unverifiedName);
+
         $this->validate([
             'unverifiedName' => ['required', 'string', 'max:120'],
             'unverifiedPlayingRole' => ['nullable', 'string', 'max:40'],
             'unverifiedAge' => ['required', 'integer', 'min:10', 'max:80'],
         ]);
 
-        LocalTeamMember::create([
-            'local_team_id' => $this->team->id,
-            'user_id' => null,
-            'player_name' => trim($this->unverifiedName),
-            'is_verified' => false,
-            'role_in_team' => 'player',
-            'playing_role' => $this->unverifiedPlayingRole ?: null,
-            'age' => $this->unverifiedAge,
-            'status' => 'active',
-        ]);
+        try {
+            LocalTeamMember::create([
+                'local_team_id' => $this->team->id,
+                'user_id' => null,
+                'player_name' => $this->unverifiedName,
+                'is_verified' => false,
+                'role_in_team' => 'player',
+                'playing_role' => $this->unverifiedPlayingRole ?: null,
+                'age' => $this->unverifiedAge,
+                'status' => 'active',
+            ]);
+        } catch (\Throwable $e) {
+            report($e);
+            session()->flash('error', 'Could not add unverified player. Please try again.');
+            return;
+        }
 
         $this->reset(['unverifiedName', 'unverifiedAge']);
+        $this->unverifiedPlayingRole = 'Batsman';
+        $this->resetErrorBag();
         session()->flash('success', 'Unverified player added by name.');
     }
 
