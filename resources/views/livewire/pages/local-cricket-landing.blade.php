@@ -25,12 +25,16 @@
                         Create teams, run tournaments, invite captains, and do live ball-by-ball scoring from your mobile on the ground. Completely separate from pro API matches.
                     </p>
 
-                    <div class="flex flex-col sm:flex-row gap-3 pt-2">
-                        <a href="{{ route('local-cricket.dashboard') }}"
+                    <div class="flex flex-wrap gap-3 pt-2">
+                        <a href="{{ route('local-cricket.organise') }}"
                            class="inline-flex items-center justify-center gap-2 rounded-xl bg-amber-500 px-6 py-3.5 text-sm font-extrabold text-slate-950 hover:bg-amber-400 transition shadow-lg shadow-amber-500/20">
                             <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.347a1.125 1.125 0 0 1 0 1.972l-11.54 6.347a1.125 1.125 0 0 1-1.667-.986V5.653Z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
                             </svg>
+                            Organise a Match
+                        </a>
+                        <a href="{{ route('local-cricket.dashboard') }}"
+                           class="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-900/90 px-6 py-3.5 text-sm font-bold text-white hover:border-amber-400/50 transition">
                             Start Free (Dashboard)
                         </a>
                         <a href="{{ route('local-cricket.tournaments.index') }}"

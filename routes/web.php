@@ -95,6 +95,8 @@ Route::get('/profile', fn () => redirect()->route('more', [], 301))->name('profi
 // Local Cricket Landing & Report
 Route::get('/local-cricket', App\Livewire\Pages\LocalCricketLanding::class)
     ->name('local-cricket.landing');
+Route::get('/local-cricket/organise', App\Livewire\Pages\LocalOrganiseMatch::class)
+    ->name('local-cricket.organise');
 Route::get('/local-cricket/report', App\Livewire\Pages\LocalCricketReportPage::class)
     ->name('local-cricket.report');
 

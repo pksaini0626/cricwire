@@ -34,6 +34,15 @@ class PollResource extends Resource
                             ->placeholder('e.g. Who will win today\'s match?')
                             ->required()
                             ->columnSpanFull(),
+                        Forms\Components\FileUpload::make('image')
+                            ->label('Poll Image (Optional)')
+                            ->helperText('Automatically deleted when the poll expires.')
+                            ->image()
+                            ->disk('public')
+                            ->directory('polls')
+                            ->maxSize(2048)
+                            ->nullable()
+                            ->columnSpanFull(),
                         Forms\Components\TextInput::make('option_a')
                             ->label('Option A')
                             ->required(),
@@ -70,6 +79,10 @@ class PollResource extends Resource
     {
         return $table
             ->columns([
+                Tables\Columns\ImageColumn::make('image')
+                    ->label('Image')
+                    ->circular()
+                    ->placeholder('—'),
                 Tables\Columns\TextColumn::make('question')
                     ->limit(50)
                     ->searchable(),

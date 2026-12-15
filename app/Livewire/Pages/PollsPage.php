@@ -19,6 +19,12 @@ class PollsPage extends Component
         $existing = PollVote::query()
             ->when($userId, fn ($q) => $q->where('user_id', $userId), fn ($q) => $q->where('ip_address', $ip))
             ->pluck('selected_option', 'poll_id')
+            ->map(fn ($opt) => match (strtoupper((string) $opt)) {
+                'A' => 'option_a',
+                'B' => 'option_b',
+                'C' => 'option_c',
+                default => $opt,
+            })
             ->toArray();
 
         $this->votedPolls = $existing;
@@ -27,7 +33,7 @@ class PollsPage extends Component
     public function vote(int $pollId, string $option): void
     {
         $poll = Poll::find($pollId);
-        if (!$poll || !$poll->is_active) {
+        if (!$poll || !$poll->is_active || ($poll->expires_at && $poll->expires_at->isPast())) {
             return;
         }
 
@@ -43,6 +49,12 @@ class PollsPage extends Component
             return;
         }
 
+        $dbOption = match ($option) {
+            'option_a' => 'A',
+            'option_b' => 'B',
+            'option_c' => 'C',
+        };
+
         $voteCol = match ($option) {
             'option_a' => 'votes_a',
             'option_b' => 'votes_b',
@@ -54,23 +66,22 @@ class PollsPage extends Component
                 'poll_id' => $poll->id,
                 'user_id' => auth()->id(),
                 'ip_address' => Request::ip(),
-                'selected_option' => $option,
+                'selected_option' => $dbOption,
             ]);
             $poll->increment($voteCol);
             $this->votedPolls[$pollId] = $option;
         } catch (\Throwable $e) {
-            $this->votedPolls[$pollId] = $option;
+            \Illuminate\Support\Facades\Log::warning('Poll vote failed', [
+                'poll_id' => $pollId,
+                'option' => $option,
+                'error' => $e->getMessage(),
+            ]);
         }
     }
 
     public function render()
     {
-        $polls = Poll::where('is_active', true)
-            ->where('question', 'not like', '%Team A and Team B%')
-            ->where('option_a', '!=', 'Team A')
-            ->where('option_b', '!=', 'Team B')
-            ->where('question', 'not like', '%TBD%')
-            ->where('question', 'not like', '%TBA%')
+        $polls = Poll::activeValid()
             ->latest()
             ->take(24)
             ->get();

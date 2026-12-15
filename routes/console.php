@@ -25,6 +25,9 @@ Schedule::command('cricket:sync-rankings')->dailyAt('05:30')->timezone('Asia/Kol
 // Sync high-frequency Redis poll votes down to MySQL every 60 seconds
 Schedule::job(new SyncPollVotesToDatabaseJob)->everyMinute();
 
+// Delete images from expired polls and deactivate them every hour
+Schedule::command('polls:cleanup-expired')->hourly()->withoutOverlapping();
+
 // Ultra-Low-Quota Match Lifecycle Cron (IST triggers for Toss, XI, Pre-match & Live First Ball)
 Schedule::command('cricket:lifecycle-tick')->everyMinute()->withoutOverlapping(2);
 

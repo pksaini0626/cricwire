@@ -1352,6 +1352,11 @@
                     </div>
                 </section>
 
+                <!-- Fan Polls Slider (Max 3 Active Polls, Before News Blog Section) -->
+                <div class="mt-2">
+                    <livewire:components.fan-poll-widget variant="slider" :limit="3" />
+                </div>
+
                 <!-- Latest Cricket News Section (Main Feed: Mobile & All Screens) -->
                 @if(($featuredNews ?? collect())->isNotEmpty() || ($recentNews ?? collect())->isNotEmpty())
                     <section class="cricket-card mt-2">
@@ -1434,6 +1439,11 @@
             <!-- SIDEBAR RAIL: Sports Pulse & Community Widgets (Right, 4-cols on desktop) -->
             <aside class="cricket-rail">
                 <x-local-cricket-banner class="mb-4" />
+
+                <!-- Fan Polls Widget (Large Screen Sidebar) -->
+                <div class="hidden lg:block mb-4">
+                    <livewire:components.fan-poll-widget variant="sidebar" :limit="3" />
+                </div>
 
                 <!-- 1. Featured Tournaments & Hubs Card (Desktop Sidebar — mobile uses Top Hubs strip) -->
                 <section class="cricket-card hidden lg:block">

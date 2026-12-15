@@ -48,6 +48,11 @@
                                 <span class="text-slate-400 font-mono">{{ number_format($total) }} {{ $total === 1 ? 'vote' : 'votes' }}</span>
                             </div>
                             <h2 class="text-sm sm:text-base font-bold text-white leading-snug">{{ $poll->question }}</h2>
+                            @if($poll->image_url)
+                                <div class="pt-1.5">
+                                    <img src="{{ $poll->image_url }}" alt="{{ $poll->question }}" class="w-full h-40 object-cover rounded-xl border border-slate-800" loading="lazy">
+                                </div>
+                            @endif
                         </div>
 
                         <div class="space-y-2">

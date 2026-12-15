@@ -971,6 +971,11 @@
             </section>
         @endif
         @endif
+
+        <!-- Fan Polls Slider at the end of Match Detail -->
+        <div class="mt-4">
+            <livewire:components.fan-poll-widget variant="slider" :limit="3" :match-id="$match->id ?? null" />
+        </div>
     </main>
 
     <x-footer />

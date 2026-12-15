@@ -317,16 +317,83 @@ class LocalTournamentShow extends Component
         $this->refreshTournament();
     }
 
+    public function getOrderedSquad(LocalTeam $team): array
+    {
+        $roleOrder = [
+            'batsman' => 1,
+            'batter' => 1,
+            'wicketkeeper' => 2,
+            'wicket_keeper' => 2,
+            'wk' => 2,
+            'all_rounder' => 3,
+            'allrounder' => 3,
+            'all-rounder' => 3,
+            'bowler' => 4,
+            'coach' => 5,
+        ];
+
+        $captainId = $team->pivot?->captain_user_id ?? $team->captain_user_id;
+        $viceCaptainId = $team->pivot?->vice_captain_user_id ?? $team->vice_captain_user_id;
+        $coachName = $team->pivot?->coach_name ?? $team->coach_name;
+
+        $members = $team->members->map(function ($member) use ($roleOrder, $captainId, $viceCaptainId) {
+            $roleKey = strtolower(trim((string) ($member->role ?? $member->playing_role ?? 'batsman')));
+            $isWk = in_array($roleKey, ['wicketkeeper', 'wicket_keeper', 'wk'], true);
+            $userId = $member->user_id;
+
+            $tags = [];
+            if ($userId && (int) $userId === (int) $captainId) {
+                $tags[] = '(C)';
+            }
+            if ($userId && (int) $userId === (int) $viceCaptainId) {
+                $tags[] = '(vc)';
+            }
+            if ($isWk) {
+                $tags[] = '(wk)';
+            }
+
+            return [
+                'name' => $member->user?->name ?? $member->player_name ?? 'Player',
+                'role' => match ($roleOrder[$roleKey] ?? 1) {
+                    1 => 'Batsman',
+                    2 => 'Wicketkeeper',
+                    3 => 'All-rounder',
+                    4 => 'Bowler',
+                    5 => 'Coach',
+                    default => ucfirst($roleKey),
+                },
+                'order' => $roleOrder[$roleKey] ?? 1,
+                'tags' => implode(' ', $tags),
+            ];
+        })->sortBy('order')->values()->all();
+
+        if ($coachName) {
+            $members[] = [
+                'name' => $coachName,
+                'role' => 'Coach',
+                'order' => 5,
+                'tags' => '',
+            ];
+        }
+
+        return $members;
+    }
+
     public function render()
     {
         $availableTeams = $this->isOrganizer
             ? LocalTeam::whereNotIn('id', $this->tournament->teams->pluck('id'))->orderBy('name')->get()
             : collect();
 
+        $standings = $this->tournament->teams
+            ->sortByDesc(fn ($t) => sprintf('%05d_%010.3f_%05d', $t->pivot->points ?? 0, ((float) ($t->pivot->net_run_rate ?? 0)) + 1000, $t->pivot->wins ?? 0))
+            ->values();
+
         $matchTypeEnum = LocalMatchType::tryFrom($this->tournament->match_type);
 
         return view('livewire.pages.local-tournament-show', [
             'availableTeams' => $availableTeams,
+            'standings' => $standings,
             'teamInvites' => $this->tournament->teamInvites()->with('invitedCreator')->latest()->get(),
             'matchTypeLabel' => $matchTypeEnum?->label() ?? ucfirst($this->tournament->match_type),
             'categories' => LocalTournament::CATEGORIES,
