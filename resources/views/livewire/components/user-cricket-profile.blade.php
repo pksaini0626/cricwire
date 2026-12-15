@@ -387,13 +387,23 @@
                                         </button>
                                     </div>
                                 @else
-                                    <button
-                                        type="button"
-                                        wire:click="confirmLeave({{ $team['id'] }})"
-                                        class="px-3 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-300 text-[11px] font-bold transition"
-                                    >
-                                        Leave Team
-                                    </button>
+                                    <div class="flex items-center gap-2">
+                                        @if(!empty($team['slug']))
+                                            <a
+                                                href="{{ route('local-cricket.teams.show', $team['slug']) }}"
+                                                class="px-3 py-1.5 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 text-amber-300 text-[11px] font-bold transition"
+                                            >
+                                                View Squad
+                                            </a>
+                                        @endif
+                                        <button
+                                            type="button"
+                                            wire:click="confirmLeave({{ $team['id'] }})"
+                                            class="px-3 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-300 text-[11px] font-bold transition"
+                                        >
+                                            Leave Team
+                                        </button>
+                                    </div>
                                 @endif
                             </div>
                         </div>

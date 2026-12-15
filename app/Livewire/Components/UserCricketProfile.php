@@ -126,6 +126,7 @@ class UserCricketProfile extends Component
                 return [
                     'id' => $team->id,
                     'name' => $team->name,
+                    'slug' => $team->slug,
                     'city' => $team->city,
                     'state' => $team->state,
                     'badge' => $badge,
