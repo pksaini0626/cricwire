@@ -341,7 +341,7 @@ class LocalTeamShow extends Component
         $activeMembers = $this->team->members()
             ->with('user')
             ->where('status', 'active')
-            ->orderByRaw("FIELD(role_in_team, 'captain', 'vice_captain', 'player')")
+            ->orderByRaw("CASE role_in_team WHEN 'captain' THEN 1 WHEN 'vice_captain' THEN 2 ELSE 3 END")
             ->get();
 
         $pendingRequests = $this->team->members()
