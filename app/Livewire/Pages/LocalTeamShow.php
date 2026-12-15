@@ -2,11 +2,13 @@
 
 namespace App\Livewire\Pages;
 
+use App\Mail\TeamInvitationMail;
 use App\Models\LocalTeam;
 use App\Models\LocalTeamMember;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 
@@ -25,6 +27,31 @@ class LocalTeamShow extends Component
     public string $unverifiedPlayingRole = 'Batsman';
     public ?int $registeredAge = null;
     public ?int $unverifiedAge = null;
+
+    public string $inviteEmail = '';
+    public ?string $inviteEmailMessage = null;
+    public ?string $inviteEmailError = null;
+
+    public function sendEmailInvite(): void
+    {
+        $this->inviteEmailMessage = null;
+        $this->inviteEmailError = null;
+
+        $validated = $this->validate([
+            'inviteEmail' => ['required', 'email', 'max:150'],
+        ]);
+
+        try {
+            $inviteUrl = route('local-cricket.join-team', $this->team->team_token);
+            Mail::to($validated['inviteEmail'])->send(
+                new TeamInvitationMail($this->team, $inviteUrl, Auth::user())
+            );
+            $this->inviteEmail = '';
+            $this->inviteEmailMessage = "Invitation email sent to {$validated['inviteEmail']}!";
+        } catch (\Throwable $e) {
+            $this->inviteEmailError = 'Could not send invitation email right now. Please try again.';
+        }
+    }
 
     public function mount(string $slug): void
     {

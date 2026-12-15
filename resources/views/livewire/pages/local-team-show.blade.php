@@ -74,6 +74,32 @@
                     Copy Link
                 </button>
             </div>
+
+            {{-- Send Team Invite via Email --}}
+            <form wire:submit.prevent="sendEmailInvite" class="rounded-2xl border border-slate-800 bg-slate-900 p-4 sm:p-5 space-y-3">
+                <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+                    <div class="flex-1">
+                        <label class="block text-xs font-bold text-white mb-1">Invite Friend via Email</label>
+                        <input type="email"
+                               wire:model="inviteEmail"
+                               placeholder="friend@example.com"
+                               class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-amber-400 focus:outline-none" />
+                        @error('inviteEmail')
+                            <span class="text-xs text-rose-400 mt-1 block">{{ $message }}</span>
+                        @enderror
+                    </div>
+                    <button type="submit"
+                            class="sm:mt-5 inline-flex items-center justify-center rounded-xl bg-amber-500 px-5 py-2.5 text-xs font-extrabold text-slate-950 hover:bg-amber-400 transition shrink-0">
+                        Send Email Invite
+                    </button>
+                </div>
+                @if($inviteEmailMessage)
+                    <div class="text-xs font-bold text-emerald-400">{{ $inviteEmailMessage }}</div>
+                @endif
+                @if($inviteEmailError)
+                    <div class="text-xs font-bold text-rose-400">{{ $inviteEmailError }}</div>
+                @endif
+            </form>
         @endif
 
         {{-- Captain: Add Players --}}
