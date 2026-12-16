@@ -122,6 +122,10 @@ Route::get('/local-cricket/tournament/create', App\Livewire\Pages\LocalTournamen
     ->middleware('auth')
     ->name('local-cricket.tournaments.create');
 
+Route::get('/local-cricket/tournament/{slug}/edit', App\Livewire\Pages\LocalTournamentCreate::class)
+    ->middleware('auth')
+    ->name('local-cricket.tournaments.edit');
+
 Route::get('/local-cricket/tournament/{slug}', App\Livewire\Pages\LocalTournamentShow::class)
     ->name('local-cricket.tournaments.show');
 

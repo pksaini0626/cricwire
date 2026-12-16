@@ -40,14 +40,47 @@ class LocalTournamentCreate extends Component
     public ?string $start_date = null;
     public ?string $end_date = null;
 
+    public ?LocalTournament $editingTournament = null;
+
     public $banner = null;
     public $logo = null;
 
-    public function mount(): void
+    public function mount(?string $slug = null): void
     {
         if (auth()->user()?->isLocalBlocked()) {
             session()->flash('error', auth()->user()->localBlockedMessage());
             $this->redirect(route('local-cricket.dashboard'), navigate: true);
+            return;
+        }
+
+        if ($slug) {
+            $tournament = LocalTournament::where('slug', $slug)->firstOrFail();
+            abort_unless((int) $tournament->organizer_id === (int) auth()->id(), 403, 'Only the tournament organizer can edit this tournament.');
+
+            $this->editingTournament = $tournament;
+            $this->category = $tournament->category ?? 'open';
+            $this->name = $tournament->name ?? '';
+            $this->organizer_names_input = implode(', ', $tournament->organizer_names ?? []);
+            $this->umpires_input = implode(', ', $tournament->umpires ?? []);
+            $this->tournament_rules = $tournament->tournament_rules ?? '';
+            $this->prize_first = $tournament->prizes['first'] ?? '';
+            $this->prize_second = $tournament->prizes['second'] ?? '';
+            $this->prize_third = $tournament->prizes['third'] ?? '';
+            $this->state = $tournament->state ?? '';
+            $this->city = $tournament->city ?? '';
+            $this->stateId = $tournament->state_id;
+            $this->cityId = $tournament->city_id;
+            $this->ground_name = $tournament->ground_name ?? '';
+            $this->ground_city = $tournament->ground_city ?? '';
+            $this->ground_address = $tournament->ground_address ?? '';
+            $this->ball_type = $tournament->ball_type ?? 'leather';
+            $this->match_type = $tournament->match_type ?? 'limited_overs';
+            $this->pitch_type = $tournament->pitch_type ?? 'turf';
+            $this->max_overs = $tournament->max_overs ?? 20;
+            $this->pairs_count = $tournament->pairs_count ?? 4;
+            $this->overs_per_pair = $tournament->overs_per_pair ?? 3;
+            $this->start_date = $tournament->start_date?->format('Y-m-d');
+            $this->end_date = $tournament->end_date?->format('Y-m-d');
             return;
         }
 
@@ -141,10 +174,8 @@ class LocalTournamentCreate extends Component
             default => $this->max_overs,
         };
 
-        $tournament = LocalTournament::create([
-            'organizer_id' => auth()->id(),
+        $payload = [
             'name' => $this->name,
-            'slug' => $slug,
             'category' => $this->category,
             'ball_type' => $this->ball_type,
             'match_type' => $this->match_type,
@@ -164,16 +195,33 @@ class LocalTournamentCreate extends Component
                 'second' => $this->prize_second ?: null,
                 'third' => $this->prize_third ?: null,
             ]) ?: null,
-            'banner_path' => $bannerPath,
-            'logo_path' => $logoPath,
             'start_date' => $this->start_date ?: null,
             'end_date' => $this->end_date ?: null,
-            'status' => 'upcoming',
             'max_overs' => $maxOvers,
             'max_balls' => $type === LocalMatchType::THE_HUNDRED ? 100 : null,
             'pairs_count' => $type === LocalMatchType::PAIR_CRICKET ? $this->pairs_count : null,
             'overs_per_pair' => $type === LocalMatchType::PAIR_CRICKET ? $this->overs_per_pair : null,
-        ]);
+        ];
+
+        if ($this->editingTournament) {
+            if ($bannerPath) {
+                $payload['banner_path'] = $bannerPath;
+            }
+            if ($logoPath) {
+                $payload['logo_path'] = $logoPath;
+            }
+            $this->editingTournament->update($payload);
+            $this->redirectRoute('local-cricket.tournaments.show', ['slug' => $this->editingTournament->slug], navigate: true);
+            return;
+        }
+
+        $tournament = LocalTournament::create(array_merge($payload, [
+            'organizer_id' => auth()->id(),
+            'slug' => $slug,
+            'banner_path' => $bannerPath,
+            'logo_path' => $logoPath,
+            'status' => 'upcoming',
+        ]));
 
         $this->redirectRoute('local-cricket.tournaments.show', ['slug' => $tournament->slug], navigate: true);
     }
