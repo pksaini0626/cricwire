@@ -88,6 +88,10 @@ class LocalTournamentShow extends Component
 
     public function openEnterTeamPanel(): void
     {
+        if ($this->tournament->isEntryClosed()) {
+            $this->squad_selection_error = 'Tournament entries are closed. The entry deadline has passed.';
+            return;
+        }
         $this->show_enter_team_panel = true;
         $this->editing_join_request_id = null;
         $this->entry_success_message = null;
@@ -182,6 +186,11 @@ class LocalTournamentShow extends Component
     public function submitJoinRequest(): void
     {
         abort_unless(auth()->check(), 403);
+
+        if (!$this->editing_join_request_id && $this->tournament->isEntryClosed()) {
+            $this->squad_selection_error = 'Tournament entries are closed. The entry deadline has passed.';
+            return;
+        }
 
         $this->validate([
             'entry_team_id' => ['required', 'integer', 'exists:local_teams,id'],

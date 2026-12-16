@@ -63,6 +63,7 @@ class LocalTournament extends Model
         'logo_path',
         'start_date',
         'end_date',
+        'entry_deadline',
         'match_timing',
         'status',
         'max_overs',
@@ -80,12 +81,18 @@ class LocalTournament extends Model
             'prizes' => 'array',
             'start_date' => 'date',
             'end_date' => 'date',
+            'entry_deadline' => 'datetime',
             'max_overs' => 'integer',
             'players_per_side' => 'integer',
             'max_balls' => 'integer',
             'pairs_count' => 'integer',
             'overs_per_pair' => 'integer',
         ];
+    }
+
+    public function isEntryClosed(): bool
+    {
+        return $this->entry_deadline !== null && now()->greaterThan($this->entry_deadline);
     }
 
     public function organizer(): BelongsTo

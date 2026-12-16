@@ -183,7 +183,7 @@
                 <div class="flex items-center justify-between">
                     <div>
                         <h2 class="text-lg font-extrabold text-white">My Tournaments &amp; Matches</h2>
-                        <p class="text-xs text-slate-400">{{ $myTournaments->count() }} organized</p>
+                        <p class="text-xs text-slate-400">{{ $myTournaments->count() }} tournaments, {{ $myMatches->count() }} matches</p>
                     </div>
                     <a href="{{ route('local-cricket.tournaments.create') }}" class="inline-flex items-center gap-1.5 rounded-xl bg-amber-500 px-4 py-2 text-xs font-extrabold text-slate-950 hover:bg-amber-400 transition">
                         <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -192,7 +192,7 @@
                         Create Tournament
                     </a>
                 </div>
-                @if ($myTournaments->isEmpty())
+                @if ($myTournaments->isEmpty() && $myMatches->isEmpty())
                     <div class="rounded-xl border border-dashed border-slate-800 bg-slate-950/70 p-6 text-center space-y-3">
                         <div class="mx-auto h-10 w-10 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center text-slate-400">
                             <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
@@ -206,7 +206,35 @@
                     </div>
                 @else
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        @foreach ($myTournaments as $match)
+                        @foreach ($myTournaments as $tournament)
+                            @php
+                                $tStatus = strtolower((string) ($tournament->status ?? 'upcoming'));
+                                $tBadgeClass = match($tStatus) {
+                                    'live', 'ongoing' => 'bg-red-500/10 border-red-500/30 text-red-400',
+                                    'completed' => 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400',
+                                    default => 'bg-slate-800 border-slate-700 text-slate-300',
+                                };
+                            @endphp
+                            <a href="{{ route('local-cricket.tournaments.show', $tournament) }}" class="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-950/70 border border-slate-800 hover:border-amber-500/40 transition">
+                                <div class="min-w-0">
+                                    <div class="font-bold text-sm text-white truncate">{{ $tournament->name }}</div>
+                                    <div class="text-xs text-slate-400 mt-0.5 truncate">
+                                        {{ $tournament->city ?: ($tournament->ground_city ?: 'Tournament') }}
+                                        @if ($tournament->start_date)
+                                            · {{ $tournament->start_date->format('d M Y') }}
+                                        @endif
+                                    </div>
+                                </div>
+                                <span class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-bold uppercase shrink-0 {{ $tBadgeClass }}">
+                                    @if(in_array($tStatus, ['live', 'ongoing'], true))
+                                        <span class="h-1.5 w-1.5 rounded-full bg-red-500 animate-pulse"></span>
+                                    @endif
+                                    {{ $tStatus }}
+                                </span>
+                            </a>
+                        @endforeach
+
+                        @foreach ($myMatches as $match)
                             @php
                                 $status = strtolower((string) ($match->status ?? 'upcoming'));
                                 $badgeClass = match($status) {

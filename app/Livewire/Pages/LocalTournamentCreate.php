@@ -39,6 +39,9 @@ class LocalTournamentCreate extends Component
     public ?int $overs_per_pair = 3;
     public ?string $start_date = null;
     public ?string $end_date = null;
+    public ?string $entry_deadline = null;
+    public string $squad_size_option = '11';
+    public ?int $custom_players_per_side = null;
 
     public ?LocalTournament $editingTournament = null;
 
@@ -81,6 +84,15 @@ class LocalTournamentCreate extends Component
             $this->overs_per_pair = $tournament->overs_per_pair ?? 3;
             $this->start_date = $tournament->start_date?->format('Y-m-d');
             $this->end_date = $tournament->end_date?->format('Y-m-d');
+            $this->entry_deadline = $tournament->entry_deadline?->format('Y-m-d\TH:i');
+            $pps = (int) ($tournament->players_per_side ?? 11);
+            if (in_array((string) $pps, ['5', '6', '7', '8', '9', '10', '11'], true)) {
+                $this->squad_size_option = (string) $pps;
+                $this->custom_players_per_side = null;
+            } else {
+                $this->squad_size_option = 'other';
+                $this->custom_players_per_side = $pps;
+            }
             return;
         }
 
@@ -141,6 +153,15 @@ class LocalTournamentCreate extends Component
             'pitch_type' => ['required', Rule::in(array_keys(LocalTournament::PITCH_TYPES))],
             'start_date' => ['nullable', 'date'],
             'end_date' => ['nullable', 'date', 'after_or_equal:start_date'],
+            'entry_deadline' => ['nullable', 'date'],
+            'squad_size_option' => ['required', Rule::in(['5', '6', '7', '8', '9', '10', '11', 'other'])],
+            'custom_players_per_side' => [
+                Rule::requiredIf($this->squad_size_option === 'other'),
+                'nullable',
+                'integer',
+                'min:2',
+                'max:25',
+            ],
             'banner' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:200'],
             'logo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:100'],
         ];
@@ -174,6 +195,10 @@ class LocalTournamentCreate extends Component
             default => $this->max_overs,
         };
 
+        $playersPerSide = $this->squad_size_option === 'other'
+            ? (int) $this->custom_players_per_side
+            : (int) $this->squad_size_option;
+
         $payload = [
             'name' => $this->name,
             'category' => $this->category,
@@ -197,6 +222,8 @@ class LocalTournamentCreate extends Component
             ]) ?: null,
             'start_date' => $this->start_date ?: null,
             'end_date' => $this->end_date ?: null,
+            'entry_deadline' => $this->entry_deadline ?: null,
+            'players_per_side' => $playersPerSide,
             'max_overs' => $maxOvers,
             'max_balls' => $type === LocalMatchType::THE_HUNDRED ? 100 : null,
             'pairs_count' => $type === LocalMatchType::PAIR_CRICKET ? $this->pairs_count : null,

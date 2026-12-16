@@ -63,6 +63,26 @@
                     </select>
                     @error('pitch_type') <p class="text-xs text-rose-400 mt-1">{{ $message }}</p> @enderror
                 </div>
+
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Squad (Players Per Side) *</label>
+                    <select wire:model.live="squad_size_option" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3.5 py-2.5 text-sm text-white focus:border-amber-500 focus:outline-none">
+                        <option value="11">11 Players (Standard)</option>
+                        <option value="10">10 Players</option>
+                        <option value="9">9 Players</option>
+                        <option value="8">8 Players</option>
+                        <option value="7">7 Players</option>
+                        <option value="6">6 Players</option>
+                        <option value="5">5 Players</option>
+                        <option value="other">Other</option>
+                    </select>
+                    @error('squad_size_option') <p class="text-xs text-rose-400 mt-1">{{ $message }}</p> @enderror
+
+                    @if($squad_size_option === 'other')
+                        <input type="number" min="2" max="25" wire:model="custom_players_per_side" placeholder="Enter players per side (2-25)" class="mt-2 w-full rounded-xl bg-slate-950 border border-slate-800 px-3.5 py-2 text-sm text-white focus:border-amber-500 focus:outline-none">
+                        @error('custom_players_per_side') <p class="text-xs text-rose-400 mt-1">{{ $message }}</p> @enderror
+                    @endif
+                </div>
             </div>
 
             {{-- Dynamic Overs / Balls / Pairs Config --}}
@@ -148,7 +168,7 @@
                 </div>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
                 <div>
                     <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Start Date</label>
                     <input type="date" wire:model="start_date" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3.5 py-2.5 text-sm text-white">
@@ -156,6 +176,12 @@
                 <div>
                     <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">End Date</label>
                     <input type="date" wire:model="end_date" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3.5 py-2.5 text-sm text-white">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Entry Closing Date &amp; Time</label>
+                    <input type="datetime-local" wire:model="entry_deadline" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3.5 py-2.5 text-sm text-white">
+                    <p class="text-[11px] text-slate-500 mt-1">No new team entries will be accepted after this date &amp; time.</p>
+                    @error('entry_deadline') <p class="text-xs text-rose-400 mt-1">{{ $message }}</p> @enderror
                 </div>
             </div>
 

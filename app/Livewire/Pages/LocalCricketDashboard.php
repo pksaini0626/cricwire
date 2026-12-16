@@ -4,6 +4,7 @@ namespace App\Livewire\Pages;
 
 use App\Models\LocalMatch;
 use App\Models\LocalTeam;
+use App\Models\LocalTournament;
 use App\Models\LocalUserRole;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Layout;
@@ -81,6 +82,10 @@ class LocalCricketDashboard extends Component
             : collect();
 
         $myTournaments = $isOrganizer
+            ? LocalTournament::where('organizer_id', $user->id)->latest()->get()
+            : collect();
+
+        $myMatches = $isOrganizer
             ? LocalMatch::where('organizer_id', $user->id)->latest()->get()
             : collect();
 
@@ -98,6 +103,7 @@ class LocalCricketDashboard extends Component
             'isScorer' => $isScorer,
             'myTeams' => $myTeams,
             'myTournaments' => $myTournaments,
+            'myMatches' => $myMatches,
             'myScoringMatches' => $myScoringMatches,
         ]);
     }

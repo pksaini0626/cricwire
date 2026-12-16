@@ -28,7 +28,6 @@ class LocalTeamCreate extends Component
     public string $coachName = '';
     public $logo = null;
 
-    #[On('location-updated')]
     public ?string $tournamentSlug = null;
 
     public function mount(): void
@@ -36,6 +35,7 @@ class LocalTeamCreate extends Component
         $this->tournamentSlug = request()->query('tournament');
     }
 
+    #[On('location-updated')]
     public function onLocationUpdated(?int $stateId, ?int $cityId, ?string $stateName, ?string $cityName): void
     {
         $this->stateId = $stateId;
