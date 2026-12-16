@@ -57,7 +57,14 @@
                             </div>
                             <span class="rounded bg-slate-800 px-2 py-0.5 text-[10px] font-semibold text-slate-300">Box Cricket &bull; 6 Ov</span>
                         </div>
-
+                        <!-- show state and city too  -->
+                        <div class="flex items-center justify-between">
+                            <div class="text-xs text-slate-400">
+                                <div class="flex items-center gap-1.5">
+                                <span>Mumbai, Maharashtra</span>
+                                </div>
+                            </div>
+                        </div>  
                         <div class="flex items-center justify-between">
                             <div>
                                 <div class="text-xs text-slate-400">Royal Strikers</div>
@@ -89,7 +96,7 @@
             </div>
 
             {{-- Live Quick Stats Strip --}}
-            <div class="relative mt-8 grid grid-cols-2 sm:grid-cols-4 gap-3 pt-6 border-t border-slate-800/80">
+            <div class="relative mt-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 pt-6 border-t border-slate-800/80">
                 <div class="rounded-2xl bg-slate-950/70 border border-slate-800 p-4 flex items-center gap-3">
                     <div class="rounded-xl bg-slate-900 p-2.5 text-slate-300 border border-slate-800">
                         <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">

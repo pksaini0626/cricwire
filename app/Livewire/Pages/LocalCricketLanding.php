@@ -23,6 +23,13 @@ class LocalCricketLanding extends Component
     public ?string $contactSuccess = null;
     public ?string $contactError = null;
 
+    public function mount()
+    {
+        if (auth()->check()) {
+            return $this->redirectRoute('local-cricket.dashboard', navigate: true);
+        }
+    }
+
     public function sendContactQuery(): void
     {
         $this->contactSuccess = null;

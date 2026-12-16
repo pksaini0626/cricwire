@@ -81,6 +81,7 @@ class LocalTournament extends Model
             'start_date' => 'date',
             'end_date' => 'date',
             'max_overs' => 'integer',
+            'players_per_side' => 'integer',
             'max_balls' => 'integer',
             'pairs_count' => 'integer',
             'overs_per_pair' => 'integer',
@@ -97,10 +98,15 @@ class LocalTournament extends Model
         return $this->hasMany(LocalTeamInvite::class, 'local_tournament_id');
     }
 
+    public function joinRequests(): HasMany
+    {
+        return $this->hasMany(LocalTournamentJoinRequest::class, 'local_tournament_id');
+    }
+
     public function teams(): BelongsToMany
     {
         return $this->belongsToMany(LocalTeam::class, 'local_tournament_teams', 'local_tournament_id', 'local_team_id')
-            ->withPivot(['id', 'captain_user_id', 'vice_captain_user_id', 'coach_name'])
+            ->withPivot(['id', 'captain_user_id', 'vice_captain_user_id', 'coach_name', 'selected_player_ids'])
             ->withTimestamps();
     }
 

@@ -152,13 +152,18 @@ Route::get('/privacy', fn () => redirect()->route('privacy.policy', [], 301))->n
 Route::get('/auth/google', [SocialiteController::class, 'redirect'])->name('auth.google');
 Route::get('/auth/google/redirect', [SocialiteController::class, 'redirect'])->name('google.redirect');
 Route::get('/auth/google/callback', [SocialiteController::class, 'callback'])->name('google.callback');
-Route::post('/logout', function () {
-    Auth::logout();
+Route::match(['get', 'post'], '/logout', function () {
+    if (Auth::check()) {
+        Auth::logout();
+    }
     request()->session()->invalidate();
     request()->session()->regenerateToken();
 
     return redirect('/')->with('status', 'Logged out successfully.');
-})->name('logout');
+})->withoutMiddleware([
+    \Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class,
+    \Illuminate\Foundation\Http\Middleware\VerifyCsrfToken::class,
+])->name('logout');
 
 // Monetization Gateway
 Route::get('/go/{banner}', [AdRedirectController::class, 'trackAndRedirect'])->name('ad.redirect');

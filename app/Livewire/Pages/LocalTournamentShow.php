@@ -3,14 +3,17 @@
 namespace App\Livewire\Pages;
 
 use App\Enums\LocalMatchType;
+use App\Mail\TournamentJoinRequestMail;
 use App\Models\LocalMatch;
 use App\Models\LocalMatchScorer;
 use App\Models\LocalTeam;
 use App\Models\LocalTeamInvite;
 use App\Models\LocalTeamMember;
 use App\Models\LocalTournament;
+use App\Models\LocalTournamentJoinRequest;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
@@ -39,6 +42,17 @@ class LocalTournamentShow extends Component
     public string $fixture_scorer_1_username = '';
     public string $fixture_scorer_2_username = '';
 
+    // Tournament Entry & Squad Selection
+    public bool $show_enter_team_panel = false;
+    public ?int $entry_team_id = null;
+    public array $selected_player_ids = [];
+    public string $player_search = '';
+    public string $captain_contact_number = '';
+    public ?int $editing_join_request_id = null;
+    public ?string $squad_selection_error = null;
+    public ?string $entry_success_message = null;
+    public array $joinRequestRejectionReasons = [];
+
     public function mount(string $slug): void
     {
         $this->tournament = LocalTournament::with([
@@ -51,6 +65,261 @@ class LocalTournamentShow extends Component
 
         $this->syncTeamInputs();
         $this->fixture_ground_name = $this->tournament->ground_name ?? '';
+
+        if (auth()->check()) {
+            $this->captain_contact_number = (string) (auth()->user()->phone ?? auth()->user()->whatsapp_number ?? '');
+
+            $editEntryId = request()->query('edit_entry');
+            $enterTeamId = request()->query('enter_team');
+
+            if ($editEntryId) {
+                $this->startEditJoinRequest((int) $editEntryId);
+            } elseif ($enterTeamId) {
+                $this->show_enter_team_panel = true;
+                $this->selectEntryTeam((int) $enterTeamId);
+            }
+        }
+    }
+
+    public function getPlayersPerSideProperty(): int
+    {
+        return max(1, (int) ($this->tournament->players_per_side ?? 11));
+    }
+
+    public function openEnterTeamPanel(): void
+    {
+        $this->show_enter_team_panel = true;
+        $this->editing_join_request_id = null;
+        $this->entry_success_message = null;
+        $this->squad_selection_error = null;
+    }
+
+    public function updatedEntryTeamId($value): void
+    {
+        $this->selectEntryTeam($value ? (int) $value : null);
+    }
+
+    public function selectEntryTeam(?int $teamId): void
+    {
+        $this->entry_team_id = $teamId;
+        $this->player_search = '';
+        $this->squad_selection_error = null;
+        $this->entry_success_message = null;
+
+        if (!$teamId) {
+            $this->selected_player_ids = [];
+            return;
+        }
+
+        $team = LocalTeam::with('members')->find($teamId);
+        if (!$team) {
+            $this->selected_player_ids = [];
+            return;
+        }
+
+        $memberIds = $team->members->pluck('id')->map(fn ($id) => (int) $id)->values()->all();
+        if (count($memberIds) === $this->playersPerSide) {
+            $this->selected_player_ids = $memberIds;
+        } else {
+            $this->selected_player_ids = [];
+        }
+    }
+
+    public function togglePlayerSelection(int $memberId): void
+    {
+        $this->squad_selection_error = null;
+        $current = array_map('intval', $this->selected_player_ids);
+
+        if (in_array($memberId, $current, true)) {
+            $this->selected_player_ids = array_values(array_diff($current, [$memberId]));
+            return;
+        }
+
+        if (count($current) >= $this->playersPerSide) {
+            $this->squad_selection_error = "Only {$this->playersPerSide} players allowed for this tournament";
+            return;
+        }
+
+        $current[] = $memberId;
+        $this->selected_player_ids = $current;
+    }
+
+    public function clearSelectedPlayers(): void
+    {
+        $this->selected_player_ids = [];
+        $this->squad_selection_error = null;
+    }
+
+    public function startEditJoinRequest(int $requestId): void
+    {
+        if (!auth()->check()) {
+            return;
+        }
+
+        $joinRequest = LocalTournamentJoinRequest::where('id', $requestId)
+            ->where('local_tournament_id', $this->tournament->id)
+            ->where('user_id', auth()->id())
+            ->first();
+
+        if (!$joinRequest) {
+            return;
+        }
+
+        if (!$joinRequest->isPending()) {
+            $this->squad_selection_error = 'Selection is locked after organiser acceptance. Contact the organiser manually to make changes.';
+            return;
+        }
+
+        $this->show_enter_team_panel = true;
+        $this->editing_join_request_id = $joinRequest->id;
+        $this->entry_team_id = $joinRequest->local_team_id;
+        $this->selected_player_ids = array_map('intval', $joinRequest->selected_player_ids ?? []);
+        $this->captain_contact_number = (string) $joinRequest->captain_contact_number;
+        $this->squad_selection_error = null;
+        $this->entry_success_message = null;
+    }
+
+    public function submitJoinRequest(): void
+    {
+        abort_unless(auth()->check(), 403);
+
+        $this->validate([
+            'entry_team_id' => ['required', 'integer', 'exists:local_teams,id'],
+            'captain_contact_number' => ['required', 'string', 'min:6', 'max:30'],
+        ]);
+
+        $team = LocalTeam::with('members')->findOrFail($this->entry_team_id);
+        $validMemberIds = $team->members->pluck('id')->map(fn ($id) => (int) $id)->all();
+        $selectedIds = array_values(array_intersect(array_map('intval', $this->selected_player_ids), $validMemberIds));
+
+        if (count($selectedIds) !== $this->playersPerSide) {
+            $this->squad_selection_error = "Please select exactly {$this->playersPerSide} players for this tournament.";
+            return;
+        }
+
+        if ($this->editing_join_request_id) {
+            $joinRequest = LocalTournamentJoinRequest::where('id', $this->editing_join_request_id)
+                ->where('local_tournament_id', $this->tournament->id)
+                ->where('user_id', auth()->id())
+                ->firstOrFail();
+
+            if (!$joinRequest->isPending()) {
+                $this->squad_selection_error = 'Selection is locked after organiser acceptance. Contact the organiser manually to make changes.';
+                return;
+            }
+
+            $joinRequest->update([
+                'selected_player_ids' => $selectedIds,
+                'captain_contact_number' => trim($this->captain_contact_number),
+            ]);
+        } else {
+            $existing = LocalTournamentJoinRequest::where('local_tournament_id', $this->tournament->id)
+                ->where('local_team_id', $team->id)
+                ->first();
+
+            if ($existing) {
+                if ($existing->isAccepted()) {
+                    $this->squad_selection_error = 'This team is already accepted in this tournament.';
+                    return;
+                }
+
+                $existing->update([
+                    'user_id' => auth()->id(),
+                    'selected_player_ids' => $selectedIds,
+                    'captain_contact_number' => trim($this->captain_contact_number),
+                    'status' => 'pending',
+                    'rejection_reason' => null,
+                    'reviewed_at' => null,
+                ]);
+                $joinRequest = $existing;
+            } else {
+                $joinRequest = LocalTournamentJoinRequest::create([
+                    'local_tournament_id' => $this->tournament->id,
+                    'local_team_id' => $team->id,
+                    'user_id' => auth()->id(),
+                    'captain_contact_number' => trim($this->captain_contact_number),
+                    'selected_player_ids' => $selectedIds,
+                    'status' => 'pending',
+                ]);
+            }
+        }
+
+        $selectedNames = $team->members
+            ->whereIn('id', $selectedIds)
+            ->pluck('player_name')
+            ->values()
+            ->all();
+
+        if ($this->tournament->organizer?->email) {
+            try {
+                Mail::to($this->tournament->organizer->email)->send(
+                    new TournamentJoinRequestMail(
+                        $joinRequest->load(['team', 'tournament', 'user']),
+                        $selectedNames,
+                        route('local-cricket.tournaments.show', $this->tournament->slug)
+                    )
+                );
+            } catch (\Throwable $e) {
+                // Do not block submission if mail transport fails
+            }
+        }
+
+        $this->entry_success_message = $this->editing_join_request_id
+            ? 'Tournament squad selection updated!'
+            : 'Tournament entry request submitted! Waiting for organiser approval.';
+        $this->editing_join_request_id = null;
+        $this->show_enter_team_panel = false;
+        $this->refreshTournament();
+    }
+
+    public function acceptJoinRequest(int $requestId): void
+    {
+        abort_unless($this->isOrganizer, 403);
+
+        $joinRequest = LocalTournamentJoinRequest::with('team')
+            ->where('id', $requestId)
+            ->where('local_tournament_id', $this->tournament->id)
+            ->firstOrFail();
+
+        DB::transaction(function () use ($joinRequest) {
+            $joinRequest->update([
+                'status' => 'accepted',
+                'reviewed_at' => now(),
+                'rejection_reason' => null,
+            ]);
+
+            $team = $joinRequest->team;
+            if ($this->tournament->teams()->where('local_team_id', $team->id)->exists()) {
+                $this->tournament->teams()->updateExistingPivot($team->id, [
+                    'selected_player_ids' => json_encode($joinRequest->selected_player_ids),
+                ]);
+            } else {
+                $this->tournament->teams()->attach($team->id, [
+                    'captain_user_id' => $team->captain_user_id,
+                    'vice_captain_user_id' => $team->vice_captain_user_id,
+                    'selected_player_ids' => json_encode($joinRequest->selected_player_ids),
+                ]);
+            }
+        });
+
+        $this->refreshTournament();
+    }
+
+    public function rejectJoinRequest(int $requestId): void
+    {
+        abort_unless($this->isOrganizer, 403);
+
+        $joinRequest = LocalTournamentJoinRequest::where('id', $requestId)
+            ->where('local_tournament_id', $this->tournament->id)
+            ->firstOrFail();
+
+        $joinRequest->update([
+            'status' => 'rejected',
+            'reviewed_at' => now(),
+            'rejection_reason' => trim((string) ($this->joinRequestRejectionReasons[$requestId] ?? '')) ?: null,
+        ]);
+
+        $this->refreshTournament();
     }
 
     public function getIsOrganizerProperty(): bool
@@ -391,6 +660,29 @@ class LocalTournamentShow extends Component
 
         $matchTypeEnum = LocalMatchType::tryFrom($this->tournament->match_type);
 
+        $myTeams = auth()->check()
+            ? LocalTeam::with('members.user')
+                ->where(function ($q) {
+                    $q->where('created_by_user_id', auth()->id())
+                        ->orWhere('created_by', auth()->id())
+                        ->orWhere('captain_user_id', auth()->id());
+                })
+                ->orderBy('name')
+                ->get()
+            : collect();
+
+        $selectedEntryTeam = $this->entry_team_id
+            ? LocalTeam::with('members.user')->find($this->entry_team_id)
+            : null;
+
+        $myJoinRequests = auth()->check()
+            ? $this->tournament->joinRequests()->with('team.members')->where('user_id', auth()->id())->latest()->get()
+            : collect();
+
+        $organiserJoinRequests = $this->isOrganizer
+            ? $this->tournament->joinRequests()->with(['team.members', 'user'])->latest()->get()
+            : collect();
+
         return view('livewire.pages.local-tournament-show', [
             'availableTeams' => $availableTeams,
             'standings' => $standings,
@@ -399,6 +691,10 @@ class LocalTournamentShow extends Component
             'categories' => LocalTournament::CATEGORIES,
             'ballTypes' => LocalTournament::BALL_TYPES,
             'pitchTypes' => LocalTournament::PITCH_TYPES,
+            'myTeams' => $myTeams,
+            'selectedEntryTeam' => $selectedEntryTeam,
+            'myJoinRequests' => $myJoinRequests,
+            'organiserJoinRequests' => $organiserJoinRequests,
         ]);
     }
 }

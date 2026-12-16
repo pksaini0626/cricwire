@@ -79,6 +79,249 @@
             @endif
         </div>
 
+        {{-- Tournament Entry & Squad Selection --}}
+        @auth
+            <div class="rounded-2xl bg-slate-900 border border-slate-800 p-6 space-y-5">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                    <div>
+                        <h2 class="text-xl font-bold text-white">Enter This Tournament</h2>
+                        <p class="text-xs text-slate-400">
+                            Players Per Side: <span class="text-amber-400 font-semibold">{{ $this->playersPerSide }}</span>
+                        </p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" wire:click="openEnterTeamPanel"
+                                class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm">
+                            Enter With Existing Team
+                        </button>
+                        <a href="{{ route('local-cricket.teams.create', ['tournament' => $tournament->slug]) }}"
+                           class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-semibold text-sm">
+                            Create New Team (Bulk Add)
+                        </a>
+                    </div>
+                </div>
+
+                @if($entry_success_message)
+                    <div class="rounded-xl bg-emerald-500/10 border border-emerald-500/30 p-3 text-sm text-emerald-300">
+                        {{ $entry_success_message }}
+                    </div>
+                @endif
+
+                @if($myJoinRequests->isNotEmpty())
+                    <div class="space-y-2">
+                        <h3 class="text-sm font-semibold text-slate-300">My Entry Requests</h3>
+                        @foreach($myJoinRequests as $req)
+                            <div class="rounded-xl bg-slate-950 border border-slate-800 p-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                                <div>
+                                    <span class="font-semibold text-white">{{ $req->team?->name }}</span>
+                                    <span class="ml-2 text-xs px-2 py-0.5 rounded-full {{ $req->isAccepted() ? 'bg-emerald-500/20 text-emerald-300' : ($req->isPending() ? 'bg-amber-500/20 text-amber-300' : 'bg-rose-500/20 text-rose-300') }}">
+                                        {{ ucfirst($req->status) }}
+                                    </span>
+                                    <span class="ml-2 text-xs text-slate-400">
+                                        {{ count($req->selected_player_ids ?? []) }} / {{ $this->playersPerSide }} Players Selected
+                                    </span>
+                                </div>
+                                <div>
+                                    @if($req->isPending())
+                                        <button type="button" wire:click="startEditJoinRequest({{ $req->id }})"
+                                                class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs">
+                                            Edit Selection
+                                        </button>
+                                    @elseif($req->isAccepted())
+                                        <span class="text-xs text-slate-400">Selection Locked (Contact organiser to change)</span>
+                                    @endif
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                @endif
+
+                @if($show_enter_team_panel)
+                    <div class="rounded-xl bg-slate-950 border border-slate-800 p-5 space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-base font-bold text-white">
+                                {{ $editing_join_request_id ? 'Edit Tournament Squad Selection' : 'Select Team & Tournament Squad' }}
+                            </h3>
+                            <button type="button" wire:click="$set('show_enter_team_panel', false)" class="text-xs text-slate-400 hover:text-white">
+                                Close
+                            </button>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-300 mb-1">Select Your Team</label>
+                                <select wire:model.live="entry_team_id" {{ $editing_join_request_id ? 'disabled' : '' }}
+                                        class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white">
+                                    <option value="">-- Choose a team --</option>
+                                    @foreach($myTeams as $t)
+                                        <option value="{{ $t->id }}">{{ $t->name }} ({{ $t->members->count() }} players)</option>
+                                    @endforeach
+                                </select>
+                                @error('entry_team_id') <p class="text-xs text-rose-400 mt-1">{{ $message }}</p> @enderror
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-300 mb-1">Captain Contact Number</label>
+                                <input type="text" wire:model="captain_contact_number" placeholder="e.g. +91 9876543210"
+                                       class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white">
+                                @error('captain_contact_number') <p class="text-xs text-rose-400 mt-1">{{ $message }}</p> @enderror
+                            </div>
+                        </div>
+
+                        @if($selectedEntryTeam)
+                            @php
+                                $teamMembers = $selectedEntryTeam->members;
+                                $teamCount = $teamMembers->count();
+                                $required = $this->playersPerSide;
+                                $selectedCount = count($selected_player_ids);
+                                $filteredMembers = $teamMembers->filter(function ($m) {
+                                    if (trim($this->player_search) === '') {
+                                        return true;
+                                    }
+                                    return str_contains(strtolower($m->player_name), strtolower(trim($this->player_search)));
+                                });
+                            @endphp
+
+                            @if($teamCount < $required)
+                                <div class="rounded-xl bg-rose-500/10 border border-rose-500/40 p-4 space-y-3">
+                                    <p class="text-sm font-semibold text-rose-300">
+                                        Your team has {{ $teamCount }} players. This tournament needs {{ $required }} players. Add {{ $required - $teamCount }} more players to become eligible.
+                                    </p>
+                                    <a href="{{ route('local-cricket.teams.show', $selectedEntryTeam->slug) }}"
+                                       class="inline-block px-4 py-2 rounded-xl bg-rose-500 hover:bg-rose-400 text-white font-bold text-xs">
+                                        Add Players
+                                    </a>
+                                </div>
+                            @else
+                                <div class="space-y-3">
+                                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 bg-slate-900 rounded-xl p-3 border border-slate-800">
+                                        <div class="text-sm font-bold text-white">
+                                            <span class="{{ $selectedCount === $required ? 'text-emerald-400' : 'text-amber-400' }}">
+                                                {{ $selectedCount }} / {{ $required }} Selected
+                                            </span>
+                                            @if($selectedCount < $required)
+                                                <span class="ml-2 text-xs font-normal text-amber-300">
+                                                    Select {{ $required - $selectedCount }} more players
+                                                </span>
+                                            @endif
+                                        </div>
+                                        <div class="flex items-center gap-2">
+                                            <input type="text" wire:model.live.debounce.200ms="player_search" placeholder="Search player by name..."
+                                                   class="rounded-lg bg-slate-950 border border-slate-700 px-3 py-1.5 text-xs text-white">
+                                            @if($teamCount > $required && $selectedCount > 0)
+                                                <button type="button" wire:click="clearSelectedPlayers"
+                                                        class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-300">
+                                                    Clear All
+                                                </button>
+                                            @endif
+                                        </div>
+                                    </div>
+
+                                    @if($squad_selection_error)
+                                        <div class="rounded-xl bg-rose-500/10 border border-rose-500/30 p-3 text-xs text-rose-300">
+                                            {{ $squad_selection_error }}
+                                        </div>
+                                    @endif
+
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 max-h-80 overflow-y-auto pr-1">
+                                        @foreach($filteredMembers as $member)
+                                            @php
+                                                $isChecked = in_array((int) $member->id, array_map('intval', $selected_player_ids), true);
+                                                $roleLabel = $member->playing_role ?: $member->user?->playing_role;
+                                                $batStyle = $member->user?->batting_style ?? null;
+                                                $bowlStyle = $member->user?->bowling_style ?? null;
+                                            @endphp
+                                            <button type="button" wire:click="togglePlayerSelection({{ $member->id }})"
+                                                    class="text-left rounded-xl p-3 border transition {{ $isChecked ? 'bg-emerald-500/15 border-emerald-500/60 text-white' : 'bg-slate-900 border-slate-800 text-slate-300 hover:border-slate-700' }}">
+                                                <div class="flex items-center justify-between gap-2">
+                                                    <span class="font-semibold text-sm truncate">{{ $member->player_name }}</span>
+                                                    <span class="w-4 h-4 rounded border flex items-center justify-center text-[10px] {{ $isChecked ? 'bg-emerald-500 border-emerald-500 text-slate-950 font-bold' : 'border-slate-600' }}">
+                                                        @if($isChecked) ✓ @endif
+                                                    </span>
+                                                </div>
+                                                <div class="text-[11px] text-slate-400 mt-1">
+                                                    {{ $roleLabel ? ucwords(str_replace('_', ' ', $roleLabel)) : 'Player' }}
+                                                    @if($batStyle) · {{ $batStyle }} @endif
+                                                    @if($bowlStyle) · {{ $bowlStyle }} @endif
+                                                </div>
+                                            </button>
+                                        @endforeach
+                                    </div>
+
+                                    <div class="pt-2 flex justify-end">
+                                        <button type="button" wire:click="submitJoinRequest"
+                                                @disabled($selectedCount !== $required)
+                                                class="px-5 py-2.5 rounded-xl font-bold text-sm transition {{ $selectedCount === $required ? 'bg-emerald-500 hover:bg-emerald-400 text-slate-950' : 'bg-slate-800 text-slate-500 cursor-not-allowed' }}">
+                                            {{ $editing_join_request_id ? 'Update Squad Selection' : 'Submit Tournament Entry' }}
+                                        </button>
+                                    </div>
+                                </div>
+                            @endif
+                        @endif
+                    </div>
+                @endif
+            </div>
+        @endauth
+
+        {{-- Organiser Join Requests --}}
+        @if($this->isOrganizer && $organiserJoinRequests->isNotEmpty())
+            <div class="rounded-2xl bg-slate-900 border border-slate-800 p-6 space-y-4">
+                <h2 class="text-xl font-bold text-white">Team Entry Requests ({{ $organiserJoinRequests->count() }})</h2>
+                <div class="space-y-3">
+                    @foreach($organiserJoinRequests as $req)
+                        @php
+                            $reqSelectedIds = array_map('intval', $req->selected_player_ids ?? []);
+                            $reqPlayers = $req->team?->members?->whereIn('id', $reqSelectedIds) ?? collect();
+                        @endphp
+                        <div x-data="{ open: false }" class="rounded-xl bg-slate-950 border border-slate-800 p-4 space-y-3">
+                            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                                <div>
+                                    <div class="flex items-center gap-2">
+                                        <span class="font-bold text-white">{{ $req->team?->name }}</span>
+                                        <span class="text-xs px-2 py-0.5 rounded-full {{ $req->isAccepted() ? 'bg-emerald-500/20 text-emerald-300' : ($req->isPending() ? 'bg-amber-500/20 text-amber-300' : 'bg-rose-500/20 text-rose-300') }}">
+                                            {{ ucfirst($req->status) }}
+                                        </span>
+                                    </div>
+                                    <p class="text-xs text-slate-400 mt-1">
+                                        Captain: <span class="text-slate-200">{{ $req->user?->name ?? 'N/A' }}</span>
+                                        · Contact: <span class="text-slate-200">{{ $req->captain_contact_number }}</span>
+                                        · <span class="text-amber-400 font-semibold">{{ count($reqSelectedIds) }} / {{ $this->playersPerSide }} Players Selected</span>
+                                    </p>
+                                </div>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <button type="button" @click="open = !open"
+                                            class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-white">
+                                        <span x-text="open ? 'Hide Squad' : 'View Squad'">View Squad</span>
+                                    </button>
+                                    @if($req->isPending())
+                                        <button type="button" wire:click="acceptJoinRequest({{ $req->id }})"
+                                                class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs">
+                                            Accept
+                                        </button>
+                                        <button type="button" wire:click="rejectJoinRequest({{ $req->id }})"
+                                                class="px-3 py-1.5 rounded-lg bg-rose-500 hover:bg-rose-400 text-white font-bold text-xs">
+                                            Reject
+                                        </button>
+                                    @endif
+                                </div>
+                            </div>
+
+                            <div x-show="open" x-cloak class="pt-2 border-t border-slate-800">
+                                <p class="text-xs font-semibold text-slate-300 mb-2">Selected Squad ({{ $reqPlayers->count() }}):</p>
+                                <div class="flex flex-wrap gap-2">
+                                    @foreach($reqPlayers as $p)
+                                        <span class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-xs text-slate-200">
+                                            {{ $p->player_name }}
+                                        </span>
+                                    @endforeach
+                                </div>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+        @endif
+
         {{-- Teams Section (STEP 5) --}}
         <div class="rounded-2xl bg-slate-900 border border-slate-800 p-6 space-y-5">
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -110,8 +353,25 @@
                             $bowlers = $members->filter(fn($m) => $m->user?->playing_role === 'bowler')->count();
                             $allRounders = $members->filter(fn($m) => $m->user?->playing_role === 'all_rounder')->count();
                             $keepers = $members->filter(fn($m) => $m->user?->playing_role === 'wicket_keeper')->count();
+                            $pivotSelectedIds = $team->pivot?->selected_player_ids ? json_decode($team->pivot->selected_player_ids, true) : null;
+                            $selectedSquadMembers = is_array($pivotSelectedIds) ? $members->whereIn('id', $pivotSelectedIds) : collect();
                         @endphp
-                        <div class="rounded-xl bg-slate-950 border border-slate-800 p-4 space-y-3">
+                        <div x-data="{ showSquad: false }" class="rounded-xl bg-slate-950 border border-slate-800 p-4 space-y-3">
+                            @if($selectedSquadMembers->isNotEmpty())
+                                <div class="flex items-center justify-between text-xs bg-slate-900 px-3 py-1.5 rounded-lg border border-slate-800">
+                                    <span class="text-emerald-400 font-semibold">
+                                        Tournament Squad: {{ $selectedSquadMembers->count() }} / {{ $this->playersPerSide }} Players
+                                    </span>
+                                    <button type="button" @click="showSquad = !showSquad" class="text-amber-400 hover:underline">
+                                        <span x-text="showSquad ? 'Hide Players' : 'View Players'">View Players</span>
+                                    </button>
+                                </div>
+                                <div x-show="showSquad" x-cloak class="flex flex-wrap gap-1.5">
+                                    @foreach($selectedSquadMembers as $sm)
+                                        <span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-[11px] text-slate-200">{{ $sm->player_name }}</span>
+                                    @endforeach
+                                </div>
+                            @endif
                             <div class="flex items-center justify-between">
                                 <div>
                                     <h3 class="font-bold text-white">{{ $team->name }}</h3>

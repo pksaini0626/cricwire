@@ -71,7 +71,7 @@
                                         {{ $match->tournament?->name ?? 'Normal 1v1' }}
                                     </td>
                                     <td class="py-2.5 pr-4 text-gray-600 dark:text-gray-300">
-                                        {{ $match->ground ?: '—' }}
+                                        {{ trim(($match->ground_name ?? '') . ($match->ground_city ? ', ' . $match->ground_city : ''), ', ') ?: '—' }}
                                     </td>
                                     <td class="py-2.5 pr-4 text-gray-600 dark:text-gray-300">
                                         {{ is_object($match->match_type) ? $match->match_type->value : $match->match_type }}
@@ -80,7 +80,7 @@
                                         {{ $match->scorers->map(fn ($s) => $s->user?->name)->filter()->implode(', ') ?: 'Unassigned' }}
                                     </td>
                                     <td class="py-2.5 pr-4 text-gray-600 dark:text-gray-300">
-                                        {{ $match->match_date?->format('d M Y, H:i') ?? 'TBD' }}
+                                        {{ $match->scheduled_at?->format('d M Y, H:i') ?? 'TBD' }}
                                     </td>
                                     <td class="py-2.5">
                                         <a href="{{ route('local-cricket.matches.show', $match->id) }}" target="_blank" class="text-primary-600 hover:underline text-xs font-medium">

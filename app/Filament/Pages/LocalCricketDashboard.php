@@ -59,7 +59,7 @@ class LocalCricketDashboard extends Page
     {
         return LocalMatch::with(['teamA', 'teamB', 'tournament', 'scorers.user'])
             ->where('status', 'upcoming')
-            ->orderBy('match_date')
+            ->orderBy('scheduled_at')
             ->limit(15)
             ->get();
     }

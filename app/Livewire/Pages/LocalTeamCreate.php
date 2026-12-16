@@ -29,6 +29,13 @@ class LocalTeamCreate extends Component
     public $logo = null;
 
     #[On('location-updated')]
+    public ?string $tournamentSlug = null;
+
+    public function mount(): void
+    {
+        $this->tournamentSlug = request()->query('tournament');
+    }
+
     public function onLocationUpdated(?int $stateId, ?int $cityId, ?string $stateName, ?string $cityName): void
     {
         $this->stateId = $stateId;
@@ -108,6 +115,13 @@ class LocalTeamCreate extends Component
         });
 
         session()->flash('success', 'Team created! You are now the Captain & Creator.');
+
+        if ($this->tournamentSlug) {
+            return $this->redirectRoute('local-cricket.tournaments.show', [
+                'slug' => $this->tournamentSlug,
+                'enter_team' => $team->id,
+            ], navigate: true);
+        }
 
         return $this->redirectRoute('local-cricket.teams.show', ['slug' => $team->slug], navigate: true);
     }
