@@ -7,6 +7,7 @@ use App\Models\LocalTeamMember;
 use App\Models\LocalTournament;
 use App\Models\LocalUserRole;
 use App\Models\User;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Mail;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
@@ -64,22 +65,28 @@ class LocalCricketLanding extends Component
 
     public function render()
     {
-        $teamsCount = LocalTeam::count();
-        $organisersCount = LocalUserRole::where('role', 'organizer')->distinct('user_id')->count('user_id');
+        $stats = Cache::remember('local_cricket_landing_stats', 3600, function () {
+            $teamsCount = LocalTeam::count();
+            $organisersCount = LocalUserRole::where('role', 'organizer')->distinct('user_id')->count('user_id');
 
-        $memberUserIds = LocalTeamMember::whereNotNull('user_id')->pluck('user_id');
-        $captainUserIds = User::whereNotNull('captain_username')->where('captain_username', '!=', '')->pluck('id');
-        $playersCount = $memberUserIds->merge($captainUserIds)->unique()->count();
+            $memberUserIds = LocalTeamMember::whereNotNull('user_id')->pluck('user_id');
+            $captainUserIds = User::whereNotNull('captain_username')->where('captain_username', '!=', '')->pluck('id');
+            $playersCount = $memberUserIds->merge($captainUserIds)->unique()->count();
 
-        $tournamentCities = LocalTournament::whereNotNull('city')->where('city', '!=', '')->pluck('city');
-        $userCities = User::whereNotNull('city')->where('city', '!=', '')->pluck('city');
-        $citiesCount = $tournamentCities->merge($userCities)->map(fn ($c) => strtolower(trim($c)))->unique()->count();
+            $tournamentCities = LocalTournament::whereNotNull('city')->where('city', '!=', '')->pluck('city');
+            $userCities = User::whereNotNull('city')->where('city', '!=', '')->pluck('city');
+            $citiesCount = $tournamentCities->merge($userCities)->map(fn ($c) => strtolower(trim($c)))->unique()->count();
+
+            return [
+                'teams' => $teamsCount,
+                'organisers' => $organisersCount,
+                'players' => $playersCount,
+                'cities' => $citiesCount,
+            ];
+        });
 
         return view('livewire.pages.local-cricket-landing', [
-            'teamsCount' => $teamsCount,
-            'organisersCount' => $organisersCount,
-            'playersCount' => $playersCount,
-            'citiesCount' => $citiesCount,
+            'stats' => $stats,
         ]);
     }
 }
