@@ -239,6 +239,41 @@
             @endif
         @endif
 
+        @if($challenge->status === 'accepted')
+            @php
+                $acceptedLocalMatch = \App\Models\LocalMatch::where('source_type', \App\Models\LocalMatch::SOURCE_CHALLENGE)
+                    ->where('source_id', $challenge->id)
+                    ->first();
+                $isChallengeCreator = auth()->check() && (int) auth()->id() === (int) $challenge->created_by_user_id;
+            @endphp
+            @if($acceptedLocalMatch)
+                <section class="bg-emerald-500/10 border border-emerald-500/40 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                    <div>
+                        <div class="text-xs font-bold uppercase tracking-wider text-emerald-400">Match Accepted &middot; #{{ $acceptedLocalMatch->public_id }}</div>
+                        <p class="text-sm text-white font-medium mt-0.5">
+                            @if($acceptedLocalMatch->status === \App\Models\LocalMatch::STATUS_VENUE_PENDING)
+                                {{ $isChallengeCreator ? 'Enter and verify venue & match details to publish the match page.' : 'Waiting for match creator to complete venue & time.' }}
+                            @else
+                                Match page is live and scheduled.
+                            @endif
+                        </p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        @if($isChallengeCreator)
+                            <a href="{{ route('local-cricket.matches.create', ['challenge_id' => $challenge->id]) }}"
+                               class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition">
+                                Enter / Verify Match Details
+                            </a>
+                        @endif
+                        <a href="{{ $acceptedLocalMatch->canonicalUrl() }}"
+                           class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold transition">
+                            Open Match Page
+                        </a>
+                    </div>
+                </section>
+            @endif
+        @endif
+
         {{-- Final Squad Lock (After Acceptance) --}}
         @if($challenge->status === 'accepted' && $myTeam)
             @php

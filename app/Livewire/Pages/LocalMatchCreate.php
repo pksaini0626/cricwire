@@ -7,6 +7,7 @@ use App\Models\LocalMatch;
 use App\Models\LocalMatchScorer;
 use App\Models\LocalTeam;
 use App\Models\LocalTeamMember;
+use App\Models\TeamChallenge;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -31,12 +32,36 @@ class LocalMatchCreate extends Component
     public string $scorer_1_username = '';
     public string $scorer_2_username = '';
     public ?string $scheduled_at = null;
+    public ?int $challenge_id = null;
 
     public function mount(): void
     {
         if (auth()->user()?->isLocalBlocked()) {
             session()->flash('error', auth()->user()->localBlockedMessage());
             $this->redirect(route('local-cricket.dashboard'), navigate: true);
+            return;
+        }
+
+        $challengeId = request()->query('challenge_id');
+        if ($challengeId) {
+            $challenge = TeamChallenge::findOrFail((int) $challengeId);
+            abort_unless((int) $challenge->created_by_user_id === (int) auth()->id(), 403);
+            $this->challenge_id = $challenge->id;
+            $localMatch = LocalMatch::where('source_type', LocalMatch::SOURCE_CHALLENGE)
+                ->where('source_id', $challenge->id)
+                ->first();
+
+            $this->team_a_id = $localMatch?->team_a_id ?? $challenge->challenger_team_id;
+            $this->team_b_id = $localMatch?->team_b_id ?? $challenge->opponent_team_id;
+            $this->team_a_captain_id = $localMatch?->team_a_captain_id;
+            $this->team_b_captain_id = $localMatch?->team_b_captain_id;
+            $this->max_overs = $localMatch?->overs ?? $challenge->overs;
+            $this->ground_name = (string) ($localMatch?->ground_name ?? $challenge->ground_name ?? '');
+            $this->ground_city = (string) ($localMatch?->city ?? $localMatch?->ground_city ?? $challenge->target_district ?? '');
+            $this->match_type = $localMatch?->match_type ?? $challenge->match_type ?? 'limited_overs';
+            if ($localMatch?->starts_at) {
+                $this->scheduled_at = $localMatch->starts_at->copy()->timezone('Asia/Kolkata')->format('Y-m-d\TH:i');
+            }
             return;
         }
 
@@ -139,26 +164,45 @@ class LocalMatchCreate extends Component
         };
 
         $match = DB::transaction(function () use ($type, $maxOvers, $scorer1, $scorer2) {
-            $match = LocalMatch::create([
-                'organizer_id' => auth()->id(),
-                'tournament_id' => null,
-                'team_a_id' => $this->team_a_id,
-                'team_b_id' => $this->team_b_id,
-                'team_a_captain_id' => $this->team_a_captain_id,
-                'team_a_vice_captain_id' => $this->team_a_vice_captain_id,
-                'team_b_captain_id' => $this->team_b_captain_id,
-                'team_b_vice_captain_id' => $this->team_b_vice_captain_id,
-                'ground_name' => $this->ground_name ?: null,
-                'ground_city' => $this->ground_city ?: null,
-                'match_type' => $this->match_type,
-                'overs' => $maxOvers,
-                'max_overs' => $maxOvers,
-                'max_balls' => $type === LocalMatchType::THE_HUNDRED ? 100 : null,
-                'pairs_count' => $type === LocalMatchType::PAIR_CRICKET ? $this->pairs_count : null,
-                'overs_per_pair' => $type === LocalMatchType::PAIR_CRICKET ? $this->overs_per_pair : null,
-                'status' => 'upcoming',
-                'scheduled_at' => $this->scheduled_at ?: null,
-            ]);
+            if ($this->challenge_id) {
+                $match = LocalMatch::where('source_type', LocalMatch::SOURCE_CHALLENGE)
+                    ->where('source_id', $this->challenge_id)
+                    ->firstOrFail();
+
+                $startsAt = $this->scheduled_at
+                    ? \Carbon\Carbon::parse($this->scheduled_at, 'Asia/Kolkata')->utc()
+                    : $match->starts_at;
+
+                $match->update([
+                    'ground_name' => $this->ground_name ?: $match->ground_name,
+                    'ground_city' => $this->ground_city ?: $match->ground_city,
+                    'city' => $this->ground_city ?: $match->city,
+                    'scheduled_at' => $startsAt,
+                    'starts_at' => $startsAt,
+                    'status' => LocalMatch::STATUS_SCHEDULED,
+                ]);
+            } else {
+                $match = LocalMatch::create([
+                    'organizer_id' => auth()->id(),
+                    'tournament_id' => null,
+                    'team_a_id' => $this->team_a_id,
+                    'team_b_id' => $this->team_b_id,
+                    'team_a_captain_id' => $this->team_a_captain_id,
+                    'team_a_vice_captain_id' => $this->team_a_vice_captain_id,
+                    'team_b_captain_id' => $this->team_b_captain_id,
+                    'team_b_vice_captain_id' => $this->team_b_vice_captain_id,
+                    'ground_name' => $this->ground_name ?: null,
+                    'ground_city' => $this->ground_city ?: null,
+                    'match_type' => $this->match_type,
+                    'overs' => $maxOvers,
+                    'max_overs' => $maxOvers,
+                    'max_balls' => $type === LocalMatchType::THE_HUNDRED ? 100 : null,
+                    'pairs_count' => $type === LocalMatchType::PAIR_CRICKET ? $this->pairs_count : null,
+                    'overs_per_pair' => $type === LocalMatchType::PAIR_CRICKET ? $this->overs_per_pair : null,
+                    'status' => 'upcoming',
+                    'scheduled_at' => $this->scheduled_at ?: null,
+                ]);
+            }
 
             LocalMatchScorer::create([
                 'local_match_id' => $match->id,
