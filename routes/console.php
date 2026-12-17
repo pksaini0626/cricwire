@@ -28,6 +28,9 @@ Schedule::job(new SyncPollVotesToDatabaseJob)->everyMinute();
 // Delete images from expired polls and deactivate them every hour
 Schedule::command('polls:cleanup-expired')->hourly()->withoutOverlapping();
 
+// Expire overdue team challenges and send pending reminders every 15 minutes
+Schedule::command('challenges:expire-and-remind')->everyFifteenMinutes()->withoutOverlapping();
+
 // Ultra-Low-Quota Match Lifecycle Cron (IST triggers for Toss, XI, Pre-match & Live First Ball)
 Schedule::command('cricket:lifecycle-tick')->everyMinute()->withoutOverlapping(2);
 

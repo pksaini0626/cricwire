@@ -45,6 +45,14 @@
                     <span class="rounded-full bg-amber-500/10 border border-amber-500/30 px-3 py-1 text-amber-400 font-bold">Captain: {{ $team->captain?->name ?? 'N/A' }}</span>
                     <span class="rounded-full bg-slate-950 border border-slate-800 px-3 py-1 text-slate-300 font-semibold">Vice Captain: {{ $team->viceCaptain?->name ?? 'Not assigned' }}</span>
                 </div>
+                @if(auth()->check() && !\App\Models\TeamChallenge::isMember($team, auth()->user()))
+                    <div class="pt-2">
+                        <a href="{{ route('local-cricket.challenges.create', ['opponent' => $team->id]) }}"
+                           class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition">
+                            Challenge Team
+                        </a>
+                    </div>
+                @endif
             </div>
         </div>
 

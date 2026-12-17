@@ -40,6 +40,112 @@
             </div>
         @endif
 
+        {{-- Challenge a Team Hub --}}
+        <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h2 class="text-base font-bold text-white">Team Challenges</h2>
+                        @if($actionBadgeCount > 0)
+                            <span class="px-2 py-0.5 rounded-full bg-amber-500 text-slate-950 text-xs font-bold">
+                                {{ $actionBadgeCount }} Action Needed
+                            </span>
+                        @endif
+                    </div>
+                    <p class="text-xs text-slate-400 mt-0.5">Challenge another local team or post an open challenge in your district.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <a href="{{ route('local-cricket.challenges.open') }}"
+                       class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 transition">
+                        Open Challenges
+                    </a>
+                    <a href="{{ route('local-cricket.challenges.create') }}"
+                       class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition">
+                        + Challenge a Team
+                    </a>
+                </div>
+            </div>
+
+            {{-- Tabs --}}
+            <div class="flex items-center gap-2 border-b border-slate-800 pb-2 overflow-x-auto">
+                <button type="button" wire:click="setChallengeTab('received')"
+                        class="px-3 py-1.5 rounded-lg text-xs font-semibold transition {{ $challengeTab === 'received' ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40' : 'text-slate-400 hover:text-white' }}">
+                    Received ({{ $receivedChallenges->count() }})
+                </button>
+                <button type="button" wire:click="setChallengeTab('sent')"
+                        class="px-3 py-1.5 rounded-lg text-xs font-semibold transition {{ $challengeTab === 'sent' ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40' : 'text-slate-400 hover:text-white' }}">
+                    Sent ({{ $sentChallenges->count() }})
+                </button>
+                <button type="button" wire:click="setChallengeTab('upcoming')"
+                        class="px-3 py-1.5 rounded-lg text-xs font-semibold transition {{ $challengeTab === 'upcoming' ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40' : 'text-slate-400 hover:text-white' }}">
+                    Upcoming ({{ $upcomingChallenges->count() }})
+                </button>
+            </div>
+
+            @php
+                $activeList = match($challengeTab) {
+                    'sent' => $sentChallenges,
+                    'upcoming' => $upcomingChallenges,
+                    default => $receivedChallenges,
+                };
+            @endphp
+
+            @if($activeList->isEmpty())
+                <div class="text-xs text-slate-400 py-4 text-center">
+                    No {{ $challengeTab }} challenges right now.
+                </div>
+            @else
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    @foreach($activeList as $ch)
+                        <a href="{{ route('local-cricket.challenges.show', $ch->id) }}"
+                           class="block rounded-xl bg-slate-950/60 border border-slate-800 hover:border-amber-500/50 p-3.5 transition">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-xs font-bold text-white truncate">
+                                    {{ $ch->challengerTeam?->name }}
+                                    @if($ch->opponentTeam)
+                                        <span class="text-slate-400 font-normal">vs</span> {{ $ch->opponentTeam->name }}
+                                    @else
+                                        <span class="text-amber-400 font-normal">• Open ({{ $ch->target_district }})</span>
+                                    @endif
+                                </span>
+                                <span class="shrink-0 px-2 py-0.5 rounded-md bg-slate-800 text-[10px] font-semibold text-amber-300">
+                                    {{ $ch->statusLabel() }}
+                                </span>
+                            </div>
+                            <div class="mt-2 text-[11px] text-slate-400 flex flex-wrap gap-x-3 gap-y-1">
+                                <span>{{ $ch->match_date?->format('d M Y') }} • {{ \Carbon\Carbon::parse($ch->start_time)->format('h:i A') }}</span>
+                                <span>{{ $ch->overs ? $ch->overs . ' Overs' : ucfirst(str_replace('_', ' ', $ch->match_type)) }}</span>
+                                <span>{{ $ch->players_per_side }}v{{ $ch->players_per_side }}</span>
+                            </div>
+                        </a>
+                    @endforeach
+                </div>
+            @endif
+
+            @if($openChallengesNearYou->isNotEmpty())
+                <div class="pt-3 border-t border-slate-800 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Open Challenges Near You</h3>
+                        <a href="{{ route('local-cricket.challenges.open') }}" class="text-xs text-amber-400 hover:underline">View all</a>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        @foreach($openChallengesNearYou as $openCh)
+                            <a href="{{ route('local-cricket.challenges.show', $openCh->id) }}"
+                               class="block rounded-xl bg-slate-950/40 border border-slate-800 hover:border-emerald-500/40 p-3 transition">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-bold text-white">{{ $openCh->challengerTeam?->name }}</span>
+                                    <span class="text-[11px] text-emerald-400 font-semibold">{{ $openCh->target_district }}</span>
+                                </div>
+                                <div class="text-[11px] text-slate-400 mt-1">
+                                    {{ $openCh->match_date?->format('d M') }} • {{ $openCh->overs ? $openCh->overs . ' Overs' : ucfirst(str_replace('_', ' ', $openCh->match_type)) }} • {{ $openCh->players_per_side }}v{{ $openCh->players_per_side }}
+                                </div>
+                            </a>
+                        @endforeach
+                    </div>
+                </div>
+            @endif
+        </section>
+
         @if ($showRoleSelector || (!$isCreator && !$isOrganizer && !$isScorer))
             <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
                 <div>

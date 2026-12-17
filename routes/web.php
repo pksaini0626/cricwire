@@ -115,6 +115,17 @@ Route::get('/local-cricket/team/{slug}', App\Livewire\Pages\LocalTeamShow::class
     ->middleware('auth')
     ->name('local-cricket.teams.show');
 
+// Team Challenges
+Route::get('/local-cricket/challenges/create', App\Livewire\Pages\LocalChallengeCreate::class)
+    ->middleware('auth')
+    ->name('local-cricket.challenges.create');
+Route::get('/local-cricket/challenges/open', App\Livewire\Pages\LocalOpenChallenges::class)
+    ->middleware('auth')
+    ->name('local-cricket.challenges.open');
+Route::get('/local-cricket/challenges/{challenge}', App\Livewire\Pages\LocalChallengeShow::class)
+    ->middleware('auth')
+    ->name('local-cricket.challenges.show');
+
 Route::get('/local-cricket/tournaments', App\Livewire\Pages\LocalTournamentIndex::class)
     ->name('local-cricket.tournaments.index');
 

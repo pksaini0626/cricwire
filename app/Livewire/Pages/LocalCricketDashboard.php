@@ -6,6 +6,8 @@ use App\Models\LocalMatch;
 use App\Models\LocalTeam;
 use App\Models\LocalTournament;
 use App\Models\LocalUserRole;
+use App\Models\TeamChallenge;
+use App\Models\TeamChallengeResponse;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
@@ -19,6 +21,14 @@ class LocalCricketDashboard extends Component
     public array $selectedRoles = [];
 
     public bool $showRoleSelector = false;
+    public string $challengeTab = 'received';
+
+    public function setChallengeTab(string $tab): void
+    {
+        if (in_array($tab, ['received', 'sent', 'upcoming'], true)) {
+            $this->challengeTab = $tab;
+        }
+    }
 
     public function mount(): void
     {
@@ -96,6 +106,75 @@ class LocalCricketDashboard extends Component
                 ->get()
             : collect();
 
+        $userTeamIds = LocalTeam::query()
+            ->where(function ($q) use ($user) {
+                $q->where('created_by_user_id', $user->id)
+                    ->orWhere('created_by', $user->id)
+                    ->orWhere('captain_user_id', $user->id)
+                    ->orWhere('vice_captain_user_id', $user->id)
+                    ->orWhereHas('members', fn ($mq) => $mq->where('user_id', $user->id));
+            })
+            ->pluck('id')
+            ->all();
+
+        $receivedChallenges = empty($userTeamIds) ? collect() : TeamChallenge::query()
+            ->with(['challengerTeam', 'opponentTeam'])
+            ->whereIn('opponent_team_id', $userTeamIds)
+            ->whereIn('status', [TeamChallenge::STATUS_PENDING, TeamChallenge::STATUS_COUNTERED])
+            ->latest()
+            ->take(10)
+            ->get();
+
+        $sentChallenges = empty($userTeamIds) ? collect() : TeamChallenge::query()
+            ->with(['challengerTeam', 'opponentTeam'])
+            ->where(function ($q) use ($userTeamIds, $user) {
+                $q->whereIn('challenger_team_id', $userTeamIds)
+                    ->orWhere('created_by_user_id', $user->id);
+            })
+            ->whereIn('status', [
+                TeamChallenge::STATUS_PENDING_CAPTAIN_APPROVAL,
+                TeamChallenge::STATUS_PENDING,
+                TeamChallenge::STATUS_COUNTERED,
+                TeamChallenge::STATUS_OPEN,
+            ])
+            ->latest()
+            ->take(10)
+            ->get();
+
+        $upcomingChallenges = empty($userTeamIds) ? collect() : TeamChallenge::query()
+            ->with(['challengerTeam', 'opponentTeam'])
+            ->where('status', TeamChallenge::STATUS_ACCEPTED)
+            ->where(function ($q) use ($userTeamIds) {
+                $q->whereIn('challenger_team_id', $userTeamIds)
+                    ->orWhereIn('opponent_team_id', $userTeamIds);
+            })
+            ->orderBy('match_date')
+            ->take(10)
+            ->get();
+
+        $openChallengesNearYou = TeamChallenge::query()
+            ->with(['challengerTeam'])
+            ->where('mode', TeamChallenge::MODE_OPEN)
+            ->where('status', TeamChallenge::STATUS_OPEN)
+            ->when(!empty($user->city), fn ($q) => $q->where('target_district', $user->city))
+            ->when(!empty($userTeamIds), fn ($q) => $q->whereNotIn('challenger_team_id', $userTeamIds))
+            ->latest()
+            ->take(4)
+            ->get();
+
+        $actionBadgeCount = empty($userTeamIds) ? 0 : (
+            TeamChallenge::query()
+                ->whereIn('challenger_team_id', $userTeamIds)
+                ->where('status', TeamChallenge::STATUS_PENDING_CAPTAIN_APPROVAL)
+                ->count()
+            + $receivedChallenges->count()
+            + TeamChallengeResponse::query()
+                ->whereHas('challenge', fn ($q) => $q->whereIn('challenger_team_id', $userTeamIds)->where('status', TeamChallenge::STATUS_OPEN))
+                ->where('response_type', TeamChallengeResponse::TYPE_INTEREST)
+                ->where('status', TeamChallengeResponse::STATUS_PENDING)
+                ->count()
+        );
+
         return view('livewire.pages.local-cricket-dashboard', [
             'user' => $user,
             'isCreator' => $isCreator,
@@ -105,6 +184,11 @@ class LocalCricketDashboard extends Component
             'myTournaments' => $myTournaments,
             'myMatches' => $myMatches,
             'myScoringMatches' => $myScoringMatches,
+            'receivedChallenges' => $receivedChallenges,
+            'sentChallenges' => $sentChallenges,
+            'upcomingChallenges' => $upcomingChallenges,
+            'openChallengesNearYou' => $openChallengesNearYou,
+            'actionBadgeCount' => $actionBadgeCount,
         ]);
     }
 }

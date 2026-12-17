@@ -1,0 +1,327 @@
+<?php
+
+namespace App\Livewire\Pages;
+
+use App\Models\LocalTeam;
+use App\Models\LocalTournament;
+use App\Models\TeamChallenge;
+use App\Models\TeamChallengeResponse;
+use App\Models\TeamChallengeSquad;
+use App\Services\TeamChallengeService;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
+use Livewire\Attributes\Layout;
+use Livewire\Attributes\Title;
+use Livewire\Component;
+
+#[Layout('layouts.app')]
+#[Title('Challenge Details | CricWire Local Cricket')]
+class LocalChallengeShow extends Component
+{
+    public TeamChallenge $challenge;
+
+    // Accept / Counter / Interest shared contact fields
+    public string $actionContactName = '';
+    public string $actionContactNumber = '';
+    public string $actionMessage = '';
+
+    // Counter / Interest proposed terms
+    public bool $showCounterForm = false;
+    public string $counterDate = '';
+    public string $counterTime = '';
+    public ?int $counterOvers = null;
+    public int $counterPlayersPerSide = 11;
+    public string $counterBallType = 'leather';
+    public string $counterGroundChoice = 'we_need_ground';
+    public string $counterGroundName = '';
+    public string $counterGroundAddress = '';
+
+    // Open interest team selection
+    public ?int $interestTeamId = null;
+
+    // Cancel
+    public bool $showCancelForm = false;
+    public string $cancelReason = '';
+
+    // Final squad selection
+    /** @var array<int, int> */
+    public array $finalPlayingIds = [];
+    /** @var array<int, int> */
+    public array $finalExtraIds = [];
+
+    public function mount(TeamChallenge $challenge): void
+    {
+        $this->challenge = $challenge->load(['challengerTeam.members', 'opponentTeam.members', 'createdBy', 'responses.respondingTeam']);
+
+        Gate::authorize('view', $this->challenge);
+
+        $user = Auth::user();
+        $this->actionContactName = (string) ($user->name ?? '');
+        $this->actionContactNumber = (string) ($user->whatsapp_number ?? '');
+
+        $this->counterDate = $this->challenge->match_date?->format('Y-m-d') ?? '';
+        $this->counterTime = (string) $this->challenge->start_time;
+        $this->counterOvers = $this->challenge->overs;
+        $this->counterPlayersPerSide = (int) $this->challenge->players_per_side;
+        $this->counterBallType = (string) $this->challenge->ball_type;
+        $this->counterGroundChoice = (string) $this->challenge->ground_choice;
+        $this->counterGroundName = (string) ($this->challenge->ground_name ?? '');
+        $this->counterGroundAddress = (string) ($this->challenge->ground_address ?? '');
+
+        $myLedTeams = $this->getMyLedTeams();
+        if ($myLedTeams->isNotEmpty()) {
+            $this->interestTeamId = $myLedTeams->first()->id;
+        }
+
+        $this->loadFinalSquadSelection();
+    }
+
+    private function loadFinalSquadSelection(): void
+    {
+        $myTeam = $this->getMyMatchTeam();
+        if (!$myTeam) {
+            return;
+        }
+
+        $final = $this->challenge->squads()
+            ->where('local_team_id', $myTeam->id)
+            ->where('selection_type', TeamChallengeSquad::TYPE_FINAL)
+            ->get();
+
+        if ($final->isNotEmpty()) {
+            $this->finalPlayingIds = $final->where('is_extra', false)->pluck('local_team_member_id')->all();
+            $this->finalExtraIds = $final->where('is_extra', true)->pluck('local_team_member_id')->all();
+        } else {
+            // Preselect tentative squad if any
+            $tentative = $this->challenge->squads()
+                ->where('local_team_id', $myTeam->id)
+                ->where('selection_type', TeamChallengeSquad::TYPE_TENTATIVE)
+                ->get();
+            $this->finalPlayingIds = $tentative->where('is_extra', false)->pluck('local_team_member_id')->all();
+            $this->finalExtraIds = $tentative->where('is_extra', true)->pluck('local_team_member_id')->all();
+        }
+    }
+
+    public function approveCaptain(TeamChallengeService $service): void
+    {
+        $this->challenge = $service->approveCaptainChallenge($this->challenge, Auth::user());
+        session()->flash('challenge_status', 'Challenge approved and sent!');
+    }
+
+    public function rejectCaptain(TeamChallengeService $service): void
+    {
+        $this->challenge = $service->rejectCaptainChallenge($this->challenge, Auth::user());
+        session()->flash('challenge_status', 'Challenge request rejected.');
+    }
+
+    public function acceptDirect(TeamChallengeService $service): void
+    {
+        $this->validate([
+            'actionContactName' => ['required', 'string', 'max:100'],
+            'actionContactNumber' => ['required', 'regex:/^[0-9+\-\s]{10,15}$/'],
+        ]);
+
+        $this->challenge = $service->acceptDirectChallenge(
+            $this->challenge,
+            Auth::user(),
+            $this->actionContactName,
+            $this->actionContactNumber
+        );
+        session()->flash('challenge_status', 'Challenge accepted! Match is now in Upcoming.');
+    }
+
+    public function declineDirect(TeamChallengeService $service): void
+    {
+        $this->challenge = $service->declineDirectChallenge($this->challenge, Auth::user());
+        session()->flash('challenge_status', 'Challenge declined.');
+    }
+
+    public function sendCounter(TeamChallengeService $service): void
+    {
+        $this->validate([
+            'actionContactName' => ['required', 'string', 'max:100'],
+            'actionContactNumber' => ['required', 'regex:/^[0-9+\-\s]{10,15}$/'],
+            'counterDate' => ['required', 'date', 'after_or_equal:today'],
+            'counterTime' => ['required'],
+        ]);
+
+        $myTeam = $this->getMyMatchTeam();
+        if (!$myTeam) {
+            return;
+        }
+
+        $service->sendCounter(
+            $this->challenge,
+            $myTeam,
+            Auth::user(),
+            [
+                'match_date' => $this->counterDate,
+                'start_time' => $this->counterTime,
+                'overs' => $this->counterOvers,
+                'players_per_side' => $this->counterPlayersPerSide,
+                'ball_type' => $this->counterBallType,
+                'ground_choice' => $this->counterGroundChoice,
+                'ground_name' => $this->counterGroundName,
+                'ground_address' => $this->counterGroundAddress,
+            ],
+            $this->actionContactName,
+            $this->actionContactNumber,
+            $this->actionMessage
+        );
+
+        $this->challenge->refresh();
+        $this->showCounterForm = false;
+        session()->flash('challenge_status', 'Counter proposal sent! Contact numbers are now shared with leadership.');
+    }
+
+    public function acceptCounter(int $responseId, TeamChallengeService $service): void
+    {
+        $counter = TeamChallengeResponse::findOrFail($responseId);
+        $this->challenge = $service->acceptCounter($this->challenge, $counter, Auth::user());
+        session()->flash('challenge_status', 'Counter proposal accepted! Match is now in Upcoming.');
+    }
+
+    public function submitInterest(TeamChallengeService $service): void
+    {
+        $this->validate([
+            'interestTeamId' => ['required', 'integer', 'exists:local_teams,id'],
+            'actionContactName' => ['required', 'string', 'max:100'],
+            'actionContactNumber' => ['required', 'regex:/^[0-9+\-\s]{10,15}$/'],
+        ]);
+
+        $team = LocalTeam::findOrFail($this->interestTeamId);
+        $service->submitOpenInterest(
+            $this->challenge,
+            $team,
+            Auth::user(),
+            [
+                'match_date' => $this->counterDate,
+                'start_time' => $this->counterTime,
+                'overs' => $this->counterOvers,
+                'players_per_side' => $this->counterPlayersPerSide,
+                'ball_type' => $this->counterBallType,
+                'ground_choice' => $this->counterGroundChoice,
+            ],
+            $this->actionContactName,
+            $this->actionContactNumber,
+            $this->actionMessage
+        );
+
+        $this->challenge->refresh();
+        session()->flash('challenge_status', 'Interest submitted! Your contact details are now shared with the challenger leadership.');
+    }
+
+    public function selectInterest(int $responseId, TeamChallengeService $service): void
+    {
+        $interest = TeamChallengeResponse::findOrFail($responseId);
+        $this->challenge = $service->selectOpenInterest($this->challenge, $interest, Auth::user());
+        session()->flash('challenge_status', 'Opponent selected! Match is now in Upcoming.');
+    }
+
+    public function declineInterest(int $responseId, TeamChallengeService $service): void
+    {
+        $interest = TeamChallengeResponse::findOrFail($responseId);
+        $service->declineOpenInterest($this->challenge, $interest, Auth::user());
+        $this->challenge->refresh();
+    }
+
+    public function withdrawInterest(int $responseId, TeamChallengeService $service): void
+    {
+        $interest = TeamChallengeResponse::findOrFail($responseId);
+        $service->withdrawOpenInterest($this->challenge, $interest, Auth::user());
+        $this->challenge->refresh();
+    }
+
+    public function cancelChallenge(TeamChallengeService $service): void
+    {
+        Gate::authorize('cancel', $this->challenge);
+        $this->challenge = $service->cancelChallenge($this->challenge, Auth::user(), $this->cancelReason);
+        $this->showCancelForm = false;
+        session()->flash('challenge_status', 'Challenge cancelled.');
+    }
+
+    public function toggleFinalPlayer(int $memberId): void
+    {
+        if (in_array($memberId, $this->finalPlayingIds, true)) {
+            $this->finalPlayingIds = array_values(array_diff($this->finalPlayingIds, [$memberId]));
+            return;
+        }
+
+        if (count($this->finalPlayingIds) < $this->challenge->players_per_side) {
+            $this->finalPlayingIds[] = $memberId;
+            $this->finalExtraIds = array_values(array_diff($this->finalExtraIds, [$memberId]));
+        } elseif (count($this->finalExtraIds) < 2 && !in_array($memberId, $this->finalExtraIds, true)) {
+            $this->finalExtraIds[] = $memberId;
+        }
+    }
+
+    public function lockFinalSquad(TeamChallengeService $service): void
+    {
+        $myTeam = $this->getMyMatchTeam();
+        if (!$myTeam) {
+            return;
+        }
+
+        $service->lockFinalSquad($this->challenge, $myTeam, Auth::user(), $this->finalPlayingIds, $this->finalExtraIds);
+        $this->challenge->refresh();
+        session()->flash('challenge_status', 'Final squad locked!');
+    }
+
+    public function unlockFinalSquad(TeamChallengeService $service): void
+    {
+        $myTeam = $this->getMyMatchTeam();
+        if (!$myTeam) {
+            return;
+        }
+
+        $service->unlockFinalSquad($this->challenge, $myTeam, Auth::user());
+        $this->challenge->refresh();
+        session()->flash('challenge_status', 'Final squad unlocked for editing.');
+    }
+
+    private function getMyMatchTeam(): ?LocalTeam
+    {
+        $user = Auth::user();
+        if (TeamChallenge::isLeadership($this->challenge->challengerTeam, $user)) {
+            return $this->challenge->challengerTeam;
+        }
+        if ($this->challenge->opponentTeam && TeamChallenge::isLeadership($this->challenge->opponentTeam, $user)) {
+            return $this->challenge->opponentTeam;
+        }
+        return null;
+    }
+
+    private function getMyLedTeams()
+    {
+        $user = Auth::user();
+        return LocalTeam::query()
+            ->where(function ($q) use ($user) {
+                $q->where('created_by_user_id', $user->id)
+                    ->orWhere('created_by', $user->id)
+                    ->orWhere('captain_user_id', $user->id)
+                    ->orWhere('vice_captain_user_id', $user->id);
+            })
+            ->where('id', '!=', $this->challenge->challenger_team_id)
+            ->orderBy('name')
+            ->get();
+    }
+
+    public function render()
+    {
+        $user = Auth::user();
+        $canViewContacts = $this->challenge->canViewContacts($user);
+        $isChallengerLeader = TeamChallenge::isLeadership($this->challenge->challengerTeam, $user);
+        $isOpponentLeader = $this->challenge->opponentTeam && TeamChallenge::isLeadership($this->challenge->opponentTeam, $user);
+        $myTeam = $this->getMyMatchTeam();
+
+        return view('livewire.pages.local-challenge-show', [
+            'canViewContacts' => $canViewContacts,
+            'isChallengerLeader' => $isChallengerLeader,
+            'isOpponentLeader' => $isOpponentLeader,
+            'myTeam' => $myTeam,
+            'myLedTeams' => $this->getMyLedTeams(),
+            'ballTypes' => LocalTournament::BALL_TYPES,
+            'groundChoices' => TeamChallenge::GROUND_CHOICES,
+        ]);
+    }
+}
