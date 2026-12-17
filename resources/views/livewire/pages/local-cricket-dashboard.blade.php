@@ -156,7 +156,7 @@
                 @else
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         @foreach ($myTeams as $team)
-                            <a href="{{ route('local-cricket.teams.show', $team) }}" class="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-950/70 border border-slate-800 hover:border-amber-500/40 transition">
+                            <a href="{{ route('local-cricket.teams.show', ['slug' => $team->slug]) }}" class="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-950/70 border border-slate-800 hover:border-amber-500/40 transition">
                                 <div class="flex items-center gap-3 min-w-0">
                                     @if(!empty($team->logo_path))
                                         <img src="{{ Storage::url($team->logo_path) }}" alt="{{ $team->name }}" class="h-10 w-10 rounded-xl object-cover border border-slate-800 shrink-0">
@@ -215,7 +215,7 @@
                                     default => 'bg-slate-800 border-slate-700 text-slate-300',
                                 };
                             @endphp
-                            <a href="{{ route('local-cricket.tournaments.show', $tournament) }}" class="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-950/70 border border-slate-800 hover:border-amber-500/40 transition">
+                            <a href="{{ route('local-cricket.tournaments.show', ['slug' => $tournament->slug]) }}" class="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-950/70 border border-slate-800 hover:border-amber-500/40 transition">
                                 <div class="min-w-0">
                                     <div class="font-bold text-sm text-white truncate">{{ $tournament->name }}</div>
                                     <div class="text-xs text-slate-400 mt-0.5 truncate">
