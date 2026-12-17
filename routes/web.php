@@ -161,6 +161,13 @@ Route::get('/local-cricket/score/{match}', App\Livewire\Pages\LocalMatchScore::c
     ->middleware('auth')
     ->name('local-cricket.matches.score');
 
+// Temporary UI/UX testing preview for the Scorer Screen (noindex, nofollow). Comment out to disable.
+Route::get('/local-cricket/scorer-preview', function () {
+    return response()
+        ->view('local-cricket.scorer-preview')
+        ->header('X-Robots-Tag', 'noindex, nofollow');
+})->name('local-cricket.scorer-preview');
+
 // Legal & Informational Pages
 Route::view('/privacy-policy', 'legal.privacy', ['title' => 'Privacy Policy & Disclaimers | Cricwire'])->name('privacy.policy');
 Route::view('/terms-and-conditions', 'legal.terms', ['title' => 'Terms and Conditions | Cricwire'])->name('terms');
