@@ -5,11 +5,31 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Str;
 
 class LocalMatch extends Model
 {
+    public const SOURCE_CHALLENGE = 'challenge';
+    public const SOURCE_TOURNAMENT = 'tournament';
+
+    public const STATUS_VENUE_PENDING = 'venue_pending';
+    public const STATUS_SCHEDULED = 'scheduled';
+    public const STATUS_LIVE = 'live';
+    public const STATUS_INNINGS_BREAK = 'innings_break';
+    public const STATUS_COMPLETED = 'completed';
+    public const STATUS_CANCELLED = 'cancelled';
+
+    public const TOSS_PENDING = 'pending';
+    public const TOSS_COMPLETED = 'completed';
+
     protected $fillable = [
+        'source_type',
+        'source_id',
+        'public_id',
+        'slug',
         'organizer_id',
+        'creator_id',
         'tournament_id',
         'team_a_id',
         'team_b_id',
@@ -18,7 +38,12 @@ class LocalMatch extends Model
         'team_b_captain_id',
         'team_b_vice_captain_id',
         'ground_name',
+        'ground_address',
         'ground_city',
+        'state',
+        'city',
+        'pitch_type',
+        'ball_type',
         'organizer_contact_number',
         'organizer_cricwire_id',
         'match_type',
@@ -31,10 +56,31 @@ class LocalMatch extends Model
         'pairs_count',
         'overs_per_pair',
         'status',
+        'toss_status',
+        'toss_winner_team_id',
+        'toss_decision',
+        'umpire_1',
+        'umpire_2',
+        'reserve_umpire',
+        'scorer_id',
         'scheduled_at',
+        'starts_at',
         'match_timing',
         'ended_at',
         'man_of_match_user_id',
+        'man_of_the_match_player_id',
+        'sponsor_name',
+        'sponsor_logo',
+        'streaming_url',
+        'streaming_video_id',
+        'streaming_channel_name',
+        'streaming_added_by_user_id',
+        'streaming_updated_at',
+        'streaming_consent',
+        'streaming_consent_at',
+        'cancellation_reason',
+        'cancelled_by_user_id',
+        'cancelled_at',
         'prize_winners',
         'last_edited_by_user_id',
         'last_edited_at',
@@ -52,8 +98,13 @@ class LocalMatch extends Model
             'pairs_count' => 'integer',
             'overs_per_pair' => 'integer',
             'scheduled_at' => 'datetime',
+            'starts_at' => 'datetime',
             'ended_at' => 'datetime',
             'last_edited_at' => 'datetime',
+            'streaming_updated_at' => 'datetime',
+            'streaming_consent' => 'boolean',
+            'streaming_consent_at' => 'datetime',
+            'cancelled_at' => 'datetime',
             'is_edit_unlocked' => 'boolean',
             'prizes' => 'array',
             'prize_winners' => 'array',
@@ -118,6 +169,93 @@ class LocalMatch extends Model
     public function scorers(): HasMany
     {
         return $this->hasMany(LocalMatchScorer::class, 'local_match_id');
+    }
+
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'creator_id');
+    }
+
+    public function scorer(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'scorer_id');
+    }
+
+    public function manOfTheMatchPlayer(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'man_of_the_match_player_id');
+    }
+
+    public function tossWinner(): BelongsTo
+    {
+        return $this->belongsTo(LocalTeam::class, 'toss_winner_team_id');
+    }
+
+    public function changeRequests(): HasMany
+    {
+        return $this->hasMany(LocalMatchChangeRequest::class, 'local_match_id');
+    }
+
+    public function pendingChangeRequest(): HasOne
+    {
+        return $this->hasOne(LocalMatchChangeRequest::class, 'local_match_id')
+            ->where('status', LocalMatchChangeRequest::STATUS_PENDING)
+            ->latestOfMany();
+    }
+
+    public function streamReports(): HasMany
+    {
+        return $this->hasMany(LocalMatchStreamReport::class, 'local_match_id');
+    }
+
+    public function challenge(): BelongsTo
+    {
+        return $this->belongsTo(TeamChallenge::class, 'source_id');
+    }
+
+    public function isChallenge(): bool
+    {
+        return $this->source_type === self::SOURCE_CHALLENGE;
+    }
+
+    public function isTournament(): bool
+    {
+        return $this->source_type === self::SOURCE_TOURNAMENT || $this->tournament_id !== null;
+    }
+
+    public function canonicalSlug(): string
+    {
+        if ($this->slug) {
+            return $this->slug;
+        }
+
+        $a = $this->teamA?->name ?? 'team-a';
+        $b = $this->teamB?->name ?? 'team-b';
+
+        return Str::slug($a . ' vs ' . $b) ?: 'local-match';
+    }
+
+    public function canonicalStateSlug(): string
+    {
+        return Str::slug($this->state ?: 'india') ?: 'india';
+    }
+
+    public function canonicalCitySlug(): string
+    {
+        return Str::slug($this->city ?: ($this->ground_city ?: 'local')) ?: 'local';
+    }
+
+    public function canonicalUrl(): string
+    {
+        if (!$this->public_id) {
+            return route('local-cricket.match.show', ['id' => $this->id]);
+        }
+
+        return route('local-match.public', [
+            'slugAndId' => $this->canonicalSlug() . '-' . $this->public_id,
+            'state' => $this->canonicalStateSlug(),
+            'city' => $this->canonicalCitySlug(),
+        ]);
     }
 
     /**

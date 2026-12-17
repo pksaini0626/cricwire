@@ -14,6 +14,74 @@
 
         <x-local-cricket-disclaimer />
 
+        @if($venuePendingCreatorMatches->isNotEmpty())
+            <div class="rounded-2xl border border-amber-500/50 bg-amber-500/10 p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-sm font-bold text-amber-300 uppercase tracking-wider">Complete your match venue and time</h2>
+                    <span class="px-2 py-0.5 rounded-full bg-amber-500 text-slate-950 text-xs font-bold">{{ $venuePendingCreatorMatches->count() }}</span>
+                </div>
+                <div class="space-y-2">
+                    @foreach($venuePendingCreatorMatches as $vm)
+                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 bg-slate-900/80 border border-slate-800 rounded-xl p-3">
+                            <div>
+                                <div class="text-sm font-semibold text-white">{{ $vm->teamA?->name }} vs {{ $vm->teamB?->name }}</div>
+                                <div class="text-xs text-slate-400">Match #{{ $vm->public_id }} &middot; {{ $vm->overs }} Overs &middot; {{ $vm->players_per_side ?? 11 }} Players/Side</div>
+                            </div>
+                            <a href="{{ $vm->canonicalUrl() }}?setup=venue" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold text-center transition">
+                                Complete Venue &amp; Time
+                            </a>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+        @endif
+
+        @if($venuePendingOpponentMatches->isNotEmpty())
+            <div class="rounded-2xl border border-sky-500/40 bg-sky-500/10 p-4 space-y-2">
+                <h2 class="text-sm font-bold text-sky-300 uppercase tracking-wider">Match accepted, waiting for venue details</h2>
+                @foreach($venuePendingOpponentMatches as $vm)
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 bg-slate-900/80 border border-slate-800 rounded-xl p-3">
+                        <div>
+                            <div class="text-sm font-semibold text-white">{{ $vm->teamA?->name }} vs {{ $vm->teamB?->name }}</div>
+                            <div class="text-xs text-slate-400">Match #{{ $vm->public_id }} &middot; Venue &amp; time awaited</div>
+                        </div>
+                        <a href="{{ $vm->canonicalUrl() }}" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold text-center transition">
+                            View Match
+                        </a>
+                    </div>
+                @endforeach
+            </div>
+        @endif
+
+        @if($pendingChangeRequests->isNotEmpty())
+            <div class="rounded-2xl border border-rose-500/40 bg-rose-500/10 p-4 space-y-3">
+                <h2 class="text-sm font-bold text-rose-300 uppercase tracking-wider">Pending Reschedule / Cancel Requests</h2>
+                @foreach($pendingChangeRequests as $req)
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-slate-900/80 border border-slate-800 rounded-xl p-3">
+                        <div>
+                            <div class="text-sm font-semibold text-white">
+                                {{ ucfirst($req->type) }} Request: {{ $req->localMatch?->teamA?->name }} vs {{ $req->localMatch?->teamB?->name }}
+                            </div>
+                            <div class="text-xs text-slate-400">
+                                By {{ $req->requester?->name }} &middot; Reason: {{ $req->reason }}
+                                @if($req->type === 'reschedule' && $req->proposed_date)
+                                    &middot; Proposed: {{ $req->proposed_date->format('d M Y') }} {{ $req->proposed_time }} IST
+                                @endif
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button type="button" wire:click="approveChangeRequest({{ $req->id }})" class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold transition">
+                                Approve
+                            </button>
+                            <button type="button" wire:click="rejectChangeRequest({{ $req->id }})" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-rose-300 text-xs font-semibold transition">
+                                Reject
+                            </button>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        @endif
+
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div class="flex items-center gap-3">
                 <x-user-avatar :user="$user" size="md" />

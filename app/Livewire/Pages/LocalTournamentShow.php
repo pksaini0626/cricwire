@@ -475,6 +475,8 @@ class LocalTournamentShow extends Component
                     'scorer_role' => 'backup',
                 ]);
             }
+
+            app(\App\Services\LocalMatchService::class)->ensureTournamentMatchMetadata($match, $this->tournament);
         });
 
         $this->reset(['fixture_team_a_id', 'fixture_team_b_id', 'fixture_scheduled_at', 'fixture_scorer_1_username', 'fixture_scorer_2_username']);

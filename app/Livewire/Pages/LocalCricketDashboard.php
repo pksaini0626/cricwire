@@ -3,12 +3,17 @@
 namespace App\Livewire\Pages;
 
 use App\Models\LocalMatch;
+use App\Models\LocalMatchChangeRequest;
 use App\Models\LocalTeam;
 use App\Models\LocalTournament;
 use App\Models\LocalUserRole;
 use App\Models\TeamChallenge;
 use App\Models\TeamChallengeResponse;
+use App\Policies\LocalMatchPolicy;
+use App\Services\LocalMatchService;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -175,6 +180,45 @@ class LocalCricketDashboard extends Component
                 ->count()
         );
 
+        $venuePendingCreatorMatches = LocalMatch::query()
+            ->with(['teamA', 'teamB', 'tournament'])
+            ->where('status', LocalMatch::STATUS_VENUE_PENDING)
+            ->where(function ($q) use ($user) {
+                $q->where('creator_id', $user->id)
+                    ->orWhere('organizer_id', $user->id);
+            })
+            ->latest()
+            ->get();
+
+        $venuePendingOpponentMatches = LocalMatch::query()
+            ->with(['teamA', 'teamB', 'tournament'])
+            ->where('status', LocalMatch::STATUS_VENUE_PENDING)
+            ->where(function ($q) use ($user) {
+                $q->where('team_b_captain_id', $user->id)
+                    ->orWhere(function ($tq) use ($user) {
+                        $tq->where('source_type', LocalMatch::SOURCE_TOURNAMENT)
+                            ->where('team_a_captain_id', $user->id);
+                    });
+            })
+            ->where(function ($q) use ($user) {
+                $q->whereNull('creator_id')->orWhere('creator_id', '!=', $user->id);
+            })
+            ->where(function ($q) use ($user) {
+                $q->whereNull('organizer_id')->orWhere('organizer_id', '!=', $user->id);
+            })
+            ->latest()
+            ->get();
+
+        $pendingChangeRequests = LocalMatchChangeRequest::query()
+            ->with(['localMatch.teamA', 'localMatch.teamB', 'requester'])
+            ->where('status', LocalMatchChangeRequest::STATUS_PENDING)
+            ->whereHas('localMatch', function ($q) use ($user) {
+                $q->where('creator_id', $user->id)
+                    ->orWhere('organizer_id', $user->id);
+            })
+            ->latest()
+            ->get();
+
         return view('livewire.pages.local-cricket-dashboard', [
             'user' => $user,
             'isCreator' => $isCreator,
@@ -189,6 +233,94 @@ class LocalCricketDashboard extends Component
             'upcomingChallenges' => $upcomingChallenges,
             'openChallengesNearYou' => $openChallengesNearYou,
             'actionBadgeCount' => $actionBadgeCount,
+            'venuePendingCreatorMatches' => $venuePendingCreatorMatches,
+            'venuePendingOpponentMatches' => $venuePendingOpponentMatches,
+            'pendingChangeRequests' => $pendingChangeRequests,
         ]);
+    }
+
+    public function approveChangeRequest(int $requestId): void
+    {
+        $user = Auth::user();
+        $req = LocalMatchChangeRequest::with('localMatch')->findOrFail($requestId);
+        $match = $req->localMatch;
+
+        abort_unless(app(LocalMatchPolicy::class)->reviewChangeRequest($user, $match), 403);
+
+        if ($req->status !== LocalMatchChangeRequest::STATUS_PENDING) {
+            return;
+        }
+
+        if (in_array($match->status, [LocalMatch::STATUS_LIVE, LocalMatch::STATUS_INNINGS_BREAK, LocalMatch::STATUS_COMPLETED], true)) {
+            session()->flash('error', 'Cannot approve request after match has started.');
+            return;
+        }
+
+        DB::transaction(function () use ($req, $match, $user) {
+            $lockedReq = LocalMatchChangeRequest::lockForUpdate()->findOrFail($req->id);
+            if ($lockedReq->status !== LocalMatchChangeRequest::STATUS_PENDING) {
+                return;
+            }
+
+            $lockedReq->update([
+                'status' => LocalMatchChangeRequest::STATUS_APPROVED,
+                'reviewed_by' => $user->id,
+                'reviewed_at' => now(),
+            ]);
+
+            if ($lockedReq->type === LocalMatchChangeRequest::TYPE_RESCHEDULE && $lockedReq->proposed_date && $lockedReq->proposed_time) {
+                $startsAt = Carbon::parse(
+                    $lockedReq->proposed_date->format('Y-m-d') . ' ' . $lockedReq->proposed_time,
+                    'Asia/Kolkata'
+                )->utc();
+
+                $match->update([
+                    'starts_at' => $startsAt,
+                    'scheduled_at' => $startsAt,
+                    'status' => LocalMatch::STATUS_SCHEDULED,
+                ]);
+            } elseif ($lockedReq->type === LocalMatchChangeRequest::TYPE_CANCEL) {
+                $match->update([
+                    'status' => LocalMatch::STATUS_CANCELLED,
+                    'cancellation_reason' => $lockedReq->reason,
+                    'cancelled_by_user_id' => $user->id,
+                    'cancelled_at' => now(),
+                ]);
+            }
+        });
+
+        $service = app(LocalMatchService::class);
+        $label = $req->type === LocalMatchChangeRequest::TYPE_CANCEL ? 'Match Cancelled' : 'Match Rescheduled';
+        $service->notifyUsers(
+            $service->matchStakeholders($match->fresh()),
+            'local_match_request_approved',
+            $label,
+            "The {$req->type} request for {$match->teamA?->name} vs {$match->teamB?->name} has been approved.",
+            $match->canonicalUrl(),
+            ['local_match_id' => $match->id]
+        );
+
+        session()->flash('local_role_saved', 'Request approved.');
+    }
+
+    public function rejectChangeRequest(int $requestId): void
+    {
+        $user = Auth::user();
+        $req = LocalMatchChangeRequest::with('localMatch')->findOrFail($requestId);
+        $match = $req->localMatch;
+
+        abort_unless(app(LocalMatchPolicy::class)->reviewChangeRequest($user, $match), 403);
+
+        if ($req->status !== LocalMatchChangeRequest::STATUS_PENDING) {
+            return;
+        }
+
+        $req->update([
+            'status' => LocalMatchChangeRequest::STATUS_REJECTED,
+            'reviewed_by' => $user->id,
+            'reviewed_at' => now(),
+        ]);
+
+        session()->flash('local_role_saved', 'Request rejected.');
     }
 }

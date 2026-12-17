@@ -1,120 +1,523 @@
+@push('meta')
+    <link rel="canonical" href="{{ $canonicalUrl }}">
+    <meta name="description" content="{{ $metaDescription }}">
+@endpush
+
 <div class="min-h-screen bg-slate-950 text-slate-100 pb-24">
     <x-header />
-    <main class="max-w-6xl mx-auto px-4 py-6 sm:py-8 space-y-6 sm:space-y-8">
-    <div class="max-w-4xl mx-auto space-y-6">
-        <x-local-cricket-disclaimer :tournamentId="$match->local_tournament_id" :reportedUserId="$match->created_by_user_id" />
-        <div class="flex justify-end">
-            <a href="{{ route('local-cricket.report', ['tournament_id' => $match->local_tournament_id, 'reported_user_id' => $match->created_by_user_id]) }}"
-               class="inline-flex items-center gap-1.5 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2 text-xs font-bold text-rose-300 hover:bg-rose-500/20 transition">
-                Report Organiser / Fraud
-            </a>
+
+    <main class="max-w-4xl mx-auto px-4 py-6 space-y-5">
+        @if(session('match_success'))
+            <div class="rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-300 font-medium">
+                {{ session('match_success') }}
+            </div>
+        @endif
+
+        {{-- Header --}}
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+                <div class="text-xs font-semibold uppercase tracking-wider text-amber-400">
+                    @if($match->isTournament())
+                        {{ $match->tournament?->name ?? 'Tournament Match' }}
+                    @else
+                        Challenge Match
+                    @endif
+                    &middot; #{{ $match->public_id ?? $match->id }}
+                </div>
+                <h1 class="text-xl sm:text-2xl font-bold text-white mt-0.5">
+                    {{ $match->teamA?->name ?? 'Team A' }} vs {{ $match->teamB?->name ?? 'Team B' }}
+                </h1>
+                <p class="text-xs text-slate-400 mt-1">
+                    {{ $match->overs ?? '-' }} Overs &middot; {{ $match->players_per_side ?? 11 }} Players Per Side
+                </p>
+            </div>
+
+            <div x-data="{ copied: false }" class="flex items-center gap-2">
+                <button
+                    type="button"
+                    @click="navigator.clipboard.writeText('{{ $canonicalUrl }}'); copied = true; setTimeout(() => copied = false, 2000)"
+                    class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 transition"
+                >
+                    <span x-show="!copied">Copy Link</span>
+                    <span x-show="copied" class="text-emerald-400">Copied!</span>
+                </button>
+                <a
+                    href="https://wa.me/?text={{ urlencode(($match->teamA?->name ?? 'Team A') . ' vs ' . ($match->teamB?->name ?? 'Team B') . ' ' . $canonicalUrl) }}"
+                    target="_blank"
+                    rel="noopener"
+                    class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white transition"
+                >
+                    WhatsApp
+                </a>
+            </div>
         </div>
-        <div class="rounded-2xl bg-slate-900 border border-slate-800 p-6">
-            <div class="flex items-center justify-between mb-4">
-                <span class="text-xs font-semibold uppercase tracking-wider text-amber-400">
-                    {{ $match->tournament ? $match->tournament->name : 'Normal Match' }} • {{ $matchTypeLabel }}
-                </span>
-                <span class="px-3 py-1 rounded-full text-xs font-bold uppercase bg-slate-950 text-emerald-400 border border-slate-700">
-                    {{ $match->status }}
-                </span>
-            </div>
 
-            <div class="flex flex-col sm:flex-row items-center justify-between gap-4 py-4 border-y border-slate-800">
-                <div class="text-center sm:text-left">
-                    <h2 class="text-xl font-bold text-white">{{ $match->teamA?->name ?? 'Team A' }}</h2>
-                    @if($match->teamACaptain)
-                        <p class="text-xs text-slate-400">Captain: {{ $match->teamACaptain->name }}</p>
+        {{-- Black Score Box --}}
+        <section class="bg-black border border-slate-800 rounded-2xl p-5 shadow-xl space-y-3">
+            @if($match->status === \App\Models\LocalMatch::STATUS_CANCELLED)
+                <div class="rounded-xl bg-rose-500/15 border border-rose-500/40 p-4">
+                    <div class="text-xs font-bold uppercase tracking-wider text-rose-400">Cancelled</div>
+                    <p class="text-sm text-rose-200 mt-1">{{ $match->cancellation_reason ?: 'This match has been cancelled.' }}</p>
+                </div>
+            @elseif($match->status === \App\Models\LocalMatch::STATUS_VENUE_PENDING)
+                <div class="text-center py-3 space-y-1">
+                    <div class="inline-block px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-xs font-semibold">Venue Pending</div>
+                    <p class="text-sm font-medium text-white">Match accepted. Venue and time to be announced.</p>
+                    @if($match->city || $match->state)
+                        <p class="text-xs text-slate-400">{{ collect([$match->city, $match->state])->filter()->implode(', ') }}</p>
                     @endif
                 </div>
-                <div class="text-amber-400 font-black text-lg">VS</div>
-                <div class="text-center sm:text-right">
-                    <h2 class="text-xl font-bold text-white">{{ $match->teamB?->name ?? 'Team B' }}</h2>
-                    @if($match->teamBCaptain)
-                        <p class="text-xs text-slate-400">Captain: {{ $match->teamBCaptain->name }}</p>
+            @elseif($match->status === \App\Models\LocalMatch::STATUS_SCHEDULED)
+                @php
+                    $istTime = $match->starts_at?->copy()->timezone('Asia/Kolkata');
+                @endphp
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                    <div>
+                        <div class="text-xs font-semibold uppercase tracking-wider text-emerald-400">Scheduled</div>
+                        <div class="text-base font-bold text-white mt-0.5">
+                            {{ $istTime ? $istTime->format('D, d M Y · h:i A') . ' IST' : 'Time TBA' }}
+                        </div>
+                        <div class="text-xs text-slate-400 mt-0.5">
+                            {{ collect([$match->ground_name, $match->city, $match->state])->filter()->implode(', ') }}
+                        </div>
+                    </div>
+                    @if($match->starts_at)
+                        <div
+                            x-data="{
+                                target: {{ $match->starts_at->timestamp * 1000 }},
+                                label: '',
+                                tick() {
+                                    const diff = this.target - Date.now();
+                                    if (diff <= 0) { this.label = 'Starting soon'; return; }
+                                    const d = Math.floor(diff / 86400000);
+                                    const h = Math.floor((diff % 86400000) / 3600000);
+                                    const m = Math.floor((diff % 3600000) / 60000);
+                                    this.label = (d > 0 ? d + 'd ' : '') + h + 'h ' + m + 'm';
+                                }
+                            }"
+                            x-init="tick(); setInterval(() => tick(), 30000)"
+                            class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-center"
+                        >
+                            <div class="text-[10px] uppercase tracking-wider text-slate-400">Starts In</div>
+                            <div class="text-sm font-bold text-amber-400" x-text="label"></div>
+                        </div>
                     @endif
                 </div>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-4 text-xs text-slate-400">
-                <div>
-                    <span class="block uppercase">Ground</span>
-                    <span class="text-slate-200">{{ $match->ground_name ?: 'TBD' }} @if($match->ground_city) ({{ $match->ground_city }}) @endif</span>
+            @else
+                <div class="space-y-1">
+                    <div class="text-xs font-bold uppercase tracking-wider text-amber-400">{{ str_replace('_', ' ', $match->status) }}</div>
+                    @if($match->toss_status === \App\Models\LocalMatch::TOSS_COMPLETED && $match->tossWinner)
+                        <p class="text-sm text-slate-200">
+                            {{ $match->tossWinner->name }} won the toss and decided to {{ $match->toss_decision }} first.
+                        </p>
+                    @else
+                        <p class="text-sm text-slate-400">Match centre ready for live scorer updates.</p>
+                    @endif
                 </div>
-                <div>
-                    <span class="block uppercase">Format</span>
-                    <span class="text-slate-200">
-                        @if($match->max_overs) {{ $match->max_overs }} Overs
-                        @elseif($match->max_balls) {{ $match->max_balls }} Balls
-                        @else Unlimited Overs
+            @endif
+
+            {{-- Authorized Action Buttons --}}
+            @if($this->canEditVenue || $this->canDirectCancel || $this->canRequestChange)
+                <div class="pt-3 border-t border-slate-800 flex flex-wrap gap-2">
+                    @if($this->canEditVenue)
+                        <button type="button" wire:click="$toggle('showVenueForm')" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition">
+                            {{ $showVenueForm ? 'Close Venue Form' : ($match->status === 'venue_pending' ? 'Setup Venue & Time' : 'Edit Venue / Time') }}
+                        </button>
+                    @endif
+                    @if($this->canDirectCancel)
+                        <button type="button" wire:click="$toggle('showDirectCancelForm')" class="px-3 py-1.5 rounded-lg bg-rose-600/20 hover:bg-rose-600/30 border border-rose-500/40 text-rose-300 text-xs font-semibold transition">
+                            Cancel Match
+                        </button>
+                    @endif
+                    @if($this->canRequestChange)
+                        <button type="button" wire:click="$toggle('showRequestForm')" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold transition">
+                            Request Reschedule / Cancel
+                        </button>
+                    @endif
+                </div>
+            @endif
+        </section>
+
+        {{-- Venue Setup Form --}}
+        @if($showVenueForm && $this->canEditVenue)
+            <section class="bg-slate-900 border border-amber-500/40 rounded-2xl p-5 space-y-4">
+                <h2 class="text-base font-bold text-white">Venue &amp; Match Setup</h2>
+                <form wire:submit.prevent="saveVenue" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Match Date (IST) *</label>
+                        <input type="date" wire:model="venue_date" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white">
+                        @error('venue_date') <span class="text-xs text-rose-400">{{ $message }}</span> @enderror
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Start Time (IST) *</label>
+                        <input type="time" wire:model="venue_time" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white">
+                        @error('venue_time') <span class="text-xs text-rose-400">{{ $message }}</span> @enderror
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs text-slate-400 mb-1">Ground Name *</label>
+                        <input type="text" wire:model="ground_name" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white">
+                        @error('ground_name') <span class="text-xs text-rose-400">{{ $message }}</span> @enderror
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs text-slate-400 mb-1">Ground Address *</label>
+                        <textarea wire:model="ground_address" rows="2" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white"></textarea>
+                        @error('ground_address') <span class="text-xs text-rose-400">{{ $message }}</span> @enderror
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">State *</label>
+                        <select wire:model.live="venue_state" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white">
+                            <option value="">Select State</option>
+                            @foreach($states as $st)
+                                <option value="{{ $st }}">{{ $st }}</option>
+                            @endforeach
+                        </select>
+                        @error('venue_state') <span class="text-xs text-rose-400">{{ $message }}</span> @enderror
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">City / District *</label>
+                        @if(!empty($cities))
+                            <select wire:model="venue_city" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white">
+                                <option value="">Select City / District</option>
+                                @foreach($cities as $ct)
+                                    <option value="{{ $ct }}">{{ $ct }}</option>
+                                @endforeach
+                            </select>
+                        @else
+                            <input type="text" wire:model="venue_city" placeholder="City / District" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white">
                         @endif
-                    </span>
-                </div>
-                <div>
-                    <span class="block uppercase">Scorers</span>
-                    <span class="text-slate-200">
-                        {{ $match->scorers->map(fn($s) => $s->user?->name)->filter()->implode(', ') ?: 'None' }}
-                    </span>
-                </div>
-            </div>
-
-            @if($match->last_edited_at)
-                <div class="mt-4 p-3 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-300 flex items-center justify-between">
-                    <span>
-                        <span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-semibold mr-2">Edited</span>
-                        Last edited by <strong class="text-white">{{ $match->lastEditedBy?->name ?? 'Scorer/Organizer' }}</strong>
-                        at {{ $match->last_edited_at->format('d M Y, h:i A') }}
-                    </span>
-                </div>
-            @endif
-
-            @if($match->manOfMatch)
-                <div class="mt-4 p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-sm text-amber-300">
-                    Man of the Match: <strong class="text-white">{{ $match->manOfMatch->name }}</strong>
-                </div>
-            @endif
-
-            @if($this->canEditScorecard && $match->status === 'completed')
-                <form wire:submit="saveManOfMatch" class="mt-4 pt-4 border-t border-slate-800 flex items-center gap-3">
-                    <select wire:model="man_of_match_user_id" class="flex-1 rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white">
-                        <option value="">Select Man of the Match...</option>
-                        @foreach($players as $player)
-                            <option value="{{ $player->id }}">{{ $player->name }}</option>
-                        @endforeach
-                    </select>
-                    <button type="submit" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm">
-                        Save MoM
-                    </button>
-                </form>
-
-                <form wire:submit="savePostMatchCorrection" class="mt-4 pt-4 border-t border-slate-800 space-y-2">
-                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400">Edit Scorecard / Log Correction (24h Window)</label>
-                    <div class="flex flex-col sm:flex-row gap-2">
-                        <input type="text" wire:model="edit_note" placeholder="Describe score/wickets/extras/commentary correction..." class="flex-1 rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white">
-                        <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm">
-                            Log Correction
+                        @error('venue_city') <span class="text-xs text-rose-400">{{ $message }}</span> @enderror
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Pitch Type</label>
+                        <input type="text" wire:model="pitch_type" placeholder="e.g. Turf, Matting, Cement" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Ball Type</label>
+                        <input type="text" wire:model="ball_type" placeholder="e.g. Leather, Tennis" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Umpire 1</label>
+                        <input type="text" wire:model="umpire_1" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Umpire 2</label>
+                        <input type="text" wire:model="umpire_2" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Reserve Umpire</label>
+                        <input type="text" wire:model="reserve_umpire" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white">
+                    </div>
+                    @if($match->isChallenge())
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1">Sponsor Name (Optional)</label>
+                            <input type="text" wire:model="sponsor_name" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white">
+                        </div>
+                    @endif
+                    <div class="sm:col-span-2 flex justify-end gap-2">
+                        <button type="submit" class="px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-sm font-bold transition">
+                            Save Venue &amp; Schedule
                         </button>
                     </div>
-                    @error('edit_note') <p class="text-xs text-rose-400">{{ $message }}</p> @enderror
                 </form>
-            @elseif($this->isOrganizerOrScorer && $match->status === 'completed' && auth()->check() && (int) auth()->id() === (int) $match->organizer_id)
-                <form wire:submit="unlockEditing" class="mt-4 pt-4 border-t border-slate-800 space-y-2">
-                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400">24h Edit Window Closed — Organizer Unlock</label>
-                    <div class="flex flex-col sm:flex-row gap-2">
-                        <input type="text" wire:model="unlock_reason" placeholder="Reason to unlock scorecard editing..." class="flex-1 rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white">
-                        <button type="submit" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm">
-                            Unlock Editing
-                        </button>
-                    </div>
-                    @error('unlock_reason') <p class="text-xs text-rose-400">{{ $message }}</p> @enderror
-                </form>
-            @endif
-        </div>
+            </section>
+        @endif
 
-        <div class="mt-8 rounded-xl bg-slate-900/60 border border-slate-800 px-4 py-3 text-xs text-slate-400">
-            CricWire is a free platform. CricWire does not charge any fees for creating tournaments, teams, or live scoring. Scores and commentary are entered by the Scorer / Organizer. CricWire is not responsible for any incorrect score, wrong player entry, or dispute between teams. In case of dispute, Organizer and teams will resolve it among themselves.
-        </div>
-    </div>
+        {{-- Direct Cancel Form --}}
+        @if($showDirectCancelForm && $this->canDirectCancel)
+            <section class="bg-slate-900 border border-rose-500/40 rounded-2xl p-5 space-y-3">
+                <h2 class="text-sm font-bold text-rose-300">Cancel Match</h2>
+                <form wire:submit.prevent="directCancel" class="space-y-3">
+                    <textarea wire:model="direct_cancel_reason" rows="2" placeholder="Reason for cancellation..." class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white"></textarea>
+                    @error('direct_cancel_reason') <span class="text-xs text-rose-400">{{ $message }}</span> @enderror
+                    <div class="flex justify-end">
+                        <button type="submit" class="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold">Confirm Cancellation</button>
+                    </div>
+                </form>
+            </section>
+        @endif
+
+        {{-- Request Reschedule / Cancel Form --}}
+        @if($showRequestForm && $this->canRequestChange)
+            <section class="bg-slate-900 border border-slate-700 rounded-2xl p-5 space-y-3">
+                <h2 class="text-sm font-bold text-white">Request Reschedule or Cancellation</h2>
+                <form wire:submit.prevent="submitChangeRequest" class="space-y-3">
+                    <div class="flex gap-4 text-sm">
+                        <label class="flex items-center gap-2"><input type="radio" wire:model.live="request_type" value="reschedule"> Reschedule</label>
+                        <label class="flex items-center gap-2"><input type="radio" wire:model.live="request_type" value="cancel"> Cancel</label>
+                    </div>
+                    @if($request_type === 'reschedule')
+                        <div class="grid grid-cols-2 gap-3">
+                            <input type="date" wire:model="request_proposed_date" class="rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white">
+                            <input type="time" wire:model="request_proposed_time" class="rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white">
+                        </div>
+                    @endif
+                    <textarea wire:model="request_reason" rows="2" placeholder="Reason..." class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white"></textarea>
+                    @error('request_reason') <span class="text-xs text-rose-400">{{ $message }}</span> @enderror
+                    <div class="flex justify-end">
+                        <button type="submit" class="px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold">Submit Request</button>
+                    </div>
+                </form>
+            </section>
+        @endif
+
+        {{-- Horizontally Scrollable Tabs --}}
+        <nav class="flex items-center gap-2 overflow-x-auto pb-1 border-b border-slate-800 no-scrollbar">
+            @foreach([
+                'scorecard' => 'Scorecard',
+                'squads' => 'Squads',
+                'info' => 'Match Info',
+                'venue' => 'Venue',
+                'staff' => 'Match Staff',
+            ] as $key => $label)
+                <button
+                    type="button"
+                    wire:click="setTab('{{ $key }}')"
+                    class="whitespace-nowrap px-4 py-2 rounded-t-xl text-xs font-bold transition {{ $activeTab === $key ? 'bg-slate-900 text-amber-400 border-b-2 border-amber-400' : 'text-slate-400 hover:text-white' }}"
+                >
+                    {{ $label }}
+                </button>
+            @endforeach
+            @if($match->isTournament())
+                <button
+                    type="button"
+                    wire:click="setTab('points')"
+                    class="whitespace-nowrap px-4 py-2 rounded-t-xl text-xs font-bold transition {{ $activeTab === 'points' ? 'bg-slate-900 text-amber-400 border-b-2 border-amber-400' : 'text-slate-400 hover:text-white' }}"
+                >
+                    Points Table
+                </button>
+            @endif
+        </nav>
+
+        {{-- Tab Contents --}}
+        <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+            @if($activeTab === 'scorecard')
+                <div class="space-y-3 text-center py-6">
+                    @if($match->toss_status === \App\Models\LocalMatch::TOSS_COMPLETED && $match->tossWinner)
+                        <p class="text-sm text-amber-300 font-medium">
+                            {{ $match->tossWinner->name }} won the toss and decided to {{ $match->toss_decision }} first.
+                        </p>
+                    @endif
+                    <p class="text-sm text-slate-400">Match not started yet.</p>
+                </div>
+            @elseif($activeTab === 'squads')
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    @foreach([
+                        ['team' => $match->teamA, 'data' => $teamASquad],
+                        ['team' => $match->teamB, 'data' => $teamBSquad],
+                    ] as $side)
+                        <div class="space-y-4">
+                            <h3 class="text-sm font-bold text-white border-b border-slate-800 pb-2">{{ $side['team']?->name ?? 'Team' }}</h3>
+                            @if($side['data']['has_playing_selection'])
+                                <div>
+                                    <div class="text-xs font-semibold uppercase tracking-wider text-emerald-400 mb-2">Playing Squad ({{ $side['data']['playing']->count() }})</div>
+                                    <div class="space-y-2">
+                                        @foreach($side['data']['playing'] as $member)
+                                            @include('livewire.pages.partials.local-match-player-row', ['member' => $member, 'team' => $side['team']])
+                                        @endforeach
+                                    </div>
+                                </div>
+                                @if($side['data']['bench']->isNotEmpty())
+                                    <div>
+                                        <div class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Bench / Rest of Squad ({{ $side['data']['bench']->count() }})</div>
+                                        <div class="space-y-2">
+                                            @foreach($side['data']['bench'] as $member)
+                                                @include('livewire.pages.partials.local-match-player-row', ['member' => $member, 'team' => $side['team']])
+                                            @endforeach
+                                        </div>
+                                    </div>
+                                @endif
+                            @else
+                                <div class="text-xs text-amber-300 mb-2">Playing squad to be announced.</div>
+                                <div class="space-y-2">
+                                    @foreach($side['data']['bench'] as $member)
+                                        @include('livewire.pages.partials.local-match-player-row', ['member' => $member, 'team' => $side['team']])
+                                    @endforeach
+                                </div>
+                            @endif
+                        </div>
+                    @endforeach
+                </div>
+            @elseif($activeTab === 'info')
+                <div class="space-y-6">
+                    <div>
+                        <div class="text-xs uppercase tracking-wider text-slate-400">Toss</div>
+                        <p class="text-sm text-white mt-1">
+                            @if($match->toss_status === \App\Models\LocalMatch::TOSS_COMPLETED && $match->tossWinner)
+                                {{ $match->tossWinner->name }} won the toss and decided to {{ $match->toss_decision }} first.
+                            @else
+                                Toss is pending
+                            @endif
+                        </p>
+                    </div>
+
+                    @if($match->manOfTheMatchPlayer)
+                        <div>
+                            <div class="text-xs uppercase tracking-wider text-slate-400">Man of the Match</div>
+                            <p class="text-sm font-semibold text-amber-300 mt-1">{{ $match->manOfTheMatchPlayer->name }}</p>
+                        </div>
+                    @endif
+
+                    @if($this->canUpdateManOfMatch)
+                        <form wire:submit.prevent="saveManOfMatch" class="flex flex-wrap items-end gap-2 pt-2 border-t border-slate-800">
+                            <div>
+                                <label class="block text-xs text-slate-400 mb-1">Update Man of the Match</label>
+                                <select wire:model="man_of_the_match_player_id" class="rounded-lg bg-slate-950 border border-slate-700 px-3 py-1.5 text-sm text-white">
+                                    <option value="">Select Player</option>
+                                    @foreach($squadPlayersForSelect as $pl)
+                                        <option value="{{ $pl->id }}">{{ $pl->name }}</option>
+                                    @endforeach
+                                </select>
+                                @error('man_of_the_match_player_id') <span class="block text-xs text-rose-400">{{ $message }}</span> @enderror
+                            </div>
+                            <button type="submit" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold">Save</button>
+                        </form>
+                    @endif
+
+                    @if($autoAwards['most_runs'] || $autoAwards['most_wickets'])
+                        <div class="grid grid-cols-2 gap-4">
+                            @if($autoAwards['most_runs'])
+                                <div>Most Runs: {{ $autoAwards['most_runs'] }}</div>
+                            @endif
+                            @if($autoAwards['most_wickets'])
+                                <div>Most Wickets: {{ $autoAwards['most_wickets'] }}</div>
+                            @endif
+                        </div>
+                    @endif
+
+                    {{-- YouTube Streaming Section --}}
+                    <div class="pt-4 border-t border-slate-800 space-y-3">
+                        <h3 class="text-sm font-bold text-white">Live Streaming</h3>
+                        @if($match->streaming_video_id)
+                            @if(!$showStreamPlayer)
+                                <button type="button" wire:click="$set('showStreamPlayer', true)" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold transition">
+                                    Watch Live
+                                </button>
+                            @else
+                                <div class="aspect-video w-full rounded-xl overflow-hidden bg-black">
+                                    <iframe
+                                        class="w-full h-full"
+                                        src="https://www.youtube-nocookie.com/embed/{{ $match->streaming_video_id }}"
+                                        title="YouTube Live Stream"
+                                        frameborder="0"
+                                        allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                        allowfullscreen
+                                    ></iframe>
+                                </div>
+                            @endif
+                            <p class="text-xs text-slate-300">
+                                @if($match->streaming_channel_name)
+                                    Live stream by {{ $match->streaming_channel_name }} on YouTube
+                                @else
+                                    Watch this stream on YouTube
+                                @endif
+                            </p>
+                            <p class="text-[11px] text-slate-400">
+                                This is a free YouTube embed provided by the match organiser. CricWire does not host, download or monetize this stream and does not charge viewers for it.
+                            </p>
+                            <div>
+                                <button type="button" wire:click="$toggle('showReportStreamForm')" class="text-xs text-rose-400 hover:underline">Report Stream</button>
+                                @if($showReportStreamForm)
+                                    <form wire:submit.prevent="reportStream" class="mt-2 flex gap-2">
+                                        <input type="text" wire:model="stream_report_reason" placeholder="Reason for reporting..." class="flex-1 rounded-lg bg-slate-950 border border-slate-700 px-3 py-1.5 text-xs text-white">
+                                        <button type="submit" class="px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-bold">Report</button>
+                                    </form>
+                                @endif
+                            </div>
+                        @else
+                            <p class="text-xs text-slate-400">No live stream link added yet.</p>
+                        @endif
+
+                        @if($this->canManageStreaming)
+                            <form wire:submit.prevent="saveStreamingLink" class="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-3">
+                                <div class="text-xs font-semibold text-slate-300">
+                                    {{ $match->streaming_video_id ? 'Replace YouTube Streaming Link' : 'Add YouTube Streaming Link' }}
+                                </div>
+                                <input type="url" wire:model="streaming_url" placeholder="https://www.youtube.com/watch?v=..." class="w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-xs text-white">
+                                @error('streaming_url') <span class="block text-xs text-rose-400">{{ $message }}</span> @enderror
+                                <input type="text" wire:model="streaming_channel_name" placeholder="Channel name (optional)" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-xs text-white">
+                                <label class="flex items-center gap-2 text-xs text-slate-300">
+                                    <input type="checkbox" wire:model="streaming_consent">
+                                    I own this stream or I have permission to share this stream.
+                                </label>
+                                @error('streaming_consent') <span class="block text-xs text-rose-400">{{ $message }}</span> @enderror
+                                <div class="flex items-center gap-2">
+                                    <button type="submit" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold">
+                                        {{ $match->streaming_video_id ? 'Replace Link' : 'Save Link' }}
+                                    </button>
+                                    @if($match->streaming_video_id)
+                                        <button type="button" wire:click="removeStreamingLink" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-rose-300 text-xs font-semibold">
+                                            Remove
+                                        </button>
+                                    @endif
+                                </div>
+                            </form>
+                        @endif
+                    </div>
+                </div>
+            @elseif($activeTab === 'venue')
+                <div class="space-y-3 text-sm">
+                    <div><span class="text-slate-400">Organised by:</span> <span class="text-white">{{ $match->organizer?->name ?? $match->creator?->name ?? 'TBA' }}</span></div>
+                    <div><span class="text-slate-400">Date &amp; Time:</span> <span class="text-white">{{ $match->starts_at ? $match->starts_at->copy()->timezone('Asia/Kolkata')->format('D, d M Y · h:i A') . ' IST' : 'TBA' }}</span></div>
+                    <div><span class="text-slate-400">Ground Name:</span> <span class="text-white">{{ $match->ground_name ?: 'TBA' }}</span></div>
+                    <div><span class="text-slate-400">Ground Address:</span> <span class="text-white">{{ $match->ground_address ?: 'TBA' }}</span></div>
+                    <div><span class="text-slate-400">City &amp; State:</span> <span class="text-white">{{ collect([$match->city, $match->state])->filter()->implode(', ') ?: 'TBA' }}</span></div>
+                    @if($match->pitch_type)<div><span class="text-slate-400">Pitch Type:</span> <span class="text-white">{{ $match->pitch_type }}</span></div>@endif
+                    @if($match->ball_type)<div><span class="text-slate-400">Ball Type:</span> <span class="text-white">{{ $match->ball_type }}</span></div>@endif
+                    @if($match->ground_name || $match->ground_address)
+                        <div class="pt-2">
+                            <a
+                                href="https://www.google.com/maps/search/?api=1&query={{ urlencode(collect([$match->ground_name, $match->ground_address, $match->city])->filter()->implode(', ')) }}"
+                                target="_blank"
+                                rel="noopener"
+                                class="inline-block px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-400 text-xs font-semibold"
+                            >
+                                Open in Google Maps
+                            </a>
+                        </div>
+                    @endif
+                </div>
+            @elseif($activeTab === 'staff')
+                <div class="space-y-3 text-sm">
+                    <div><span class="text-slate-400">Organiser:</span> <span class="text-white">{{ $match->organizer?->name ?? $match->creator?->name ?? 'TBA' }}</span></div>
+                    <div><span class="text-slate-400">Umpire 1:</span> <span class="text-white">{{ $match->umpire_1 ?: 'TBA' }}</span></div>
+                    <div><span class="text-slate-400">Umpire 2:</span> <span class="text-white">{{ $match->umpire_2 ?: 'TBA' }}</span></div>
+                    @if($match->reserve_umpire)<div><span class="text-slate-400">Reserve Umpire:</span> <span class="text-white">{{ $match->reserve_umpire }}</span></div>@endif
+                    <div><span class="text-slate-400">Scorer:</span> <span class="text-white">{{ $match->scorer?->name ?? ($match->scorers->first()?->user?->name ?? 'To be announced') }}</span></div>
+                    @if($match->sponsor_name)
+                        <div><span class="text-slate-400">Sponsor:</span> <span class="text-white">{{ $match->sponsor_name }}</span></div>
+                    @endif
+                </div>
+            @elseif($activeTab === 'points' && $match->isTournament())
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs">
+                        <thead class="text-slate-400 border-b border-slate-800">
+                            <tr>
+                                <th class="py-2 pr-3">Team</th>
+                                <th class="py-2 px-2">P</th>
+                                <th class="py-2 px-2">W</th>
+                                <th class="py-2 px-2">L</th>
+                                <th class="py-2 px-2">Pts</th>
+                                <th class="py-2 pl-2">NRR</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-800">
+                            @forelse($match->tournament?->teams ?? [] as $t)
+                                @php $isMatchTeam = in_array($t->id, [$match->team_a_id, $match->team_b_id], true); @endphp
+                                <tr class="{{ $isMatchTeam ? 'bg-amber-500/10 text-amber-300 font-semibold' : 'text-slate-300' }}">
+                                    <td class="py-2 pr-3">{{ $t->name }}</td>
+                                    <td class="py-2 px-2">{{ $t->pivot->played ?? 0 }}</td>
+                                    <td class="py-2 px-2">{{ $t->pivot->won ?? 0 }}</td>
+                                    <td class="py-2 px-2">{{ $t->pivot->lost ?? 0 }}</td>
+                                    <td class="py-2 px-2">{{ $t->pivot->points ?? 0 }}</td>
+                                    <td class="py-2 pl-2">{{ number_format((float) ($t->pivot->nrr ?? 0), 3) }}</td>
+                                </tr>
+                            @empty
+                                <tr><td colspan="6" class="py-4 text-center text-slate-400">No teams in points table yet.</td></tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+            @endif
+        </section>
     </main>
-    <x-footer />
-    <x-bottom-nav />
 </div>

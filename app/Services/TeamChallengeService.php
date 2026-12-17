@@ -789,6 +789,32 @@ class TeamChallengeService
 
     private function notifyAcceptance(TeamChallenge $challenge): void
     {
+        $localMatch = app(LocalMatchService::class)->createFromChallenge($challenge);
+
+        if ($localMatch->status === \App\Models\LocalMatch::STATUS_VENUE_PENDING) {
+            $matchService = app(LocalMatchService::class);
+            if ($localMatch->creator) {
+                $matchService->notifyUsers(
+                    collect([$localMatch->creator]),
+                    'local_match_venue_pending',
+                    'Complete your match venue and time',
+                    "{$challenge->challengerTeam->name} vs {$challenge->opponentTeam?->name} is accepted. Please complete the venue and match time.",
+                    $localMatch->canonicalUrl(),
+                    ['local_match_id' => $localMatch->id]
+                );
+            }
+            if ($localMatch->teamBCaptain && $localMatch->teamBCaptain->id !== $localMatch->creator_id) {
+                $matchService->notifyUsers(
+                    collect([$localMatch->teamBCaptain]),
+                    'local_match_venue_awaited',
+                    'Match accepted, waiting for venue details',
+                    "{$challenge->challengerTeam->name} vs {$challenge->opponentTeam?->name} is accepted. Venue details are awaited from the match creator.",
+                    $localMatch->canonicalUrl(),
+                    ['local_match_id' => $localMatch->id]
+                );
+            }
+        }
+
         $leadership = $this->leadershipUsers($challenge->challengerTeam)
             ->merge($this->leadershipUsers($challenge->opponentTeam))
             ->unique('id');

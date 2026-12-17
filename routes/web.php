@@ -153,7 +153,10 @@ Route::get('/local-cricket/match/create', App\Livewire\Pages\LocalMatchCreate::c
     ->name('local-cricket.matches.create');
 
 Route::get('/local-cricket/match/{id}', App\Livewire\Pages\LocalMatchShow::class)
+    ->whereNumber('id')
     ->name('local-cricket.matches.show');
+Route::get('/local-match/{slugAndId}/{state}/{city}', App\Livewire\Pages\LocalMatchShow::class)
+    ->name('local-match.public');
 Route::get('/local-cricket/score/{match}', App\Livewire\Pages\LocalMatchScore::class)
     ->middleware('auth')
     ->name('local-cricket.matches.score');

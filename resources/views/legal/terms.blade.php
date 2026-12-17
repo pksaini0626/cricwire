@@ -125,10 +125,20 @@
                     </p>
                 </section>
 
+                <!-- YOUTUBE EMBEDS -->
+                <section class="space-y-3">
+                    <h2 class="text-lg font-bold text-white uppercase tracking-wider flex items-center gap-2">
+                        <span class="text-amber-400">8.</span> YouTube Live Stream Embeds
+                    </h2>
+                    <p class="text-xs sm:text-sm text-slate-400">
+                        Local match creators, tournament organisers, and assigned scorers may attach a YouTube live stream link to a local match page only if they own the stream or have explicit permission to share it. CricWire embeds the official YouTube player directly and does not host, copy, download, proxy, or monetize these streams, nor does it charge viewers to watch them. Viewers can report any unauthorized or inappropriate stream using the "Report Stream" button on the match page, and CricWire administrators can remove reported links promptly.
+                    </p>
+                </section>
+
                 <!-- CONTACT -->
                 <section class="space-y-3 pt-6 border-t border-slate-800">
                     <h2 class="text-lg font-bold text-white uppercase tracking-wider flex items-center gap-2">
-                        <span class="text-amber-400">8.</span> Contact Us
+                        <span class="text-amber-400">9.</span> Contact Us
                     </h2>
                     <p class="text-xs sm:text-sm text-slate-400">
                         If you have questions or concerns regarding our Terms and Conditions, reach out to us at:
