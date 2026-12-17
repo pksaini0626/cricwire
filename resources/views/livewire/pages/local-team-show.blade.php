@@ -24,35 +24,49 @@
             <div class="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-400">{{ session('error') }}</div>
         @endif
 
-        {{-- Team Header --}}
-        <div class="rounded-2xl border border-slate-800 bg-slate-900 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center gap-5">
-            @if ($team->logo_path)
-                <img src="{{ Storage::url($team->logo_path) }}" alt="{{ $team->name }}" class="w-20 h-20 rounded-2xl object-cover border border-slate-800 shrink-0">
-            @else
-                <div class="w-20 h-20 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-400 flex items-center justify-center font-extrabold text-2xl shrink-0">
-                    {{ strtoupper(substr($team->name, 0, 2)) }}
-                </div>
-            @endif
-            <div class="flex-1 space-y-1.5">
-                <h1 class="text-xl sm:text-2xl font-extrabold text-white">{{ $team->name }}</h1>
-                <p class="text-sm text-slate-400">
-                    {{ collect([$team->city, $team->state])->filter()->implode(', ') ?: 'Location not set' }}
-                    @if ($team->coach_name)
-                        &bull; Coach: {{ $team->coach_name }}
-                    @endif
-                </p>
-                <div class="flex flex-wrap gap-3 text-xs text-slate-300 pt-1">
-                    <span class="rounded-full bg-amber-500/10 border border-amber-500/30 px-3 py-1 text-amber-400 font-bold">Captain: {{ $team->captain?->name ?? 'N/A' }}</span>
-                    <span class="rounded-full bg-slate-950 border border-slate-800 px-3 py-1 text-slate-300 font-semibold">Vice Captain: {{ $team->viceCaptain?->name ?? 'Not assigned' }}</span>
-                </div>
-                @if(auth()->check() && !\App\Models\TeamChallenge::isMember($team, auth()->user()))
-                    <div class="pt-2">
-                        <a href="{{ route('local-cricket.challenges.create', ['opponent' => $team->id]) }}"
-                           class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition">
-                            Challenge Team
-                        </a>
+        {{-- Team Header with Banner --}}
+        <div class="rounded-2xl border border-slate-800 bg-slate-900 overflow-hidden">
+            <div class="relative h-36 sm:h-48 w-full bg-slate-950">
+                <img src="{{ $team->banner_path ? Storage::url($team->banner_path) : asset('images/default-team-banner.svg') }}"
+                     alt="{{ $team->name }} Banner"
+                     class="h-full w-full object-cover">
+                <div class="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/30 to-transparent"></div>
+                @if (auth()->check() && ((int) $team->created_by === (int) auth()->id() || (int) $team->created_by_user_id === (int) auth()->id()))
+                    <a href="{{ route('local-cricket.teams.edit', $team->slug) }}" wire:navigate
+                       class="absolute top-3 right-3 inline-flex items-center gap-1.5 rounded-xl border border-slate-700/80 bg-slate-950/80 backdrop-blur px-3.5 py-2 text-xs font-bold text-white hover:border-amber-400/60 hover:text-amber-400 transition">
+                        Edit Team
+                    </a>
+                @endif
+            </div>
+
+            <div class="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center gap-5 -mt-10 sm:-mt-12 relative">
+                @if ($team->logo_path)
+                    <img src="{{ Storage::url($team->logo_path) }}" alt="{{ $team->name }}" class="w-20 h-20 rounded-2xl object-cover border-2 border-slate-800 bg-slate-950 shrink-0 shadow-lg">
+                @else
+                    <div class="w-20 h-20 rounded-2xl bg-slate-950 border-2 border-amber-500/40 text-amber-400 flex items-center justify-center font-extrabold text-2xl shrink-0 shadow-lg">
+                        {{ strtoupper(substr($team->name, 0, 2)) }}
                     </div>
                 @endif
+                <div class="flex-1 space-y-2 pt-1 sm:pt-4">
+                    <h1 class="text-xl sm:text-2xl font-extrabold text-white">{{ $team->name }}</h1>
+                    <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs sm:text-sm text-slate-400">
+                        <span><strong class="text-slate-300">City:</strong> {{ $team->city ?: 'Not set' }}</span>
+                        <span><strong class="text-slate-300">State:</strong> {{ $team->state ?: 'Not set' }}</span>
+                        <span><strong class="text-slate-300">Coach:</strong> {{ $team->coach_name ?: 'Not assigned' }}</span>
+                    </div>
+                    <div class="flex flex-wrap gap-3 text-xs text-slate-300 pt-1">
+                        <span class="rounded-full bg-amber-500/10 border border-amber-500/30 px-3 py-1 text-amber-400 font-bold">Captain: {{ $team->captain?->name ?? 'N/A' }}</span>
+                        <span class="rounded-full bg-slate-950 border border-slate-800 px-3 py-1 text-slate-300 font-semibold">Vice Captain: {{ $team->viceCaptain?->name ?? 'Not assigned' }}</span>
+                    </div>
+                    @if(auth()->check() && !\App\Models\TeamChallenge::isMember($team, auth()->user()))
+                        <div class="pt-2">
+                            <a href="{{ route('local-cricket.challenges.create', ['opponent' => $team->id]) }}"
+                               class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition">
+                                Challenge Team
+                            </a>
+                        </div>
+                    @endif
+                </div>
             </div>
         </div>
 

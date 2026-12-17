@@ -26,6 +26,20 @@
                     <a href="{{ route('local-cricket.teams.show', $team->slug) }}" class="inline-block px-4 py-2 rounded-lg bg-emerald-600 text-white text-sm font-semibold">View Team</a>
                 @elseif ($joinStatus === 'pending')
                     <p class="text-sm text-amber-300 font-medium">Your join request is pending approval from the team captain.</p>
+                @elseif ($isSquadFull)
+                    <div class="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300 font-medium">
+                        Sorry, squad is already full (maximum 15 players).
+                    </div>
+                    <div class="flex flex-wrap gap-3 pt-1">
+                        <a href="{{ route('local-cricket.teams.show', $team->slug) }}" wire:navigate
+                           class="inline-flex items-center justify-center rounded-lg bg-amber-500 px-4 py-2 text-sm font-bold text-slate-950 hover:bg-amber-400 transition">
+                            View Team
+                        </a>
+                        <a href="{{ route('local-cricket.teams.index') }}" wire:navigate
+                           class="inline-flex items-center justify-center rounded-lg border border-slate-700 bg-slate-950 px-4 py-2 text-sm font-bold text-white hover:border-amber-400/50 transition">
+                            Browse More Teams
+                        </a>
+                    </div>
                 @else
                     <p class="text-sm text-slate-300">Click below to send a request to join <strong>{{ $team->name }}</strong>.</p>
                     <button type="button" wire:click="requestToJoinTeam" class="px-5 py-2.5 rounded-lg bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700">

@@ -13,9 +13,12 @@ use Livewire\Component;
 #[Layout('layouts.app')]
 class LocalTeamJoin extends Component
 {
+    public const MAX_SQUAD_SIZE = 15;
+
     public ?LocalTeamInvite $invite = null;
     public ?LocalTeam $team = null;
     public bool $isPlayerInvite = false;
+    public bool $isSquadFull = false;
     public string $joinStatus = '';
 
     public string $playerSearch = '';
@@ -41,6 +44,7 @@ class LocalTeamJoin extends Component
             ->where('team_token', $token)
             ->firstOrFail();
         $this->isPlayerInvite = true;
+        $this->isSquadFull = $this->team->members()->where('status', 'active')->count() >= self::MAX_SQUAD_SIZE;
 
         $existing = LocalTeamMember::where('local_team_id', $this->team->id)
             ->where('user_id', auth()->id())
@@ -51,6 +55,12 @@ class LocalTeamJoin extends Component
     public function requestToJoinTeam(): void
     {
         if (! $this->isPlayerInvite || ! $this->team || ! auth()->check()) {
+            return;
+        }
+
+        if ($this->team->members()->where('status', 'active')->count() >= self::MAX_SQUAD_SIZE) {
+            $this->isSquadFull = true;
+            session()->flash('error', 'Sorry, squad is already full (maximum 15 players).');
             return;
         }
 

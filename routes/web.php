@@ -114,6 +114,10 @@ Route::get('/local-cricket/team/create', App\Livewire\Pages\LocalTeamCreate::cla
 Route::get('/local-cricket/team/{slug}', App\Livewire\Pages\LocalTeamShow::class)
     ->middleware('auth')
     ->name('local-cricket.teams.show');
+// Need to add a new feature here if team is created by me so i can edit details of team if not then i can't edit
+Route::get('/local-cricket/team/{slug}/edit', App\Livewire\Pages\LocalTeamEdit::class)
+    ->middleware('auth')
+    ->name('local-cricket.teams.edit');
 
 // Team Challenges
 Route::get('/local-cricket/challenges/create', App\Livewire\Pages\LocalChallengeCreate::class)

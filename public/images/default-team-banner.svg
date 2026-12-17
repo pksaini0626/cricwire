@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#020617" />
+      <stop offset="50%" stop-color="#0f172a" />
+      <stop offset="100%" stop-color="#1e293b" />
+    </linearGradient>
+    <linearGradient id="amberGlow" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#f59e0b" stop-opacity="0" />
+      <stop offset="50%" stop-color="#f59e0b" stop-opacity="0.28" />
+      <stop offset="100%" stop-color="#f59e0b" stop-opacity="0" />
+    </linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#334155" stroke-width="0.6" stroke-opacity="0.25" />
+    </pattern>
+  </defs>
+
+  <rect width="1200" height="320" fill="url(#bgGrad)" />
+  <rect width="1200" height="320" fill="url(#grid)" />
+
+  <!-- Subtle stadium arc -->
+  <ellipse cx="600" cy="360" rx="680" ry="220" fill="none" stroke="#f59e0b" stroke-width="1.5" stroke-opacity="0.18" />
+  <ellipse cx="600" cy="380" rx="540" ry="180" fill="none" stroke="#f59e0b" stroke-width="1" stroke-opacity="0.12" />
+
+  <!-- Accent glow bar -->
+  <rect x="0" y="158" width="1200" height="4" fill="url(#amberGlow)" />
+
+  <!-- Branding -->
+  <g transform="translate(600, 145)" text-anchor="middle">
+    <text x="0" y="0" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="44" font-weight="900" letter-spacing="8" fill="#f8fafc">CRIC<tspan fill="#f59e0b">WIRE</tspan></text>
+    <text x="0" y="34" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="13" font-weight="700" letter-spacing="5" fill="#94a3b8">LOCAL CRICKET &bull; OFFICIAL TEAM</text>
+  </g>
+</svg>

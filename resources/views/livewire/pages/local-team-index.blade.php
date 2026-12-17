@@ -63,22 +63,52 @@
                     @endforeach
                 </div>
             @endif
+
+            @if ($showInviteTeams)
+                <div class="rounded-2xl border border-amber-500/30 bg-amber-500/5 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h3 class="text-sm font-bold text-white">Invite Teams in Your Area</h3>
+                        <p class="text-xs text-slate-400 mt-0.5">Share this link with other captains so they can log in on Cricwire, complete their profile, and register their team.</p>
+                    </div>
+                    <button type="button"
+                            onclick="navigator.clipboard.writeText('{{ $inviteCreateTeamUrl }}'); this.innerText = 'Link Copied!'; setTimeout(() => this.innerText = 'Invite Teams', 2000);"
+                            class="inline-flex items-center justify-center gap-2 rounded-xl bg-amber-500 px-5 py-2.5 text-xs font-extrabold text-slate-950 hover:bg-amber-400 transition shrink-0">
+                        Invite Teams
+                    </button>
+                </div>
+            @endif
         </section>
 
         <section class="space-y-4">
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                <h2 class="text-xl sm:text-2xl font-extrabold text-white">All Teams</h2>
-                <input type="text" wire:model.live.debounce.300ms="search" placeholder="Search by team name, city, or state..."
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-extrabold text-white">
+                        Registered Teams in Your Area
+                        @if ($userCity !== '')
+                            <span class="text-amber-400">({{ $userCity }})</span>
+                        @endif
+                    </h2>
+                    <p class="text-xs text-slate-400 mt-0.5">Showing teams registered in your profile city.</p>
+                </div>
+                <input type="text" wire:model.live.debounce.300ms="search" placeholder="Search teams in your city..."
                        class="w-full sm:w-80 rounded-xl bg-slate-950 border border-slate-800 px-4 py-3 text-sm text-white placeholder:text-slate-500 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 outline-none">
             </div>
 
-            @if ($allTeams->isEmpty())
-                <div class="rounded-2xl border border-dashed border-slate-800 bg-slate-900 p-8 text-center space-y-2">
-                    <p class="text-sm text-slate-400">No teams found matching your search.</p>
+            @if ($userCity === '')
+                <div class="rounded-2xl border border-dashed border-amber-500/30 bg-amber-500/5 p-6 text-center space-y-3">
+                    <p class="text-sm text-slate-300">Add your city in your profile to see registered teams in your area.</p>
+                    <a href="{{ route('more') }}" wire:navigate
+                       class="inline-flex items-center gap-2 rounded-xl bg-amber-500 px-5 py-2.5 text-xs font-extrabold text-slate-950 hover:bg-amber-400 transition">
+                        Complete Your Profile
+                    </a>
+                </div>
+            @elseif ($areaTeams->isEmpty())
+                <div class="rounded-2xl border border-dashed border-slate-800 bg-slate-900 p-8 text-center space-y-3">
+                    <p class="text-sm text-slate-400">No registered teams found in {{ $userCity }} yet.</p>
                 </div>
             @else
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    @foreach ($allTeams as $team)
+                    @foreach ($areaTeams as $team)
                         <a href="{{ route('local-cricket.teams.show', $team->slug) }}" wire:navigate
                            class="flex items-center gap-4 rounded-2xl border border-slate-800 bg-slate-900 p-5 hover:border-amber-500/40 transition">
                             @if ($team->logo_path)
@@ -100,6 +130,20 @@
                             </div>
                         </a>
                     @endforeach
+                </div>
+            @endif
+
+            @if ($showInviteTeams)
+                <div class="rounded-2xl border border-amber-500/30 bg-amber-500/5 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h3 class="text-sm font-bold text-white">Invite Teams in Your Area</h3>
+                        <p class="text-xs text-slate-400 mt-0.5">Share this link with other captains so they can log in on Cricwire, complete their profile, and register their team.</p>
+                    </div>
+                    <button type="button"
+                            onclick="navigator.clipboard.writeText('{{ $inviteCreateTeamUrl }}'); this.innerText = 'Link Copied!'; setTimeout(() => this.innerText = 'Invite Teams', 2000);"
+                            class="inline-flex items-center justify-center gap-2 rounded-xl bg-amber-500 px-5 py-2.5 text-xs font-extrabold text-slate-950 hover:bg-amber-400 transition shrink-0">
+                        Invite Teams
+                    </button>
                 </div>
             @endif
         </section>

@@ -16,7 +16,9 @@ class LocalTeamIndex extends Component
 
     public function render()
     {
-        $userId = Auth::id();
+        $user = Auth::user();
+        $userId = $user?->id;
+        $userCity = trim((string) ($user?->city ?? ''));
 
         $myTeams = LocalTeam::with(['captain', 'viceCaptain'])
             ->withCount(['members as active_members_count' => fn ($q) => $q->where('status', 'active')])
@@ -30,23 +32,34 @@ class LocalTeamIndex extends Component
             ->latest()
             ->get();
 
-        $allTeamsQuery = LocalTeam::with(['captain'])
-            ->withCount(['members as active_members_count' => fn ($q) => $q->where('status', 'active')]);
+        if ($userCity !== '') {
+            $areaTeamsQuery = LocalTeam::with(['captain'])
+                ->withCount(['members as active_members_count' => fn ($q) => $q->where('status', 'active')])
+                ->whereRaw('LOWER(city) = ?', [strtolower($userCity)]);
 
-        if (trim($this->search) !== '') {
-            $term = '%' . trim($this->search) . '%';
-            $allTeamsQuery->where(function ($q) use ($term) {
-                $q->where('name', 'like', $term)
-                    ->orWhere('city', 'like', $term)
-                    ->orWhere('state', 'like', $term);
-            });
+            if (trim($this->search) !== '') {
+                $term = '%' . trim($this->search) . '%';
+                $areaTeamsQuery->where(function ($q) use ($term) {
+                    $q->where('name', 'like', $term)
+                        ->orWhere('city', 'like', $term)
+                        ->orWhere('state', 'like', $term);
+                });
+            }
+
+            $areaTeams = $areaTeamsQuery->latest()->limit(30)->get();
+        } else {
+            $areaTeams = collect();
         }
 
-        $allTeams = $allTeamsQuery->latest()->limit(30)->get();
+        $otherAreaTeamsCount = $areaTeams->whereNotIn('id', $myTeams->pluck('id'))->count();
+        $showInviteTeams = $otherAreaTeamsCount === 0;
 
         return view('livewire.pages.local-team-index', [
             'myTeams' => $myTeams,
-            'allTeams' => $allTeams,
+            'areaTeams' => $areaTeams,
+            'userCity' => $userCity,
+            'showInviteTeams' => $showInviteTeams,
+            'inviteCreateTeamUrl' => route('local-cricket.teams.create'),
         ]);
     }
 }

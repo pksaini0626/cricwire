@@ -262,22 +262,34 @@
                 @else
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         @foreach ($myTeams as $team)
-                            <a href="{{ route('local-cricket.teams.show', ['slug' => $team->slug]) }}" class="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-950/70 border border-slate-800 hover:border-amber-500/40 transition">
-                                <div class="flex items-center gap-3 min-w-0">
-                                    @if(!empty($team->logo_path))
-                                        <img src="{{ Storage::url($team->logo_path) }}" alt="{{ $team->name }}" class="h-10 w-10 rounded-xl object-cover border border-slate-800 shrink-0">
-                                    @else
-                                        <div class="h-10 w-10 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center text-xs font-extrabold text-amber-400 shrink-0">
-                                            {{ strtoupper(substr($team->name, 0, 2)) }}
+                            <div class="flex flex-col gap-3 p-3.5 rounded-xl bg-slate-950/70 border border-slate-800 hover:border-amber-500/40 transition">
+                                <a href="{{ route('local-cricket.teams.show', ['slug' => $team->slug]) }}" class="flex items-center justify-between gap-3">
+                                    <div class="flex items-center gap-3 min-w-0">
+                                        @if(!empty($team->logo_path))
+                                            <img src="{{ Storage::url($team->logo_path) }}" alt="{{ $team->name }}" class="h-10 w-10 rounded-xl object-cover border border-slate-800 shrink-0">
+                                        @else
+                                            <div class="h-10 w-10 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center text-xs font-extrabold text-amber-400 shrink-0">
+                                                {{ strtoupper(substr($team->name, 0, 2)) }}
+                                            </div>
+                                        @endif
+                                        <div class="min-w-0">
+                                            <div class="font-bold text-sm text-white truncate">{{ $team->name }}</div>
+                                            <div class="text-xs text-slate-400 truncate">{{ $team->city ?? 'City N/A' }}</div>
                                         </div>
-                                    @endif
-                                    <div class="min-w-0">
-                                        <div class="font-bold text-sm text-white truncate">{{ $team->name }}</div>
-                                        <div class="text-xs text-slate-400 truncate">{{ $team->city ?? 'City N/A' }}</div>
                                     </div>
-                                </div>
-                                <span class="rounded-full bg-amber-500/10 border border-amber-500/30 px-2.5 py-0.5 text-[11px] font-bold text-amber-400 shrink-0">Creator</span>
-                            </a>
+                                    <span class="rounded-full bg-amber-500/10 border border-amber-500/30 px-2.5 py-0.5 text-[11px] font-bold text-amber-400 shrink-0">Created by you</span>
+                                </a>
+                                @if ($team->team_token)
+                                    <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
+                                        <span class="text-[11px] text-slate-400 truncate">Join link: {{ route('local-cricket.join-team', $team->team_token) }}</span>
+                                        <button type="button"
+                                                onclick="navigator.clipboard.writeText('{{ route('local-cricket.join-team', $team->team_token) }}'); this.innerText = 'Copied!'; setTimeout(() => this.innerText = 'Copy Join Link', 2000);"
+                                                class="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1 text-[11px] font-bold text-amber-400 hover:border-amber-400/50 transition shrink-0">
+                                            Copy Join Link
+                                        </button>
+                                    </div>
+                                @endif
+                            </div>
                         @endforeach
                     </div>
                 @endif
