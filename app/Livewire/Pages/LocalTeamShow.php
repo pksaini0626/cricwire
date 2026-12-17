@@ -221,6 +221,11 @@ class LocalTeamShow extends Component
             return;
         }
 
+        if (! $member->user_id || ! $member->is_verified) {
+            session()->flash('error', 'Only verified registered players can be Captain/VC.');
+            return;
+        }
+
         if ($member->role_in_team === 'captain' || ($member->user_id && (int) $member->user_id === (int) $this->team->captain_user_id)) {
             session()->flash('error', 'The Captain cannot also be Vice Captain.');
             return;
@@ -251,6 +256,11 @@ class LocalTeamShow extends Component
             ->first();
 
         if (! $member) {
+            return;
+        }
+
+        if (! $member->user_id || ! $member->is_verified) {
+            session()->flash('error', 'Only verified registered players can be Captain/VC.');
             return;
         }
 

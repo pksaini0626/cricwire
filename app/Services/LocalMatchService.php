@@ -2,7 +2,7 @@
 
 namespace App\Services;
 
-use App\Mail\TeamChallengeNotificationMail;
+use App\Mail\LocalMatchNotificationMail;
 use App\Models\LocalMatch;
 use App\Models\LocalTournament;
 use App\Models\TeamChallenge;
@@ -230,7 +230,7 @@ class LocalMatchService
                     'user_id' => $user->id,
                     'type' => $type,
                     'title' => $title,
-                    'message' => $message,
+                    'body' => $message,
                     'action_url' => $actionUrl,
                     'data' => $data,
                 ]);
@@ -244,7 +244,7 @@ class LocalMatchService
 
             if ($user->email) {
                 try {
-                    Mail::to($user->email)->send(new TeamChallengeNotificationMail(
+                    Mail::to($user->email)->send(new LocalMatchNotificationMail(
                         $title,
                         $message,
                         url($actionUrl)

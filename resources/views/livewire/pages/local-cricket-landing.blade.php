@@ -241,31 +241,47 @@
             <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                 @php
                     $problemSolutions = [
-                        [
-                            'problem' => 'The Chaos of WhatsApp Groups',
-                            'problemBullets' => ['Fixtures, squads, venue changes, results buried in chat', 'No single source of truth', 'Captains miss updates'],
-                            'solution' => 'Unified Tournament Hub',
-                            'solutionText' => 'Organiser creates tournament -> shares slot invite links -> captains pick exact playing XI -> fixtures auto-generate -> public match pages with canonical URLs (/local-match/{slugAndId}/{state}/{city}).',
-                        ],
-                        [
-                            'problem' => 'Paper Scorebooks & Disputes',
-                            'problemBullets' => ['Manual scoring, no audit trail', 'Arguments over runs/wickets/overs', 'No way to correct errors post-match'],
-                            'solution' => 'Live Ball-by-Ball + 24h Correction',
-                            'solutionText' => 'Scorer taps big buttons (0,1,2,3,4,6,Wd,NB,W) + Undo. Every ball stored in local_balls with local_match_edits audit log. 24-hour post-match correction window for captains.',
-                        ],
-                        [
-                            'problem' => 'Invisible Local Players',
-                            'problemBullets' => ['No digital footprint for local cricketers', 'No stats, no discoverability', 'Hard to recruit for tournaments'],
-                            'solution' => 'Public Profiles + SEO Match Pages',
-                            'solutionText' => 'Every player gets a cricket profile (state/city, role, batting/bowling style). Match pages are indexable, shareable, with Open Graph meta. public_id starts at 54,120 for clean URLs.',
-                        ],
-                        [
-                            'problem' => 'Scorer Burnout on the Boundary',
-                            'problemBullets' => ['One person scores entire match', 'Battery dies, call comes in, app crashes', 'Match data lost'],
-                            'solution' => 'Dual Scorer Safety Net',
-                            'solutionText' => 'Assign Primary + Backup scorer. Heartbeat (last_seen_at) detects stall. One-tap handoff. Scorer panel persists to local_innings/local_balls every ball.',
-                        ],
-                    ];
+    [
+        'problem' => '😵‍💫 WhatsApp Group Chaos',
+        'problemBullets' => [
+            '📩 Fixtures get lost in 500 messages',
+            '📍 Venue changes, but captain does not know',
+            '🤯 No one knows final squad and match time',
+        ],
+        'solution' => '✅ One Link, Full Tournament Ready',
+        'solutionText' => 'Organiser creates a local cricket tournament and shares the invite link. Captains select their Playing XI and fixtures are ready automatically. Everyone gets the same update. No confusion, only cricket 🏏',
+    ],
+    [
+        'problem' => '📓 Paper Scorebook Means Fights',
+        'problemBullets' => [
+            '🗣️ I scored 50! No, you scored only 42!',
+            '🤔 No clear record of overs and wickets',
+            '❌ One mistake in writing and you cannot fix it',
+        ],
+        'solution' => '📱 Live Scoring on Your Phone',
+        'solutionText' => 'Tap big buttons for runs and wickets, ball by ball. Made a mistake? Tap Undo. You can fix the score up to 24 hours after the match. Full proof, no fights 💥',
+    ],
+    [
+        'problem' => '🥲 Good Player, But No One Knows You',
+        'problemBullets' => [
+            '💯 You hit a century, but no record is saved',
+            '📸 You have no stats to show anyone',
+            '🔍 Other teams cannot find you for tournaments',
+        ],
+        'solution' => '⭐ Your Own Cricket Profile',
+        'solutionText' => 'Every player gets a profile with runs, wickets and best matches. Share your link on WhatsApp or Instagram and get invited to more matches. Become a local star 🔥',
+    ],
+    [
+        'problem' => '😩 One Scorer Gets Fully Tired',
+        'problemBullets' => [
+            '✍️ One person has to score the full match',
+            '🔋 Battery dead or call comes, scoring stops',
+            '💀 Scorebook lost means full match data lost',
+        ],
+        'solution' => '🛡️ Backup Scorer Is Always Ready',
+        'solutionText' => 'One main scorer and one backup scorer for every match. If the main scorer is busy, the backup starts in one tap. Every ball is saved, so your data is always safe 😎',
+    ],
+];
                 @endphp
 
                 @foreach($problemSolutions as $item)
@@ -295,115 +311,115 @@
         {{-- 3. CORE FEATURE MODULES (8 Deep-Dive Sections) --}}
         @php
             $modules = [
-                [
-                    'id' => 'tournament-engine',
-                    'badge' => 'Module 1 • Organiser View',
-                    'title' => 'Tournament Engine — Built for Organisers',
-                    'subtitle' => 'Create multi-format tournaments, generate fixtures, automate standings, and moderate everything from one dashboard.',
-                    'ctaRoute' => route('local-cricket.tournaments.create'),
-                    'ctaLabel' => 'Create Free Tournament',
-                    'cards' => [
-                        ['title' => 'Multi-Format Support', 'desc' => 'Box Cricket (6–10 ov), Limited Overs (15–50), Test (2 innings), Pair Cricket, The Hundred — each with format-specific rules engine.'],
-                        ['title' => 'Slot-Based Team Entry', 'desc' => 'Organiser sets players_per_side and entry_deadline, generates slot invite links, and captains pick their exact playing squad.'],
-                        ['title' => 'Auto Fixture Generation', 'desc' => 'createFixture() creates LocalMatch records, assigns Primary/Backup scorers, and ensures canonical metadata.'],
-                        ['title' => 'Points Table & NRR Automation', 'desc' => 'LocalCricketNrrService::updateTeamNRR() (4/4 unit tests pass) handles all-out, chase, and no-result calculations.'],
-                        ['title' => 'Organiser Controls', 'desc' => 'Accept/reject join requests, edit venue, direct cancel, assign scorers, update Man of the Match, and moderate stream reports.'],
-                    ],
-                ],
-                [
-                    'id' => 'team-squad-builder',
-                    'badge' => 'Module 2 • Captain View',
-                    'title' => 'Team & Squad Builder',
-                    'subtitle' => 'Build your 15-player squad with verified CricWire users and name-only local players.',
-                    'ctaRoute' => route('local-cricket.teams.create'),
-                    'ctaLabel' => 'Create Your Team',
-                    'cards' => [
-                        ['title' => '15-Player Squad Limit', 'desc' => 'Verified users (linked by username) + unverified name-only players, with Captain and Vice-Captain roles.'],
-                        ['title' => 'Token-Based Join Links', 'desc' => 'Shareable team_token links (/local-cricket/join-team/{token}) let players request to join or fill tournament slots.'],
-                        ['title' => 'Squad Locking Before Match', 'desc' => 'Captains lock tentative and final squads (with up to 2 extras) before match start.'],
-                        ['title' => 'Invite & Request Flow', 'desc' => 'Send email invites or approve/reject incoming player join requests from your team dashboard.'],
-                    ],
-                ],
-                [
-                    'id' => 'challenge-system',
-                    'badge' => 'Module 3 • Direct & Open',
-                    'title' => 'Challenge System — Direct & Open',
-                    'subtitle' => 'Challenge rival teams in your district or post an open challenge for nearby captains.',
-                    'ctaRoute' => route('local-cricket.challenges.create'),
-                    'ctaLabel' => 'Send a Challenge',
-                    'cards' => [
-                        ['title' => 'Direct Challenges', 'desc' => 'Team A challenges Team B -> captain approval -> counter-offers with contact privacy -> acceptance auto-creates LocalMatch.'],
-                        ['title' => 'Open Challenges', 'desc' => 'Post an open challenge -> interested teams submit interest -> challenger leadership selects one to lock the match.'],
-                        ['title' => 'Tentative -> Final Squad Lock', 'desc' => 'Both sides lock squads before match day via TeamChallengeSquad.'],
-                        ['title' => 'Expiry & Reminders', 'desc' => 'Automated cron (challenges:expire-and-remind) handles expiry and 24h/1h reminders (16/16 tests pass).'],
-                    ],
-                ],
-                [
-                    'id' => 'live-scorer-panel',
-                    'badge' => 'Module 4 • Scorer View',
-                    'title' => 'Live Mobile Scorer Panel',
-                    'subtitle' => 'Tap-friendly ball-by-ball scoring with Primary/Backup scorer handoff.',
-                    'ctaRoute' => route('local-cricket.dashboard'),
-                    'ctaLabel' => 'Open Scorer Dashboard',
-                    'cards' => [
-                        ['title' => '1st Innings Ball-by-Ball (Done)', 'desc' => 'Big tap buttons (0,1,2,3,4,6,Wd,NB,W), wicket modal, and instant Undo.'],
-                        ['title' => 'Primary/Backup Handoff (Done)', 'desc' => 'LocalMatchScorer tracks active scorer and last_seen_at heartbeat for seamless takeover.'],
-                        ['title' => 'Toss & 2nd Innings (Planned P1)', 'desc' => 'Toss recording, 2nd innings target chase, over/wicket limits, and player-linked scorecard.'],
-                    ],
-                ],
-                [
-                    'id' => 'public-match-centre',
-                    'badge' => 'Module 5 • Spectator View',
-                    'title' => 'Public Match Centre & SEO URLs',
-                    'subtitle' => 'Every match gets a clean, shareable URL starting at public_id 54,120.',
-                    'ctaRoute' => route('local-cricket.tournaments.index'),
-                    'ctaLabel' => 'Explore Matches',
-                    'cards' => [
-                        ['title' => 'Header & Black Score Box', 'desc' => 'Team A vs B, overs, players per side, venue pending, scheduled countdown, and cancelled states.'],
-                        ['title' => '6 Match Tabs', 'desc' => 'Scorecard, Squads, Match Info, Venue, Match Staff, and Points Table (tournament matches).'],
-                        ['title' => 'Share & WhatsApp', 'desc' => 'One-tap copy canonical URL and WhatsApp share button for instant group updates.'],
-                    ],
-                ],
-                [
-                    'id' => 'points-table-awards',
-                    'badge' => 'Module 6 • Standings & Awards',
-                    'title' => 'Points Table, NRR & Awards',
-                    'subtitle' => 'Unit-tested Net Run Rate engine and Man of the Match selection.',
-                    'ctaRoute' => route('local-cricket.tournaments.index'),
-                    'ctaLabel' => 'View Tournament Standings',
-                    'cards' => [
-                        ['title' => 'NRR Service (Ready)', 'desc' => 'LocalCricketNrrService::updateTeamNRR() handles all-out, chase, and no-result calculations (4/4 unit tests pass).'],
-                        ['title' => 'Man of the Match (Partial)', 'desc' => 'Creator/Organiser selects registered player from Team A or Team B on the Match Info tab.'],
-                        ['title' => 'Auto Awards (Planned)', 'desc' => 'Most Runs, Most Wickets, and Man of the Series automation once player-linked scorecards are wired.'],
-                    ],
-                ],
-                [
-                    'id' => 'streaming-compliance',
-                    'badge' => 'Module 7 • YouTube Live',
-                    'title' => 'Streaming & YouTube Compliance',
-                    'subtitle' => 'Embed YouTube live streams safely with consent, channel credit, and moderation.',
-                    'ctaRoute' => route('local-cricket.report'),
-                    'ctaLabel' => 'Report Stream / Abuse',
-                    'cards' => [
-                        ['title' => 'YouTube-Only Validation', 'desc' => 'extractYouTubeVideoId() supports youtu.be, watch, live, and embed URLs.'],
-                        ['title' => 'Click-to-Load Embed', 'desc' => 'Uses youtube-nocookie.com with no autoplay, mandatory consent checkbox, channel credit, and disclaimer.'],
-                        ['title' => 'Report & Admin Removal', 'desc' => 'Spectators can report streams and Filament admins can remove streams in one click.'],
-                    ],
-                ],
-                [
-                    'id' => 'roles-permissions',
-                    'badge' => 'Module 8 • Governance',
-                    'title' => 'Roles & Permissions Matrix',
-                    'subtitle' => 'Clear separation of duties across Organisers, Captains, Scorers, and Admins.',
-                    'ctaRoute' => route('local-cricket.organise'),
-                    'ctaLabel' => 'Learn How Roles Work',
-                    'cards' => [
-                        ['title' => 'Organiser & Creator Policies', 'desc' => 'LocalMatchPolicy gates venue editing, direct cancel, streaming, and Man of the Match updates.'],
-                        ['title' => 'Captain & Leadership', 'desc' => 'TeamChallenge::isLeadership() and LocalTeam.captain_user_id protect squad locking and challenge acceptance.'],
-                        ['title' => 'Filament Admin Moderation', 'desc' => 'Block/unblock organisers, moderate LocalCricketReport, remove streams, and cancel/expire matches.'],
-                    ],
-                ],
-            ];
+    [
+        'id' => 'tournament-engine',
+        'badge' => '🏆 Module 1 • For Organisers',
+        'title' => 'Create Your Own Tournament',
+        'subtitle' => 'Create tournament, add teams, make fixtures and points table. All from one place, no WhatsApp confusion.',
+        'ctaRoute' => route('local-cricket.tournaments.create'),
+        'ctaLabel' => 'Create Free Tournament',
+        'cards' => [
+            ['title' => '🏏 All Match Types', 'desc' => 'Box cricket 6 to 10 overs, 15 to 50 overs, Test match, Pair cricket and The Hundred. Choose what you play.'],
+            ['title' => '🎟️ Easy Team Entry by Link', 'desc' => 'Set how many players in one team and last date for entry. Share invite link and captain will select his final team.'],
+            ['title' => '📅 Fixtures Ready in One Click', 'desc' => 'No need to make fixture on paper. Matches and dates are ready automatically.'],
+            ['title' => '📊 Points Table Updates Itself', 'desc' => 'Win, loss and Net Run Rate update automatically after every match. No calculator needed.'],
+            ['title' => '🎛️ Full Control in Your Hand', 'desc' => 'Accept or reject teams, change venue, cancel match, select scorer and choose Man of the Match.'],
+        ],
+    ],
+    [
+        'id' => 'team-squad-builder',
+        'badge' => '👑 Module 2 • For Captains',
+        'title' => 'Make Your Team and Squad',
+        'subtitle' => 'Add up to 15 players in your squad. Add CricWire users or just add name of local players.',
+        'ctaRoute' => route('local-cricket.teams.create'),
+        'ctaLabel' => 'Create Your Team',
+        'cards' => [
+            ['title' => '👥 15 Players in Squad', 'desc' => 'Add registered players by username or add any local player by name only. Select Captain and Vice Captain.'],
+            ['title' => '🔗 Join Team by Link', 'desc' => 'Share your team link on WhatsApp. Players can click link and send request to join your team.'],
+            ['title' => '🔒 Lock Final Team', 'desc' => 'Lock your final playing team before match starts. You can also add 2 extra players.'],
+            ['title' => '✉️ Invite and Approve Players', 'desc' => 'Send invite to players or approve and reject join requests from your dashboard.'],
+        ],
+    ],
+    [
+        'id' => 'challenge-system',
+        'badge' => '⚔️ Module 3 • Challenge Other Teams',
+        'title' => 'Challenge Any Team Near You',
+        'subtitle' => 'Challenge a rival team directly or post open challenge for teams in your city and district.',
+        'ctaRoute' => route('local-cricket.challenges.create'),
+        'ctaLabel' => 'Send a Challenge',
+        'cards' => [
+            ['title' => '⚔️ Direct Challenge', 'desc' => 'Select a team and send challenge. Other captain can accept or give new offer. Your number stays private till match is fixed.'],
+            ['title' => '📢 Open Challenge', 'desc' => 'Post open challenge for all. Interested teams will reply and you select one team for match.'],
+            ['title' => '🔒 Both Teams Lock Squad', 'desc' => 'Both captains lock their final team before match day. No last minute confusion.'],
+            ['title' => '⏰ Auto Reminder', 'desc' => 'Match is near or challenge is expiring, you will get reminder on time. No need to remember everything.'],
+        ],
+    ],
+    [
+        'id' => 'live-scorer-panel',
+        'badge' => '📱 Module 4 • For Scorers',
+        'title' => 'Live Scoring on Mobile',
+        'subtitle' => 'Score ball by ball with big buttons. Easy for anyone, no training needed.',
+        'ctaRoute' => route('local-cricket.dashboard'),
+        'ctaLabel' => 'Open Scorer Dashboard',
+        'cards' => [
+            ['title' => '👆 Big Buttons, Easy Scoring', 'desc' => 'Tap 0, 1, 2, 3, 4, 6, Wide, No Ball or Wicket. Made a mistake? Tap Undo.'],
+            ['title' => '🛡️ Backup Scorer Ready', 'desc' => 'If main scorer stops, backup scorer can start scoring in one tap.'],
+            ['title' => '🪙 Toss and Second Innings (Coming Soon)', 'desc' => 'Add toss result, chase target in second innings and see full player scorecard.'],
+        ],
+    ],
+    [
+        'id' => 'public-match-centre',
+        'badge' => '👀 Module 5 • For Fans and Friends',
+        'title' => 'Every Match Has Its Own Page',
+        'subtitle' => 'Share match link with anyone. Friends and family can see live score from home.',
+        'ctaRoute' => route('local-cricket.tournaments.index'),
+        'ctaLabel' => 'Explore Matches',
+        'cards' => [
+            ['title' => '🏟️ Live Score at Top', 'desc' => 'See both teams, live score, overs, venue and match time in one clear box.'],
+            ['title' => '📑 All Match Details in One Place', 'desc' => 'Scorecard, squads, match info, venue and points table. Everything on one page.'],
+            ['title' => '📲 Share on WhatsApp in One Tap', 'desc' => 'Copy match link or share directly on WhatsApp. No need to send score again and again in group.'],
+        ],
+    ],
+    [
+        'id' => 'points-table-awards',
+        'badge' => '🏅 Module 6 • Points and Awards',
+        'title' => 'Points Table and Man of the Match',
+        'subtitle' => 'See who is on top and who played best in the match.',
+        'ctaRoute' => route('local-cricket.tournaments.index'),
+        'ctaLabel' => 'See Points Table',
+        'cards' => [
+            ['title' => '📊 Net Run Rate Auto Calculate', 'desc' => 'All out, close chase or no result, Net Run Rate is calculated automatically and correctly.'],
+            ['title' => '🏆 Man of the Match', 'desc' => 'Organiser selects best player from both teams after match ends.'],
+            ['title' => '🎖️ Best Player Awards (Coming Soon)', 'desc' => 'Most Runs, Most Wickets and Man of the Series will be selected automatically.'],
+        ],
+    ],
+    [
+        'id' => 'streaming-compliance',
+        'badge' => '📺 Module 7 • YouTube Live',
+        'title' => 'Watch Match Live on YouTube',
+        'subtitle' => 'Add YouTube live link and watch match on same match page with live score.',
+        'ctaRoute' => route('local-cricket.report'),
+        'ctaLabel' => 'Report a Problem',
+        'cards' => [
+            ['title' => '▶️ Only YouTube Link Works', 'desc' => 'Paste any YouTube live link. Wrong or fake link will not be accepted.'],
+            ['title' => '🔒 Safe and With Permission', 'desc' => 'Video starts only when you click play. Channel name is shown clearly and full credit goes to channel owner.'],
+            ['title' => '🚨 Report Wrong Video', 'desc' => 'See wrong or abusive video? Report it and our team can remove it quickly.'],
+        ],
+    ],
+    [
+        'id' => 'roles-permissions',
+        'badge' => '👥 Module 8 • Who Can Do What',
+        'title' => 'Everyone Has a Clear Role',
+        'subtitle' => 'Organiser, Captain, Scorer and Admin. Everyone knows their work, no confusion and no misuse.',
+        'ctaRoute' => route('local-cricket.organise'),
+        'ctaLabel' => 'See How It Works',
+        'cards' => [
+            ['title' => '🏆 Organiser Power', 'desc' => 'Only organiser can change venue, cancel match, add live video and select Man of the Match.'],
+            ['title' => '👑 Captain Power', 'desc' => 'Only captain can lock final team and accept or reject a challenge.'],
+            ['title' => '🛡️ Admin Safety Check', 'desc' => 'Our team can block wrong users, remove bad videos and cancel fake matches to keep cricket safe.'],
+        ],
+    ],
+];
         @endphp
 
         @foreach($modules as $module)

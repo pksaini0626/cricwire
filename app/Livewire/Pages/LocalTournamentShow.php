@@ -458,7 +458,7 @@ class LocalTournamentShow extends Component
                 'max_balls' => $this->tournament->max_balls,
                 'pairs_count' => $this->tournament->pairs_count,
                 'overs_per_pair' => $this->tournament->overs_per_pair,
-                'status' => 'upcoming',
+                'status' => 'scheduled',
                 'scheduled_at' => $this->fixture_scheduled_at ?: null,
             ]);
 

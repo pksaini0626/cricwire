@@ -17,6 +17,9 @@ class LocalBall extends Model
         'ball_number',
         'over_number',
         'ball_in_over',
+        'striker_member_id',
+        'non_striker_member_id',
+        'bowler_member_id',
         'striker_name',
         'non_striker_name',
         'bowler_name',
@@ -25,6 +28,9 @@ class LocalBall extends Model
         'extra_type',
         'is_wicket',
         'wicket_type',
+        'dismissed_member_id',
+        'fielder_member_id',
+        'run_out_runs',
         'commentary',
     ];
 

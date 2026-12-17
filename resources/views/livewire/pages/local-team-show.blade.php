@@ -268,16 +268,21 @@
                         </div>
 
                         @if ($this->isCaptain && $member->role_in_team !== 'captain')
+                            @php($canLead = (bool) ($member->user_id && $member->is_verified))
                             <div class="flex flex-wrap items-center gap-2 shrink-0">
                                 @if ($member->role_in_team !== 'vice_captain')
                                     <button type="button" wire:click="makeViceCaptain({{ $member->id }})"
-                                            class="cursor-pointer rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs font-bold text-white hover:border-amber-400/50 transition">
+                                            @disabled(! $canLead)
+                                            title="{{ $canLead ? 'Assign as Vice Captain' : 'Only verified registered players can be Captain/VC' }}"
+                                            class="rounded-lg border px-3 py-1.5 text-xs font-bold transition {{ $canLead ? 'cursor-pointer border-slate-700 bg-slate-950 text-white hover:border-amber-400/50' : 'cursor-not-allowed border-slate-800 bg-slate-900/50 text-slate-600' }}">
                                         Make Vice Captain
                                     </button>
                                 @endif
                                 <button type="button" wire:click="transferCaptain({{ $member->id }})"
                                         wire:confirm="Transfer captaincy to {{ $displayName }}?"
-                                        class="cursor-pointer rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-xs font-bold text-amber-400 hover:bg-amber-500/20 transition">
+                                        @disabled(! $canLead)
+                                        title="{{ $canLead ? 'Transfer Captaincy' : 'Only verified registered players can be Captain/VC' }}"
+                                        class="rounded-lg border px-3 py-1.5 text-xs font-bold transition {{ $canLead ? 'cursor-pointer border-amber-500/30 bg-amber-500/10 text-amber-400 hover:bg-amber-500/20' : 'cursor-not-allowed border-slate-800 bg-slate-900/50 text-slate-600' }}">
                                     Transfer Captain
                                 </button>
                                 <button type="button" wire:click="removeMember({{ $member->id }})"

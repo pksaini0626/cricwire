@@ -19,6 +19,7 @@ class LocalInning extends Model
         'total_runs',
         'wickets',
         'legal_balls',
+        'target_runs',
         'status',
     ];
 

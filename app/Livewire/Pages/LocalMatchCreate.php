@@ -203,7 +203,7 @@ class LocalMatchCreate extends Component
                     'max_balls' => $type === LocalMatchType::THE_HUNDRED ? 100 : null,
                     'pairs_count' => $type === LocalMatchType::PAIR_CRICKET ? $this->pairs_count : null,
                     'overs_per_pair' => $type === LocalMatchType::PAIR_CRICKET ? $this->overs_per_pair : null,
-                    'status' => 'upcoming',
+                    'status' => 'scheduled',
                     'scheduled_at' => $this->scheduled_at ?: null,
                 ]);
             }
