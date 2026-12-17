@@ -244,7 +244,13 @@
                 $acceptedLocalMatch = \App\Models\LocalMatch::where('source_type', \App\Models\LocalMatch::SOURCE_CHALLENGE)
                     ->where('source_id', $challenge->id)
                     ->first();
-                $isChallengeCreator = auth()->check() && (int) auth()->id() === (int) $challenge->created_by_user_id;
+                if (!$acceptedLocalMatch) {
+                    $acceptedLocalMatch = app(\App\Services\LocalMatchService::class)->createFromChallenge($challenge);
+                }
+                $isChallengeCreator = auth()->check() && (
+                    (int) auth()->id() === (int) $challenge->created_by_user_id
+                    || (int) auth()->id() === (int) ($challenge->challengerTeam?->captain_user_id)
+                );
             @endphp
             @if($acceptedLocalMatch)
                 <section class="bg-emerald-500/10 border border-emerald-500/40 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">

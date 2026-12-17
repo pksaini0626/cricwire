@@ -44,8 +44,12 @@ class LocalMatchCreate extends Component
 
         $challengeId = request()->query('challenge_id');
         if ($challengeId) {
-            $challenge = TeamChallenge::findOrFail((int) $challengeId);
-            abort_unless((int) $challenge->created_by_user_id === (int) auth()->id(), 403);
+            $challenge = TeamChallenge::with('challengerTeam')->findOrFail((int) $challengeId);
+            abort_unless(
+                (int) $challenge->created_by_user_id === (int) auth()->id()
+                || (int) ($challenge->challengerTeam?->captain_user_id) === (int) auth()->id(),
+                403
+            );
             $this->challenge_id = $challenge->id;
             $localMatch = LocalMatch::where('source_type', LocalMatch::SOURCE_CHALLENGE)
                 ->where('source_id', $challenge->id)
