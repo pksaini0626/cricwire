@@ -95,6 +95,27 @@ Route::get('/profile', fn () => redirect()->route('more', [], 301))->name('profi
 // Local Cricket Landing & Report
 Route::get('/local-cricket', App\Livewire\Pages\LocalCricketLanding::class)
     ->name('local-cricket.landing');
+Route::get('/local-cricket/intent/{intent}', function (string $intent) {
+    $map = [
+        'join_team' => route('local-cricket.teams.index'),
+        'create_team' => route('local-cricket.teams.create'),
+        'create_tournament' => route('local-cricket.tournaments.create'),
+        'join_tournament' => route('local-cricket.tournaments.index'),
+    ];
+    $targetUrl = $map[$intent] ?? route('local-cricket.dashboard');
+    session(['local_cricket_intended_url' => $targetUrl]);
+
+    if (auth()->check()) {
+        $user = auth()->user();
+        if (empty($user->state) || empty($user->city) || empty($user->playing_role)) {
+            return redirect()->route('more', ['tab' => 'cricket-profile', 'next' => $targetUrl]);
+        }
+        session()->forget('local_cricket_intended_url');
+        return redirect()->to($targetUrl);
+    }
+
+    return redirect()->route('login');
+})->name('local-cricket.intent');
 Route::get('/local-cricket/organise', App\Livewire\Pages\LocalOrganiseMatch::class)
     ->name('local-cricket.organise');
 Route::get('/local-cricket/report', App\Livewire\Pages\LocalCricketReportPage::class)

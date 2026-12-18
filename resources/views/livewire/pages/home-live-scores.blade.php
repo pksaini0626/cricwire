@@ -1357,6 +1357,95 @@
                     <livewire:components.fan-poll-widget variant="slider" :limit="3" />
                 </div>
 
+                <!-- Local Cricket • Near You Section -->
+                <section class="cricket-card mt-2">
+                    <div class="cricket-card-header flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <h2 class="text-xs font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
+                                <span>🏏</span> Local Cricket • Near You
+                            </h2>
+                            <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[10px] font-bold">100% Free</span>
+                        </div>
+                        <a href="{{ route('local-cricket.landing') }}" wire:navigate class="text-[11px] font-semibold text-[#94A3B8] hover:text-amber-400 transition">
+                            View All →
+                        </a>
+                    </div>
+
+                    <div class="p-3">
+                        @if(($localMatchesMode ?? 'empty') === 'empty')
+                            <div class="rounded-xl bg-gradient-to-r from-amber-500/15 via-slate-900 to-emerald-500/10 border border-amber-500/30 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                <div>
+                                    <div class="text-sm font-bold text-white">Apne area ka pehla match ya tournament start karo!</div>
+                                    <p class="text-xs text-slate-300 mt-0.5">Create your local team, challenge nearby squads, and score every ball live.</p>
+                                </div>
+                                <div class="flex flex-wrap gap-2 shrink-0">
+                                    <a href="{{ route('local-cricket.teams.create') }}" wire:navigate class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition">
+                                        Create Team
+                                    </a>
+                                    <a href="{{ route('local-cricket.tournaments.index') }}" wire:navigate class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold transition">
+                                        Browse Tournaments
+                                    </a>
+                                </div>
+                            </div>
+                        @else
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                @foreach($localMatches as $lm)
+                                    @php
+                                        $cityLabel = $lm->city ?: ($lm->ground_city ?: 'Local');
+                                        $isLiveLocal = in_array($lm->status, [\App\Models\LocalMatch::STATUS_LIVE, \App\Models\LocalMatch::STATUS_INNINGS_BREAK], true);
+                                        $latestInning = $lm->innings->sortByDesc('inning_number')->first();
+                                    @endphp
+                                    <a href="{{ $lm->canonicalUrl() }}" wire:navigate class="block rounded-xl bg-[#0D1422]/80 hover:bg-[#0D1422] border border-[#253248]/70 hover:border-emerald-500/40 p-3.5 transition group">
+                                        <div class="flex items-center justify-between gap-2 mb-2.5">
+                                            <span class="px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 text-[10px] font-bold uppercase tracking-wider">
+                                                LOCAL • {{ $cityLabel }}
+                                            </span>
+                                            <div class="flex items-center gap-2">
+                                                <span class="text-[10px] text-slate-400 font-semibold">{{ $lm->overs }} Overs</span>
+                                                @if($isLiveLocal)
+                                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-400 text-[10px] font-bold">
+                                                        <span class="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse"></span> LIVE
+                                                    </span>
+                                                @else
+                                                    <span class="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 text-[10px] font-semibold">
+                                                        Scheduled
+                                                    </span>
+                                                @endif
+                                            </div>
+                                        </div>
+
+                                        <div class="space-y-1.5">
+                                            <div class="flex items-center justify-between text-sm font-bold text-white group-hover:text-emerald-300 transition">
+                                                <span class="truncate">{{ $lm->teamA?->name ?? 'Team A' }}</span>
+                                                @if($isLiveLocal && $latestInning && (int) $latestInning->batting_team_id === (int) $lm->team_a_id)
+                                                    <span class="text-emerald-400 tabular-nums">{{ $latestInning->total_runs }}/{{ $latestInning->wickets }} ({{ intdiv($latestInning->legal_balls, 6) }}.{{ $latestInning->legal_balls % 6 }})</span>
+                                                @endif
+                                            </div>
+                                            <div class="flex items-center justify-between text-sm font-bold text-white group-hover:text-emerald-300 transition">
+                                                <span class="truncate">{{ $lm->teamB?->name ?? 'Team B' }}</span>
+                                                @if($isLiveLocal && $latestInning && (int) $latestInning->batting_team_id === (int) $lm->team_b_id)
+                                                    <span class="text-emerald-400 tabular-nums">{{ $latestInning->total_runs }}/{{ $latestInning->wickets }} ({{ intdiv($latestInning->legal_balls, 6) }}.{{ $latestInning->legal_balls % 6 }})</span>
+                                                @endif
+                                            </div>
+                                        </div>
+
+                                        <div class="mt-2.5 pt-2 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400">
+                                            <span class="truncate">
+                                                @if($isLiveLocal)
+                                                    {{ $lm->ground_name ?: 'Local Ground' }}
+                                                @else
+                                                    {{ $lm->starts_at ? $lm->starts_at->timezone('Asia/Kolkata')->format('d M, h:i A') . ' IST' : 'Time TBA' }} • {{ $lm->ground_name ?: 'Ground TBA' }}
+                                                @endif
+                                            </span>
+                                            <span class="text-emerald-400 font-semibold shrink-0 ml-2">View →</span>
+                                        </div>
+                                    </a>
+                                @endforeach
+                            </div>
+                        @endif
+                    </div>
+                </section>
+
                 <!-- Latest Cricket News Section (Main Feed: Mobile & All Screens) -->
                 @if(($featuredNews ?? collect())->isNotEmpty() || ($recentNews ?? collect())->isNotEmpty())
                     <section class="cricket-card mt-2">
@@ -1573,4 +1662,6 @@
 
     <!-- Mobile Sticky Navigation Bar -->
     <x-bottom-nav />
+
+    <x-local-cricket-guest-modal />
 </div>

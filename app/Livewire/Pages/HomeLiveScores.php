@@ -274,6 +274,41 @@ class HomeLiveScores extends Component
             return $this->buildLast24HoursResultStories($finishedMatches);
         });
 
+        $localMatches = collect();
+        $localMatchesMode = 'empty';
+        $user = auth()->user();
+
+        $liveLocalQuery = \App\Models\LocalMatch::liveLocal();
+        $allLiveLocal = $liveLocalQuery->take(12)->get();
+
+        if ($allLiveLocal->isNotEmpty()) {
+            $localMatchesMode = 'live';
+            if ($user && ($user->city || $user->state)) {
+                $city = mb_strtolower((string) $user->city);
+                $state = mb_strtolower((string) $user->state);
+                $prioritized = $allLiveLocal->sortByDesc(function ($m) use ($city, $state) {
+                    $mCity = mb_strtolower((string) ($m->city ?: $m->ground_city));
+                    $mState = mb_strtolower((string) $m->state);
+                    if ($city && $mCity === $city) {
+                        return 2;
+                    }
+                    if ($state && $mState === $state) {
+                        return 1;
+                    }
+                    return 0;
+                })->values();
+                $localMatches = $prioritized->take(4);
+            } else {
+                $localMatches = $allLiveLocal->take(4);
+            }
+        } else {
+            $upcomingLocal = \App\Models\LocalMatch::upcomingLocal()->take(3)->get();
+            if ($upcomingLocal->isNotEmpty()) {
+                $localMatchesMode = 'upcoming';
+                $localMatches = $upcomingLocal;
+            }
+        }
+
         return view('livewire.pages.home-live-scores', [
             'activeTab' => $this->activeTab,
             'liveCount' => count($liveMatches),
@@ -291,6 +326,8 @@ class HomeLiveScores extends Component
             'finishedTotalPages' => $finishedTotalPages,
             'perPage' => $this->perPage,
             'matches' => $currentMatches,
+            'localMatches' => $localMatches,
+            'localMatchesMode' => $localMatchesMode,
             'featuredNews' => $featuredNews,
             'recentNews' => $recentNews,
             'activePoll' => $activePoll,

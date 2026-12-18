@@ -231,6 +231,11 @@ class UserCricketProfile extends Component
 
         $this->loadTeams();
         $this->successMessage = 'Cricket Profile saved successfully!';
+
+        $nextUrl = session()->pull('local_cricket_intended_url') ?: request()->query('next');
+        if (is_string($nextUrl) && $nextUrl !== '') {
+            $this->redirect($nextUrl, navigate: false);
+        }
         $this->dispatch('cricket-profile-updated');
     }
 

@@ -364,6 +364,119 @@
             </section>
         @endif
 
+        {{-- Matches Feed: Live / Upcoming / Recent --}}
+        <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-lg font-extrabold text-white">
+                        {{ $showAreaMatches ? 'Area Matches' : 'My Local Matches' }}
+                    </h2>
+                    <p class="text-xs text-slate-400">
+                        {{ $showAreaMatches ? 'Showing matches in ' . ($user->city ?: ($user->state ?: 'your area')) : 'Your team, organised, and scoring matches' }}
+                    </p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    @if($user->city || $user->state)
+                        <button type="button" wire:click="$toggle('showAreaMatches')" class="px-3 py-1.5 rounded-lg border border-slate-700 bg-slate-950 hover:bg-slate-800 text-xs font-semibold text-amber-300 transition">
+                            {{ $showAreaMatches ? 'Show My Matches' : 'View All Area Matches' }}
+                        </button>
+                    @endif
+                    <div class="flex items-center gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800">
+                        <button type="button" wire:click="$set('matchFeedTab', 'live')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition {{ $matchFeedTab === 'live' ? 'bg-rose-500 text-white' : 'text-slate-300 hover:text-white' }}">
+                            Live ({{ $dashboardLiveMatches->count() }})
+                        </button>
+                        <button type="button" wire:click="$set('matchFeedTab', 'upcoming')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition {{ $matchFeedTab === 'upcoming' ? 'bg-amber-500 text-slate-950' : 'text-slate-300 hover:text-white' }}">
+                            Upcoming ({{ $dashboardUpcomingMatches->count() }})
+                        </button>
+                        <button type="button" wire:click="$set('matchFeedTab', 'recent')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition {{ $matchFeedTab === 'recent' ? 'bg-emerald-500 text-slate-950' : 'text-slate-300 hover:text-white' }}">
+                            Recent ({{ $dashboardRecentMatches->count() }})
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            @php
+                $feedList = match ($matchFeedTab) {
+                    'upcoming' => $dashboardUpcomingMatches,
+                    'recent' => $dashboardRecentMatches,
+                    default => $dashboardLiveMatches,
+                };
+            @endphp
+
+            @if($feedList->isEmpty())
+                <div class="rounded-xl border border-dashed border-slate-800 bg-slate-950/50 p-6 text-center text-sm text-slate-400">
+                    No {{ $matchFeedTab }} matches found.
+                </div>
+            @else
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    @foreach($feedList as $dm)
+                        @php
+                            $isLiveDm = in_array($dm->status, [\App\Models\LocalMatch::STATUS_LIVE, \App\Models\LocalMatch::STATUS_INNINGS_BREAK], true);
+                            $isScorerForDm = in_array($dm->id, $assignedScorerMatchIds, true) || (int) $dm->scorer_id === (int) $user->id;
+                            $innA = $dm->innings->firstWhere('batting_team_id', $dm->team_a_id);
+                            $innB = $dm->innings->firstWhere('batting_team_id', $dm->team_b_id);
+                        @endphp
+                        <div class="rounded-xl bg-slate-950/70 border border-slate-800 p-4 space-y-2.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[11px] font-semibold text-slate-400">
+                                    {{ $dm->city ?: ($dm->ground_city ?: 'Local') }} • {{ $dm->overs }} Overs
+                                </span>
+                                @if($isLiveDm)
+                                    <span class="px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-400 text-[10px] font-bold">● LIVE</span>
+                                @elseif($dm->status === \App\Models\LocalMatch::STATUS_VENUE_PENDING)
+                                    <span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-bold">Venue Pending</span>
+                                @elseif($dm->status === \App\Models\LocalMatch::STATUS_CANCELLED)
+                                    <span class="px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-300 text-[10px] font-bold">Cancelled</span>
+                                @elseif($dm->status === \App\Models\LocalMatch::STATUS_COMPLETED)
+                                    <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 text-[10px] font-bold">Completed</span>
+                                @else
+                                    <span class="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 text-[10px] font-bold">Scheduled</span>
+                                @endif
+                            </div>
+
+                            <div class="space-y-1 text-sm font-bold text-white">
+                                <div class="flex items-center justify-between">
+                                    <span class="truncate">{{ $dm->teamA?->name ?? 'Team A' }}</span>
+                                    @if($innA)
+                                        <span class="text-emerald-400 tabular-nums">{{ $innA->total_runs }}/{{ $innA->wickets }} ({{ intdiv($innA->legal_balls, 6) }}.{{ $innA->legal_balls % 6 }})</span>
+                                    @endif
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <span class="truncate">{{ $dm->teamB?->name ?? 'Team B' }}</span>
+                                    @if($innB)
+                                        <span class="text-emerald-400 tabular-nums">{{ $innB->total_runs }}/{{ $innB->wickets }} ({{ intdiv($innB->legal_balls, 6) }}.{{ $innB->legal_balls % 6 }})</span>
+                                    @endif
+                                </div>
+                            </div>
+
+                            @if($dm->status === \App\Models\LocalMatch::STATUS_CANCELLED && $dm->cancellation_reason)
+                                <div class="text-[11px] text-rose-300">Reason: {{ $dm->cancellation_reason }}</div>
+                            @elseif($dm->starts_at && $matchFeedTab === 'upcoming')
+                                <div class="text-[11px] text-slate-400">
+                                    {{ $dm->starts_at->timezone('Asia/Kolkata')->format('d M Y, h:i A') }} IST • {{ $dm->ground_name ?: 'Ground TBA' }}
+                                </div>
+                            @endif
+
+                            <div class="flex flex-wrap gap-2 pt-1">
+                                <a href="{{ $dm->canonicalUrl() }}" wire:navigate class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold transition">
+                                    {{ $isLiveDm ? 'View Match Centre' : 'View Match' }}
+                                </a>
+                                @if($isScorerForDm && $isLiveDm)
+                                    <a href="{{ route('local-cricket.matches.score', $dm->id) }}" class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold transition">
+                                        Score Match
+                                    </a>
+                                @elseif($dm->status === \App\Models\LocalMatch::STATUS_VENUE_PENDING && (int) $dm->creator_id === (int) $user->id)
+                                    <a href="{{ $dm->canonicalUrl() }}?setup=venue" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition">
+                                        Setup Venue
+                                    </a>
+                                @endif
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            @endif
+        </section>
+
         @if ($isOrganizer)
             <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
                 <div class="flex items-center justify-between">

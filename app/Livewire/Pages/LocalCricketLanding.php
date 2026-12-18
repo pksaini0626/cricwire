@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Pages;
 
+use App\Models\LocalMatch;
 use App\Models\LocalTeam;
 use App\Models\LocalTeamMember;
 use App\Models\LocalTournament;
@@ -23,6 +24,7 @@ class LocalCricketLanding extends Component
     public string $contactMessage = '';
     public ?string $contactSuccess = null;
     public ?string $contactError = null;
+    public string $matchTab = 'live';
 
     public function mount()
     {
@@ -85,8 +87,15 @@ class LocalCricketLanding extends Component
             ];
         });
 
+        $liveLocalMatches = LocalMatch::liveLocal()->take(8)->get();
+        $upcomingLocalMatches = LocalMatch::upcomingLocal()->take(8)->get();
+        $recentLocalMatches = LocalMatch::recentLocal()->take(8)->get();
+
         return view('livewire.pages.local-cricket-landing', [
             'stats' => $stats,
+            'liveLocalMatches' => $liveLocalMatches,
+            'upcomingLocalMatches' => $upcomingLocalMatches,
+            'recentLocalMatches' => $recentLocalMatches,
         ]);
     }
 }

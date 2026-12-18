@@ -134,7 +134,37 @@
                         <span><span class="font-extrabold text-white">{{ number_format($stats['cities']) }}+</span> Cities</span>
                     </div>
 
-                    <div class="flex flex-wrap gap-3 pt-2">
+                    <div class="flex flex-wrap gap-2.5 pt-2">
+                        @guest
+                            <button type="button" @click="window.dispatchEvent(new CustomEvent('open-local-guest-modal', { detail: { intent: 'join_team' } }))" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-extrabold transition">
+                                Join Team
+                            </button>
+                            <button type="button" @click="window.dispatchEvent(new CustomEvent('open-local-guest-modal', { detail: { intent: 'create_team' } }))" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white text-xs sm:text-sm font-bold transition">
+                                Create Team
+                            </button>
+                            <button type="button" @click="window.dispatchEvent(new CustomEvent('open-local-guest-modal', { detail: { intent: 'create_tournament' } }))" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs sm:text-sm font-extrabold transition">
+                                Create Tournament
+                            </button>
+                            <button type="button" @click="window.dispatchEvent(new CustomEvent('open-local-guest-modal', { detail: { intent: 'join_tournament' } }))" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white text-xs sm:text-sm font-bold transition">
+                                Join Tournament
+                            </button>
+                        @else
+                            <a href="{{ route('local-cricket.teams.index') }}" wire:navigate class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-extrabold transition">
+                                Join Team
+                            </a>
+                            <a href="{{ route('local-cricket.teams.create') }}" wire:navigate class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white text-xs sm:text-sm font-bold transition">
+                                Create Team
+                            </a>
+                            <a href="{{ route('local-cricket.tournaments.create') }}" wire:navigate class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs sm:text-sm font-extrabold transition">
+                                Create Tournament
+                            </a>
+                            <a href="{{ route('local-cricket.tournaments.index') }}" wire:navigate class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white text-xs sm:text-sm font-bold transition">
+                                Join Tournament
+                            </a>
+                        @endguest
+                    </div>
+
+                    <div class="flex flex-wrap gap-3 pt-1">
                         <a href="{{ route('local-cricket.tournaments.create') }}"
                            class="inline-flex items-center justify-center gap-2 rounded-xl bg-amber-500 px-6 py-3.5 text-sm font-extrabold text-slate-950 hover:bg-amber-400 transition shadow-lg shadow-amber-500/20">
                             <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
@@ -679,6 +709,110 @@
         </div>
     </div>
 
+    {{-- 1.5 LOCAL MATCH CENTRE (LIVE / UPCOMING / RECENT) --}}
+    <section class="max-w-6xl mx-auto px-4 sm:px-6 mt-8">
+        <div class="rounded-3xl border border-slate-800 bg-slate-950/90 p-5 sm:p-6 space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-lg sm:text-xl font-extrabold text-white">Local Match Centre</h2>
+                    <p class="text-xs text-slate-400">Follow live local matches, upcoming fixtures, and recent results.</p>
+                </div>
+                <div class="flex items-center gap-2 bg-slate-900 p-1 rounded-xl border border-slate-800">
+                    <button type="button" wire:click="$set('matchTab', 'live')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition {{ $matchTab === 'live' ? 'bg-rose-500 text-white' : 'text-slate-300 hover:text-white' }}">
+                        Live
+                        @if($liveLocalMatches->count() > 0)
+                            <span class="ml-1 px-1.5 py-0.5 rounded-full bg-white/20 text-[10px]">{{ $liveLocalMatches->count() }}</span>
+                        @endif
+                    </button>
+                    <button type="button" wire:click="$set('matchTab', 'upcoming')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition {{ $matchTab === 'upcoming' ? 'bg-amber-500 text-slate-950' : 'text-slate-300 hover:text-white' }}">
+                        Upcoming
+                    </button>
+                    <button type="button" wire:click="$set('matchTab', 'recent')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition {{ $matchTab === 'recent' ? 'bg-emerald-500 text-slate-950' : 'text-slate-300 hover:text-white' }}">
+                        Recent
+                    </button>
+                </div>
+            </div>
+
+            @php
+                $activeMatches = match ($matchTab) {
+                    'upcoming' => $upcomingLocalMatches,
+                    'recent' => $recentLocalMatches,
+                    default => $liveLocalMatches,
+                };
+            @endphp
+
+            @if($activeMatches->isEmpty())
+                <div class="rounded-2xl border border-dashed border-slate-800 bg-slate-900/50 p-6 text-center space-y-3">
+                    <p class="text-sm text-slate-300 font-semibold">
+                        @if($matchTab === 'live')
+                            No live local matches right now.
+                        @elseif($matchTab === 'upcoming')
+                            No upcoming scheduled matches yet.
+                        @else
+                            No completed local matches yet.
+                        @endif
+                    </p>
+                    <div class="flex flex-wrap justify-center gap-2">
+                        <a href="{{ route('local-cricket.teams.create') }}" wire:navigate class="px-3.5 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition">Create Team</a>
+                        <a href="{{ route('local-cricket.challenges.open') }}" wire:navigate class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold transition">Post Open Challenge</a>
+                        <a href="{{ route('local-cricket.tournaments.index') }}" wire:navigate class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold transition">Browse Tournaments</a>
+                    </div>
+                </div>
+            @else
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    @foreach($activeMatches as $lm)
+                        @php
+                            $cityLabel = $lm->city ?: ($lm->ground_city ?: 'Local');
+                            $isLive = in_array($lm->status, [\App\Models\LocalMatch::STATUS_LIVE, \App\Models\LocalMatch::STATUS_INNINGS_BREAK], true);
+                            $latestInning = $lm->innings->sortByDesc('inning_number')->first();
+                        @endphp
+                        <a href="{{ $lm->canonicalUrl() }}" wire:navigate class="block rounded-2xl bg-slate-900 border border-slate-800 hover:border-amber-500/40 p-4 space-y-3 transition">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 text-[10px] font-bold uppercase">LOCAL • {{ $cityLabel }}</span>
+                                @if($isLive)
+                                    <span class="px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-400 text-[10px] font-bold">● LIVE</span>
+                                @elseif($lm->status === \App\Models\LocalMatch::STATUS_COMPLETED)
+                                    <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 text-[10px] font-bold">Completed</span>
+                                @else
+                                    <span class="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 text-[10px] font-bold">Scheduled</span>
+                                @endif
+                            </div>
+
+                            <div class="space-y-1.5 text-sm font-bold text-white">
+                                <div class="flex items-center justify-between">
+                                    <span class="truncate">{{ $lm->teamA?->name ?? 'Team A' }}</span>
+                                    @php $innA = $lm->innings->firstWhere('batting_team_id', $lm->team_a_id); @endphp
+                                    @if($innA)
+                                        <span class="text-emerald-400 tabular-nums">{{ $innA->total_runs }}/{{ $innA->wickets }} ({{ intdiv($innA->legal_balls, 6) }}.{{ $innA->legal_balls % 6 }})</span>
+                                    @endif
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <span class="truncate">{{ $lm->teamB?->name ?? 'Team B' }}</span>
+                                    @php $innB = $lm->innings->firstWhere('batting_team_id', $lm->team_b_id); @endphp
+                                    @if($innB)
+                                        <span class="text-emerald-400 tabular-nums">{{ $innB->total_runs }}/{{ $innB->wickets }} ({{ intdiv($innB->legal_balls, 6) }}.{{ $innB->legal_balls % 6 }})</span>
+                                    @endif
+                                </div>
+                            </div>
+
+                            @if($lm->status === \App\Models\LocalMatch::STATUS_COMPLETED && $lm->manOfTheMatchPlayer)
+                                <div class="text-[11px] text-amber-300">
+                                    🏅 PoM: {{ $lm->manOfTheMatchPlayer->name }}
+                                </div>
+                            @elseif($lm->starts_at)
+                                <div class="text-[11px] text-slate-400">
+                                    {{ $lm->starts_at->timezone('Asia/Kolkata')->format('d M Y, h:i A') }} IST
+                                </div>
+                            @endif
+                        </a>
+                    @endforeach
+                </div>
+            @endif
+        </div>
+    </section>
+
     {{-- 9. FOOTER LOCAL-CRICKET LINKS --}}
     <x-footer />
+
+    <x-local-cricket-guest-modal />
 </div>

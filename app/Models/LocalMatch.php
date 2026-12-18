@@ -254,7 +254,7 @@ class LocalMatch extends Model
     public function canonicalUrl(): string
     {
         if (!$this->public_id) {
-            return route('local-cricket.match.show', ['id' => $this->id]);
+            return route('local-cricket.matches.show', ['id' => $this->id]);
         }
 
         return route('local-match.public', [
@@ -274,5 +274,32 @@ class LocalMatch extends Model
         }
 
         return $this->ended_at->copy()->addHours(2)->isFuture();
+    }
+
+    public function scopeLiveLocal($query)
+    {
+        return $query->with(['teamA', 'teamB', 'tournament', 'innings'])
+            ->whereIn('status', [self::STATUS_LIVE, self::STATUS_INNINGS_BREAK])
+            ->orderByDesc('starts_at')
+            ->orderByDesc('updated_at');
+    }
+
+    public function scopeUpcomingLocal($query)
+    {
+        return $query->with(['teamA', 'teamB', 'tournament', 'innings'])
+            ->whereIn('status', [self::STATUS_SCHEDULED, 'upcoming'])
+            ->where(function ($w) {
+                $w->whereNull('starts_at')
+                    ->orWhere('starts_at', '>=', now()->subHours(2));
+            })
+            ->orderBy('starts_at');
+    }
+
+    public function scopeRecentLocal($query)
+    {
+        return $query->with(['teamA', 'teamB', 'tournament', 'innings', 'manOfTheMatchPlayer'])
+            ->where('status', self::STATUS_COMPLETED)
+            ->orderByDesc('ended_at')
+            ->orderByDesc('updated_at');
     }
 }

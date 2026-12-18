@@ -22,6 +22,8 @@ use Livewire\Component;
 #[Title('Local Cricket Dashboard | Cricwire')]
 class LocalCricketDashboard extends Component
 {
+    public string $matchFeedTab = 'live';
+    public bool $showAreaMatches = false;
     /** @var array<int, string> */
     public array $selectedRoles = [];
 
@@ -219,6 +221,58 @@ class LocalCricketDashboard extends Component
             ->latest()
             ->get();
 
+        $myTeamIds = $myTeams->pluck('id')->all();
+        $assignedScorerMatchIds = \App\Models\LocalMatchScorer::where('user_id', $user->id)
+            ->pluck('local_match_id')
+            ->all();
+
+        $baseFeedQuery = function () use ($user, $myTeamIds, $assignedScorerMatchIds) {
+            $q = LocalMatch::with(['teamA', 'teamB', 'tournament', 'innings']);
+            if ($this->showAreaMatches && ($user->city || $user->state)) {
+                $q->where(function ($w) use ($user) {
+                    if ($user->city) {
+                        $w->where('city', $user->city)->orWhere('ground_city', $user->city);
+                    }
+                    if ($user->state) {
+                        $w->orWhere('state', $user->state);
+                    }
+                });
+            } else {
+                $q->where(function ($w) use ($user, $myTeamIds, $assignedScorerMatchIds) {
+                    $w->where('creator_id', $user->id)
+                        ->orWhere('organizer_id', $user->id)
+                        ->orWhere('scorer_id', $user->id);
+                    if (!empty($assignedScorerMatchIds)) {
+                        $w->orWhereIn('id', $assignedScorerMatchIds);
+                    }
+                    if (!empty($myTeamIds)) {
+                        $w->orWhereIn('team_a_id', $myTeamIds)
+                            ->orWhereIn('team_b_id', $myTeamIds);
+                    }
+                });
+            }
+            return $q;
+        };
+
+        $dashboardLiveMatches = $baseFeedQuery()
+            ->whereIn('status', [LocalMatch::STATUS_LIVE, LocalMatch::STATUS_INNINGS_BREAK])
+            ->orderByDesc('starts_at')
+            ->take(10)
+            ->get();
+
+        $dashboardUpcomingMatches = $baseFeedQuery()
+            ->whereIn('status', [LocalMatch::STATUS_SCHEDULED, LocalMatch::STATUS_VENUE_PENDING, 'upcoming'])
+            ->orderBy('starts_at')
+            ->take(10)
+            ->get();
+
+        $dashboardRecentMatches = $baseFeedQuery()
+            ->whereIn('status', [LocalMatch::STATUS_COMPLETED, LocalMatch::STATUS_CANCELLED])
+            ->orderByDesc('ended_at')
+            ->orderByDesc('updated_at')
+            ->take(10)
+            ->get();
+
         return view('livewire.pages.local-cricket-dashboard', [
             'user' => $user,
             'isCreator' => $isCreator,
@@ -236,6 +290,10 @@ class LocalCricketDashboard extends Component
             'venuePendingCreatorMatches' => $venuePendingCreatorMatches,
             'venuePendingOpponentMatches' => $venuePendingOpponentMatches,
             'pendingChangeRequests' => $pendingChangeRequests,
+            'dashboardLiveMatches' => $dashboardLiveMatches,
+            'dashboardUpcomingMatches' => $dashboardUpcomingMatches,
+            'dashboardRecentMatches' => $dashboardRecentMatches,
+            'assignedScorerMatchIds' => $assignedScorerMatchIds,
         ]);
     }
 
