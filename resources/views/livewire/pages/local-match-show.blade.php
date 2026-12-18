@@ -123,6 +123,17 @@
                         <button type="button" wire:click="$toggle('showVenueForm')" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition">
                             {{ $showVenueForm ? 'Close Venue Form' : ($match->status === 'venue_pending' ? 'Setup Venue & Time' : 'Edit Venue / Time') }}
                         </button>
+                        <button type="button" wire:click="$toggle('showTossForm')" class="px-3 py-1.5 rounded-lg bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-bold transition">
+                            {{ $showTossForm ? 'Close Toss Panel' : 'Toss & Timing' }}
+                        </button>
+                        <button type="button" wire:click="$toggle('showScorerPanel')" class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold transition">
+                            {{ $showScorerPanel ? 'Close Scorer Panel' : 'Assign Scorer (' . $match->scorers->count() . '/2)' }}
+                        </button>
+                    @endif
+                    @if(auth()->check() && $match->scorers->contains('user_id', auth()->id()))
+                        <a href="{{ route('local-cricket.matches.score', $match->id) }}" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">
+                            Open Scorer Panel
+                        </a>
                     @endif
                     @if($this->canDirectCancel)
                         <button type="button" wire:click="$toggle('showDirectCancelForm')" class="px-3 py-1.5 rounded-lg bg-rose-600/20 hover:bg-rose-600/30 border border-rose-500/40 text-rose-300 text-xs font-semibold transition">
@@ -137,6 +148,143 @@
                 </div>
             @endif
         </section>
+
+        {{-- Toss Timing & Result Panel --}}
+        @if($showTossForm && $this->canEditVenue)
+            <section class="bg-slate-900 border border-indigo-500/40 rounded-2xl p-5 space-y-5">
+                <h2 class="text-base font-bold text-white">Toss Timing &amp; Result</h2>
+
+                <form wire:submit.prevent="saveTossTiming" class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end border-b border-slate-800 pb-4">
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Toss Date</label>
+                        <input type="date" wire:model="toss_date" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white">
+                        @error('toss_date') <span class="text-xs text-rose-400">{{ $message }}</span> @enderror
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Toss Time</label>
+                        <input type="time" wire:model="toss_time" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white">
+                        @error('toss_time') <span class="text-xs text-rose-400">{{ $message }}</span> @enderror
+                    </div>
+                    <div>
+                        <button type="submit" class="w-full px-4 py-2 rounded-lg bg-indigo-500 hover:bg-indigo-400 text-white text-sm font-bold transition">
+                            Save Toss Timing
+                        </button>
+                    </div>
+                </form>
+
+                <form wire:submit.prevent="saveTossResult" class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Toss Winner</label>
+                        <select wire:model="toss_winner_team_id" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white">
+                            @if($match->teamA)
+                                <option value="{{ $match->teamA->id }}">{{ $match->teamA->name }}</option>
+                            @endif
+                            @if($match->teamB)
+                                <option value="{{ $match->teamB->id }}">{{ $match->teamB->name }}</option>
+                            @endif
+                        </select>
+                        @error('toss_winner_team_id') <span class="text-xs text-rose-400">{{ $message }}</span> @enderror
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Elected To</label>
+                        <select wire:model="toss_decision" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white">
+                            <option value="bat">Bat First</option>
+                            <option value="bowl">Bowl First</option>
+                        </select>
+                        @error('toss_decision') <span class="text-xs text-rose-400">{{ $message }}</span> @enderror
+                    </div>
+                    <div>
+                        <button type="submit" class="w-full px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-bold transition">
+                            Save Toss Result
+                        </button>
+                    </div>
+                </form>
+            </section>
+        @endif
+
+        {{-- Scorer Assignment & Invite Panel --}}
+        @if($showScorerPanel && $this->canEditVenue)
+            <section class="bg-slate-900 border border-emerald-500/40 rounded-2xl p-5 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h2 class="text-base font-bold text-white">Assign Match Scorers (Max 2)</h2>
+                        <p class="text-xs text-slate-400">Assign yourself or invite a scorer using a secret 4-digit PIN link.</p>
+                    </div>
+                    <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-800 text-emerald-300">
+                        {{ $match->scorers->count() }} / 2 Assigned
+                    </span>
+                </div>
+
+                @if($match->scorers->isNotEmpty())
+                    <div class="space-y-2">
+                        @foreach($match->scorers as $sc)
+                            <div class="flex items-center justify-between rounded-xl bg-slate-950/70 border border-slate-800 px-3 py-2">
+                                <div class="text-sm text-white">
+                                    <span class="font-semibold">{{ $sc->user?->name ?? 'Scorer #' . $sc->user_id }}</span>
+                                    <span class="ml-2 text-xs uppercase px-2 py-0.5 rounded bg-slate-800 text-slate-300">{{ $sc->scorer_role }}</span>
+                                </div>
+                                <button type="button" wire:click="removeScorer({{ $sc->id }})" class="text-xs text-rose-400 hover:text-rose-300 font-semibold">
+                                    Remove
+                                </button>
+                            </div>
+                        @endforeach
+                    </div>
+                @endif
+
+                <label class="flex items-center gap-2.5 text-sm text-slate-200 cursor-pointer select-none">
+                    <input type="checkbox" wire:model="assignSelfAsScorer" wire:click="toggleSelfAsScorer" class="rounded border-slate-600 bg-slate-950 text-emerald-500 focus:ring-emerald-500">
+                    <span>Assign yourself as a scorer</span>
+                </label>
+
+                <div class="pt-3 border-t border-slate-800 space-y-3">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1">4-Digit Secret PIN (optional)</label>
+                            <input type="text" maxlength="4" wire:model="scorer_invite_pin" placeholder="e.g. 4829" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white tracking-widest">
+                            @error('scorer_invite_pin') <span class="text-xs text-rose-400">{{ $message }}</span> @enderror
+                        </div>
+                        <div class="sm:col-span-2">
+                            <button type="button" wire:click="generateScorerInvite" class="w-full sm:w-auto px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-bold transition">
+                                {{ $match->scorer_invite_token ? 'Update PIN / Invite Link' : 'Generate Scorer Invite Link' }}
+                            </button>
+                        </div>
+                    </div>
+
+                    @if($match->scorer_invite_token && $match->scorer_invite_pin)
+                        @php
+                            $inviteUrl = route('local-cricket.scorer-invite', ['token' => $match->scorer_invite_token]);
+                            $waText = urlencode("You are invited to be a Scorer for {$match->teamA?->name} vs {$match->teamB?->name} on CricWire.\nOpen Link: {$inviteUrl}\n4-Digit Secret PIN: {$match->scorer_invite_pin}");
+                        @endphp
+                        <div class="rounded-xl bg-slate-950 border border-slate-800 p-3 space-y-2" x-data="{ copied: false }">
+                            <div class="text-xs text-slate-400">
+                                Invite Link: <span class="text-emerald-300 break-all">{{ $inviteUrl }}</span>
+                            </div>
+                            <div class="text-xs text-slate-400">
+                                4-Digit Secret PIN: <span class="text-amber-300 font-bold tracking-widest text-sm">{{ $match->scorer_invite_pin }}</span>
+                            </div>
+                            <div class="flex flex-wrap gap-2 pt-1">
+                                <button
+                                    type="button"
+                                    x-on:click="navigator.clipboard.writeText(@js("Scorer Invite: {$inviteUrl} | PIN: {$match->scorer_invite_pin}")); copied = true; setTimeout(() => copied = false, 2000)"
+                                    class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold transition"
+                                >
+                                    <span x-show="!copied">Copy Link &amp; PIN</span>
+                                    <span x-show="copied" class="text-emerald-400">Copied!</span>
+                                </button>
+                                <a
+                                    href="https://wa.me/?text={{ $waText }}"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    class="px-3 py-1.5 rounded-lg bg-green-600 hover:bg-green-500 text-white text-xs font-semibold transition"
+                                >
+                                    Share on WhatsApp
+                                </a>
+                            </div>
+                        </div>
+                    @endif
+                </div>
+            </section>
+        @endif
 
         {{-- Venue Setup Form --}}
         @if($showVenueForm && $this->canEditVenue)
@@ -344,6 +492,8 @@
                         <p class="text-sm text-white mt-1">
                             @if($match->toss_status === \App\Models\LocalMatch::TOSS_COMPLETED && $match->tossWinner)
                                 {{ $match->tossWinner->name }} won the toss and decided to {{ $match->toss_decision }} first.
+                            @elseif($match->toss_scheduled_at)
+                                Toss scheduled at {{ $match->toss_scheduled_at->format('d M Y, h:i A') }}
                             @else
                                 Toss is pending
                             @endif

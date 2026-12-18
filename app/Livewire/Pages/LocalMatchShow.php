@@ -6,6 +6,7 @@ use App\Models\City;
 use App\Models\LocalMatch;
 use App\Models\LocalMatchChangeRequest;
 use App\Models\LocalMatchEdit;
+use App\Models\LocalMatchScorer;
 use App\Models\LocalMatchStreamReport;
 use App\Models\State;
 use App\Models\TeamChallengeSquad;
@@ -16,6 +17,7 @@ use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
@@ -62,6 +64,18 @@ class LocalMatchShow extends Component
     public string $request_proposed_time = '';
     public string $request_reason = '';
 
+    // Toss timing & result fields
+    public bool $showTossForm = false;
+    public string $toss_date = '';
+    public string $toss_time = '';
+    public ?int $toss_winner_team_id = null;
+    public string $toss_decision = 'bat';
+
+    // Scorer assignment & invite fields
+    public bool $showScorerPanel = false;
+    public bool $assignSelfAsScorer = false;
+    public string $scorer_invite_pin = '';
+
     public function mount(?int $id = null, ?string $slugAndId = null, ?string $state = null, ?string $city = null): void
     {
         if ($slugAndId !== null) {
@@ -84,6 +98,7 @@ class LocalMatchShow extends Component
         }
 
         $this->fillFormDefaults();
+        $this->hydrateTossAndScorerDefaults();
         if (request()->query('setup') === 'venue' && $this->canEditVenue) {
             $this->showVenueForm = true;
         }
@@ -166,6 +181,149 @@ class LocalMatchShow extends Component
     public function getCanUpdateManOfMatchProperty(): bool
     {
         return Auth::check() && app(LocalMatchPolicy::class)->updateManOfMatch(Auth::user(), $this->match);
+    }
+
+    protected function hydrateTossAndScorerDefaults(): void
+    {
+        $tossAt = $this->match->toss_scheduled_at ?? $this->match->scheduled_at;
+        $this->toss_date = $tossAt ? $tossAt->format('Y-m-d') : now()->format('Y-m-d');
+        $this->toss_time = $tossAt ? $tossAt->format('H:i') : now()->format('H:i');
+        $this->toss_winner_team_id = $this->match->toss_winner_team_id ?: $this->match->team_a_id;
+        $this->toss_decision = $this->match->toss_decision ?: 'bat';
+
+        $this->assignSelfAsScorer = Auth::check()
+            && $this->match->scorers->contains('user_id', Auth::id());
+        $this->scorer_invite_pin = $this->match->scorer_invite_pin ?: '';
+    }
+
+    public function saveTossTiming(): void
+    {
+        abort_unless($this->canEditVenue, 403);
+
+        $this->validate([
+            'toss_date' => ['required', 'date'],
+            'toss_time' => ['required', 'date_format:H:i'],
+        ]);
+
+        $tossAt = Carbon::parse($this->toss_date . ' ' . $this->toss_time);
+        $this->match->update(['toss_scheduled_at' => $tossAt]);
+        $this->match->refresh();
+
+        session()->flash('success', 'Toss timing updated.');
+    }
+
+    public function saveTossResult(): void
+    {
+        abort_unless($this->canEditVenue, 403);
+
+        $this->validate([
+            'toss_winner_team_id' => ['required', 'integer', 'in:' . implode(',', array_filter([$this->match->team_a_id, $this->match->team_b_id]))],
+            'toss_decision' => ['required', 'in:bat,bowl'],
+        ]);
+
+        $this->match->update([
+            'toss_status' => LocalMatch::TOSS_COMPLETED,
+            'toss_winner_team_id' => $this->toss_winner_team_id,
+            'toss_decision' => $this->toss_decision,
+        ]);
+        $this->match = $this->loadMatchQuery()->findOrFail($this->match->id);
+        $this->showTossForm = false;
+
+        session()->flash('success', 'Toss result saved.');
+    }
+
+    public function toggleSelfAsScorer(): void
+    {
+        abort_unless($this->canEditVenue, 403);
+
+        $userId = Auth::id();
+        $existing = LocalMatchScorer::where('local_match_id', $this->match->id)
+            ->where('user_id', $userId)
+            ->first();
+
+        if ($existing) {
+            $existing->delete();
+            $this->assignSelfAsScorer = false;
+            if ((int) $this->match->scorer_id === (int) $userId) {
+                $nextScorer = LocalMatchScorer::where('local_match_id', $this->match->id)->first();
+                $this->match->update(['scorer_id' => $nextScorer?->user_id]);
+            }
+            $this->match = $this->loadMatchQuery()->findOrFail($this->match->id);
+            session()->flash('success', 'Removed yourself as scorer.');
+            return;
+        }
+
+        $count = LocalMatchScorer::where('local_match_id', $this->match->id)->count();
+        if ($count >= 2) {
+            $this->assignSelfAsScorer = false;
+            session()->flash('error', 'Maximum 2 scorers are allowed for this match.');
+            return;
+        }
+
+        $role = $count === 0 ? LocalMatchScorer::ROLE_PRIMARY : LocalMatchScorer::ROLE_BACKUP;
+        LocalMatchScorer::create([
+            'local_match_id' => $this->match->id,
+            'user_id' => $userId,
+            'scorer_role' => $role,
+            'is_active' => $count === 0,
+            'last_seen_at' => now(),
+        ]);
+
+        if (! $this->match->scorer_id) {
+            $this->match->update(['scorer_id' => $userId]);
+        }
+
+        $this->assignSelfAsScorer = true;
+        $this->match = $this->loadMatchQuery()->findOrFail($this->match->id);
+        session()->flash('success', 'You are now assigned as a scorer.');
+    }
+
+    public function generateScorerInvite(): void
+    {
+        abort_unless($this->canEditVenue, 403);
+
+        if ($this->scorer_invite_pin !== '' && ! preg_match('/^\d{4}$/', $this->scorer_invite_pin)) {
+            $this->addError('scorer_invite_pin', 'PIN must be exactly 4 digits.');
+            return;
+        }
+
+        $pin = $this->scorer_invite_pin !== ''
+            ? $this->scorer_invite_pin
+            : str_pad((string) random_int(0, 9999), 4, '0', STR_PAD_LEFT);
+
+        $token = $this->match->scorer_invite_token ?: Str::random(32);
+
+        $this->match->update([
+            'scorer_invite_token' => $token,
+            'scorer_invite_pin' => $pin,
+        ]);
+
+        $this->scorer_invite_pin = $pin;
+        $this->match->refresh();
+        session()->flash('success', 'Scorer invite link & 4-digit PIN ready.');
+    }
+
+    public function removeScorer(int $scorerId): void
+    {
+        abort_unless($this->canEditVenue, 403);
+
+        $scorer = LocalMatchScorer::where('local_match_id', $this->match->id)
+            ->where('id', $scorerId)
+            ->first();
+
+        if ($scorer) {
+            $removedUserId = $scorer->user_id;
+            $scorer->delete();
+            if ((int) $removedUserId === (int) Auth::id()) {
+                $this->assignSelfAsScorer = false;
+            }
+            if ((int) $this->match->scorer_id === (int) $removedUserId) {
+                $nextScorer = LocalMatchScorer::where('local_match_id', $this->match->id)->first();
+                $this->match->update(['scorer_id' => $nextScorer?->user_id]);
+            }
+            $this->match = $this->loadMatchQuery()->findOrFail($this->match->id);
+            session()->flash('success', 'Scorer removed.');
+        }
     }
 
     public function saveVenue(): void

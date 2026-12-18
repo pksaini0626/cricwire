@@ -34,6 +34,9 @@ Schedule::command('challenges:expire-and-remind')->everyFifteenMinutes()->withou
 // Ultra-Low-Quota Match Lifecycle Cron (IST triggers for Toss, XI, Pre-match & Live First Ball)
 Schedule::command('cricket:lifecycle-tick')->everyMinute()->withoutOverlapping(2);
 
+// Send 1-hour-before email reminders to both team captains for scheduled local matches
+Schedule::command('local-matches:remind-captains')->everyFiveMinutes()->withoutOverlapping();
+
 // Twice-Daily Static Page Sync (Schedule & Series into Redis Archive)
 Schedule::call(function (\App\Services\Cricket\CricketLiveApiService $apiService) {
     $apiService->getScheduleByCategory('all');

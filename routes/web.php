@@ -160,6 +160,9 @@ Route::get('/local-match/{slugAndId}/{state}/{city}', App\Livewire\Pages\LocalMa
 Route::get('/local-cricket/score/{match}', App\Livewire\Pages\LocalMatchScore::class)
     ->middleware('auth')
     ->name('local-cricket.matches.score');
+Route::get('/local-cricket/scorer-invite/{token}', App\Livewire\Pages\LocalScorerInvite::class)
+    ->middleware('auth')
+    ->name('local-cricket.scorer-invite');
 
 // Temporary UI/UX testing preview for the Scorer Screen (noindex, nofollow). Comment out to disable.
 Route::get('/local-cricket/scorer-preview', function () {
