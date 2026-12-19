@@ -14,7 +14,7 @@
         legalBalls: 57,
         target: 125,
         striker: 'Rahul Sharma',
-        nonStriker: 'Arjun (Unverified)',
+        nonStriker: 'Arjun',
         bowler: 'Vikram Singh',
         overChips: ['1', '•', '4', 'WD'],
         showWicket: false,
@@ -121,7 +121,7 @@
                         <span class="font-mono font-bold text-emerald-400">9.3</span> — Vikram Singh to Rahul Sharma, FOUR!
                     </div>
                     <div class="rounded-xl border border-slate-800 bg-slate-950 px-3 py-2">
-                        <span class="font-mono font-bold text-emerald-400">9.2</span> — Vikram Singh to Arjun (Unverified), 1 run.
+                        <span class="font-mono font-bold text-emerald-400">9.2</span> — Vikram Singh to Arjun, 1 run.
                     </div>
                 </div>
             </aside>

@@ -192,6 +192,11 @@ class LocalMatch extends Model
         return $this->belongsTo(User::class, 'man_of_the_match_player_id');
     }
 
+    public function innings(): HasMany
+    {
+        return $this->hasMany(LocalInning::class, 'local_match_id');
+    }
+
     public function tossWinner(): BelongsTo
     {
         return $this->belongsTo(LocalTeam::class, 'toss_winner_team_id');
