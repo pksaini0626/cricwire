@@ -406,24 +406,26 @@
             <span
                 x-show="tossStatus === 'pending'"
                 @if($tossStatus !== 'pending') x-cloak @endif
-                class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30 max-w-full"
+                class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[11px] font-medium bg-[var(--cp-elevated)] text-[var(--cp-text-secondary)] border border-[var(--cp-line)] max-w-full"
             >
-                <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse shrink-0"></span>
-                <span class="truncate">🪙 Toss is pending</span>
+                <x-cw-icon name="clock" class="w-3.5 h-3.5 shrink-0" />
+                <span class="truncate">Awaiting live data</span>
             </span>
             <span
                 x-show="tossStatus === 'delayed'"
                 @if($tossStatus !== 'delayed') x-cloak @endif
                 class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-orange-500/15 text-orange-300 border border-orange-500/30 max-w-full"
             >
-                <span class="truncate" x-text="'🌧️ ' + tossText">🌧️ {{ $tossText }}</span>
+                <x-cw-icon name="cloud-rain" class="w-3.5 h-3.5 shrink-0" />
+                <span class="truncate" x-text="tossText">{{ $tossText }}</span>
             </span>
             <span
                 x-show="tossStatus === 'decided'"
                 @if($tossStatus !== 'decided') x-cloak @endif
                 class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-500/12 text-emerald-300 border border-emerald-500/30 max-w-full"
             >
-                <span class="truncate" x-text="'🪙 ' + tossText">🪙 {{ $tossText }}</span>
+                <x-cw-icon name="check" class="w-3.5 h-3.5 shrink-0" />
+                <span class="truncate" x-text="tossText">{{ $tossText }}</span>
             </span>
         </div>
         @if(!empty($toss) || !empty($match['status_note']) || !empty($venue))

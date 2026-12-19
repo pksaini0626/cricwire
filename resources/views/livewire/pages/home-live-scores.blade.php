@@ -897,7 +897,8 @@
                     </section>
                 @endif
 
-                <!-- Local Mode Banner (Intact logic) -->
+                @if(app()->environment('local') || (auth()->check() && (auth()->user()->is_admin ?? false)))
+                <!-- Local Mode Banner (Debug/Admin only) -->
                 <div 
                     x-show="isLocal && !hasAutoPollParam" 
                     x-cloak 
@@ -918,6 +919,7 @@
                         <span x-text="isRefreshing ? 'Refreshing...' : 'Refresh Once'">Refresh Once</span>
                     </button>
                 </div>
+                @endif
 
                 <!-- Match Feed Hub Header + Segmented Filter Tabs -->
                 <div id="matches-hub" class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 bg-[#111B2B] p-2.5 sm:p-3 rounded-xl border border-[#253248]">
@@ -1248,23 +1250,54 @@
                             @endforeach
                         </div>
                     @else
-                        <div class="rounded-xl bg-[var(--cp-panel)]/80 border border-[var(--cp-line)] p-3.5 space-y-2">
-                            <div class="text-xs sm:text-sm font-semibold text-[var(--cp-text)]">
-                                No live local matches in your area right now
+                        <div class="rounded-2xl bg-[var(--cp-surface)] border border-[var(--cp-line)] p-4 sm:p-5 space-y-4">
+                            <div class="flex flex-wrap items-start justify-between gap-3">
+                                <div class="space-y-1">
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[var(--cp-accent)]/15 text-[var(--cp-accent)] text-[11px] font-semibold">
+                                        <x-cw-icon name="trophy" class="w-3.5 h-3.5" />
+                                        Founding Teams
+                                    </span>
+                                    <h3 class="text-base sm:text-lg font-bold text-[var(--cp-text)]">
+                                        Apne area ka cricket, ab live.
+                                    </h3>
+                                    <p class="text-xs sm:text-sm text-[var(--cp-text-secondary)] leading-relaxed">
+                                        Team banao, tournament chalao, har ball phone se score karo. Abhi 100% free.
+                                    </p>
+                                </div>
                             </div>
-                            <p class="text-xs text-[var(--cp-muted)] leading-relaxed">
-                                Local Matches lets you create verified city squads, score every ball live, run knockout or league tournaments with automatic NRR points tables, and share live scorecards with your friends.
-                            </p>
+
+                            <div class="grid grid-cols-3 gap-2 text-[11px] text-[var(--cp-text-secondary)]">
+                                <div class="rounded-xl bg-[var(--cp-elevated)]/70 border border-[var(--cp-line)] p-2.5">
+                                    <span class="font-bold text-[var(--cp-text)]">1. Team banao</span>
+                                </div>
+                                <div class="rounded-xl bg-[var(--cp-elevated)]/70 border border-[var(--cp-line)] p-2.5">
+                                    <span class="font-bold text-[var(--cp-text)]">2. WhatsApp share</span>
+                                </div>
+                                <div class="rounded-xl bg-[var(--cp-elevated)]/70 border border-[var(--cp-line)] p-2.5">
+                                    <span class="font-bold text-[var(--cp-text)]">3. Live score karo</span>
+                                </div>
+                            </div>
+
+                            <div class="rounded-xl bg-[var(--cp-elevated)]/40 border border-dashed border-[var(--cp-line-strong)] p-3 flex items-center justify-between gap-3">
+                                <div>
+                                    <div class="text-xs font-semibold text-[var(--cp-text)]">Pehla match schedule karo</div>
+                                    <div class="text-[11px] text-[var(--cp-text-secondary)]">Pehli 100 teams ko Founding Team badge milega.</div>
+                                </div>
+                                <a href="{{ route('local-cricket.landing') }}" wire:navigate class="text-xs font-semibold text-[var(--cp-accent)] hover:underline shrink-0">
+                                    Try Demo Scorer (Demo)
+                                </a>
+                            </div>
                         </div>
                     @endif
 
-                    <!-- 2 Compact Action Buttons -->
+                    <!-- Primary & Secondary CTAs -->
                     <div class="grid grid-cols-2 gap-2">
-                        <a href="{{ route('local-cricket.teams.create') }}" wire:navigate class="inline-flex items-center justify-center px-3 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-medium transition-colors">
-                            + Start Match
+                        <a href="{{ route('local-cricket.teams.create') }}" wire:navigate class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-[var(--cp-accent)] hover:bg-[var(--cp-accent-hover)] text-slate-950 text-xs sm:text-sm font-semibold transition-colors min-h-[44px]">
+                            <x-cw-icon name="plus" class="w-4 h-4" />
+                            <span>Create Team</span>
                         </a>
-                        <a href="{{ route('local-cricket.tournaments.index') }}" wire:navigate class="inline-flex items-center justify-center px-3 py-2 rounded-lg bg-[var(--cp-panel)] hover:bg-slate-800 border border-[var(--cp-line)] text-[var(--cp-text)] text-xs sm:text-sm font-medium transition-colors">
-                            Tournaments
+                        <a href="{{ route('local-cricket.tournaments.index') }}" wire:navigate class="inline-flex items-center justify-center px-3 py-2.5 rounded-xl bg-[var(--cp-surface)] hover:bg-[var(--cp-elevated)] border border-[var(--cp-line-strong)] text-[var(--cp-text)] text-xs sm:text-sm font-semibold transition-colors min-h-[44px]">
+                            Browse Tournaments
                         </a>
                     </div>
                 </section>
@@ -1436,7 +1469,7 @@
 
                 <!-- Fan Polls Widget (Large Screen Sidebar) -->
                 <div class="hidden lg:block mb-4">
-                    <livewire:components.fan-poll-widget variant="sidebar" :limit="3" />
+                {{-- Fan Poll rendered once in main stage --}}
                 </div>
 
                 <!-- 1. Featured Tournaments & Hubs Card (Desktop Sidebar — mobile uses Top Hubs strip) -->
