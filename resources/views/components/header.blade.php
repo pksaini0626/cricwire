@@ -1,5 +1,5 @@
-<header class="sticky top-0 z-40 bg-slate-900/90 backdrop-blur-xl border-b border-white/10 shadow-lg">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between">
+<header class="sticky top-0 z-40 bg-slate-900/95 border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2.5 md:py-3 flex items-center justify-between gap-2">
         <!-- Brand / Logo (Mobile & Desktop) -->
         <div class="flex items-center space-x-3 shrink-0">
             <a href="{{ url('/') }}" wire:navigate class="flex items-center space-x-2.5 group">
@@ -36,8 +36,20 @@
             @endforeach
         </nav>
 
-        <!-- Right Side: Dark Mode, Search Bar, Live Alert & Google Auth -->
-        <div class="flex items-center space-x-2.5 sm:space-x-3 shrink-0">
+        <!-- Right Side: City Selector, Search Bar, Live Alert & Google Auth -->
+        <div class="flex items-center space-x-2 sm:space-x-3 shrink-0">
+            <!-- Compact City Selector Pill -->
+            <a
+                href="{{ route('local-cricket.landing') }}"
+                wire:navigate
+                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-800/80 hover:bg-slate-700/80 border border-white/10 text-xs font-medium text-slate-200 transition-colors"
+                title="Select City for Local Cricket"
+            >
+                <span aria-hidden="true">📍</span>
+                <span>City</span>
+                <span class="text-[10px] text-slate-400" aria-hidden="true">▾</span>
+            </a>
+
             <!-- Search Bar (Desktop) -->
             <div class="hidden lg:flex items-center relative">
                 <input 
@@ -74,12 +86,9 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
                     </svg>
 
-                    <!-- Pulsing Unread Badge Dot -->
+                    <!-- Subtle Unread Badge Dot -->
                     <template x-if="hasUnread">
-                        <span class="absolute top-1.5 right-1.5 flex h-2.5 w-2.5">
-                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
-                            <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.9)]"></span>
-                        </span>
+                        <span class="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-red-500"></span>
                     </template>
                 </button>
 

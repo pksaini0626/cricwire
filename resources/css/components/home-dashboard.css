@@ -27,7 +27,7 @@
 .cricket-shell {
     width: min(1480px, 100%);
     margin: 0 auto;
-    padding: 20px 24px 80px;
+    padding: 20px 24px 24px;
     flex: 1;
 }
 
@@ -122,7 +122,7 @@
 
 @media (max-width: 960px) {
     .cricket-shell {
-        padding: 16px 16px 120px;
+        padding: 16px 16px 20px;
     }
     .cricket-grid {
         display: flex;
@@ -145,7 +145,7 @@
 
 @media (max-width: 640px) {
     .cricket-shell {
-        padding: 12px 12px 128px;
+        padding: 12px 12px 16px;
     }
     .cricket-card-body {
         padding: 12px;

@@ -1,3 +1,25 @@
+<!-- Global Bottom CTA Section -->
+<section class="max-w-7xl mx-auto w-full px-3 sm:px-6 lg:px-8 pt-4 pb-8 md:pb-8">
+    <div class="rounded-xl bg-[var(--cp-panel)] border border-[var(--cp-line)] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="space-y-1">
+            <h2 class="text-sm sm:text-base font-semibold text-[var(--cp-text)]">
+                Bring Your City Cricket Live on Cricwire
+            </h2>
+            <p class="text-xs text-[var(--cp-muted)]">
+                Create your team, score ball-by-ball, and share live scorecards with your local cricket community.
+            </p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+            <a href="{{ route('local-cricket.teams.create') }}" wire:navigate class="px-3.5 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-medium transition-colors">
+                + Start a Match
+            </a>
+            <a href="{{ route('local-cricket.landing') }}" wire:navigate class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs sm:text-sm font-medium transition-colors">
+                Explore Local
+            </a>
+        </div>
+    </div>
+</section>
+
 <footer class="hidden md:block bg-black text-slate-400 border-t border-slate-900 mt-auto font-sans antialiased select-none">
     <div class="max-w-7xl mx-auto px-6 lg:px-8 pt-12 pb-8">
         <div class="grid grid-cols-12 gap-8 items-start">

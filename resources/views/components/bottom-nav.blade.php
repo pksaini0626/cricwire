@@ -14,46 +14,49 @@
     };
 @endphp
 
-<nav role="navigation" aria-label="Primary" class="md:hidden lg:hidden fixed bottom-3 left-4 right-4 z-50 max-w-md mx-auto rounded-2xl bg-[var(--cp-panel)]/90 backdrop-blur-xl border border-[var(--cp-line)] shadow-2xl overflow-hidden pb-[env(safe-area-inset-bottom)]">
-    <div class="grid grid-cols-5 h-14 items-center">
-        <!-- 1. Live -->
-        <a href="{{ url('/') }}" wire:navigate @if($active === 'live') aria-current="page" @endif class="flex flex-col items-center justify-center transition-all group rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cp-accent)] {{ $active === 'live' ? 'text-[var(--cp-accent)] font-bold' : 'text-[var(--cp-muted)] hover:text-[var(--cp-text)]' }}">
-            <span class="text-base group-hover:scale-110 transition-transform {{ $active === 'live' ? 'drop-shadow-[0_0_8px_rgba(245,158,11,0.5)]' : '' }}">
-                ⚡
-            </span>
-            <span class="text-[10px] {{ $active === 'live' ? 'font-black uppercase tracking-wider text-neon-gold' : 'font-medium tracking-tight' }} mt-0.5">Live</span>
+<nav role="navigation" aria-label="Primary" class="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-[var(--cp-panel)]/95 border-t border-[var(--cp-line)] pb-[env(safe-area-inset-bottom)]">
+    <div class="grid grid-cols-5 h-14 items-center max-w-lg mx-auto">
+        <!-- 1. Home -->
+        <a href="{{ url('/') }}" wire:navigate @if($active === 'live') aria-current="page" @endif class="flex flex-col items-center justify-center py-1 transition-colors focus-visible:outline-none {{ $active === 'live' ? 'text-amber-400 font-semibold' : 'text-[var(--cp-muted)] hover:text-[var(--cp-text)]' }}">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+            </svg>
+            <span class="text-[10px] mt-0.5">Home</span>
         </a>
 
-        <!-- 2. Local Cricket -->
-        <a href="{{ route('local-cricket.landing') }}" wire:navigate @if($active === 'local-cricket') aria-current="page" @endif class="flex flex-col items-center justify-center transition-all group rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cp-accent)] {{ $active === 'local-cricket' ? 'text-[var(--cp-accent)] font-bold' : 'text-[var(--cp-muted)] hover:text-[var(--cp-text)]' }}">
-            <span class="text-base group-hover:scale-110 transition-transform {{ $active === 'local-cricket' ? 'drop-shadow-[0_0_8px_rgba(245,158,11,0.5)]' : '' }}">
-                🏏
-            </span>
-            <span class="text-[10px] {{ $active === 'local-cricket' ? 'font-black uppercase tracking-wider text-neon-gold' : 'font-medium tracking-tight' }} mt-0.5">Local</span>
+        <!-- 2. Matches -->
+        <a href="{{ route('schedule') }}" wire:navigate @if($active === 'matches') aria-current="page" @endif class="flex flex-col items-center justify-center py-1 transition-colors focus-visible:outline-none {{ $active === 'matches' ? 'text-amber-400 font-semibold' : 'text-[var(--cp-muted)] hover:text-[var(--cp-text)]' }}">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+            <span class="text-[10px] mt-0.5">Matches</span>
         </a>
 
-        <!-- 3. News -->
-        <a href="{{ route('news.index') }}" wire:navigate @if($active === 'news') aria-current="page" @endif class="flex flex-col items-center justify-center transition-all group rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cp-accent)] {{ $active === 'news' ? 'text-[var(--cp-accent)] font-bold' : 'text-[var(--cp-muted)] hover:text-[var(--cp-text)]' }}">
-            <span class="text-base group-hover:scale-110 transition-transform {{ $active === 'news' ? 'drop-shadow-[0_0_8px_rgba(245,158,11,0.5)]' : '' }}">
-                📰
+        <!-- 3. Local (Subtle highlight) -->
+        <a href="{{ route('local-cricket.landing') }}" wire:navigate @if($active === 'local-cricket') aria-current="page" @endif class="flex flex-col items-center justify-center py-1 transition-colors focus-visible:outline-none {{ $active === 'local-cricket' ? 'text-emerald-400 font-semibold' : 'text-emerald-400/85 hover:text-emerald-300' }}">
+            <span class="inline-flex items-center justify-center w-6 h-5 rounded-full {{ $active === 'local-cricket' ? 'bg-emerald-500/20' : 'bg-emerald-500/10' }}">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
             </span>
-            <span class="text-[10px] {{ $active === 'news' ? 'font-black uppercase tracking-wider text-neon-gold' : 'font-medium tracking-tight' }} mt-0.5">News</span>
+            <span class="text-[10px] font-medium mt-0.5">Local</span>
         </a>
 
-        <!-- 4. Games -->
-        <a href="{{ route('games.index') }}" wire:navigate @if($active === 'games') aria-current="page" @endif class="flex flex-col items-center justify-center transition-all group rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cp-accent)] {{ $active === 'games' ? 'text-[var(--cp-accent)] font-bold' : 'text-[var(--cp-muted)] hover:text-[var(--cp-text)]' }}">
-            <span class="text-base group-hover:scale-110 transition-transform {{ $active === 'games' ? 'drop-shadow-[0_0_8px_rgba(245,158,11,0.5)]' : '' }}">
-                🎮
-            </span>
-            <span class="text-[10px] {{ $active === 'games' ? 'font-black uppercase tracking-wider text-neon-gold' : 'font-medium tracking-tight' }} mt-0.5">Games</span>
+        <!-- 4. News -->
+        <a href="{{ route('news.index') }}" wire:navigate @if($active === 'news') aria-current="page" @endif class="flex flex-col items-center justify-center py-1 transition-colors focus-visible:outline-none {{ $active === 'news' ? 'text-amber-400 font-semibold' : 'text-[var(--cp-muted)] hover:text-[var(--cp-text)]' }}">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z" />
+            </svg>
+            <span class="text-[10px] mt-0.5">News</span>
         </a>
 
         <!-- 5. More -->
-        <a href="{{ route('more') }}" wire:navigate @if($active === 'more') aria-current="page" @endif class="flex flex-col items-center justify-center transition-all group rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cp-accent)] {{ $active === 'more' ? 'text-[var(--cp-accent)] font-bold' : 'text-[var(--cp-muted)] hover:text-[var(--cp-text)]' }}">
-            <span class="text-base group-hover:scale-110 transition-transform {{ $active === 'more' ? 'drop-shadow-[0_0_8px_rgba(245,158,11,0.5)]' : '' }}">
-                ⚙️
-            </span>
-            <span class="text-[10px] {{ $active === 'more' ? 'font-black uppercase tracking-wider text-neon-gold' : 'font-medium tracking-tight' }} mt-0.5">More</span>
+        <a href="{{ route('more') }}" wire:navigate @if($active === 'more') aria-current="page" @endif class="flex flex-col items-center justify-center py-1 transition-colors focus-visible:outline-none {{ $active === 'more' ? 'text-amber-400 font-semibold' : 'text-[var(--cp-muted)] hover:text-[var(--cp-text)]' }}">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+            <span class="text-[10px] mt-0.5">More</span>
         </a>
     </div>
 </nav>

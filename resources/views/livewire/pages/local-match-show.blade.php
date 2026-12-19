@@ -105,6 +105,12 @@
                 </div>
             @else
                 <div class="space-y-1">
+                    @if($liveBreakStatus = \Illuminate\Support\Facades\Cache::get("local_match_live_status:{$match->id}"))
+                        <div class="mb-2 rounded-xl bg-amber-500/15 border border-amber-500/40 px-4 py-2 text-xs sm:text-sm font-bold text-amber-300 flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                            <span>{{ $liveBreakStatus['label'] ?? 'Match Paused' }}</span>
+                        </div>
+                    @endif
                     <div class="text-xs font-bold uppercase tracking-wider text-amber-400">{{ str_replace('_', ' ', $match->status) }}</div>
                     @if($match->toss_status === \App\Models\LocalMatch::TOSS_COMPLETED && $match->tossWinner)
                         <p class="text-sm text-slate-200">

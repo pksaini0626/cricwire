@@ -49,6 +49,12 @@ class LocalMatchScore extends Component
     // Wicket Modal
     public bool $showWicketModal = false;
     public string $wicketType = 'Bowled';
+
+    // More Actions Bottom-Sheet & Break Statuses
+    public bool $showMoreSheet = false;
+    public bool $showMidOverBowlerModal = false;
+    public ?int $midOverBowlerMemberId = null;
+    public bool $showInjuryOptions = false;
     public string $outPlayer = 'striker'; // striker | non_striker
     public ?int $fielderMemberId = null;
     public int $runOutRuns = 0;
@@ -391,6 +397,24 @@ class LocalMatchScore extends Component
 
     public function confirmWicket(): void
     {
+        $maxWickets = max(1, ((int) ($this->match->players_per_side ?: 11)) - 1);
+        $willBeAllOut = $this->inning && ($this->inning->wickets + 1) >= $maxWickets;
+
+        $dismissedId = ($this->outPlayer === 'non_striker' && $this->wicketType === 'Run Out')
+            ? $this->nonStrikerMemberId
+            : $this->strikerMemberId;
+
+        if (! $willBeAllOut) {
+            if (! $this->newBatsmanMemberId) {
+                session()->flash('error', 'Please select the next batter before continuing.');
+                return;
+            }
+            if ((int) $this->newBatsmanMemberId === (int) $dismissedId) {
+                session()->flash('error', 'Next batter cannot be the same as the dismissed batter.');
+                return;
+            }
+        }
+
         $this->showWicketModal = false;
         $runsBeforeWicket = $this->wicketType === 'Run Out' ? max(0, min(4, $this->runOutRuns)) : 0;
 
@@ -430,6 +454,64 @@ class LocalMatchScore extends Component
 
         $this->nextBowlerMemberId = null;
         $this->showBowlerModal = false;
+    }
+
+    public function changeMidOverBowler(): void
+    {
+        if (! $this->ensureActiveScorer()) {
+            return;
+        }
+
+        if (! $this->midOverBowlerMemberId) {
+            session()->flash('error', 'Please select a replacement bowler.');
+            return;
+        }
+
+        if ($this->lastOverBowlerMemberId && (int) $this->midOverBowlerMemberId === (int) $this->lastOverBowlerMemberId) {
+            session()->flash('error', 'The bowler who bowled the previous completed over cannot bowl this over.');
+            return;
+        }
+
+        $bowler = LocalTeamMember::find($this->midOverBowlerMemberId);
+        if (! $bowler) {
+            session()->flash('error', 'Selected bowler not found.');
+            return;
+        }
+
+        $this->bowlerMemberId = $bowler->id;
+        $this->bowlerName = $this->formatMemberName($bowler);
+        $this->showMidOverBowlerModal = false;
+        $this->showMoreSheet = false;
+        $this->midOverBowlerMemberId = null;
+        session()->flash('success', 'Mid-over bowler changed to ' . $this->bowlerName);
+    }
+
+    public function setLiveBreakStatus(string $type, ?string $role = null): void
+    {
+        if (! $this->ensureActiveScorer()) {
+            return;
+        }
+
+        $label = match ($type) {
+            'innings_break' => 'Innings Break',
+            'rain_delay' => 'Rain Delay',
+            'injury_break' => 'Injury Break - ' . ucfirst($role ?: 'Player'),
+            default => 'Match Paused',
+        };
+
+        if ($type === 'innings_break') {
+            $this->match->update(['status' => LocalMatch::STATUS_INNINGS_BREAK]);
+        }
+
+        \Illuminate\Support\Facades\Cache::put("local_match_live_status:{$this->match->id}", [
+            'type' => $type,
+            'label' => $label,
+            'updated_at' => now()->toIso8601String(),
+        ], now()->addHours(12));
+
+        $this->showMoreSheet = false;
+        $this->showInjuryOptions = false;
+        session()->flash('success', "Status updated: {$label}");
     }
 
     public function openRetireModal(): void

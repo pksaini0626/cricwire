@@ -15,6 +15,7 @@ use App\Policies\LocalMatchPolicy;
 use App\Services\LocalMatchService;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
@@ -360,6 +361,7 @@ class LocalMatchShow extends Component
         $this->match->update([
             'starts_at' => $startsAtUtc,
             'scheduled_at' => $startsAtUtc,
+            'match_timing' => $startsAtIst->format('h:i A'),
             'ground_name' => trim($this->ground_name),
             'ground_address' => trim($this->ground_address),
             'state' => trim($this->venue_state),
@@ -376,7 +378,12 @@ class LocalMatchShow extends Component
         ]);
 
         $this->match = $this->loadMatchQuery()->findOrFail($this->match->id);
+        $this->match->refresh();
+        $this->fillFormDefaults();
         $this->showVenueForm = false;
+
+        Cache::forget("local_match:{$this->match->id}");
+        Cache::forget('local_cricket_landing_stats');
 
         $service = app(LocalMatchService::class);
         $title = $wasPending ? 'Match Venue & Time Confirmed' : 'Match Venue / Time Updated';

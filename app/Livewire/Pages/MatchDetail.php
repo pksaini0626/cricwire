@@ -28,7 +28,7 @@ class MatchDetail extends Component
     public ?string $matchSlug = null;
     public bool $isCompleted = false;
     public array $recentBalls = [];
-    public int $commentaryLimit = 50;
+    public int $commentaryLimit = 12;
 
     public function mount(
         string|int|null $matchId = null,
@@ -68,7 +68,7 @@ class MatchDetail extends Component
 
     public function loadMoreCommentary(): void
     {
-        $this->commentaryLimit += 50;
+        $this->commentaryLimit += 12;
     }
 
     public function setTab(string $tab): void

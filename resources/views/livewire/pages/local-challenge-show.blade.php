@@ -310,11 +310,22 @@
                             @php
                                 $isPlaying = in_array($member->id, $finalPlayingIds, true);
                                 $isExtra = in_array($member->id, $finalExtraIds, true);
+                                $isCaptain = $myTeam->captain_user_id && (int) $member->user_id === (int) $myTeam->captain_user_id;
+                                $isViceCaptain = $myTeam->vice_captain_user_id && (int) $member->user_id === (int) $myTeam->vice_captain_user_id;
+                                $isLockedLeader = $isCaptain || $isViceCaptain;
                             @endphp
-                            <button type="button" wire:click="toggleFinalPlayer({{ $member->id }})"
-                                    class="text-left px-2.5 py-2 rounded-lg border text-xs {{ $isPlaying ? 'bg-emerald-500/20 border-emerald-500 text-emerald-200' : ($isExtra ? 'bg-amber-500/20 border-amber-500 text-amber-200' : 'bg-slate-950 border-slate-800 text-slate-300') }}">
-                                <div class="font-semibold truncate">{{ $member->player_name }}</div>
-                                <div class="text-[10px] opacity-75">{{ $isPlaying ? 'Playing' : ($isExtra ? 'Extra' : 'Select') }}</div>
+                            <button type="button"
+                                    @if($isLockedLeader) disabled @else wire:click="toggleFinalPlayer({{ $member->id }})" @endif
+                                    class="text-left px-2.5 py-2 rounded-lg border text-xs {{ $isPlaying ? 'bg-emerald-500/20 border-emerald-500 text-emerald-200' : ($isExtra ? 'bg-amber-500/20 border-amber-500 text-amber-200' : 'bg-slate-950 border-slate-800 text-slate-300') }} {{ $isLockedLeader ? 'opacity-90 cursor-not-allowed' : '' }}">
+                                <div class="flex items-center justify-between gap-1">
+                                    <span class="font-semibold truncate">{{ $member->player_name }}</span>
+                                    @if($isCaptain)
+                                        <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[9px] font-bold shrink-0">C 🔒</span>
+                                    @elseif($isViceCaptain)
+                                        <span class="px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300 text-[9px] font-bold shrink-0">VC 🔒</span>
+                                    @endif
+                                </div>
+                                <div class="text-[10px] opacity-75">{{ $isLockedLeader ? 'Locked in Playing' : ($isPlaying ? 'Playing' : ($isExtra ? 'Extra' : 'Select')) }}</div>
                             </button>
                         @endforeach
                     </div>

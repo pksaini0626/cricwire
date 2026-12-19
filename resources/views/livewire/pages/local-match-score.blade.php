@@ -181,8 +181,10 @@
                     <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
                         <div class="flex items-center gap-2">
                             <button type="button" wire:click="openRetireModal" wire:loading.attr="disabled" class="cursor-pointer rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-[11px] font-bold text-slate-300 hover:text-white">Retire Hurt</button>
-                            @if ($match->is_paused)
-                                <button type="button" wire:click="resumeMatch" wire:loading.attr="disabled" class="cursor-pointer rounded-lg bg-emerald-500/20 border border-emerald-500/40 px-2.5 py-1.5 text-[11px] font-bold text-emerald-300">Resume</button>
+                            <button type="button" wire:click="$set('showMoreSheet', true)" class="cursor-pointer rounded-lg border border-indigo-500/40 bg-indigo-500/15 px-2.5 py-1.5 text-[11px] font-bold text-indigo-300 hover:bg-indigo-500/25">More ⋯</button>
+                            @if (\Illuminate\Support\Facades\Cache::has("local_match_live_status:{$match->id}") || $match->status === \App\Models\LocalMatch::STATUS_INNINGS_BREAK)
+                                <button type="button" wire:click="resumeMatch" wire:loading.attr="disabled" class="cursor-pointer rounded-lg bg-emerald-500 px-3 py-1.5 text-[11px] font-black text-slate-950 hover:bg-emerald-400">Resume Match</button>
+                            @endif
                             @else
                                 <button type="button" wire:click="pauseMatch" wire:loading.attr="disabled" class="cursor-pointer rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-[11px] font-bold text-slate-300 hover:text-white">Pause</button>
                             @endif
@@ -259,7 +261,11 @@
 
     {{-- Wicket Modal --}}
     @if ($showWicketModal)
-        <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4">
+        @php
+            $maxWicketsModal = max(1, ((int) ($match->players_per_side ?: 11)) - 1);
+            $willBeAllOutModal = $inning && ($inning->wickets + 1) >= $maxWicketsModal;
+        @endphp
+        <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4" @keydown.escape.window.prevent>
             <div class="w-full max-w-md rounded-2xl border border-slate-800 bg-slate-900 p-5 space-y-3">
                 <h3 class="text-base font-black text-red-400">Record Wicket</h3>
                 <div>
@@ -294,22 +300,27 @@
                     <select wire:model="fielderMemberId" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white">
                         <option value="">Not applicable</option>
                         @foreach ($bowlingSquad as $m)
-                            <option value="{{ $m->id }}">{{ $m->player_name ?: $m->user?->name }}{{ ($m->user_id && $m->is_verified) ? '' : ' (Unverified)' }}</option>
+                            <option value="{{ $m->id }}">{{ $m->player_name ?: $m->user?->name }}</option>
                         @endforeach
                     </select>
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-slate-400 mb-1">New Batter</label>
-                    <select wire:model="newBatsmanMemberId" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white">
+                    <label class="block text-xs font-bold text-slate-400 mb-1">New Batter {{ $willBeAllOutModal ? '(All Out)' : '*' }}</label>
+                    <select wire:model.live="newBatsmanMemberId" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white">
                         <option value="">-- Select Next Batter --</option>
                         @foreach ($battingSquad as $m)
-                            <option value="{{ $m->id }}">{{ $m->player_name ?: $m->user?->name }}{{ ($m->user_id && $m->is_verified) ? '' : ' (Unverified)' }}</option>
+                            <option value="{{ $m->id }}">{{ $m->player_name ?: $m->user?->name }}</option>
                         @endforeach
                     </select>
                 </div>
                 <div class="flex justify-end gap-2 pt-2">
                     <button type="button" wire:click="$set('showWicketModal', false)" class="rounded-xl border border-slate-700 px-4 py-2 text-xs font-bold text-slate-300">Cancel</button>
-                    <button type="button" wire:click="confirmWicket" class="rounded-xl bg-red-600 px-4 py-2 text-xs font-black text-white">Confirm Wicket</button>
+                    <button
+                        type="button"
+                        wire:click="confirmWicket"
+                        @if(!$willBeAllOutModal && empty($newBatsmanMemberId)) disabled @endif
+                        class="rounded-xl bg-red-600 px-4 py-2 text-xs font-black text-white disabled:opacity-40 disabled:cursor-not-allowed"
+                    >Confirm Wicket</button>
                 </div>
             </div>
         </div>
@@ -388,6 +399,69 @@
                 <div class="flex justify-end gap-2 pt-2">
                     <button type="button" wire:click="$set('showPostEditModal', false)" class="rounded-xl border border-slate-700 px-4 py-2 text-xs font-bold text-slate-300">Cancel</button>
                     <button type="button" wire:click="savePostMatchEdit" class="rounded-xl bg-emerald-500 px-4 py-2 text-xs font-black text-slate-950">Save & Log</button>
+                </div>
+            </div>
+        </div>
+    @endif
+
+    {{-- More Actions Bottom-Sheet --}}
+    @if ($showMoreSheet)
+        <div class="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 p-0 sm:p-4" wire:click.self="$set('showMoreSheet', false)">
+            <div class="w-full max-w-md rounded-t-2xl sm:rounded-2xl border border-slate-800 bg-slate-900 p-5 space-y-3">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-base font-black text-white">Match Actions</h3>
+                    <button type="button" wire:click="$set('showMoreSheet', false)" class="text-slate-400 hover:text-white text-sm font-bold">✕</button>
+                </div>
+
+                <div class="space-y-2">
+                    <button type="button" wire:click="$set('showMidOverBowlerModal', true); $set('showMoreSheet', false)" class="w-full text-left px-4 py-3 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 text-sm font-bold text-white transition">
+                        🔄 Bowler Change (Mid-Over)
+                        <span class="block text-[11px] font-normal text-slate-400">Replace current bowler without losing balls bowled</span>
+                    </button>
+
+                    <button type="button" wire:click="setLiveBreakStatus('innings_break')" class="w-full text-left px-4 py-3 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 text-sm font-bold text-amber-300 transition">
+                        ⏸️ Innings Break
+                    </button>
+
+                    <button type="button" wire:click="setLiveBreakStatus('rain_delay')" class="w-full text-left px-4 py-3 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 text-sm font-bold text-sky-300 transition">
+                        🌧️ Rain Delay
+                    </button>
+
+                    <div class="rounded-xl bg-slate-950 border border-slate-800 p-3 space-y-2">
+                        <button type="button" wire:click="$toggle('showInjuryOptions')" class="w-full text-left text-sm font-bold text-rose-300 flex items-center justify-between">
+                            <span>🩹 Injury Break</span>
+                            <span class="text-xs text-slate-400">{{ $showInjuryOptions ? '▲' : '▼' }}</span>
+                        </button>
+                        @if ($showInjuryOptions)
+                            <div class="grid grid-cols-3 gap-2 pt-1">
+                                <button type="button" wire:click="setLiveBreakStatus('injury_break', 'Bowler')" class="px-2.5 py-2 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-xs font-bold text-rose-200">Bowler</button>
+                                <button type="button" wire:click="setLiveBreakStatus('injury_break', 'Fielder')" class="px-2.5 py-2 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-xs font-bold text-rose-200">Fielder</button>
+                                <button type="button" wire:click="setLiveBreakStatus('injury_break', 'Batter')" class="px-2.5 py-2 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-xs font-bold text-rose-200">Batter</button>
+                            </div>
+                        @endif
+                    </div>
+                </div>
+            </div>
+        </div>
+    @endif
+
+    {{-- Mid-Over Bowler Change Modal --}}
+    @if ($showMidOverBowlerModal)
+        <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4">
+            <div class="w-full max-w-md rounded-2xl border border-slate-800 bg-slate-900 p-5 space-y-3">
+                <h3 class="text-base font-black text-emerald-400">Mid-Over Bowler Replacement</h3>
+                <p class="text-xs text-slate-400">Select a replacement bowler from the fielding XI to finish this over.</p>
+                <select wire:model="midOverBowlerMemberId" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white">
+                    <option value="">-- Select Replacement Bowler --</option>
+                    @foreach ($bowlingSquad as $m)
+                        @if ((int) $m->id !== (int) $lastOverBowlerMemberId && (int) $m->id !== (int) $bowlerMemberId)
+                            <option value="{{ $m->id }}">{{ $m->player_name ?: $m->user?->name }}</option>
+                        @endif
+                    @endforeach
+                </select>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" wire:click="$set('showMidOverBowlerModal', false)" class="rounded-xl border border-slate-700 px-4 py-2 text-xs font-bold text-slate-300">Cancel</button>
+                    <button type="button" wire:click="changeMidOverBowler" class="rounded-xl bg-emerald-500 px-4 py-2 text-xs font-black text-slate-950">Confirm Bowler</button>
                 </div>
             </div>
         </div>

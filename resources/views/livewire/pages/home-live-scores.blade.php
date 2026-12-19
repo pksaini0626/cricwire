@@ -50,7 +50,7 @@
 @endphp
 
 <div 
-    class="cricket-page"
+    class="cricket-page md:pb-0"
     x-data="{
         live: @js($activeLiveSeed),
         upcoming: @js($activeUpcomingSeed),
@@ -271,7 +271,7 @@
                         <a
                             href="{{ route('games.battle.show', $ab->slug) }}"
                             wire:navigate
-                            class="inline-flex items-center gap-2 text-xs font-bold text-amber-200 hover:text-white whitespace-nowrap transition shrink-0"
+                            class="inline-flex items-center gap-2 text-xs font-semibold text-amber-200 hover:text-white whitespace-nowrap transition shrink-0"
                         >
                             <span>{{ $bannerMsg }}</span>
                             <span class="px-2 py-0.5 rounded bg-emerald-500 text-slate-950 text-[10px] font-black">Join →</span>
@@ -295,7 +295,7 @@
         <div class="max-w-[1480px] mx-auto px-4 sm:px-6 py-2 flex items-center justify-between gap-3 text-xs">
             <!-- Left: Pinned Label + Scrollable Series Pills with Right-Edge Gradient Fade -->
             <div class="flex items-center gap-2 flex-1 min-w-0">
-                <span class="text-[10px] uppercase font-bold text-slate-400 tracking-wider shrink-0 flex items-center gap-1">
+                <span class="text-[10px] uppercase font-semibold text-slate-400 tracking-wider shrink-0 flex items-center gap-1">
                     <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Top Hubs:
                 </span>
                 <div class="relative flex-1 min-w-0">
@@ -326,7 +326,7 @@
                 <button 
                     type="button" 
                     @click="refreshOnce()" 
-                    :disabled="isRefreshing" 
+                        :disabled="isRefreshing" 
                     class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#111B2B] hover:bg-[#172337] border border-[#253248] hover:border-amber-500/40 text-xs font-semibold text-[#F8FAFC] transition active:scale-95 disabled:opacity-50"
                     title="Refresh Live Scores"
                 >
@@ -610,10 +610,10 @@
                     >
                         <!-- Ultra-Compact Section Header -->
                         <div class="flex items-center justify-between gap-2 px-1 mb-1">
-                            <h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-                                <span>⚡</span> Last 24h Results
-                            </h2>
-                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-800/80 text-slate-300 border border-slate-700/70">
+                            <p class="text-[11px] tracking-wider text-slate-400 flex items-center gap-1.5">
+                                Recent results
+                            </p>
+                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] bg-slate-800/80 text-slate-300 border border-slate-700/70">
                                 {{ count($recentResultStories) }} {{ count($recentResultStories) === 1 ? 'Result' : 'Results' }}
                             </span>
                         </div>
@@ -674,7 +674,7 @@
 
                                      <!-- Label Below Circle -->
                                      <span
-                                         class="mt-1.5 text-[11px] font-bold text-slate-200 tracking-tight uppercase text-center truncate w-16"
+                                         class="mt-1.5 text-[11px] font-semibold text-slate-200 tracking-tight uppercase text-center truncate w-16"
                                          x-text="story.team_a_short + ' vs ' + story.team_b_short"
                                      ></span>
                                 </button>
@@ -752,10 +752,10 @@
                                             <button
                                                 type="button"
                                                 @click.stop="closeStory()"
-                                                class="w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 text-white text-xs font-bold flex items-center justify-center transition active:scale-90"
+                                                class="w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 text-white text-xs font-semibold flex items-center justify-center transition active:scale-90"
                                                 aria-label="Close story viewer"
                                             >
-                                                ✕
+                                                X
                                             </button>
                                         </div>
                                     </div>
@@ -766,7 +766,7 @@
                                     <!-- A. Toss Banner Pill -->
                                     <template x-if="activeStory && activeStory.toss_text">
                                         <div class="text-[10.5px] leading-snug text-amber-300/95 bg-amber-500/10 border border-amber-500/25 rounded-xl px-2.5 py-1.5 text-center font-medium line-clamp-2">
-                                            <span>🪙 </span><span x-text="activeStory.toss_text"></span>
+                                            <span></span><span x-text="activeStory.toss_text"></span>
                                         </div>
                                     </template>
 
@@ -788,7 +788,7 @@
                                                         <span class="text-[8.5px] font-black text-amber-300" x-text="activeStory ? (activeStory.team_a_short || 'TMA').slice(0, 3) : ''"></span>
                                                     </template>
                                                 </div>
-                                                <span class="text-xs font-bold text-white truncate" x-text="activeStory ? activeStory.team_a : ''"></span>
+                                                <span class="text-xs font-semibold text-white truncate" x-text="activeStory ? activeStory.team_a : ''"></span>
                                             </div>
                                             <span class="text-xs font-black text-amber-400 shrink-0 text-right tabular-nums" x-text="activeStory ? activeStory.score_a : '-'"></span>
                                         </div>
@@ -816,7 +816,7 @@
                                                         <span class="text-[8.5px] font-black text-emerald-300" x-text="activeStory ? (activeStory.team_b_short || 'TMB').slice(0, 3) : ''"></span>
                                                     </template>
                                                 </div>
-                                                <span class="text-xs font-bold text-white truncate" x-text="activeStory ? activeStory.team_b : ''"></span>
+                                                <span class="text-xs font-semibold text-white truncate" x-text="activeStory ? activeStory.team_b : ''"></span>
                                             </div>
                                             <span class="text-xs font-black text-emerald-400 shrink-0 text-right tabular-nums" x-text="activeStory ? activeStory.score_b : '-'"></span>
                                         </div>
@@ -827,7 +827,7 @@
                                         <div class="story-trophy-float w-12 h-12 rounded-full bg-gradient-to-b from-amber-400/25 to-amber-500/5 border border-amber-400/40 flex items-center justify-center text-2xl">
                                             <span aria-hidden="true">🏆</span>
                                         </div>
-                                        <span class="text-[9px] uppercase tracking-widest text-amber-400/80 font-bold">
+                                        <span class="text-[9px] uppercase tracking-widest text-amber-400/80 font-semibold">
                                             MATCH RESULT
                                         </span>
                                         <h3
@@ -839,7 +839,7 @@
                                     <!-- D. Man of the Match Badge (Strictly Conditional) -->
                                     <template x-if="activeStory && activeStory.man_of_the_match">
                                         <div class="bg-gradient-to-r from-amber-500/15 via-yellow-500/10 to-amber-500/15 border border-amber-400/30 rounded-xl px-3 py-1.5 flex items-center justify-center gap-1.5 min-w-0">
-                                            <span class="text-[10px] text-amber-300 font-semibold shrink-0">⭐ Player of the Match:</span>
+                                            <span class="text-[10px] text-amber-300 shrink-0">⭐ Player of the Match:</span>
                                             <span class="text-[11px] font-black text-white truncate" x-text="activeStory.man_of_the_match"></span>
                                         </div>
                                     </template>
@@ -860,14 +860,14 @@
                                             target="_blank"
                                             rel="noopener noreferrer"
                                             @click="shareMenuOpen = false"
-                                            class="flex-1 py-2 px-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 text-xs font-bold text-center transition"
+                                            class="flex-1 py-2 px-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 text-xstext-center transition"
                                         >
                                             WhatsApp Share
                                         </a>
                                         <button
                                             type="button"
                                             @click.stop="copyShareLink()"
-                                            class="flex-1 py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 text-xs font-bold text-center transition"
+                                            class="flex-1 py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 text-xs text-center transition"
                                         >
                                             <span x-text="copiedToast ? 'Copied!' : 'Copy Result Link'"></span>
                                         </button>
@@ -885,7 +885,7 @@
                                         <a
                                             :href="activeStory ? activeStory.detail_url : '#'"
                                             @click="closeStory()"
-                                            class="py-2.5 px-3 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-100 border border-slate-700 font-bold text-xs shrink-0 transition inline-flex items-center gap-1"
+                                            class="py-2.5 px-3 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-100 border border-slate-700 font-semibold text-xs shrink-0 transition inline-flex items-center gap-1"
                                         >
                                             <span aria-hidden="true">📊</span>
                                             <span>Scorecard →</span>
@@ -904,7 +904,7 @@
                     class="cricket-hero-bar"
                 >
                     <div class="flex items-center gap-2.5">
-                        <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/15 border border-amber-500/30 text-amber-300">
+                        <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-amber-500/15 border border-amber-500/30 text-amber-300">
                             Developer Mode
                         </span>
                         <span class="text-xs text-[#94A3B8]">Auto-polling paused locally to preserve API quota. Click Sync to fetch live data.</span>
@@ -913,27 +913,17 @@
                         type="button" 
                         @click="refreshOnce()" 
                         :disabled="isRefreshing" 
-                        class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs shadow-sm transition active:scale-95 disabled:opacity-50 shrink-0"
+                        class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-xs shadow-sm transition active:scale-95 disabled:opacity-50 shrink-0"
                     >
                         <span x-text="isRefreshing ? 'Refreshing...' : 'Refresh Once'">Refresh Once</span>
                     </button>
                 </div>
 
-                <!-- Compact SEO Primary Heading -->
-                <div class="flex items-center justify-between gap-2 px-0.5">
-                    <h1 class="text-sm sm:text-base font-black text-white tracking-tight">
-                        Live Cricket Scores &amp; Ball-by-Ball Updates
-                    </h1>
-                    <span class="text-[11px] font-semibold text-slate-400 shrink-0 hidden sm:inline">
-                        {{ $liveCount }} Live • {{ $upcomingCount }} Upcoming
-                    </span>
-                </div>
-
                 <!-- Match Feed Hub Header + Segmented Filter Tabs -->
                 <div id="matches-hub" class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 bg-[#111B2B] p-2.5 sm:p-3 rounded-xl border border-[#253248]">
                     <div class="flex items-center justify-between sm:justify-start gap-2 px-1">
-                        <span class="text-xs font-black uppercase tracking-wider text-[#F8FAFC] flex items-center gap-1.5">
-                            <span class="w-2 h-2 rounded-full bg-amber-400"></span> Matches
+                        <span class="text-xs font-semibold uppercase tracking-wider text-[#F8FAFC] flex items-center gap-1.5">
+                             Matches
                         </span>
                         <span class="text-[11px] text-slate-400 font-medium sm:hidden">
                             {{ $liveCount }} Live • {{ $upcomingCount }} Upcoming
@@ -949,7 +939,7 @@
                 <!-- User Pinned Matches Container -->
                 <div x-show="activePinnedMatches.length > 0" x-cloak class="cricket-pinned-wrap">
                     <div class="flex items-center justify-between px-1">
-                        <span class="text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
                             <span>📌</span> Pinned Matches
                         </span>
                         <span class="text-[10px] text-[#94A3B8] font-semibold">
@@ -1014,18 +1004,79 @@
                         class="w-full min-w-0 space-y-3"
                     >
                     <div x-show="activeTab === 'live'" class="w-full min-w-0 space-y-3">
-                        @forelse($liveMatches as $match)
-                            @php $mId = (string) ($match['match_id'] ?? $match['id'] ?? ''); @endphp
-                            <div class="w-full min-w-0" x-show="!pinnedMatches.includes('{{ $mId }}') && !skippedIds.includes('{{ $mId }}')">
-                                <x-match-card :match="$match" />
-                            </div>
-                        @empty
+                        @if(empty($liveMatches))
                             <div class="flex flex-col items-center justify-center min-h-[220px] p-8 text-center rounded-xl border border-dashed border-[#253248] bg-[#111B2B]/40">
                                 <span class="text-3xl block mb-2 opacity-70">🏏</span>
                                 <p class="text-[#F8FAFC] font-semibold text-sm">No Live Matches In Play</p>
                                 <p class="text-[#64748B] text-xs mt-1">Explore upcoming fixtures or browse recent results in the tabs above.</p>
                             </div>
-                        @endforelse
+                        @else
+                            @php
+                                $liveGroups = collect($liveMatches)->groupBy(function ($m) {
+                                    return trim((string) ($m['series_name'] ?? $m['series'] ?? $m['league_name'] ?? '')) ?: 'Live Matches';
+                                });
+                            @endphp
+
+                            @foreach($liveGroups as $seriesTitle => $groupMatches)
+                                @if($groupMatches->count() > 2)
+                                    <div x-data="{ viewAll: false }" class="rounded-2xl border border-[#253248] bg-[#0D1422]/80 p-3.5 space-y-3">
+                                        <div class="flex items-center justify-between gap-2">
+                                            <div class="flex items-center gap-2 min-w-0">
+                                                <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse shrink-0"></span>
+                                                <h3 class="text-xs sm:text-sm font-bold text-white truncate">{{ $seriesTitle }}</h3>
+                                                <span class="px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-400 text-[10px] font-semibold shrink-0">
+                                                    {{ $groupMatches->count() }} Live
+                                                </span>
+                                            </div>
+                                            <div class="flex items-center gap-1.5 shrink-0">
+                                                <button
+                                                    type="button"
+                                                    x-show="!viewAll"
+                                                    @click="$refs.carousel.scrollBy({ left: -340, behavior: 'smooth' })"
+                                                    class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold flex items-center justify-center transition"
+                                                    aria-label="Previous"
+                                                >‹</button>
+                                                <button
+                                                    type="button"
+                                                    x-show="!viewAll"
+                                                    @click="$refs.carousel.scrollBy({ left: 340, behavior: 'smooth' })"
+                                                    class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold flex items-center justify-center transition"
+                                                    aria-label="Next"
+                                                >›</button>
+                                                <button
+                                                    type="button"
+                                                    @click="viewAll = !viewAll"
+                                                    class="px-2.5 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 text-[11px] font-semibold transition"
+                                                    x-text="viewAll ? 'Carousel View' : 'View All ({{ $groupMatches->count() }})'"
+                                                ></button>
+                                            </div>
+                                        </div>
+
+                                        <div
+                                            x-ref="carousel"
+                                            :class="viewAll ? 'grid grid-cols-1 gap-3' : 'flex gap-3 overflow-x-auto snap-x snap-mandatory pb-1 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]'"
+                                        >
+                                            @foreach($groupMatches as $match)
+                                                @php $mId = (string) ($match['match_id'] ?? $match['id'] ?? ''); @endphp
+                                                <div
+                                                    :class="viewAll ? 'w-full min-w-0' : 'min-w-[300px] sm:min-w-[340px] max-w-[360px] shrink-0 snap-start'"
+                                                    x-show="!pinnedMatches.includes('{{ $mId }}') && !skippedIds.includes('{{ $mId }}')"
+                                                >
+                                                    <x-match-card :match="$match" />
+                                                </div>
+                                            @endforeach
+                                        </div>
+                                    </div>
+                                @else
+                                    @foreach($groupMatches as $match)
+                                        @php $mId = (string) ($match['match_id'] ?? $match['id'] ?? ''); @endphp
+                                        <div class="w-full min-w-0" x-show="!pinnedMatches.includes('{{ $mId }}') && !skippedIds.includes('{{ $mId }}')">
+                                            <x-match-card :match="$match" />
+                                        </div>
+                                    @endforeach
+                                @endif
+                            @endforeach
+                        @endif
                     </div>
 
                     <div x-show="activeTab === 'upcoming'" x-cloak class="w-full min-w-0 space-y-3">
@@ -1054,7 +1105,7 @@
                                 </button>
 
                                 <span class="text-[#94A3B8] font-medium">
-                                    Page <strong class="text-[#F8FAFC] font-bold">{{ $upcomingPage }}</strong> of <strong class="text-[#F8FAFC] font-bold">{{ $upcomingTotalPages }}</strong>
+                                    Page <strong class="text-[#F8FAFC] font-semibold">{{ $upcomingPage }}</strong> of <strong class="text-[#F8FAFC] font-semibold">{{ $upcomingTotalPages }}</strong>
                                     <span class="text-[#64748B] hidden sm:inline">({{ $upcomingCount }} matches)</span>
                                 </span>
 
@@ -1098,7 +1149,7 @@
                                 </button>
 
                                 <span class="text-[#94A3B8] font-medium">
-                                    Page <strong class="text-[#F8FAFC] font-bold">{{ $finishedPage }}</strong> of <strong class="text-[#F8FAFC] font-bold">{{ $finishedTotalPages }}</strong>
+                                    Page <strong class="text-[#F8FAFC] font-semibold">{{ $finishedPage }}</strong> of <strong class="text-[#F8FAFC] font-semibold">{{ $finishedTotalPages }}</strong>
                                     <span class="text-[#64748B] hidden sm:inline">({{ $finishedCount }} matches)</span>
                                 </span>
 
@@ -1128,398 +1179,252 @@
                     </button>
                 </div>
 
-                <!-- Today's Upcoming Matches Horizontal Carousel -->
-                @if(!empty($todayUpcomingMatches) && count($todayUpcomingMatches) > 0)
-                    <section class="w-full min-w-0 space-y-3 pt-1" aria-label="Today's Upcoming Matches">
-                        <div class="flex items-center justify-between gap-3 px-0.5">
-                            <div class="flex items-center gap-2 min-w-0 flex-wrap">
-                                <h2 class="text-xs sm:text-sm font-black uppercase tracking-wider text-[#F8FAFC] flex items-center gap-1.5 whitespace-nowrap">
-                                    <span>⏰</span> Today's Upcoming
-                                </h2>
-                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30 whitespace-nowrap">
-                                    {{ count($todayUpcomingMatches) }} Today
+                <!-- 2. Local Cricket Spotlight Zone (Blended Section) -->
+                @php
+                    $localCollection = collect($localMatches ?? []);
+                    $liveLocalMatch = $localCollection->first(fn ($lm) => in_array($lm->status, [\App\Models\LocalMatch::STATUS_LIVE, \App\Models\LocalMatch::STATUS_INNINGS_BREAK], true));
+                    $upcomingLocalMatches = $localCollection->reject(fn ($lm) => in_array($lm->status, [\App\Models\LocalMatch::STATUS_LIVE, \App\Models\LocalMatch::STATUS_INNINGS_BREAK], true))->take(3);
+                @endphp
+                <section class="rounded-xl border border-emerald-500/25 bg-emerald-500/[0.04] p-3 sm:p-4 space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <h2 class="text-sm sm:text-base font-semibold text-emerald-400 flex items-center gap-1.5">
+                            <span aria-hidden="true">??</span>
+                            <span>Local Cricket</span>
+                        </h2>
+                        <a href="{{ route('local-cricket.landing') }}" wire:navigate class="text-xs font-medium text-emerald-400 hover:text-emerald-300 transition-colors">
+                            Explore &rsaquo;
+                        </a>
+                    </div>
+
+                    @if($liveLocalMatch)
+                        @php
+                            $cityLabel = $liveLocalMatch->city ?: ($liveLocalMatch->ground_city ?: 'Local');
+                            $latestInning = $liveLocalMatch->innings->sortByDesc('inning_number')->first();
+                        @endphp
+                        <a href="{{ $liveLocalMatch->canonicalUrl() }}" wire:navigate class="block rounded-xl bg-[var(--cp-panel)] border border-emerald-500/30 hover:border-emerald-400/50 p-3.5 transition-colors">
+                            <div class="flex items-center justify-between gap-2 mb-2">
+                                <span class="px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-400 text-[10px] font-semibold uppercase tracking-wider">
+                                    LOCAL � LIVE
                                 </span>
-                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-800/80 text-slate-300 border border-slate-700/70 whitespace-nowrap">
-                                    {{ now('Asia/Kolkata')->format('D, d M') }}
+                                <span class="text-xs text-[var(--cp-muted)] truncate">
+                                    {{ $liveLocalMatch->ground_name ?: $cityLabel }}
                                 </span>
                             </div>
-
-                            <div class="flex items-center gap-2 shrink-0">
-                                <div class="hidden md:flex items-center gap-1.5">
-                                    <button
-                                        type="button"
-                                        @click="$refs.todaySlider.scrollBy({ left: -300, behavior: 'smooth' })"
-                                        class="w-7 h-7 inline-flex items-center justify-center rounded-lg bg-[#111B2B] hover:bg-[#172337] border border-[#253248] hover:border-amber-500/40 text-xs font-bold text-slate-300 hover:text-amber-400 transition active:scale-95"
-                                        aria-label="Scroll today's upcoming matches left"
-                                    >
-                                        ←
-                                    </button>
-                                    <button
-                                        type="button"
-                                        @click="$refs.todaySlider.scrollBy({ left: 300, behavior: 'smooth' })"
-                                        class="w-7 h-7 inline-flex items-center justify-center rounded-lg bg-[#111B2B] hover:bg-[#172337] border border-[#253248] hover:border-amber-500/40 text-xs font-bold text-slate-300 hover:text-amber-400 transition active:scale-95"
-                                        aria-label="Scroll today's upcoming matches right"
-                                    >
-                                        →
-                                    </button>
-                                </div>
-                                <a
-                                    href="{{ url('/cricket-schedule') }}"
-                                    wire:navigate
-                                    class="text-[11px] font-semibold text-[#94A3B8] hover:text-amber-400 transition whitespace-nowrap"
-                                >
-                                    All Fixtures →
-                                </a>
-                            </div>
-                        </div>
-
-                        <div
-                            x-ref="todaySlider"
-                            class="flex items-stretch gap-3 overflow-x-auto snap-x snap-mandatory scroll-smooth no-scrollbar pb-1"
-                        >
-                            @foreach($todayUpcomingMatches as $match)
-                                @php
-                                    $tMatchId = $match['match_id'] ?? $match['id'] ?? 0;
-                                    $tSeriesName = $match['series_name'] ?? $match['series'] ?? 'Cricket Series';
-                                    $tStage = $match['match_desc'] ?? $match['matchs'] ?? $match['format'] ?? 'Match';
-                                    $tTeamAName = $match['team_a'] ?? 'Team A';
-                                    $tTeamAShort = $match['team_a_short'] ?? \App\Services\Cricket\CricketLiveApiService::generateTeamShort($tTeamAName);
-                                    $tTeamAImg = !empty($match['team_a_img']) ? route('img.opt', ['src' => $match['team_a_img'], 'w' => 72, 'h' => 72, 'q' => 78]) : '';
-                                    $tTeamBName = $match['team_b'] ?? 'Team B';
-                                    $tTeamBShort = $match['team_b_short'] ?? \App\Services\Cricket\CricketLiveApiService::generateTeamShort($tTeamBName);
-                                    $tTeamBImg = !empty($match['team_b_img']) ? route('img.opt', ['src' => $match['team_b_img'], 'w' => 72, 'h' => 72, 'q' => 78]) : '';
-                                    $tIstLabel = $match['ist_time_label'] ?? (!empty($match['start_time_ist']) ? \Carbon\Carbon::parse($match['start_time_ist'], 'Asia/Kolkata')->format('h:i A') . ' IST' : 'Today IST');
-                                    $tSeriesSlug = \App\Helpers\CricketSlugHelper::makeSeriesSlug($match);
-                                    $tMatchSlug = \App\Helpers\CricketSlugHelper::makeMatchSlug($match, $tMatchId);
-                                    $tInfoUrl = route('match.detail', [
-                                        'seriesSlug' => $tSeriesSlug,
-                                        'tab' => 'info',
-                                        'matchSlug' => $tMatchSlug,
-                                    ]);
-                                @endphp
-                                <a
-                                    href="{{ $tInfoUrl }}"
-                                    wire:navigate
-                                    class="group block snap-start shrink-0 w-[270px] sm:w-[295px] bg-slate-900/90 hover:bg-slate-800/90 border border-slate-800 hover:border-amber-500/40 rounded-2xl p-3.5 transition shadow-lg"
-                                >
-                                    {{-- Top Row: Series Name + IST Time Pill --}}
-                                    <div class="flex items-center justify-between gap-2 mb-3">
-                                        <span class="text-[11px] font-medium text-slate-400 truncate" title="{{ $tSeriesName }}">
-                                            {{ $tSeriesName }}
-                                        </span>
-                                        <span class="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30 whitespace-nowrap">
-                                            <span>🕒</span> {{ $tIstLabel }}
-                                        </span>
-                                    </div>
-
-                                    {{-- Middle Row: Team A vs Team B --}}
-                                    <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2 py-1">
-                                        <div class="flex items-center gap-2 min-w-0">
-                                            @if(!empty($tTeamAImg))
-                                                <img
-                                                    src="{{ $tTeamAImg }}"
-                                                    alt="{{ $tTeamAName }}"
-                                                    loading="lazy"
-                                                    class="w-7 h-7 rounded-full object-cover bg-[#0D1422] border border-slate-700 shrink-0"
-                                                    onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
-                                                />
-                                                <div style="display:none" class="w-7 h-7 rounded-full bg-[#172337] border border-amber-500/25 text-[10px] font-bold text-amber-400 items-center justify-center shrink-0">
-                                                    {{ \Illuminate\Support\Str::limit($tTeamAShort, 3, '') }}
-                                                </div>
-                                            @else
-                                                <div class="w-7 h-7 rounded-full bg-[#172337] border border-amber-500/25 text-[10px] font-bold text-amber-400 flex items-center justify-center shrink-0">
-                                                    {{ \Illuminate\Support\Str::limit($tTeamAShort, 3, '') }}
-                                                </div>
-                                            @endif
-                                            <span class="text-xs font-bold text-slate-100 truncate" title="{{ $tTeamAName }}">
-                                                {{ $tTeamAShort }}
-                                            </span>
-                                        </div>
-
-                                        <span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold uppercase tracking-wider text-slate-400 bg-slate-800/80 border border-slate-700/70">
-                                            VS
-                                        </span>
-
-                                        <div class="flex items-center justify-end gap-2 min-w-0">
-                                            <span class="text-xs font-bold text-slate-100 truncate text-right" title="{{ $tTeamBName }}">
-                                                {{ $tTeamBShort }}
-                                            </span>
-                                            @if(!empty($tTeamBImg))
-                                                <img
-                                                    src="{{ $tTeamBImg }}"
-                                                    alt="{{ $tTeamBName }}"
-                                                    loading="lazy"
-                                                    class="w-7 h-7 rounded-full object-cover bg-[#0D1422] border border-slate-700 shrink-0"
-                                                    onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
-                                                />
-                                                <div style="display:none" class="w-7 h-7 rounded-full bg-[#172337] border border-amber-500/25 text-[10px] font-bold text-amber-400 items-center justify-center shrink-0">
-                                                    {{ \Illuminate\Support\Str::limit($tTeamBShort, 3, '') }}
-                                                </div>
-                                            @else
-                                                <div class="w-7 h-7 rounded-full bg-[#172337] border border-amber-500/25 text-[10px] font-bold text-amber-400 flex items-center justify-center shrink-0">
-                                                    {{ \Illuminate\Support\Str::limit($tTeamBShort, 3, '') }}
-                                                </div>
-                                            @endif
-                                        </div>
-                                    </div>
-
-                                    {{-- Toss Status Strip (30-min pre-match window) --}}
-                                    @if(!empty($match['show_toss_banner']) && in_array($match['toss_status'] ?? '', ['pending', 'delayed', 'decided'], true))
-                                        <div class="mt-2.5">
-                                            @if(($match['toss_status'] ?? '') === 'pending')
-                                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30 truncate max-w-full">
-                                                    🪙 Toss is pending
-                                                </span>
-                                            @elseif(($match['toss_status'] ?? '') === 'delayed')
-                                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-orange-500/15 text-orange-300 border border-orange-500/30 truncate max-w-full">
-                                                    🌧️ {{ $match['toss_text'] ?? '' }}
-                                                </span>
-                                            @else
-                                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 truncate max-w-full">
-                                                    🪙 {{ $match['toss_text'] ?? '' }}
-                                                </span>
-                                            @endif
-                                        </div>
+                            <div class="space-y-1.5">
+                                <div class="flex items-center justify-between text-sm font-semibold text-[var(--cp-text)]">
+                                    <span class="truncate">{{ $liveLocalMatch->teamA?->name ?? 'Team A' }}</span>
+                                    @if($latestInning && (int) $latestInning->batting_team_id === (int) $liveLocalMatch->team_a_id)
+                                        <span class="text-emerald-400 tabular-nums">{{ $latestInning->total_runs }}/{{ $latestInning->wickets }} ({{ intdiv($latestInning->legal_balls, 6) }}.{{ $latestInning->legal_balls % 6 }})</span>
                                     @endif
-
-                                    {{-- Bottom Row: Match Stage + Match Info Link --}}
-                                    <div class="flex items-center justify-between gap-2 mt-3 pt-2.5 border-t border-slate-800/90 text-[11px]">
-                                        <span class="text-slate-400 font-medium truncate" title="{{ $tStage }}">
-                                            {{ $tStage }}
+                                </div>
+                                <div class="flex items-center justify-between text-sm font-semibold text-[var(--cp-text)]">
+                                    <span class="truncate">{{ $liveLocalMatch->teamB?->name ?? 'Team B' }}</span>
+                                    @if($latestInning && (int) $latestInning->batting_team_id === (int) $liveLocalMatch->team_b_id)
+                                        <span class="text-emerald-400 tabular-nums">{{ $latestInning->total_runs }}/{{ $latestInning->wickets }} ({{ intdiv($latestInning->legal_balls, 6) }}.{{ $latestInning->legal_balls % 6 }})</span>
+                                    @endif
+                                </div>
+                            </div>
+                        </a>
+                    @elseif($upcomingLocalMatches->isNotEmpty())
+                        <div class="flex overflow-x-auto snap-x snap-mandatory gap-3 no-scrollbar md:grid md:grid-cols-3 md:overflow-visible">
+                            @foreach($upcomingLocalMatches as $lm)
+                                @php
+                                    $cityLabel = $lm->city ?: ($lm->ground_city ?: 'Local');
+                                @endphp
+                                <a href="{{ $lm->canonicalUrl() }}" wire:navigate class="w-[82%] sm:w-[55%] md:w-auto shrink-0 snap-start block rounded-xl bg-[var(--cp-panel)] border border-[var(--cp-line)] hover:border-emerald-500/40 p-3 transition-colors">
+                                    <div class="flex items-center justify-between gap-2 mb-2">
+                                        <span class="text-[10px] font-medium uppercase tracking-wider text-emerald-400">
+                                            {{ $cityLabel }}
                                         </span>
-                                        <span class="text-amber-400 group-hover:text-amber-300 font-semibold shrink-0 transition-colors">
-                                            Match Info →
-                                        </span>
+                                        <span class="text-[10px] text-[var(--cp-muted)]">{{ $lm->overs }} Ov</span>
+                                    </div>
+                                    <div class="text-xs sm:text-sm font-semibold text-[var(--cp-text)] truncate">
+                                        {{ $lm->teamA?->name ?? 'Team A' }} vs {{ $lm->teamB?->name ?? 'Team B' }}
+                                    </div>
+                                    <div class="mt-1.5 text-[11px] text-[var(--cp-muted)] truncate">
+                                        {{ $lm->starts_at ? $lm->starts_at->timezone('Asia/Kolkata')->format('d M, h:i A') : 'Time TBA' }} � {{ $lm->ground_name ?: 'Ground TBA' }}
                                     </div>
                                 </a>
                             @endforeach
                         </div>
-                    </section>
-                @endif
+                    @else
+                        <div class="rounded-xl bg-[var(--cp-panel)]/80 border border-[var(--cp-line)] p-3.5 space-y-2">
+                            <div class="text-xs sm:text-sm font-semibold text-[var(--cp-text)]">
+                                No live local matches in your area right now
+                            </div>
+                            <p class="text-xs text-[var(--cp-muted)] leading-relaxed">
+                                Local Matches lets you create verified city squads, score every ball live, run knockout or league tournaments with automatic NRR points tables, and share live scorecards with your friends.
+                            </p>
+                        </div>
+                    @endif
 
-                <!-- Live & Upcoming Captain Battles Horizontal Slider -->
-                <section class="cricket-card mt-2" style="content-visibility: auto; contain-intrinsic-size: auto 220px;">
-                    <div class="cricket-card-header">
-                        <h2 class="text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center gap-2">
-                            <span>⚔️</span> Live &amp; Upcoming Captain Battles
-                        </h2>
-                        <a href="{{ route('games.index') }}" wire:navigate class="text-[11px] font-semibold text-[#94A3B8] hover:text-amber-400 transition">
-                            Open Games Hub →
+                    <!-- 2 Compact Action Buttons -->
+                    <div class="grid grid-cols-2 gap-2">
+                        <a href="{{ route('local-cricket.teams.create') }}" wire:navigate class="inline-flex items-center justify-center px-3 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-medium transition-colors">
+                            + Start Match
+                        </a>
+                        <a href="{{ route('local-cricket.tournaments.index') }}" wire:navigate class="inline-flex items-center justify-center px-3 py-2 rounded-lg bg-[var(--cp-panel)] hover:bg-slate-800 border border-[var(--cp-line)] text-[var(--cp-text)] text-xs sm:text-sm font-medium transition-colors">
+                            Tournaments
                         </a>
                     </div>
-                    <div class="cricket-card-body">
-                        @if(($recentSquadBattles ?? collect())->isEmpty())
-                            <div class="p-4 rounded-xl bg-[#0D1422] border border-[#253248] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                                <div>
-                                    <div class="text-xs font-bold text-white">Challenge a friend to a 5v5 or 3v3 Squad Runs Battle!</div>
-                                    <div class="text-[11px] text-[#94A3B8] mt-0.5">Draft players live turn-by-turn and win 1 CricGem per Run.</div>
-                                </div>
-                                <a href="{{ route('games.index') }}" wire:navigate class="inline-flex items-center justify-center px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black uppercase tracking-wider shrink-0 transition">
-                                    ⚔️ Start Battle
-                                </a>
-                            </div>
-                        @else
-                            <div class="flex items-stretch gap-3 overflow-x-auto pb-2 no-scrollbar">
-                                @foreach($recentSquadBattles as $sb)
-                                    <a
-                                        href="{{ route('games.battle.show', $sb->slug) }}"
-                                        wire:navigate
-                                        class="min-w-[260px] max-w-[280px] shrink-0 p-3.5 rounded-xl bg-[#0D1422] hover:bg-[#172337] border border-[#253248] hover:border-amber-500/40 transition flex flex-col justify-between gap-2.5 group"
-                                    >
-                                        <div class="flex items-center justify-between gap-2">
-                                            <span class="px-2 py-0.5 rounded text-[10px] font-black {{ $sb->status === 'locked_live' ? 'bg-emerald-500/20 text-emerald-300' : ($sb->status === 'settled' ? 'bg-amber-500/20 text-amber-300' : 'bg-cyan-500/20 text-cyan-300') }}">
-                                                {{ $sb->status === 'locked_live' ? '⚡ LIVE' : ($sb->status === 'settled' ? '🏆 SETTLED' : '🪙 DRAFTING') }}
-                                            </span>
-                                            <span class="text-[10px] font-mono font-bold text-slate-400">{{ $sb->modeLabel() }} • {{ $sb->match_format }}</span>
-                                        </div>
-                                        <div>
-                                            <div class="text-xs font-black text-white group-hover:text-amber-300 transition truncate">
-                                                {{ $sb->challenger?->captainTitle() }} vs {{ $sb->opponent?->captainTitle() }}
-                                            </div>
-                                            <div class="text-[11px] text-[#94A3B8] truncate mt-0.5">{{ $sb->match_title }}</div>
-                                        </div>
-                                        <div class="flex items-center justify-between pt-2 border-t border-[#253248] text-xs font-mono font-black">
-                                            <span class="text-amber-300">{{ $sb->challenger_runs }}</span>
-                                            <span class="text-[10px] text-slate-500 font-sans">
-                                                {{ $sb->status === 'settled' && $sb->winner ? "Won by {$sb->run_margin}r" : 'Runs' }}
-                                            </span>
-                                            <span class="text-cyan-300">{{ $sb->opponent_runs }}</span>
-                                        </div>
-                                    </a>
-                                @endforeach
-                            </div>
-                        @endif
-                    </div>
                 </section>
+
+                <!-- 3. Quick Navigation Pills -->
+                <nav aria-label="Quick Navigation" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
+                    <a href="#matches-hub" class="shrink-0 px-3 py-1.5 rounded-full bg-[var(--cp-panel)] border border-[var(--cp-line)] hover:border-amber-400/50 text-xs font-medium text-[var(--cp-text)] transition-colors">
+                        Trending
+                    </a>
+                    <a href="{{ route('series.index') }}" wire:navigate class="shrink-0 px-3 py-1.5 rounded-full bg-[var(--cp-panel)] border border-[var(--cp-line)] hover:border-amber-400/50 text-xs font-medium text-[var(--cp-text)] transition-colors">
+                        Series
+                    </a>
+                    <a href="{{ route('series.index') }}" wire:navigate class="shrink-0 px-3 py-1.5 rounded-full bg-[var(--cp-panel)] border border-[var(--cp-line)] hover:border-amber-400/50 text-xs font-medium text-[var(--cp-text)] transition-colors">
+                        Points Table
+                    </a>
+                    <a href="{{ route('rankings') }}" wire:navigate class="shrink-0 px-3 py-1.5 rounded-full bg-[var(--cp-panel)] border border-[var(--cp-line)] hover:border-amber-400/50 text-xs font-medium text-[var(--cp-text)] transition-colors">
+                        Rankings
+                    </a>
+                    <a href="{{ route('local-cricket.landing') }}" wire:navigate class="shrink-0 px-3 py-1.5 rounded-full bg-[var(--cp-panel)] border border-[var(--cp-line)] hover:border-amber-400/50 text-xs font-medium text-[var(--cp-text)] transition-colors">
+                        Stats
+                    </a>
+                </nav>
 
                 <!-- Fan Polls Slider (Max 3 Active Polls, Before News Blog Section) -->
                 <div class="mt-2">
                     <livewire:components.fan-poll-widget variant="slider" :limit="3" />
                 </div>
 
-                <!-- Local Cricket • Near You Section -->
-                <section class="cricket-card mt-2">
-                    <div class="cricket-card-header flex items-center justify-between gap-2">
-                        <div class="flex items-center gap-2">
-                            <h2 class="text-xs font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
-                                <span>🏏</span> Local Cricket • Near You
-                            </h2>
-                            <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[10px] font-bold">100% Free</span>
-                        </div>
-                        <a href="{{ route('local-cricket.landing') }}" wire:navigate class="text-[11px] font-semibold text-[#94A3B8] hover:text-amber-400 transition">
-                            View All →
+                <!-- 6. City Top Performers Strip (Local Engagement) -->
+                @php
+                    $topBatter = $topLocalBatter ?? null;
+                    $topBowler = $topLocalBowler ?? null;
+                @endphp
+                <section class="space-y-2 mt-2">
+                    <div class="flex items-center justify-between px-0.5">
+                        <h2 class="text-xs sm:text-sm font-semibold text-[var(--cp-text)]">City Top Performers</h2>
+                        <a href="{{ route('local-cricket.landing') }}" wire:navigate class="text-xs font-medium text-emerald-400 hover:text-emerald-300 transition-colors">
+                            Leaderboard &rsaquo;
                         </a>
                     </div>
-
-                    <div class="p-3">
-                        @if(($localMatchesMode ?? 'empty') === 'empty')
-                            <div class="rounded-xl bg-gradient-to-r from-amber-500/15 via-slate-900 to-emerald-500/10 border border-amber-500/30 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                                <div>
-                                    <div class="text-sm font-bold text-white">Apne area ka pehla match ya tournament start karo!</div>
-                                    <p class="text-xs text-slate-300 mt-0.5">Create your local team, challenge nearby squads, and score every ball live.</p>
+                    <div class="flex overflow-x-auto snap-x snap-mandatory gap-3 no-scrollbar md:grid md:grid-cols-2 md:overflow-visible">
+                        <div class="w-[78%] sm:w-[48%] md:w-auto shrink-0 snap-start rounded-xl bg-[var(--cp-panel)] border border-[var(--cp-line)] p-3 flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-full bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-sm shrink-0">
+                                🏏
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <div class="text-[10px] font-medium uppercase tracking-wider text-amber-400">Top Run-Scorer</div>
+                                <div class="text-xs sm:text-sm font-semibold text-[var(--cp-text)] truncate">
+                                    {{ $topBatter['name'] ?? 'Season Opening Soon' }}
                                 </div>
-                                <div class="flex flex-wrap gap-2 shrink-0">
-                                    <a href="{{ route('local-cricket.teams.create') }}" wire:navigate class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition">
-                                        Create Team
-                                    </a>
-                                    <a href="{{ route('local-cricket.tournaments.index') }}" wire:navigate class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold transition">
-                                        Browse Tournaments
-                                    </a>
+                                <div class="text-[11px] text-[var(--cp-muted)] truncate">
+                                    {{ isset($topBatter['runs']) ? $topBatter['runs'] . ' Runs • ' . ($topBatter['city'] ?? 'Local') : 'Score local matches to rank' }}
                                 </div>
                             </div>
-                        @else
-                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                                @foreach($localMatches as $lm)
-                                    @php
-                                        $cityLabel = $lm->city ?: ($lm->ground_city ?: 'Local');
-                                        $isLiveLocal = in_array($lm->status, [\App\Models\LocalMatch::STATUS_LIVE, \App\Models\LocalMatch::STATUS_INNINGS_BREAK], true);
-                                        $latestInning = $lm->innings->sortByDesc('inning_number')->first();
-                                    @endphp
-                                    <a href="{{ $lm->canonicalUrl() }}" wire:navigate class="block rounded-xl bg-[#0D1422]/80 hover:bg-[#0D1422] border border-[#253248]/70 hover:border-emerald-500/40 p-3.5 transition group">
-                                        <div class="flex items-center justify-between gap-2 mb-2.5">
-                                            <span class="px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 text-[10px] font-bold uppercase tracking-wider">
-                                                LOCAL • {{ $cityLabel }}
-                                            </span>
-                                            <div class="flex items-center gap-2">
-                                                <span class="text-[10px] text-slate-400 font-semibold">{{ $lm->overs }} Overs</span>
-                                                @if($isLiveLocal)
-                                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-400 text-[10px] font-bold">
-                                                        <span class="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse"></span> LIVE
-                                                    </span>
-                                                @else
-                                                    <span class="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 text-[10px] font-semibold">
-                                                        Scheduled
-                                                    </span>
-                                                @endif
-                                            </div>
-                                        </div>
+                        </div>
 
-                                        <div class="space-y-1.5">
-                                            <div class="flex items-center justify-between text-sm font-bold text-white group-hover:text-emerald-300 transition">
-                                                <span class="truncate">{{ $lm->teamA?->name ?? 'Team A' }}</span>
-                                                @if($isLiveLocal && $latestInning && (int) $latestInning->batting_team_id === (int) $lm->team_a_id)
-                                                    <span class="text-emerald-400 tabular-nums">{{ $latestInning->total_runs }}/{{ $latestInning->wickets }} ({{ intdiv($latestInning->legal_balls, 6) }}.{{ $latestInning->legal_balls % 6 }})</span>
-                                                @endif
-                                            </div>
-                                            <div class="flex items-center justify-between text-sm font-bold text-white group-hover:text-emerald-300 transition">
-                                                <span class="truncate">{{ $lm->teamB?->name ?? 'Team B' }}</span>
-                                                @if($isLiveLocal && $latestInning && (int) $latestInning->batting_team_id === (int) $lm->team_b_id)
-                                                    <span class="text-emerald-400 tabular-nums">{{ $latestInning->total_runs }}/{{ $latestInning->wickets }} ({{ intdiv($latestInning->legal_balls, 6) }}.{{ $latestInning->legal_balls % 6 }})</span>
-                                                @endif
-                                            </div>
-                                        </div>
-
-                                        <div class="mt-2.5 pt-2 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400">
-                                            <span class="truncate">
-                                                @if($isLiveLocal)
-                                                    {{ $lm->ground_name ?: 'Local Ground' }}
-                                                @else
-                                                    {{ $lm->starts_at ? $lm->starts_at->timezone('Asia/Kolkata')->format('d M, h:i A') . ' IST' : 'Time TBA' }} • {{ $lm->ground_name ?: 'Ground TBA' }}
-                                                @endif
-                                            </span>
-                                            <span class="text-emerald-400 font-semibold shrink-0 ml-2">View →</span>
-                                        </div>
-                                    </a>
-                                @endforeach
+                        <div class="w-[78%] sm:w-[48%] md:w-auto shrink-0 snap-start rounded-xl bg-[var(--cp-panel)] border border-[var(--cp-line)] p-3 flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-full bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-sm shrink-0">
+                                🎯
                             </div>
-                        @endif
+                            <div class="min-w-0 flex-1">
+                                <div class="text-[10px] font-medium uppercase tracking-wider text-emerald-400">Top Wicket-Taker</div>
+                                <div class="text-xs sm:text-sm font-semibold text-[var(--cp-text)] truncate">
+                                    {{ $topBowler['name'] ?? 'Season Opening Soon' }}
+                                </div>
+                                <div class="text-[11px] text-[var(--cp-muted)] truncate">
+                                    {{ isset($topBowler['wickets']) ? $topBowler['wickets'] . ' Wkts • ' . ($topBowler['city'] ?? 'Local') : 'Bowl in local leagues to rank' }}
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </section>
 
-                <!-- Latest Cricket News Section (Main Feed: Mobile & All Screens) -->
+                <!-- 5. Top Cricket News Section -->
                 @if(($featuredNews ?? collect())->isNotEmpty() || ($recentNews ?? collect())->isNotEmpty())
+                    @php
+                        $feedNews = ($featuredNews ?? collect())->merge($recentNews ?? collect())->unique('id')->take(5);
+                        $heroNews = $feedNews->first();
+                        $listNews = $feedNews->slice(1, 4);
+
+                        $resolveNewsThumb = static function ($article): ?string {
+                            $rawThumb = $article->resolved_image_url
+                                ?? $article->featured_image
+                                ?? $article->image
+                                ?? $article->image_url
+                                ?? $article->thumbnail
+                                ?? $article->banner
+                                ?? null;
+                            if (empty($rawThumb) || !is_string($rawThumb)) {
+                                return null;
+                            }
+                            $rawThumb = trim($rawThumb);
+                            if (str_starts_with($rawThumb, 'http://') || str_starts_with($rawThumb, 'https://')) {
+                                return $rawThumb;
+                            }
+                            $cleanPath = preg_replace('#^(public/|storage/)+#', '', ltrim($rawThumb, '/'));
+                            return asset('storage/' . ltrim($cleanPath, '/'));
+                        };
+                    @endphp
                     <section class="cricket-card mt-2">
                         <div class="cricket-card-header">
-                            <h2 class="text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center gap-2">
-                                <span>📰</span> Latest Cricket News
+                            <h2 class="text-xs sm:text-sm font-semibold text-[var(--cp-text)] flex items-center gap-1.5">
+                                <span aria-hidden="true">📰</span> Top Cricket News
                             </h2>
-                            <a href="{{ route('news.index') }}" wire:navigate class="text-[11px] font-semibold text-[#94A3B8] hover:text-amber-400 transition">
-                                View All →
+                            <a href="{{ route('news.index') }}" wire:navigate class="text-xs font-medium text-amber-400 hover:text-amber-300 transition-colors">
+                                More &rsaquo;
                             </a>
                         </div>
-                        <div class="cricket-card-body space-y-3">
-                            @php
-                                $feedNews = ($featuredNews ?? collect())->merge($recentNews ?? collect())->unique('id')->take(6);
-                            @endphp
-                            @foreach($feedNews as $article)
+                        <div class="cricket-card-body grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                            @if($heroNews)
                                 @php
-                                    $rawThumb = $article->resolved_image_url
-                                        ?? $article->featured_image
-                                        ?? $article->image
-                                        ?? $article->image_url
-                                        ?? $article->thumbnail
-                                        ?? $article->banner
-                                        ?? null;
-
-                                    $thumb = null;
-                                    if (!empty($rawThumb) && is_string($rawThumb)) {
-                                        $rawThumb = trim($rawThumb);
-                                        if (str_starts_with($rawThumb, 'http://') || str_starts_with($rawThumb, 'https://')) {
-                                            $thumb = $rawThumb;
-                                        } else {
-                                            $cleanPath = ltrim($rawThumb, '/');
-                                            $cleanPath = preg_replace('#^(public/|storage/)+#', '', $cleanPath);
-                                            $thumb = asset('storage/' . ltrim($cleanPath, '/'));
-                                        }
-                                    }
-
-                                    $category = $article->category ?? 'news';
-                                    $categoryLabel = match($category) {
+                                    $heroThumb = $resolveNewsThumb($heroNews);
+                                    $heroCategory = match($heroNews->category ?? 'news') {
                                         'pitch_report' => 'Pitch Report',
                                         'prediction' => 'Prediction',
                                         'fantasy_tips' => 'Fantasy Tips',
                                         default => 'News',
                                     };
-                                    $categoryColor = match($category) {
-                                        'pitch_report' => 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30',
-                                        'prediction' => 'bg-amber-500/15 text-amber-400 border-amber-500/30',
-                                        'fantasy_tips' => 'bg-cyan-500/15 text-cyan-400 border-cyan-500/30',
-                                        default => 'bg-slate-700/60 text-slate-300 border-slate-600/50',
-                                    };
                                 @endphp
-                                <a href="{{ route('news.show', ['article' => $article->slug]) }}" wire:navigate class="flex items-start gap-3 p-2.5 rounded-xl bg-[#0D1422]/70 hover:bg-[#0D1422] border border-[#253248]/60 hover:border-amber-500/40 transition group">
-                                    @if(!empty($thumb))
-                                        <img src="{{ route('img.opt', ['src' => $thumb, 'w' => 192, 'h' => 136, 'q' => 78]) }}" alt="{{ $article->title }}" width="96" height="68" loading="lazy" decoding="async" onerror="this.style.display='none'" class="w-20 h-14 sm:w-24 sm:h-16 rounded-lg object-cover block shrink-0 border border-[#253248]" />
-                                    @else
-                                        <div class="w-20 h-14 sm:w-24 sm:h-16 rounded-lg bg-[#172337] border border-[#253248] flex items-center justify-center shrink-0 text-amber-400/70 text-lg">
-                                            🏏
-                                        </div>
+                                <a href="{{ route('news.show', ['article' => $heroNews->slug]) }}" wire:navigate class="block rounded-xl bg-[#0D1422]/70 hover:bg-[#0D1422] border border-[#253248]/70 hover:border-amber-500/40 overflow-hidden transition-colors group">
+                                    @if($heroThumb)
+                                        <img src="{{ route('img.opt', ['src' => $heroThumb, 'w' => 640, 'h' => 360, 'q' => 78]) }}" alt="{{ $heroNews->title }}" loading="lazy" decoding="async" class="aspect-video w-full object-cover block border-b border-[#253248]" />
                                     @endif
-                                    <div class="min-w-0 flex-1">
-                                        <div class="flex items-center gap-2 mb-1">
-                                            <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-semibold border {{ $categoryColor }}">
-                                                {{ $categoryLabel }}
-                                            </span>
-                                            <span class="text-[10px] text-[#64748B]">
-                                                {{ $article->published_at ? $article->published_at->diffForHumans() : ($article->created_at ? $article->created_at->diffForHumans() : 'Recent') }}
-                                            </span>
+                                    <div class="p-3 space-y-1.5">
+                                        <div class="flex items-center gap-2 text-[11px] text-[#64748B]">
+                                            <span class="text-amber-400 font-medium">{{ $heroCategory }}</span>
+                                            <span>•</span>
+                                            <span>{{ $heroNews->published_at ? $heroNews->published_at->diffForHumans() : ($heroNews->created_at ? $heroNews->created_at->diffForHumans() : 'Recent') }}</span>
                                         </div>
-                                        <h3 class="line-clamp-2 text-xs sm:text-sm font-semibold text-[#F8FAFC] group-hover:text-amber-400 transition-colors leading-snug">
-                                            {{ $article->title }}
+                                        <h3 class="line-clamp-2 text-sm font-semibold text-[#F8FAFC] group-hover:text-amber-400 transition-colors leading-snug">
+                                            {{ $heroNews->title }}
                                         </h3>
                                     </div>
                                 </a>
-                            @endforeach
+                            @endif
+
+                            <div class="space-y-2.5">
+                                @foreach($listNews as $article)
+                                    @php
+                                        $thumb = $resolveNewsThumb($article);
+                                    @endphp
+                                    <a href="{{ route('news.show', ['article' => $article->slug]) }}" wire:navigate class="flex items-center gap-3 p-2 rounded-xl bg-[#0D1422]/70 hover:bg-[#0D1422] border border-[#253248]/60 hover:border-amber-500/40 transition-colors group">
+                                        @if(!empty($thumb))
+                                            <img src="{{ route('img.opt', ['src' => $thumb, 'w' => 128, 'h' => 128, 'q' => 78]) }}" alt="{{ $article->title }}" width="56" height="56" loading="lazy" decoding="async" onerror="this.style.display='none'" class="w-14 h-14 rounded-lg object-cover block shrink-0 border border-[#253248]" />
+                                        @else
+                                            <div class="w-14 h-14 rounded-lg bg-[#172337] border border-[#253248] flex items-center justify-center shrink-0 text-amber-400/70 text-base">
+                                                🏏
+                                            </div>
+                                        @endif
+                                        <div class="min-w-0 flex-1">
+                                            <h3 class="line-clamp-2 text-xs sm:text-sm font-medium text-[#F8FAFC] group-hover:text-amber-400 transition-colors leading-snug">
+                                                {{ $article->title }}
+                                            </h3>
+                                            <div class="mt-1 text-[10px] text-[#64748B]">
+                                                {{ $article->published_at ? $article->published_at->diffForHumans() : ($article->created_at ? $article->created_at->diffForHumans() : 'Recent') }}
+                                            </div>
+                                        </div>
+                                    </a>
+                                @endforeach
+                            </div>
                         </div>
                     </section>
                 @endif
@@ -1537,7 +1442,7 @@
                 <!-- 1. Featured Tournaments & Hubs Card (Desktop Sidebar — mobile uses Top Hubs strip) -->
                 <section class="cricket-card hidden lg:block">
                     <div class="cricket-card-header">
-                        <h2 class="text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center gap-2">
+                        <h2 class="text-xs font-semibold uppercase tracking-wider text-amber-400 flex items-center gap-2">
                             <span>🏆</span> Featured Series Hub
                         </h2>
                         <a href="{{ route('series.index') }}" wire:navigate class="text-[11px] text-[#94A3B8] hover:text-amber-400 transition">View Hub →</a>
@@ -1579,7 +1484,7 @@
                 @if($activePoll)
                     <section class="cricket-card">
                         <div class="cricket-card-header">
-                            <h2 class="text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center gap-2">
+                            <h2 class="text-xs font-semibold uppercase tracking-wider text-amber-400 flex items-center gap-2">
                                 <span>🗳️</span> Fan Pulse Poll
                             </h2>
                             <a href="{{ route('polls') }}" wire:navigate class="text-[11px] text-[#94A3B8] hover:text-amber-400 transition">All Polls →</a>
@@ -1598,16 +1503,16 @@
                             <div class="space-y-2">
                                 <a href="{{ route('polls') }}" wire:navigate class="w-full text-left text-xs bg-[#0D1422] hover:bg-[#172337] px-3 py-2.5 rounded-lg border border-[#253248] transition flex justify-between items-center group">
                                     <span class="truncate text-[#F8FAFC]">{{ $activePoll->option_a }}</span>
-                                    <span class="text-amber-400 font-mono font-bold text-xs shrink-0 ml-2">{{ $pA }}%</span>
+                                    <span class="text-amber-400 font-mono font-semibold text-xs shrink-0 ml-2">{{ $pA }}%</span>
                                 </a>
                                 <a href="{{ route('polls') }}" wire:navigate class="w-full text-left text-xs bg-[#0D1422] hover:bg-[#172337] px-3 py-2.5 rounded-lg border border-[#253248] transition flex justify-between items-center group">
                                     <span class="truncate text-[#F8FAFC]">{{ $activePoll->option_b }}</span>
-                                    <span class="text-cyan-400 font-mono font-bold text-xs shrink-0 ml-2">{{ $pB }}%</span>
+                                    <span class="text-cyan-400 font-mono font-semibold text-xs shrink-0 ml-2">{{ $pB }}%</span>
                                 </a>
                                 @if(!empty($activePoll->option_c))
                                     <a href="{{ route('polls') }}" wire:navigate class="w-full text-left text-xs bg-[#0D1422] hover:bg-[#172337] px-3 py-2.5 rounded-lg border border-[#253248] transition flex justify-between items-center group">
                                         <span class="truncate text-[#F8FAFC]">{{ $activePoll->option_c }}</span>
-                                        <span class="text-emerald-400 font-mono font-bold text-xs shrink-0 ml-2">{{ $pC }}%</span>
+                                        <span class="text-emerald-400 font-mono font-semibold text-xs shrink-0 ml-2">{{ $pC }}%</span>
                                     </a>
                                 @endif
                             </div>
@@ -1630,7 +1535,7 @@
                 <span class="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-amber-400 bg-amber-500/10 border border-amber-500/25 px-2.5 py-0.5 rounded-full">
                     ✍️ Guest Creators
                 </span>
-                <h2 class="text-sm sm:text-base font-extrabold text-white mt-2 leading-snug">
+                <h2 class="text-sm sm:text-base font-bold text-white mt-2 leading-snug">
                     Write Match Previews &amp; Analysis, Get Featured &amp; Earn 1,000 CricGems
                 </h2>
             </div>
@@ -1648,12 +1553,73 @@
     <!-- SEO Cricket Match Center Overview -->
     <section class="max-w-[1480px] mx-auto w-full px-4 sm:px-6 pb-24 sm:pb-10">
         <div class="rounded-2xl bg-[#0D1422] border border-[#253248]/80 p-4 sm:p-5 text-xs text-slate-400 leading-relaxed space-y-2">
-            <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-200">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-200">
                 Fast Live Cricket Scores, Commentary &amp; Tournament Coverage on Cricwire
             </h2>
             <p>
                 Follow real-time live cricket scores, ball-by-ball commentary, toss updates, full scorecards, and Playing XI lineups across International Tests, ODIs, T20Is, IPL 2026, ICC Champions Trophy, Big Bash League, and global T20 leagues. Check upcoming match schedules, series points tables, official ICC player &amp; team rankings, and play free CricGems cricket prediction games on mobile or desktop.
             </p>
+        </div>
+    </section>
+
+    <!-- 7. Local Cricket Testimonials Section (Above Footer) -->
+    <section class="max-w-[1480px] mx-auto w-full px-3 sm:px-6 pb-8">
+        <div class="space-y-3">
+            <div class="px-0.5">
+                <h2 class="text-sm sm:text-base font-semibold text-[var(--cp-text)]">
+                    Trusted by Local Cricket Communities
+                </h2>
+                <p class="text-xs text-[var(--cp-muted)] mt-0.5">
+                    Built for city leagues, weekend squads, and grassroots scorers across India.
+                </p>
+            </div>
+
+            <div class="flex overflow-x-auto snap-x snap-mandatory gap-3 no-scrollbar pb-1 md:grid md:grid-cols-3 md:gap-4 md:overflow-visible">
+                <article class="w-[82%] sm:w-[60%] md:w-auto shrink-0 snap-start rounded-xl bg-[var(--cp-panel)] border border-[var(--cp-line)] p-4 flex flex-col justify-between gap-3">
+                    <p class="text-xs text-slate-300 leading-relaxed">
+                        &ldquo;Ball-by-ball live scoring and instant scorecard links made our 16-team weekend league feel like a broadcast tournament. Every player's stats updated in real time.&rdquo;
+                    </p>
+                    <div class="flex items-center justify-between gap-2 pt-2 border-t border-[var(--cp-line)]/60">
+                        <div>
+                            <div class="text-xs font-semibold text-[var(--cp-text)]">Rohan Deshmukh</div>
+                            <div class="text-[11px] text-[var(--cp-muted)]">Pune</div>
+                        </div>
+                        <span class="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 text-[10px] font-medium">
+                            Tournament Organizer
+                        </span>
+                    </div>
+                </article>
+
+                <article class="w-[82%] sm:w-[60%] md:w-auto shrink-0 snap-start rounded-xl bg-[var(--cp-panel)] border border-[var(--cp-line)] p-4 flex flex-col justify-between gap-3">
+                    <p class="text-xs text-slate-300 leading-relaxed">
+                        &ldquo;Managing verified squads and sharing live match links in our WhatsApp group takes seconds. Opponents and friends follow every over from work or home.&rdquo;
+                    </p>
+                    <div class="flex items-center justify-between gap-2 pt-2 border-t border-[var(--cp-line)]/60">
+                        <div>
+                            <div class="text-xs font-semibold text-[var(--cp-text)]">Arjun Mehta</div>
+                            <div class="text-[11px] text-[var(--cp-muted)]">Jaipur</div>
+                        </div>
+                        <span class="px-2 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/25 text-amber-400 text-[10px] font-medium">
+                            Team Captain
+                        </span>
+                    </div>
+                </article>
+
+                <article class="w-[82%] sm:w-[60%] md:w-auto shrink-0 snap-start rounded-xl bg-[var(--cp-panel)] border border-[var(--cp-line)] p-4 flex flex-col justify-between gap-3">
+                    <p class="text-xs text-slate-300 leading-relaxed">
+                        &ldquo;Scoring 20-over club matches on mobile is effortless—wides, no-balls, and strike rotation are one tap away, with clean NRR and points tables.&rdquo;
+                    </p>
+                    <div class="flex items-center justify-between gap-2 pt-2 border-t border-[var(--cp-line)]/60">
+                        <div>
+                            <div class="text-xs font-semibold text-[var(--cp-text)]">Karthik Nair</div>
+                            <div class="text-[11px] text-[var(--cp-muted)]">Bengaluru</div>
+                        </div>
+                        <span class="px-2 py-0.5 rounded-full bg-sky-500/10 border border-sky-500/25 text-sky-400 text-[10px] font-medium">
+                            Club Scorer
+                        </span>
+                    </div>
+                </article>
+            </div>
         </div>
     </section>
 

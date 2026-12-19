@@ -83,6 +83,14 @@ class LocalChallengeShow extends Component
             return;
         }
 
+        $lockedIds = $this->getLockedLeaderMemberIds($myTeam);
+        foreach ($lockedIds as $leaderId) {
+            if (!in_array($leaderId, $this->finalPlayingIds, true)) {
+                session()->flash('challenge_error', 'Captain and Vice-Captain must be included in the playing squad.');
+                return;
+            }
+        }
+
         $final = $this->challenge->squads()
             ->where('local_team_id', $myTeam->id)
             ->where('selection_type', TeamChallengeSquad::TYPE_FINAL)
@@ -100,6 +108,33 @@ class LocalChallengeShow extends Component
             $this->finalPlayingIds = $tentative->where('is_extra', false)->pluck('local_team_member_id')->all();
             $this->finalExtraIds = $tentative->where('is_extra', true)->pluck('local_team_member_id')->all();
         }
+
+        // Auto-select & lock Captain and Vice-Captain in Playing Squad
+        foreach ($this->getLockedLeaderMemberIds($myTeam) as $leaderMemberId) {
+            if (!in_array($leaderMemberId, $this->finalPlayingIds, true)) {
+                $this->finalPlayingIds[] = $leaderMemberId;
+            }
+            $this->finalExtraIds = array_values(array_diff($this->finalExtraIds, [$leaderMemberId]));
+        }
+    }
+
+    private function getLockedLeaderMemberIds(LocalTeam $team): array
+    {
+        $leaderUserIds = array_filter([
+            $team->captain_user_id ? (int) $team->captain_user_id : null,
+            $team->vice_captain_user_id ? (int) $team->vice_captain_user_id : null,
+        ]);
+
+        if (empty($leaderUserIds)) {
+            return [];
+        }
+
+        return $team->members
+            ->whereIn('user_id', $leaderUserIds)
+            ->pluck('id')
+            ->map(fn ($id) => (int) $id)
+            ->values()
+            ->all();
     }
 
     public function approveCaptain(TeamChallengeService $service): void
@@ -148,6 +183,14 @@ class LocalChallengeShow extends Component
         $myTeam = $this->getMyMatchTeam();
         if (!$myTeam) {
             return;
+        }
+
+        $lockedIds = $this->getLockedLeaderMemberIds($myTeam);
+        foreach ($lockedIds as $leaderId) {
+            if (!in_array($leaderId, $this->finalPlayingIds, true)) {
+                session()->flash('challenge_error', 'Captain and Vice-Captain must be included in the playing squad.');
+                return;
+            }
         }
 
         $service->sendCounter(
@@ -242,6 +285,11 @@ class LocalChallengeShow extends Component
 
     public function toggleFinalPlayer(int $memberId): void
     {
+        $myTeam = $this->getMyMatchTeam();
+        if ($myTeam && in_array($memberId, $this->getLockedLeaderMemberIds($myTeam), true)) {
+            return;
+        }
+
         if (in_array($memberId, $this->finalPlayingIds, true)) {
             $this->finalPlayingIds = array_values(array_diff($this->finalPlayingIds, [$memberId]));
             return;
@@ -262,6 +310,14 @@ class LocalChallengeShow extends Component
             return;
         }
 
+        $lockedIds = $this->getLockedLeaderMemberIds($myTeam);
+        foreach ($lockedIds as $leaderId) {
+            if (!in_array($leaderId, $this->finalPlayingIds, true)) {
+                session()->flash('challenge_error', 'Captain and Vice-Captain must be included in the playing squad.');
+                return;
+            }
+        }
+
         $service->lockFinalSquad($this->challenge, $myTeam, Auth::user(), $this->finalPlayingIds, $this->finalExtraIds);
         $this->challenge->refresh();
         session()->flash('challenge_status', 'Final squad locked!');
@@ -272,6 +328,14 @@ class LocalChallengeShow extends Component
         $myTeam = $this->getMyMatchTeam();
         if (!$myTeam) {
             return;
+        }
+
+        $lockedIds = $this->getLockedLeaderMemberIds($myTeam);
+        foreach ($lockedIds as $leaderId) {
+            if (!in_array($leaderId, $this->finalPlayingIds, true)) {
+                session()->flash('challenge_error', 'Captain and Vice-Captain must be included in the playing squad.');
+                return;
+            }
         }
 
         $service->unlockFinalSquad($this->challenge, $myTeam, Auth::user());
