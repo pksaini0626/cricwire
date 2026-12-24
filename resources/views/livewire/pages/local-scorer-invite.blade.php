@@ -1,5 +1,10 @@
 <div class="min-h-screen bg-slate-950 text-slate-100 flex items-center justify-center px-4 py-12">
     <div class="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-5 shadow-xl">
+        <div class="flex items-center justify-between">
+            <a href="{{ route('local-cricket.dashboard') }}" wire:navigate class="text-xs font-semibold text-slate-400 hover:text-amber-400 transition">
+                ← Back to Dashboard
+            </a>
+        </div>
         <div class="space-y-1 text-center">
             <span class="inline-block px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-300 text-xs font-semibold uppercase tracking-wider">
                 Scorer Invite

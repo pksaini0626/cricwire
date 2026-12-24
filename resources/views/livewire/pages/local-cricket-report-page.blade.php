@@ -2,10 +2,15 @@
     <x-header />
     <main class="max-w-6xl mx-auto px-4 py-6 sm:py-8 space-y-6 sm:space-y-8">
     <div class="max-w-2xl mx-auto space-y-6">
-        <div class="flex items-center justify-between">
-            <a href="{{ route('local-cricket.landing') }}" class="text-xs font-semibold text-slate-400 hover:text-amber-400 transition">
-                ← Back to Local Cricket
-            </a>
+        <div class="flex items-center justify-between gap-3">
+            <div class="flex items-center gap-4">
+                <a href="{{ route('local-cricket.dashboard') }}" wire:navigate class="text-xs font-semibold text-slate-400 hover:text-amber-400 transition">
+                    ← Back to Dashboard
+                </a>
+                <a href="{{ route('local-cricket.landing') }}" class="text-xs font-semibold text-slate-500 hover:text-slate-300 transition">
+                    Local Cricket
+                </a>
+            </div>
             <span class="rounded-full border border-rose-500/30 bg-rose-500/10 px-3 py-1 text-[11px] font-bold text-rose-400">
                 Fraud &amp; Safety Report
             </span>

@@ -2,6 +2,11 @@
     <x-header />
 
     <main class="max-w-6xl mx-auto px-4 py-8 space-y-14">
+        <div>
+            <a href="{{ route('local-cricket.dashboard') }}" wire:navigate class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-400 hover:text-amber-400 transition">
+                ← Back to Dashboard
+            </a>
+        </div>
         {{-- 1. Gully Cricket Banner Section --}}
         <section class="relative overflow-hidden rounded-3xl border border-slate-800 shadow-2xl min-h-[380px] flex items-center">
             {{-- Background Gully Cricket Image --}}

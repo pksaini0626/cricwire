@@ -1,5 +1,10 @@
 <div class="min-h-screen bg-slate-950 text-slate-100 pb-24">
     <main class="max-w-4xl mx-auto px-4 py-6 space-y-6">
+        <div>
+            <a href="{{ route('local-cricket.dashboard') }}" wire:navigate class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-400 hover:text-amber-400 transition">
+                ← Back to Dashboard
+            </a>
+        </div>
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div>
                 <h1 class="text-xl font-bold text-white">Open Challenges</h1>

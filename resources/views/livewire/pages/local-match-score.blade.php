@@ -27,6 +27,10 @@
             </div>
 
             <div class="flex items-center gap-2">
+                <a href="{{ route('local-cricket.dashboard') }}" wire:navigate
+                   class="rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1 text-xs font-bold text-slate-200 hover:bg-slate-700 hover:text-white transition">
+                    ← Dashboard
+                </a>
                 @if ($isActive)
                     <span class="rounded-full bg-emerald-500/20 border border-emerald-500/40 px-2.5 py-1 text-[11px] font-bold text-emerald-300">Active Scorer</span>
                     <button type="button" wire:click="releaseScoring" wire:loading.attr="disabled"

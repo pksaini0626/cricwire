@@ -244,4 +244,26 @@ class LocalMatchPhase1SquadLockTest extends TestCase
             ->assertSee('Yet to bat:')
             ->assertSee('Beta P3');
     }
+
+    public function test_start_match_succeeds_when_challenge_squads_locked_even_if_pivot_locked_at_null_or_match_players_per_side_differs(): void
+    {
+        $s = $this->createChallengeAndMatch(5, 8, 8);
+
+        $s['service']->lockFinalSquad($s['challenge'], $s['teamA'], $s['capA'], $s['aMembers']->take(5)->pluck('id')->all());
+        $s['service']->lockFinalSquad($s['challenge'], $s['teamB'], $s['capB'], $s['bMembers']->take(5)->pluck('id')->all());
+
+        // Simulate out-of-sync match players_per_side and null locked_at on squad pivot rows
+        $s['match']->update(['players_per_side' => 7]);
+        \App\Models\TeamChallengeSquad::where('team_challenge_id', $s['challenge']->id)
+            ->update(['locked_at' => null]);
+
+        Livewire::actingAs($s['scorer'])
+            ->test(LocalMatchScore::class, ['match' => $s['match']])
+            ->assertSee('Dashboard')
+            ->set('tossWinnerTeamId', $s['teamA']->id)
+            ->set('tossDecision', 'bat')
+            ->call('saveToss')
+            ->call('openStartMatchModal')
+            ->assertSet('showStartModal', true);
+    }
 }

@@ -8,6 +8,11 @@
     <x-header />
 
     <main class="max-w-4xl mx-auto px-4 py-6 space-y-5">
+        <div class="flex items-center justify-between">
+            <a href="{{ route('local-cricket.dashboard') }}" wire:navigate class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-400 hover:text-amber-400 transition">
+                ← Back to Dashboard
+            </a>
+        </div>
         @if(session('match_success'))
             <div class="rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-300 font-medium">
                 {{ session('match_success') }}

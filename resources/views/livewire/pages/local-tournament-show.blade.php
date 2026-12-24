@@ -2,17 +2,22 @@
     <x-header />
     <main class="max-w-6xl mx-auto px-4 py-6 sm:py-8 space-y-6 sm:space-y-8">
         <x-local-cricket-disclaimer :tournamentId="$tournament->id" :reportedUserId="$tournament->organizer_user_id" />
-        <div class="flex justify-end gap-2">
-            @if($this->isOrganizer)
-                <a href="{{ route('local-cricket.tournaments.edit', $tournament->slug) }}"
-                   class="inline-flex items-center gap-1.5 rounded-xl border border-amber-500/40 bg-amber-500/15 px-3.5 py-2 text-xs font-bold text-amber-300 hover:bg-amber-500/25 transition">
-                    Edit Tournament
-                </a>
-            @endif
-            <a href="{{ route('local-cricket.report', ['tournament_id' => $tournament->id, 'reported_user_id' => $tournament->organizer_user_id]) }}"
-               class="inline-flex items-center gap-1.5 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2 text-xs font-bold text-rose-300 hover:bg-rose-500/20 transition">
-                Report Organiser / Fraud
+        <div class="flex flex-wrap items-center justify-between gap-2">
+            <a href="{{ route('local-cricket.dashboard') }}" wire:navigate class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-400 hover:text-amber-400 transition">
+                ← Back to Dashboard
             </a>
+            <div class="flex items-center gap-2">
+                @if($this->isOrganizer)
+                    <a href="{{ route('local-cricket.tournaments.edit', $tournament->slug) }}"
+                       class="inline-flex items-center gap-1.5 rounded-xl border border-amber-500/40 bg-amber-500/15 px-3.5 py-2 text-xs font-bold text-amber-300 hover:bg-amber-500/25 transition">
+                        Edit Tournament
+                    </a>
+                @endif
+                <a href="{{ route('local-cricket.report', ['tournament_id' => $tournament->id, 'reported_user_id' => $tournament->organizer_user_id]) }}"
+                   class="inline-flex items-center gap-1.5 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2 text-xs font-bold text-rose-300 hover:bg-rose-500/20 transition">
+                    Report Organiser / Fraud
+                </a>
+            </div>
         </div>
         {{-- Banner & Header --}}
         <div class="rounded-2xl bg-slate-900 border border-slate-800 overflow-hidden">

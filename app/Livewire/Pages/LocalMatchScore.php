@@ -298,7 +298,7 @@ class LocalMatchScore extends Component
         }
 
         if ($this->match->status === 'scheduled' && ! app(LocalMatchScorecardService::class)->areBothSquadsLocked($this->match)) {
-            $required = (int) ($this->match->players_per_side ?: 11);
+            $required = (int) ($this->match->challenge?->players_per_side ?: $this->match->players_per_side ?: 11);
             session()->flash('error', "Both teams must lock their Playing {$required} squad before starting the match.");
             return;
         }
@@ -328,7 +328,7 @@ class LocalMatchScore extends Component
         [$battingTeamId, $bowlingTeamId, $inningsNumber, $targetRuns] = $this->resolveNextInningsTeams();
 
         if ($inningsNumber === 1 && ! app(LocalMatchScorecardService::class)->areBothSquadsLocked($this->match)) {
-            $required = (int) ($this->match->players_per_side ?: 11);
+            $required = (int) ($this->match->challenge?->players_per_side ?: $this->match->players_per_side ?: 11);
             session()->flash('error', "Both teams must lock their Playing {$required} squad before starting the 1st innings.");
             return;
         }

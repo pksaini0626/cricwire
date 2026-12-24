@@ -279,13 +279,23 @@ class LocalMatchScorecardService
             return null;
         }
 
-        $ids = TeamChallengeSquad::query()
+        $challenge = $match->challenge;
+        $isTeamLockedOnChallenge = $challenge && (
+            ((int) $challenge->challenger_team_id === $teamId && $challenge->challenger_squad_locked_at !== null)
+            || ((int) $challenge->opponent_team_id === $teamId && $challenge->opponent_squad_locked_at !== null)
+        );
+
+        $query = TeamChallengeSquad::query()
             ->where('team_challenge_id', $match->source_id)
             ->where('local_team_id', $teamId)
             ->where('selection_type', TeamChallengeSquad::TYPE_FINAL)
-            ->where('is_extra', false)
-            ->whereNotNull('locked_at')
-            ->pluck('local_team_member_id')
+            ->where('is_extra', false);
+
+        if (! $isTeamLockedOnChallenge) {
+            $query->whereNotNull('locked_at');
+        }
+
+        $ids = $query->pluck('local_team_member_id')
             ->map(fn ($id) => (int) $id)
             ->values()
             ->all();
@@ -311,7 +321,7 @@ class LocalMatchScorecardService
             return false;
         }
 
-        $required = (int) ($match->players_per_side ?: $challenge->players_per_side ?: 11);
+        $required = (int) ($challenge->players_per_side ?: $match->players_per_side ?: 11);
         $teamAIds = $this->lockedPlayingSquadIds($match, (int) $match->team_a_id) ?? [];
         $teamBIds = $this->lockedPlayingSquadIds($match, (int) $match->team_b_id) ?? [];
 

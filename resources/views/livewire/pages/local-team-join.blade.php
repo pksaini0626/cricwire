@@ -2,6 +2,11 @@
     <x-header />
     <main class="max-w-6xl mx-auto px-4 py-6 sm:py-8 space-y-6 sm:space-y-8">
     <div class="max-w-3xl mx-auto">
+        <div class="mb-4">
+            <a href="{{ route('local-cricket.dashboard') }}" wire:navigate class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-400 hover:text-amber-400 transition">
+                ← Back to Dashboard
+            </a>
+        </div>
         @if ($isPlayerInvite && $team)
             <div class="mb-6">
                 <a href="{{ route('local-cricket.teams.index') }}" class="text-xs text-amber-400 hover:underline">&larr; All Local Teams</a>
