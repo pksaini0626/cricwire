@@ -181,4 +181,67 @@ class ApiCricketRulesTest extends TestCase
         $this->assertCount(2, $res['completed']);
         $this->assertSame('2', $res['completed'][0]['match_id']); // latest first
     }
+
+    public function test_second_innings_live_does_not_overwrite_first_innings_overs(): void
+    {
+        $raw = [
+            'event_key' => '3003',
+            'league_name' => 'Big Bash League',
+            'league_key' => '30',
+            'league_round' => 'Match 12',
+            'event_type' => 'T20',
+            'event_home_team' => 'Hobart Hurricanes',
+            'event_away_team' => 'Melbourne Renegades',
+            'event_home_final_result' => '153/8',
+            'event_away_final_result' => '128/4',
+            'event_status' => 'In Progress',
+            'event_status_info' => 'Renegades need 3 runs in 11 balls.',
+            'event_live' => '1',
+            'scorecard' => [
+                'Hobart Hurricanes 1 INN' => [
+                    ['type' => 'Bowler', 'player' => 'Bowler 1', 'O' => '4', 'M' => 0, 'R' => 30, 'W' => 2, 'ER' => '7.50'],
+                    ['type' => 'Bowler', 'player' => 'Bowler 2', 'O' => '4', 'M' => 0, 'R' => 31, 'W' => 2, 'ER' => '7.75'],
+                    ['type' => 'Bowler', 'player' => 'Bowler 3', 'O' => '4', 'M' => 0, 'R' => 30, 'W' => 1, 'ER' => '7.50'],
+                    ['type' => 'Bowler', 'player' => 'Bowler 4', 'O' => '4', 'M' => 0, 'R' => 32, 'W' => 2, 'ER' => '8.00'],
+                    ['type' => 'Bowler', 'player' => 'Bowler 5', 'O' => '4', 'M' => 0, 'R' => 30, 'W' => 1, 'ER' => '7.50'],
+                ],
+                'Melbourne Renegades 1 INN' => [
+                    ['type' => 'Bowler', 'player' => 'Bowler A', 'O' => '3.1', 'M' => 0, 'R' => 28, 'W' => 1, 'ER' => '8.84'],
+                ],
+            ],
+            'extra' => [
+                'Hobart Hurricanes 1 INN' => [
+                    ['text' => 'b 2, lb 4', 'total' => '153/8', 'total_overs' => ''],
+                ],
+                'Melbourne Renegades 1 INN' => [
+                    ['text' => 'w 2', 'total' => '128/4', 'total_overs' => '14.1'],
+                ],
+            ],
+            'comments' => [
+                '2nd INN' => [
+                    ['overs' => '14.1', 'runs' => '0', 'post' => 'dot ball', 'innings' => '2'],
+                ],
+            ],
+        ];
+
+        $service = new ApiCricketService();
+        $normalized = $service->normalizeEvent($raw, 'full');
+        $scorecard = $normalized['scorecard'];
+        $commentary = $normalized['commentary'];
+
+        $this->assertSame('20', $scorecard['Hobart Hurricanes 1 INN']['overs']);
+        $this->assertSame('153/8 (20)', $scorecard['Hobart Hurricanes 1 INN']['score']);
+        $this->assertSame('14.1', $scorecard['Melbourne Renegades 1 INN']['overs']);
+
+        $homeOvers = MatchStateNormalizer::extractTeamOversFromScorecard($scorecard, $normalized, 'home');
+        $awayOvers = MatchStateNormalizer::extractTeamOversFromScorecard($scorecard, $normalized, 'away');
+        $this->assertSame('20', $homeOvers);
+        $this->assertSame('14.1', $awayOvers);
+
+        $scoreA = MatchStateNormalizer::formatScoreWithOvers($normalized['score_a'], $normalized, 'home', $commentary, $homeOvers, $scorecard);
+        $scoreB = MatchStateNormalizer::formatScoreWithOvers($normalized['score_b'], $normalized, 'away', $commentary, $awayOvers, $scorecard);
+
+        $this->assertSame('153/8 (20)', $scoreA);
+        $this->assertSame('128/4 (14.1)', $scoreB);
+    }
 }

@@ -567,7 +567,7 @@
                 @forelse($inningsList as $idx => $inning)
                     @php
                         $inTeam = $inning['team'] ?? [];
-                        $inTeamName = $inning['bat_team'] ?? $inTeam['name'] ?? $inTeam['short_name'] ?? ('Innings ' . ($idx + 1));
+                        $inTeamName = $inning['bat_team'] ?? $inning['batting_team'] ?? $inTeam['name'] ?? $inTeam['short_name'] ?? ('Innings ' . ($idx + 1));
                         $inScore = $inTeam['score'] ?? $inning['score'] ?? '';
                         $inWkts = $inTeam['wicket'] ?? $inning['wickets'] ?? 0;
                         $inOver = $inTeam['over'] ?? $inning['overs'] ?? '';

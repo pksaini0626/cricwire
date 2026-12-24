@@ -108,7 +108,7 @@ class MatchDetail extends Component
             $statusInfo = trim((string) ($match['event_status_info'] ?? $match['status_note'] ?? ''));
         $rrrData = ($isLive && $isSecondInnings) ? MatchStateNormalizer::computeRequiredRunRate($match, $scorecardData) : null;
 
-        $inningsList = is_array($scorecardData['innings'] ?? null) ? $scorecardData['innings'] : [];
+        $inningsList = MatchStateNormalizer::extractInningsList($scorecardData);
         $lastInning = !empty($inningsList) ? end($inningsList) : [];
         $battingTeamName = trim((string) ($lastInning['batting_team'] ?? ($isSecondInnings ? $teamBName : $teamAName)));
 
@@ -588,7 +588,7 @@ class MatchDetail extends Component
         $statusInfo = trim((string) ($match['event_status_info'] ?? $match['status_note'] ?? ''));
         $rrrData = ($isLive && $isSecondInnings) ? MatchStateNormalizer::computeRequiredRunRate($match, $scorecardData) : null;
 
-        $inningsList = is_array($scorecardData['innings'] ?? null) ? $scorecardData['innings'] : [];
+        $inningsList = MatchStateNormalizer::extractInningsList($scorecardData);
         $lastInning = !empty($inningsList) ? end($inningsList) : [];
         $battingTeamName = trim((string) ($lastInning['batting_team'] ?? ($isSecondInnings ? $teamBName : $teamAName)));
 

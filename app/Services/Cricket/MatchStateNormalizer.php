@@ -411,10 +411,10 @@ class MatchStateNormalizer
         if ($innTeam === '') {
             return false;
         }
-        if ($teamName !== '' && (str_contains($innTeam, $teamName) || str_contains($teamName, $innTeam))) {
+        if ($teamName !== '' && (stripos($innTeam, $teamName) !== false || stripos($teamName, $innTeam) !== false)) {
             return true;
         }
-        if ($teamShort !== '' && ($innTeam === $teamShort || str_contains($innTeam, $teamShort))) {
+        if ($teamShort !== '' && (strcasecmp($innTeam, $teamShort) === 0 || stripos($innTeam, $teamShort) !== false)) {
             return true;
         }
         return false;
@@ -834,7 +834,22 @@ class MatchStateNormalizer
             return array_values(array_filter($scorecardData, 'is_array'));
         }
 
-        return [];
+        // Handle associative scorecard maps keyed by innings title (e.g. "Hobart Hurricanes 1 INN" => [...])
+        $innings = [];
+        foreach ($scorecardData as $key => $val) {
+            if (!is_array($val) || in_array((string) $key, ['match_header', 'match_id', 'raw', 'miniscore', 'status', 'headers'], true)) {
+                continue;
+            }
+            if (
+                isset($val['batting_team']) || isset($val['bat_team']) || isset($val['team']) || isset($val['team_name'])
+                || isset($val['batsmen']) || isset($val['batsman']) || isset($val['batters']) || isset($val['batting'])
+                || isset($val['bowlers']) || isset($val['overs']) || isset($val['runs']) || isset($val['score'])
+            ) {
+                $innings[] = $val;
+            }
+        }
+
+        return $innings;
     }
 
     /**

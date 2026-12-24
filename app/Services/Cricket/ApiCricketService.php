@@ -1126,7 +1126,18 @@ class ApiCricketService
             }
 
             $totalStr = $extraRow['total'] ?? '';
-            $totalOversStr = $extraRow['total_overs'] ?? '';
+            $totalOversStr = trim((string) ($extraRow['total_overs'] ?? ''));
+            if ($totalOversStr === '' || (float) $totalOversStr <= 0) {
+                $bowlerBalls = 0;
+                foreach ($bowlers as $b) {
+                    $bowlerBalls += MatchStateNormalizer::oversToBalls($b['overs'] ?? '0');
+                }
+                if ($bowlerBalls > 0) {
+                    $totalOversStr = MatchStateNormalizer::ballsToOvers($bowlerBalls);
+                }
+            } elseif (is_numeric($totalOversStr) && (float) $totalOversStr > 0) {
+                $totalOversStr = MatchStateNormalizer::ballsToOvers(MatchStateNormalizer::oversToBalls($totalOversStr));
+            }
             $runs = 0;
             $wickets = 0;
             if ($totalStr !== '' && preg_match('/^(\d+)(?:\/(\d+))?/', $totalStr, $tm)) {
