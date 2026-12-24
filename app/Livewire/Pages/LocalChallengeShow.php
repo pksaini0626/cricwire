@@ -83,14 +83,6 @@ class LocalChallengeShow extends Component
             return;
         }
 
-        $lockedIds = $this->getLockedLeaderMemberIds($myTeam);
-        foreach ($lockedIds as $leaderId) {
-            if (!in_array($leaderId, $this->finalPlayingIds, true)) {
-                session()->flash('challenge_error', 'Captain and Vice-Captain must be included in the playing squad.');
-                return;
-            }
-        }
-
         $final = $this->challenge->squads()
             ->where('local_team_id', $myTeam->id)
             ->where('selection_type', TeamChallengeSquad::TYPE_FINAL)
@@ -183,14 +175,6 @@ class LocalChallengeShow extends Component
         $myTeam = $this->getMyMatchTeam();
         if (!$myTeam) {
             return;
-        }
-
-        $lockedIds = $this->getLockedLeaderMemberIds($myTeam);
-        foreach ($lockedIds as $leaderId) {
-            if (!in_array($leaderId, $this->finalPlayingIds, true)) {
-                session()->flash('challenge_error', 'Captain and Vice-Captain must be included in the playing squad.');
-                return;
-            }
         }
 
         $service->sendCounter(
@@ -303,19 +287,26 @@ class LocalChallengeShow extends Component
         }
     }
 
-    public function lockFinalSquad(TeamChallengeService $service): void
+    public function lockFinalSquad(TeamChallengeService $service, ?array $playingIds = null, ?array $extraIds = null): void
     {
         $myTeam = $this->getMyMatchTeam();
         if (!$myTeam) {
             return;
         }
 
+        if ($playingIds !== null) {
+            $this->finalPlayingIds = array_values(array_unique(array_map('intval', $playingIds)));
+        }
+        if ($extraIds !== null) {
+            $this->finalExtraIds = array_values(array_unique(array_map('intval', $extraIds)));
+        }
+
         $lockedIds = $this->getLockedLeaderMemberIds($myTeam);
         foreach ($lockedIds as $leaderId) {
             if (!in_array($leaderId, $this->finalPlayingIds, true)) {
-                session()->flash('challenge_error', 'Captain and Vice-Captain must be included in the playing squad.');
-                return;
+                $this->finalPlayingIds[] = $leaderId;
             }
+            $this->finalExtraIds = array_values(array_diff($this->finalExtraIds, [$leaderId]));
         }
 
         $service->lockFinalSquad($this->challenge, $myTeam, Auth::user(), $this->finalPlayingIds, $this->finalExtraIds);
@@ -328,14 +319,6 @@ class LocalChallengeShow extends Component
         $myTeam = $this->getMyMatchTeam();
         if (!$myTeam) {
             return;
-        }
-
-        $lockedIds = $this->getLockedLeaderMemberIds($myTeam);
-        foreach ($lockedIds as $leaderId) {
-            if (!in_array($leaderId, $this->finalPlayingIds, true)) {
-                session()->flash('challenge_error', 'Captain and Vice-Captain must be included in the playing squad.');
-                return;
-            }
         }
 
         $service->unlockFinalSquad($this->challenge, $myTeam, Auth::user());
@@ -383,6 +366,7 @@ class LocalChallengeShow extends Component
             'isChallengerLeader' => $isChallengerLeader,
             'isOpponentLeader' => $isOpponentLeader,
             'myTeam' => $myTeam,
+            'lockedLeaderIds' => $myTeam ? $this->getLockedLeaderMemberIds($myTeam) : [],
             'myLedTeams' => $this->getMyLedTeams(),
             'ballTypes' => LocalTournament::BALL_TYPES,
             'groundChoices' => TeamChallenge::GROUND_CHOICES,

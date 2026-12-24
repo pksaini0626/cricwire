@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Livewire\Pages\LocalChallengeShow;
 use App\Livewire\Pages\LocalCricketDashboard;
 use App\Livewire\Pages\LocalMatchShow;
 use App\Models\LocalMatch;
@@ -218,5 +219,61 @@ class LocalMatchPhase4ChallengeLifecycleTest extends TestCase
         } catch (ValidationException $e) {
             $this->assertArrayHasKey('status', $e->errors());
         }
+    }
+
+    public function test_local_challenge_show_counter_button_works_even_with_locked_captain_member(): void
+    {
+        $s = $this->createTwoTeamsAndUsers();
+        $challenge = $s['service']->createChallenge($s['capA'], $s['teamA'], $this->baseData($s['teamB']->id));
+
+        Livewire::actingAs($s['capB'])
+            ->test(LocalChallengeShow::class, ['challenge' => $challenge])
+            ->assertSet('showCounterForm', false)
+            ->toggle('showCounterForm')
+            ->assertSet('showCounterForm', true)
+            ->set('actionContactName', 'Cap B')
+            ->set('actionContactNumber', '9876543211')
+            ->set('counterOvers', 15)
+            ->set('actionMessage', 'Let us play 15 overs')
+            ->call('sendCounter')
+            ->assertHasNoErrors()
+            ->assertSet('showCounterForm', false);
+
+        $this->assertSame(TeamChallenge::STATUS_COUNTERED, $challenge->fresh()->status);
+        $this->assertDatabaseHas('team_challenge_responses', [
+            'team_challenge_id' => $challenge->id,
+            'responding_team_id' => $s['teamB']->id,
+            'response_type' => 'counter',
+            'message' => 'Let us play 15 overs',
+        ]);
+    }
+
+    public function test_local_challenge_show_lock_final_squad_accepts_direct_ids(): void
+    {
+        $s = $this->createTwoTeamsAndUsers();
+        $data = $this->baseData($s['teamB']->id);
+        $data['players_per_side'] = 5;
+        $challenge = $s['service']->createChallenge($s['capA'], $s['teamA'], $data);
+        $accepted = $s['service']->acceptDirectChallenge($challenge, $s['capB'], 'Cap B', '9876543211');
+
+        $extraMembers = [];
+        for ($i = 1; $i <= 5; $i++) {
+            $extraMembers[] = \App\Models\LocalTeamMember::create([
+                'local_team_id' => $s['teamB']->id,
+                'player_name' => "Player {$i}",
+                'role' => 'all_rounder',
+                'status' => 'active',
+            ])->id;
+        }
+
+        $playingIds = array_slice($extraMembers, 0, 4); // + capB auto-locked = 5
+        $extraIds = [$extraMembers[4]];
+
+        Livewire::actingAs($s['capB'])
+            ->test(LocalChallengeShow::class, ['challenge' => $accepted])
+            ->call('lockFinalSquad', $playingIds, $extraIds)
+            ->assertHasNoErrors();
+
+        $this->assertNotNull($accepted->fresh()->opponent_squad_locked_at);
     }
 }

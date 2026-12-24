@@ -13,6 +13,12 @@
             </div>
         @endif
 
+        @if(session('challenge_error'))
+            <div class="rounded-xl bg-rose-500/10 border border-rose-500/30 p-3.5 text-xs text-rose-300 font-medium">
+                {{ session('challenge_error') }}
+            </div>
+        @endif
+
         {{-- Main Ticket --}}
         <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
@@ -123,6 +129,13 @@
             @if(($challenge->status === 'pending' && $isOpponentLeader) || ($challenge->status === 'countered' && ($isChallengerLeader || $isOpponentLeader)))
                 <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
                     <h2 class="text-sm font-bold text-white">Respond to Challenge</h2>
+                    @if($errors->any())
+                        <div class="rounded-xl bg-rose-500/10 border border-rose-500/30 p-3 text-xs text-rose-300 space-y-1">
+                            @foreach($errors->all() as $err)
+                                <div>{{ $err }}</div>
+                            @endforeach
+                        </div>
+                    @endif
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <input type="text" wire:model="actionContactName" placeholder="Your Contact Name *" class="rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-xs text-white">
                         <input type="text" wire:model="actionContactNumber" placeholder="Your Mobile / WhatsApp *" class="rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-xs text-white">
@@ -297,47 +310,132 @@
                 @if($isLocked)
                     <p class="text-xs text-slate-400">Your final playing {{ $challenge->players_per_side }} squad is locked.</p>
                     @if($challenge->canEditFinalSquad())
-                        <button type="button" wire:click="unlockFinalSquad" class="px-4 py-2 rounded-xl bg-slate-800 text-xs font-semibold text-amber-300">
-                            Unlock to Edit
+                        <button type="button" wire:click="unlockFinalSquad" wire:loading.attr="disabled"
+                                class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-amber-300 disabled:opacity-60">
+                            <span wire:loading.remove wire:target="unlockFinalSquad">Unlock to Edit</span>
+                            <span wire:loading wire:target="unlockFinalSquad">Unlocking...</span>
                         </button>
                     @endif
                 @else
-                    <div class="text-xs text-slate-400">
-                        Select Playing {{ $challenge->players_per_side }}: choose exactly {{ $challenge->players_per_side }} playing + up to 2 extras ({{ count($finalPlayingIds) }}/{{ $challenge->players_per_side }}).
-                    </div>
-                    @error('squad')
-                        <div class="rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">{{ $message }}</div>
-                    @enderror
-                    @error('auth')
-                        <div class="rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">{{ $message }}</div>
-                    @enderror
-                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                        @foreach($myTeam->members as $member)
-                            @php
-                                $isPlaying = in_array($member->id, $finalPlayingIds, true);
-                                $isExtra = in_array($member->id, $finalExtraIds, true);
-                                $isCaptain = $myTeam->captain_user_id && (int) $member->user_id === (int) $myTeam->captain_user_id;
-                                $isViceCaptain = $myTeam->vice_captain_user_id && (int) $member->user_id === (int) $myTeam->vice_captain_user_id;
-                                $isLockedLeader = $isCaptain || $isViceCaptain;
-                            @endphp
-                            <button type="button"
-                                    @if($isLockedLeader) disabled @else wire:click="toggleFinalPlayer({{ $member->id }})" @endif
-                                    class="text-left px-2.5 py-2 rounded-lg border text-xs {{ $isPlaying ? 'bg-emerald-500/20 border-emerald-500 text-emerald-200' : ($isExtra ? 'bg-amber-500/20 border-amber-500 text-amber-200' : 'bg-slate-950 border-slate-800 text-slate-300') }} {{ $isLockedLeader ? 'opacity-90 cursor-not-allowed' : '' }}">
-                                <div class="flex items-center justify-between gap-1">
-                                    <span class="font-semibold truncate">{{ $member->player_name }}</span>
-                                    @if($isCaptain)
-                                        <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[9px] font-bold shrink-0">C 🔒</span>
-                                    @elseif($isViceCaptain)
-                                        <span class="px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300 text-[9px] font-bold shrink-0">VC 🔒</span>
-                                    @endif
+                    @php
+                        $activeMembers = $myTeam->members->where('status', 'active')->values();
+                    @endphp
+                    <div
+                        x-data="{
+                            playingIds: @js(array_values(array_map('intval', $finalPlayingIds))),
+                            extraIds: @js(array_values(array_map('intval', $finalExtraIds))),
+                            lockedIds: @js(array_values(array_map('intval', $lockedLeaderIds))),
+                            maxPlaying: {{ (int) $challenge->players_per_side }},
+                            roleOf(id) {
+                                if (this.playingIds.includes(id)) return 'playing';
+                                if (this.extraIds.includes(id)) return 'extra';
+                                return 'bench';
+                            },
+                            setRole(id, role) {
+                                if (this.lockedIds.includes(id)) return;
+                                if (role === 'playing') {
+                                    if (!this.playingIds.includes(id)) {
+                                        if (this.playingIds.length >= this.maxPlaying) return;
+                                        this.playingIds.push(id);
+                                    }
+                                    this.extraIds = this.extraIds.filter(x => x !== id);
+                                } else if (role === 'extra') {
+                                    if (!this.extraIds.includes(id)) {
+                                        if (this.extraIds.length >= 2) return;
+                                        this.extraIds.push(id);
+                                    }
+                                    this.playingIds = this.playingIds.filter(x => x !== id);
+                                } else {
+                                    this.playingIds = this.playingIds.filter(x => x !== id);
+                                    this.extraIds = this.extraIds.filter(x => x !== id);
+                                }
+                            }
+                        }"
+                        class="space-y-3"
+                    >
+                        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+                            <span>Select Playing {{ $challenge->players_per_side }} + up to 2 extras</span>
+                            <span class="font-semibold text-slate-200">
+                                Playing: <span x-text="playingIds.length" :class="playingIds.length === maxPlaying ? 'text-emerald-400' : 'text-amber-300'"></span>/{{ $challenge->players_per_side }}
+                                &middot; Extras: <span x-text="extraIds.length" class="text-amber-300"></span>/2
+                            </span>
+                        </div>
+
+                        @error('squad')
+                            <div class="rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">{{ $message }}</div>
+                        @enderror
+                        @error('auth')
+                            <div class="rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">{{ $message }}</div>
+                        @enderror
+                        @error('status')
+                            <div class="rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">{{ $message }}</div>
+                        @enderror
+
+                        <div class="divide-y divide-slate-800/80 rounded-xl border border-slate-800 bg-slate-950/60 overflow-hidden">
+                            @foreach($activeMembers as $member)
+                                @php
+                                    $isCaptain = $myTeam->captain_user_id && (int) $member->user_id === (int) $myTeam->captain_user_id;
+                                    $isViceCaptain = $myTeam->vice_captain_user_id && (int) $member->user_id === (int) $myTeam->vice_captain_user_id;
+                                    $isLockedLeader = $isCaptain || $isViceCaptain;
+                                @endphp
+                                <div class="flex items-center justify-between gap-3 px-3 py-2 text-xs"
+                                     :class="roleOf({{ $member->id }}) === 'playing' ? 'bg-emerald-500/10' : (roleOf({{ $member->id }}) === 'extra' ? 'bg-amber-500/10' : '')">
+                                    <div class="flex items-center gap-2 min-w-0">
+                                        <span class="font-semibold text-white truncate">{{ $member->player_name }}</span>
+                                        @if($isCaptain)
+                                            <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[9px] font-bold shrink-0">C 🔒</span>
+                                        @elseif($isViceCaptain)
+                                            <span class="px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300 text-[9px] font-bold shrink-0">VC 🔒</span>
+                                        @endif
+                                    </div>
+
+                                    <div class="flex items-center gap-3 shrink-0">
+                                        <label class="inline-flex items-center gap-1 cursor-pointer select-none">
+                                            <input type="radio"
+                                                   name="squad_role_{{ $member->id }}"
+                                                   value="playing"
+                                                   :checked="roleOf({{ $member->id }}) === 'playing'"
+                                                   @change="setRole({{ $member->id }}, 'playing')"
+                                                   :disabled="{{ $isLockedLeader ? 'true' : 'false' }} || (roleOf({{ $member->id }}) !== 'playing' && playingIds.length >= maxPlaying)"
+                                                   class="accent-emerald-500 h-3.5 w-3.5">
+                                            <span class="text-[11px]" :class="roleOf({{ $member->id }}) === 'playing' ? 'text-emerald-300 font-semibold' : 'text-slate-400'">Play</span>
+                                        </label>
+
+                                        <label class="inline-flex items-center gap-1 cursor-pointer select-none">
+                                            <input type="radio"
+                                                   name="squad_role_{{ $member->id }}"
+                                                   value="extra"
+                                                   :checked="roleOf({{ $member->id }}) === 'extra'"
+                                                   @change="setRole({{ $member->id }}, 'extra')"
+                                                   :disabled="{{ $isLockedLeader ? 'true' : 'false' }} || (roleOf({{ $member->id }}) !== 'extra' && extraIds.length >= 2)"
+                                                   class="accent-amber-500 h-3.5 w-3.5">
+                                            <span class="text-[11px]" :class="roleOf({{ $member->id }}) === 'extra' ? 'text-amber-300 font-semibold' : 'text-slate-400'">Extra</span>
+                                        </label>
+
+                                        <label class="inline-flex items-center gap-1 cursor-pointer select-none">
+                                            <input type="radio"
+                                                   name="squad_role_{{ $member->id }}"
+                                                   value="bench"
+                                                   :checked="roleOf({{ $member->id }}) === 'bench'"
+                                                   @change="setRole({{ $member->id }}, 'bench')"
+                                                   @if($isLockedLeader) disabled @endif
+                                                   class="accent-slate-400 h-3.5 w-3.5">
+                                            <span class="text-[11px]" :class="roleOf({{ $member->id }}) === 'bench' ? 'text-slate-200 font-semibold' : 'text-slate-500'">Out</span>
+                                        </label>
+                                    </div>
                                 </div>
-                                <div class="text-[10px] opacity-75">{{ $isLockedLeader ? 'Locked in Playing' : ($isPlaying ? 'Playing' : ($isExtra ? 'Extra' : 'Select')) }}</div>
-                            </button>
-                        @endforeach
+                            @endforeach
+                        </div>
+
+                        <button type="button"
+                                @click="$wire.lockFinalSquad(playingIds, extraIds)"
+                                wire:loading.attr="disabled"
+                                wire:target="lockFinalSquad"
+                                class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold transition disabled:opacity-60">
+                            <span wire:loading.remove wire:target="lockFinalSquad">Lock Final Squad</span>
+                            <span wire:loading wire:target="lockFinalSquad">Locking Squad...</span>
+                        </button>
                     </div>
-                    <button type="button" wire:click="lockFinalSquad" class="px-5 py-2.5 rounded-xl bg-emerald-500 text-slate-950 text-xs font-bold">
-                        Lock Final Squad
-                    </button>
                 @endif
             </section>
         @endif
