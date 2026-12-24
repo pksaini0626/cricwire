@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Cricket;
 
 use App\Helpers\CricketMatchFormatter;
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\Cricket\FinishedMatchController;
 use App\Services\Cricket\CricketLiveApiService;
 use App\Services\Cricket\MatchStateNormalizer;
 use Illuminate\Http\JsonResponse;
