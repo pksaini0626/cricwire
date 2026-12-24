@@ -51,7 +51,7 @@ class LocalMatchService
             $startsAt = Carbon::parse(
                 $challenge->match_date->format('Y-m-d') . ' ' . $challenge->start_time,
                 'Asia/Kolkata'
-            )->utc();
+            );
         }
 
         $slug = Str::slug(($teamA?->name ?? 'team-a') . ' vs ' . ($teamB?->name ?? 'team-b')) ?: 'local-match';

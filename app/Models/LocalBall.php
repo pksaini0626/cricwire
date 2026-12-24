@@ -32,10 +32,15 @@ class LocalBall extends Model
         'fielder_member_id',
         'run_out_runs',
         'commentary',
+        'scorer_note',
+        'note_added_by_user_id',
+        'note_added_by_role',
+        'note_updated_at',
     ];
 
     protected $casts = [
         'is_wicket' => 'boolean',
+        'note_updated_at' => 'datetime',
     ];
 
     public function inning(): BelongsTo
@@ -46,5 +51,10 @@ class LocalBall extends Model
     public function scorer(): BelongsTo
     {
         return $this->belongsTo(User::class, 'scored_by_user_id');
+    }
+
+    public function noteAuthor(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'note_added_by_user_id');
     }
 }

@@ -307,13 +307,24 @@ class LocalMatchTest extends TestCase
         $match->refresh();
         $this->assertEquals('abcdefghijk', $match->streaming_video_id);
 
-        // Scorer can update Man of the Match
-        $playerId = $teamA->members()->first()->user_id;
+        // Scorer can update Man of the Match (from locked Playing Squad)
+        $firstMember = $teamA->members()->first();
+        TeamChallengeSquad::create([
+            'team_challenge_id' => $match->source_id,
+            'local_team_id' => $teamA->id,
+            'local_team_member_id' => $firstMember->id,
+            'selection_type' => TeamChallengeSquad::TYPE_FINAL,
+            'is_extra' => false,
+            'selected_by_user_id' => $creator->id,
+            'locked_at' => now(),
+        ]);
+
         Livewire::test(LocalMatchShow::class, ['id' => $match->id])
-            ->set('man_of_the_match_player_id', $playerId)
+            ->set('man_of_match_member_id', $firstMember->id)
             ->call('saveManOfMatch')
             ->assertHasNoErrors();
-        $this->assertEquals($playerId, $match->fresh()->man_of_the_match_player_id);
+        $this->assertEquals($firstMember->id, $match->fresh()->man_of_match_member_id);
+        $this->assertEquals($firstMember->user_id, $match->fresh()->man_of_the_match_player_id);
 
         // Scorer cannot edit venue or cancel match
         Livewire::test(LocalMatchShow::class, ['id' => $match->id])
@@ -375,5 +386,229 @@ class LocalMatchTest extends TestCase
             ->set('request_reason', 'Too late')
             ->call('submitChangeRequest')
             ->assertForbidden();
+    }
+
+    public function test_man_of_match_includes_unverified_non_joined_playing_squad_excludes_bench_and_displays_cleanly(): void
+    {
+        Mail::fake();
+        $creator = User::factory()->create(['name' => 'Prashant']);
+        $opponentCap = User::factory()->create(['name' => 'Vikram']);
+
+        [$challenge, $match, $teamA, $teamB] = $this->createAcceptedChallenge($creator, $opponentCap, 10, 7);
+        $teamA->update(['name' => 'Prashant XI']);
+        $teamB->update(['name' => 'Vikram XI']);
+        $match->update(['status' => LocalMatch::STATUS_COMPLETED, 'players_per_side' => 7]);
+
+        // Add verified member and non-joined (user_id = null) member to Team A
+        $verifiedUser = User::factory()->create(['name' => 'Sahil']);
+        $verifiedMember = LocalTeamMember::create([
+            'local_team_id' => $teamA->id,
+            'user_id' => $verifiedUser->id,
+            'player_name' => 'Sahil',
+            'is_verified' => true,
+            'role' => 'Batsman',
+            'status' => 'active',
+        ]);
+
+        $nonJoinedMember = LocalTeamMember::create([
+            'local_team_id' => $teamA->id,
+            'user_id' => null,
+            'player_name' => 'Rohan Unjoined',
+            'is_verified' => false,
+            'role' => 'Bowler',
+            'status' => 'active',
+        ]);
+
+        $benchMemberA = LocalTeamMember::create([
+            'local_team_id' => $teamA->id,
+            'user_id' => null,
+            'player_name' => 'Bench Boy A',
+            'is_verified' => false,
+            'role' => 'Batsman',
+            'status' => 'active',
+        ]);
+
+        // Lock 7 Playing Squad players for Team A (including verifiedMember and nonJoinedMember) + 1 Bench
+        $teamAPlaying = collect([$verifiedMember, $nonJoinedMember])
+            ->merge($teamA->members()->whereNotIn('id', [$verifiedMember->id, $nonJoinedMember->id, $benchMemberA->id])->take(5)->get());
+
+        foreach ($teamAPlaying as $m) {
+            TeamChallengeSquad::create([
+                'team_challenge_id' => $challenge->id,
+                'local_team_id' => $teamA->id,
+                'local_team_member_id' => $m->id,
+                'selection_type' => TeamChallengeSquad::TYPE_FINAL,
+                'is_extra' => false,
+                'selected_by_user_id' => $creator->id,
+                'locked_at' => now(),
+            ]);
+        }
+        TeamChallengeSquad::create([
+            'team_challenge_id' => $challenge->id,
+            'local_team_id' => $teamA->id,
+            'local_team_member_id' => $benchMemberA->id,
+            'selection_type' => TeamChallengeSquad::TYPE_FINAL,
+            'is_extra' => true,
+            'selected_by_user_id' => $creator->id,
+            'locked_at' => now(),
+        ]);
+
+        // Lock 7 Playing Squad players for Team B + 1 Bench
+        $teamBAll = $teamB->members()->get();
+        $teamBPlaying = $teamBAll->take(7);
+        $benchMemberB = $teamBAll->skip(7)->first();
+
+        foreach ($teamBPlaying as $m) {
+            TeamChallengeSquad::create([
+                'team_challenge_id' => $challenge->id,
+                'local_team_id' => $teamB->id,
+                'local_team_member_id' => $m->id,
+                'selection_type' => TeamChallengeSquad::TYPE_FINAL,
+                'is_extra' => false,
+                'selected_by_user_id' => $opponentCap->id,
+                'locked_at' => now(),
+            ]);
+        }
+        if ($benchMemberB) {
+            TeamChallengeSquad::create([
+                'team_challenge_id' => $challenge->id,
+                'local_team_id' => $teamB->id,
+                'local_team_member_id' => $benchMemberB->id,
+                'selection_type' => TeamChallengeSquad::TYPE_FINAL,
+                'is_extra' => true,
+                'selected_by_user_id' => $opponentCap->id,
+                'locked_at' => now(),
+            ]);
+        }
+
+        $this->actingAs($creator);
+
+        // Open Update Man of the Match: both verified and non-joined appear; bench does not; 7 per team
+        $component = Livewire::test(LocalMatchShow::class, ['id' => $match->id])
+            ->call('setTab', 'info')
+            ->assertSee('Sahil, Prashant XI')
+            ->assertSee('Rohan Unjoined, Prashant XI')
+            ->assertDontSee('Bench Boy A');
+
+        if ($benchMemberB) {
+            $component->assertDontSee(($benchMemberB->player_name ?: $benchMemberB->user->name) . ', Vikram XI');
+        }
+
+        $groups = $component->viewData('momSquadGroups');
+        $this->assertCount(7, $groups[0]['players']);
+        $this->assertCount(7, $groups[1]['players']);
+
+        // Bench player cannot be saved
+        $component->set('man_of_match_member_id', $benchMemberA->id)
+            ->call('saveManOfMatch')
+            ->assertHasErrors(['man_of_match_member_id']);
+
+        // Select non-joined player, save, refresh
+        $component->set('man_of_match_member_id', $nonJoinedMember->id)
+            ->call('saveManOfMatch')
+            ->assertHasNoErrors();
+
+        $freshMatch = $match->fresh();
+        $this->assertEquals($nonJoinedMember->id, $freshMatch->man_of_match_member_id);
+        $this->assertNull($freshMatch->man_of_the_match_player_id);
+        $this->assertNull($freshMatch->man_of_match_user_id);
+
+        // Reload Livewire component: same name stays selected
+        Livewire::test(LocalMatchShow::class, ['id' => $match->id])
+            ->assertSet('man_of_match_member_id', $nonJoinedMember->id)
+            ->call('setTab', 'info')
+            ->assertSee('Rohan Unjoined')
+            ->assertDontSee('Unverified');
+
+        // Public match page shows his name without Unverified text
+        $this->get($match->canonicalUrl())
+            ->assertOk()
+            ->assertDontSee('Unverified');
+
+        // Change Man of the Match to verified player, save and refresh
+        Livewire::test(LocalMatchShow::class, ['id' => $match->id])
+            ->set('man_of_match_member_id', $verifiedMember->id)
+            ->call('saveManOfMatch')
+            ->assertHasNoErrors();
+
+        $freshMatch = $match->fresh();
+        $this->assertEquals($verifiedMember->id, $freshMatch->man_of_match_member_id);
+        $this->assertEquals($verifiedUser->id, $freshMatch->man_of_the_match_player_id);
+
+        Livewire::test(LocalMatchShow::class, ['id' => $match->id])
+            ->assertSet('man_of_match_member_id', $verifiedMember->id)
+            ->call('setTab', 'info')
+            ->assertSee('Sahil')
+            ->assertSeeHtml('title="Verified Player"');
+    }
+
+    public function test_old_match_man_of_match_and_legacy_scorecard_fallback(): void
+    {
+        Mail::fake();
+        $creator = User::factory()->create(['name' => 'Old Captain']);
+        $opponentCap = User::factory()->create(['name' => 'Old Opponent']);
+
+        [, $match, $teamA, $teamB] = $this->createAcceptedChallenge($creator, $opponentCap);
+        $oldPlayer = $teamA->members()->first()->user;
+
+        // Legacy match: only man_of_the_match_player_id set, no man_of_match_member_id, no locked Playing Squad
+        $match->update([
+            'status' => LocalMatch::STATUS_COMPLETED,
+            'man_of_the_match_player_id' => $oldPlayer->id,
+            'man_of_match_user_id' => $oldPlayer->id,
+            'man_of_match_member_id' => null,
+        ]);
+
+        // Displays old Man of the Match correctly
+        Livewire::test(LocalMatchShow::class, ['id' => $match->id])
+            ->call('setTab', 'info')
+            ->assertSee($oldPlayer->name);
+
+        // Without locked Playing Squad and without scorecard, full squad is NOT opened
+        $this->actingAs($creator);
+        $withoutScorecard = Livewire::test(LocalMatchShow::class, ['id' => $match->id])
+            ->call('setTab', 'info');
+        $groupsEmpty = $withoutScorecard->viewData('momSquadGroups');
+        $this->assertEmpty($groupsEmpty[0]['players']);
+        $this->assertEmpty($groupsEmpty[1]['players']);
+
+        // With legacy scorecard balls, only scorecard players appear
+        $inning = \App\Models\LocalInning::create([
+            'local_match_id' => $match->id,
+            'innings_number' => 1,
+            'batting_team_id' => $teamA->id,
+            'bowling_team_id' => $teamB->id,
+            'total_runs' => 4,
+            'wickets' => 0,
+            'legal_balls' => 1,
+            'status' => 'completed',
+        ]);
+
+        $striker = $teamA->members()->first();
+        $nonStriker = $teamA->members()->skip(1)->first();
+        $bowler = $teamB->members()->first();
+
+        \App\Models\LocalBall::create([
+            'local_match_id' => $match->id,
+            'innings_id' => $inning->id,
+            'scored_by_user_id' => $creator->id,
+            'ball_number' => 1,
+            'over_number' => 0,
+            'ball_in_over' => 1,
+            'striker_member_id' => $striker->id,
+            'non_striker_member_id' => $nonStriker->id,
+            'bowler_member_id' => $bowler->id,
+            'striker_name' => $striker->user->name,
+            'non_striker_name' => $nonStriker->user->name,
+            'bowler_name' => $bowler->user->name,
+            'runs' => 4,
+            'extras' => 0,
+        ]);
+
+        $withScorecard = Livewire::test(LocalMatchShow::class, ['id' => $match->id])
+            ->call('setTab', 'info');
+        $groupsFallback = $withScorecard->viewData('momSquadGroups');
+        $this->assertCount(2, $groupsFallback[0]['players']);
+        $this->assertCount(1, $groupsFallback[1]['players']);
     }
 }

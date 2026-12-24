@@ -3,15 +3,20 @@
 namespace App\Livewire\Pages;
 
 use App\Models\City;
+use App\Models\LocalBall;
 use App\Models\LocalMatch;
 use App\Models\LocalMatchChangeRequest;
 use App\Models\LocalMatchEdit;
 use App\Models\LocalMatchScorer;
 use App\Models\LocalMatchStreamReport;
+use App\Models\LocalMatchUpdate;
 use App\Models\State;
+use App\Models\LocalTeamMember;
 use App\Models\TeamChallengeSquad;
 use App\Models\User;
 use App\Policies\LocalMatchPolicy;
+use App\Services\LocalCricketNoteService;
+use App\Services\LocalMatchScorecardService;
 use App\Services\LocalMatchService;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
@@ -54,7 +59,7 @@ class LocalMatchShow extends Component
     public string $stream_report_reason = '';
 
     // Man of the Match
-    public ?int $man_of_the_match_player_id = null;
+    public ?int $man_of_match_member_id = null;
 
     // Direct Cancel & Change Request fields
     public bool $showDirectCancelForm = false;
@@ -77,6 +82,24 @@ class LocalMatchShow extends Component
     public bool $assignSelfAsScorer = false;
     public string $scorer_invite_pin = '';
 
+    // Result confirmation / dispute
+    public bool $showDisputeForm = false;
+    public string $dispute_reason = '';
+
+    // Commentary filter & Organiser/Scorer Note & Match Update modal state
+    public string $commentaryFilter = 'all';
+    public bool $showBallNoteModal = false;
+    public ?int $noteBallId = null;
+    public string $noteBallSummary = '';
+    public string $noteText = '';
+    public array $noteQuickChips = [];
+    public bool $noteHasExisting = false;
+
+    public bool $showMatchUpdateModal = false;
+    public ?int $editingMatchUpdateId = null;
+    public string $matchUpdateType = 'rain_delay';
+    public string $matchUpdateMessage = '';
+
     public function mount(?int $id = null, ?string $slugAndId = null, ?string $state = null, ?string $city = null): void
     {
         if ($slugAndId !== null) {
@@ -98,6 +121,8 @@ class LocalMatchShow extends Component
             $this->match = $this->loadMatchQuery()->findOrFail($id);
         }
 
+        $this->match = app(LocalMatchScorecardService::class)->lazyAutoConfirmIfElapsed($this->match);
+
         $this->fillFormDefaults();
         $this->hydrateTossAndScorerDefaults();
         if (request()->query('setup') === 'venue' && $this->canEditVenue) {
@@ -118,7 +143,9 @@ class LocalMatchShow extends Component
             'tossWinner',
             'scorers.user',
             'scorer',
+            'manOfTheMatchMember.user',
             'manOfTheMatchPlayer',
+            'manOfMatch',
             'pendingChangeRequest.requester',
         ]);
     }
@@ -142,7 +169,16 @@ class LocalMatchShow extends Component
         $this->reserve_umpire = (string) ($this->match->reserve_umpire ?? '');
         $this->sponsor_name = (string) ($this->match->sponsor_name ?? '');
         $this->sponsor_logo = (string) ($this->match->sponsor_logo ?? '');
-        $this->man_of_the_match_player_id = $this->match->man_of_the_match_player_id;
+        $this->man_of_match_member_id = $this->match->man_of_match_member_id;
+        if (! $this->man_of_match_member_id) {
+            $legacyUserId = $this->match->man_of_the_match_player_id ?: $this->match->man_of_match_user_id;
+            if ($legacyUserId) {
+                $this->man_of_match_member_id = LocalTeamMember::query()
+                    ->whereIn('local_team_id', array_filter([$this->match->team_a_id, $this->match->team_b_id]))
+                    ->where('user_id', $legacyUserId)
+                    ->value('id');
+            }
+        }
         $this->streaming_url = (string) ($this->match->streaming_url ?? '');
         $this->streaming_channel_name = (string) ($this->match->streaming_channel_name ?? '');
         $this->streaming_consent = (bool) $this->match->streaming_consent;
@@ -150,13 +186,150 @@ class LocalMatchShow extends Component
 
     public function setTab(string $tab): void
     {
-        $allowed = ['scorecard', 'squads', 'info', 'venue', 'staff'];
+        $allowed = ['live', 'commentary', 'scorecard', 'squads', 'info', 'venue', 'staff'];
         if ($this->match->isTournament()) {
             $allowed[] = 'points';
         }
         if (in_array($tab, $allowed, true)) {
             $this->activeTab = $tab;
         }
+    }
+
+    public function setCommentaryFilter(string $filter): void
+    {
+        if (in_array($filter, ['all', 'wickets', 'boundaries', 'notes'], true)) {
+            $this->commentaryFilter = $filter;
+        }
+    }
+
+    public function getCanManageNotesProperty(): bool
+    {
+        return Auth::check() && app(LocalCricketNoteService::class)->canManageNotes(Auth::user(), $this->match);
+    }
+
+    public function openBallNoteModal(int $ballId): void
+    {
+        $user = Auth::user();
+        $noteService = app(LocalCricketNoteService::class);
+        if (! $user || ! $noteService->resolveActorRole($user, $this->match, false)) {
+            abort(403, 'Only the active scorer or match organiser can add or edit ball notes.');
+        }
+
+        if ($noteService->isEditingLocked($this->match)) {
+            session()->flash('match_error', 'Result is confirmed. Ball notes are locked.');
+            return;
+        }
+
+        $ball = LocalBall::where('local_match_id', $this->match->id)->findOrFail($ballId);
+        $this->resetValidation(['noteText']);
+        $this->noteBallId = $ball->id;
+        $this->noteBallSummary = $ball->over_number . '.' . $ball->ball_in_over . ' • ' . LocalCricketNoteService::cleanDisplayText($ball->commentary);
+        $this->noteText = (string) ($ball->scorer_note ?? '');
+        $this->noteHasExisting = trim($this->noteText) !== '';
+        $this->noteQuickChips = $noteService->quickChipsForBall($ball);
+        $this->showBallNoteModal = true;
+    }
+
+    public function selectNoteChip(string $chip): void
+    {
+        $this->noteText = mb_substr(trim($chip), 0, LocalCricketNoteService::MAX_BALL_NOTE_LENGTH);
+    }
+
+    public function saveBallNote(): void
+    {
+        $user = Auth::user();
+        if (! $user || ! $this->noteBallId) {
+            abort(403);
+        }
+
+        $ball = LocalBall::where('local_match_id', $this->match->id)->findOrFail($this->noteBallId);
+        app(LocalCricketNoteService::class)->saveBallNote($this->match, $ball, $user, $this->noteText, false);
+
+        $this->showBallNoteModal = false;
+        $this->noteBallId = null;
+        $this->noteText = '';
+        $this->noteHasExisting = false;
+        session()->flash('match_success', 'Ball note saved.');
+    }
+
+    public function deleteBallNote(?int $ballId = null): void
+    {
+        $user = Auth::user();
+        $targetBallId = $ballId ?: $this->noteBallId;
+        if (! $user || ! $targetBallId) {
+            abort(403);
+        }
+
+        $ball = LocalBall::where('local_match_id', $this->match->id)->findOrFail($targetBallId);
+        app(LocalCricketNoteService::class)->deleteBallNote($this->match, $ball, $user, false);
+
+        $this->showBallNoteModal = false;
+        $this->noteBallId = null;
+        $this->noteText = '';
+        $this->noteHasExisting = false;
+        session()->flash('match_success', 'Ball note deleted.');
+    }
+
+    public function openMatchUpdateModal(?int $updateId = null): void
+    {
+        $user = Auth::user();
+        $noteService = app(LocalCricketNoteService::class);
+        if (! $user || ! $noteService->resolveActorRole($user, $this->match, false)) {
+            abort(403, 'Only the active scorer or match organiser can manage match updates.');
+        }
+
+        if ($noteService->isEditingLocked($this->match)) {
+            session()->flash('match_error', 'Result is confirmed. Match updates are locked.');
+            return;
+        }
+
+        $this->resetValidation(['matchUpdateType', 'matchUpdateMessage']);
+        if ($updateId) {
+            $update = LocalMatchUpdate::where('local_match_id', $this->match->id)->findOrFail($updateId);
+            $this->editingMatchUpdateId = $update->id;
+            $this->matchUpdateType = $update->type;
+            $this->matchUpdateMessage = (string) ($update->message ?? '');
+        } else {
+            $this->editingMatchUpdateId = null;
+            $this->matchUpdateType = 'rain_delay';
+            $this->matchUpdateMessage = '';
+        }
+
+        $this->showMatchUpdateModal = true;
+    }
+
+    public function saveMatchUpdate(): void
+    {
+        $user = Auth::user();
+        if (! $user) {
+            abort(403);
+        }
+
+        app(LocalCricketNoteService::class)->saveMatchUpdate(
+            $this->match,
+            $user,
+            $this->matchUpdateType,
+            $this->matchUpdateMessage,
+            $this->editingMatchUpdateId,
+            false
+        );
+
+        $this->showMatchUpdateModal = false;
+        $this->editingMatchUpdateId = null;
+        $this->matchUpdateMessage = '';
+        session()->flash('match_success', 'Match update saved.');
+    }
+
+    public function deleteMatchUpdate(int $updateId): void
+    {
+        $user = Auth::user();
+        if (! $user) {
+            abort(403);
+        }
+
+        $update = LocalMatchUpdate::where('local_match_id', $this->match->id)->findOrFail($updateId);
+        app(LocalCricketNoteService::class)->deleteMatchUpdate($this->match, $update, $user, false);
+        session()->flash('match_success', 'Match update deleted.');
     }
 
     public function getCanEditVenueProperty(): bool
@@ -355,12 +528,11 @@ class LocalMatchShow extends Component
             ]);
         }
 
-        $startsAtUtc = $startsAtIst->copy()->utc();
         $wasPending = $this->match->status === LocalMatch::STATUS_VENUE_PENDING;
 
         $this->match->update([
-            'starts_at' => $startsAtUtc,
-            'scheduled_at' => $startsAtUtc,
+            'starts_at' => $startsAtIst,
+            'scheduled_at' => $startsAtIst,
             'match_timing' => $startsAtIst->format('h:i A'),
             'ground_name' => trim($this->ground_name),
             'ground_address' => trim($this->ground_address),
@@ -379,6 +551,8 @@ class LocalMatchShow extends Component
 
         $this->match = $this->loadMatchQuery()->findOrFail($this->match->id);
         $this->match->refresh();
+        $this->match = app(LocalMatchScorecardService::class)->lazyAutoConfirmIfElapsed($this->match);
+
         $this->fillFormDefaults();
         $this->showVenueForm = false;
 
@@ -409,11 +583,16 @@ class LocalMatchShow extends Component
             'direct_cancel_reason' => ['required', 'string', 'min:3', 'max:500'],
         ]);
 
+        $isLate = $this->match->starts_at
+            ? now('Asia/Kolkata')->greaterThanOrEqualTo($this->match->starts_at->copy()->subHours(24))
+            : false;
+
         $this->match->update([
             'status' => LocalMatch::STATUS_CANCELLED,
             'cancellation_reason' => trim($this->direct_cancel_reason),
             'cancelled_by_user_id' => Auth::id(),
             'cancelled_at' => now(),
+            'is_late_cancellation' => $isLate,
         ]);
 
         $this->match = $this->loadMatchQuery()->findOrFail($this->match->id);
@@ -553,31 +732,31 @@ class LocalMatchShow extends Component
     public function saveManOfMatch(): void
     {
         abort_unless($this->canUpdateManOfMatch, 403);
+        $this->resetValidation();
 
-        $validUserIds = $this->squadUserIds();
-        if ($this->man_of_the_match_player_id && !in_array((int) $this->man_of_the_match_player_id, $validUserIds, true)) {
+        $momData = app(LocalMatchScorecardService::class)->manOfMatchEligibleSquadGroups($this->match);
+        $validMemberIds = $momData['valid_member_ids'];
+
+        if ($this->man_of_match_member_id && ! in_array((int) $this->man_of_match_member_id, $validMemberIds, true)) {
             throw ValidationException::withMessages([
-                'man_of_the_match_player_id' => 'Man of the Match must belong to Team A or Team B squad.',
+                'man_of_match_member_id' => 'Man of the Match must belong to the Playing Squad of Team A or Team B.',
             ]);
         }
 
+        $selectedMember = $this->man_of_match_member_id
+            ? LocalTeamMember::find((int) $this->man_of_match_member_id)
+            : null;
+
         $this->match->update([
-            'man_of_the_match_player_id' => $this->man_of_the_match_player_id ?: null,
-            'man_of_match_user_id' => $this->man_of_the_match_player_id ?: null,
+            'man_of_match_member_id' => $selectedMember?->id,
+            'man_of_the_match_player_id' => $selectedMember?->user_id ?: null,
+            'man_of_match_user_id' => $selectedMember?->user_id ?: null,
             'last_edited_by_user_id' => Auth::id(),
             'last_edited_at' => now(),
         ]);
 
         $this->match = $this->loadMatchQuery()->findOrFail($this->match->id);
         session()->flash('match_success', 'Man of the Match updated.');
-    }
-
-    protected function squadUserIds(): array
-    {
-        $teamAIds = $this->match->teamA?->members->pluck('user_id')->all() ?? [];
-        $teamBIds = $this->match->teamB?->members->pluck('user_id')->all() ?? [];
-
-        return array_values(array_unique(array_merge($teamAIds, $teamBIds)));
     }
 
     protected function buildTeamSquadData(?int $teamId, $team): array
@@ -589,11 +768,22 @@ class LocalMatchShow extends Component
         $members = $team->members->loadMissing('user');
 
         if ($this->match->isChallenge() && $this->match->source_id) {
-            $selectedMemberIds = TeamChallengeSquad::where('team_challenge_id', $this->match->source_id)
+            $finalIds = TeamChallengeSquad::where('team_challenge_id', $this->match->source_id)
                 ->where('local_team_id', $teamId)
+                ->where('selection_type', TeamChallengeSquad::TYPE_FINAL)
+                ->where('is_extra', false)
                 ->pluck('local_team_member_id')
                 ->map(fn ($v) => (int) $v)
                 ->all();
+
+            $selectedMemberIds = ! empty($finalIds)
+                ? $finalIds
+                : TeamChallengeSquad::where('team_challenge_id', $this->match->source_id)
+                    ->where('local_team_id', $teamId)
+                    ->where('is_extra', false)
+                    ->pluck('local_team_member_id')
+                    ->map(fn ($v) => (int) $v)
+                    ->all();
 
             if (!empty($selectedMemberIds)) {
                 return [
@@ -611,23 +801,136 @@ class LocalMatchShow extends Component
         ];
     }
 
+    public function confirmResult(): void
+    {
+        abort_unless(Auth::check(), 403);
+
+        $service = app(LocalMatchScorecardService::class);
+        $user = Auth::user();
+        abort_unless(
+            $service->isTeamACaptain($this->match, $user) || $service->isTeamBCaptain($this->match, $user),
+            403
+        );
+
+        $this->match = $service->confirmByCaptain($this->match, $user);
+        $this->match = $this->loadMatchQuery()->findOrFail($this->match->id);
+
+        if ($this->match->status === LocalMatch::STATUS_COMPLETED) {
+            session()->flash('match_success', 'Match result confirmed by both captains and completed.');
+        } else {
+            session()->flash('match_success', 'Your confirmation is recorded. Waiting for the other captain.');
+        }
+    }
+
+    public function disputeResult(): void
+    {
+        abort_unless(Auth::check(), 403);
+
+        $service = app(LocalMatchScorecardService::class);
+        $user = Auth::user();
+        abort_unless(
+            $service->isTeamACaptain($this->match, $user) || $service->isTeamBCaptain($this->match, $user),
+            403
+        );
+
+        $this->validate([
+            'dispute_reason' => ['required', 'string', 'min:3', 'max:500'],
+        ]);
+
+        $this->match = $service->disputeByCaptain($this->match, $user, $this->dispute_reason);
+        $this->match = $this->loadMatchQuery()->findOrFail($this->match->id);
+        $this->showDisputeForm = false;
+
+        $matchService = app(LocalMatchService::class);
+        $matchService->notifyUsers(
+            $matchService->matchStakeholders($this->match),
+            'local_match_disputed',
+            'Match Result Disputed',
+            "{$this->match->teamA?->name} vs {$this->match->teamB?->name} result was disputed. Reason: {$this->match->dispute_reason}",
+            $this->match->canonicalUrl(),
+            ['local_match_id' => $this->match->id]
+        );
+
+        session()->flash('match_success', 'Match result has been marked as disputed.');
+    }
+
+    public function getCanConfirmOrDisputeProperty(): bool
+    {
+        if (! Auth::check() || $this->match->status !== LocalMatch::STATUS_PENDING_CONFIRMATION) {
+            return false;
+        }
+
+        $service = app(LocalMatchScorecardService::class);
+        $user = Auth::user();
+        if ($service->isTeamACaptain($this->match, $user)) {
+            return $this->match->captain_a_confirmed_at === null;
+        }
+        if ($service->isTeamBCaptain($this->match, $user)) {
+            return $this->match->captain_b_confirmed_at === null;
+        }
+
+        return false;
+    }
+
     public function render()
     {
         $teamASquad = $this->buildTeamSquadData($this->match->team_a_id, $this->match->teamA);
         $teamBSquad = $this->buildTeamSquadData($this->match->team_b_id, $this->match->teamB);
         $autoAwards = app(LocalMatchService::class)->autoAwards($this->match);
+        $scorecardInnings = app(LocalMatchScorecardService::class)->buildScorecard($this->match);
 
         $states = State::orderBy('name')->pluck('name')->all();
         $cities = $this->venue_state
             ? City::whereHas('state', fn ($q) => $q->where('name', $this->venue_state))->orderBy('name')->pluck('name')->all()
             : [];
 
-        $squadPlayersForSelect = collect()
-            ->merge($this->match->teamA?->members->pluck('user') ?? collect())
-            ->merge($this->match->teamB?->members->pluck('user') ?? collect())
-            ->filter()
-            ->unique('id')
-            ->values();
+        $momSquadData = app(LocalMatchScorecardService::class)->manOfMatchEligibleSquadGroups($this->match);
+
+        $balls = LocalBall::with('inning')
+            ->where('local_match_id', $this->match->id)
+            ->orderByDesc('id')
+            ->get();
+
+        $updates = LocalMatchUpdate::where('local_match_id', $this->match->id)
+            ->orderByDesc('id')
+            ->get();
+
+        $updatesByAfterBall = $updates->groupBy(fn (LocalMatchUpdate $u) => $u->after_ball_id ? (string) $u->after_ball_id : 'pre');
+
+        $timeline = [];
+        foreach ($balls as $ball) {
+            foreach ($updatesByAfterBall->get((string) $ball->id, collect()) as $upd) {
+                $timeline[] = ['kind' => 'update', 'item' => $upd];
+            }
+            $timeline[] = ['kind' => 'ball', 'item' => $ball];
+        }
+        foreach ($updatesByAfterBall->get('pre', collect()) as $upd) {
+            $timeline[] = ['kind' => 'update', 'item' => $upd];
+        }
+
+        $livePreviewTimeline = array_slice($timeline, 0, 6);
+
+        $filteredTimeline = array_values(array_filter($timeline, function (array $entry) {
+            if ($this->commentaryFilter === 'all') {
+                return true;
+            }
+            if ($entry['kind'] === 'update') {
+                return $this->commentaryFilter === 'notes';
+            }
+            /** @var LocalBall $b */
+            $b = $entry['item'];
+            if ($this->commentaryFilter === 'wickets') {
+                return (bool) $b->is_wicket;
+            }
+            if ($this->commentaryFilter === 'boundaries') {
+                return ! $b->is_wicket && ! $b->extra_type && in_array((int) $b->runs, [4, 6], true);
+            }
+            if ($this->commentaryFilter === 'notes') {
+                return filled($b->scorer_note);
+            }
+
+            return true;
+        }));
 
         $title = "{$this->match->teamA?->name} vs {$this->match->teamB?->name} | Local Match #{$this->match->public_id} | Cricwire";
         $description = "Follow {$this->match->teamA?->name} vs {$this->match->teamB?->name} ({$this->match->overs} Overs) local cricket match on Cricwire.";
@@ -636,9 +939,14 @@ class LocalMatchShow extends Component
             'teamASquad' => $teamASquad,
             'teamBSquad' => $teamBSquad,
             'autoAwards' => $autoAwards,
+            'scorecardInnings' => $scorecardInnings,
+            'livePreviewTimeline' => $livePreviewTimeline,
+            'filteredTimeline' => $filteredTimeline,
             'states' => $states,
             'cities' => $cities,
-            'squadPlayersForSelect' => $squadPlayersForSelect,
+            'momSquadGroups' => $momSquadData['groups'],
+            'momUsedLegacyFallback' => $momSquadData['used_legacy_fallback'],
+            'momMissingLockedSquad' => $momSquadData['missing_locked_squad'],
             'canonicalUrl' => $this->match->canonicalUrl(),
             'metaDescription' => $description,
         ])->title($title);

@@ -247,7 +247,7 @@
                                     @if ($isVerified)
                                         <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-[10px] font-bold">Verified</span>
                                     @else
-                                        <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 text-[10px] font-semibold">Unverified</span>
+                                        <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 text-[10px] font-semibold">Not joined yet</span>
                                     @endif
                                     <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold
                                         {{ $member->role_in_team === 'captain' ? 'bg-amber-500/10 border border-amber-500/30 text-amber-400' : ($member->role_in_team === 'vice_captain' ? 'bg-emerald-500/10 border border-emerald-500/30 text-emerald-400' : 'bg-slate-800 text-slate-300') }}">

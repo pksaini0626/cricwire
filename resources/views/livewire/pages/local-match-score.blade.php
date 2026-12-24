@@ -127,35 +127,150 @@
                 <div class="rounded-2xl border border-amber-500/30 bg-slate-900 p-5 text-center space-y-3">
                     <h2 class="text-lg font-black text-amber-300">Innings Break</h2>
                     <p class="text-sm text-slate-300">1st Innings finished at {{ $firstInning?->total_runs }}/{{ $firstInning?->wickets }}. Target: {{ ($firstInning?->total_runs ?? 0) + 1 }} runs.</p>
-                    <button type="button" wire:click="openStartMatchModal" wire:loading.attr="disabled"
-                            class="cursor-pointer rounded-xl bg-emerald-500 px-5 py-3 text-sm font-black text-slate-950 hover:bg-emerald-400">
-                        Start 2nd Innings
-                    </button>
+                    <div class="flex flex-wrap items-center justify-center gap-2">
+                        <button type="button" wire:click="openStartMatchModal" wire:loading.attr="disabled"
+                                class="cursor-pointer rounded-xl bg-emerald-500 px-5 py-3 text-sm font-black text-slate-950 hover:bg-emerald-400">
+                            Start 2nd Innings
+                        </button>
+                        <button type="button" wire:click="openUndoModal" wire:loading.attr="disabled"
+                                class="cursor-pointer rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-xs font-black text-amber-300 hover:bg-amber-500/20">
+                            Undo Last Ball
+                        </button>
+                    </div>
                 </div>
-            @elseif ($match->status === 'completed')
+            @elseif (in_array($match->status, ['completed', 'pending_confirmation', 'disputed'], true))
                 <div class="rounded-2xl border border-emerald-500/30 bg-slate-900 p-5 space-y-3">
-                    <h2 class="text-lg font-black text-emerald-400">Match Completed</h2>
-                    <p class="text-sm text-slate-300">All innings are complete. Audited post-match corrections are available within 24 hours.</p>
-                    <button type="button" wire:click="openPostEditModal" wire:loading.attr="disabled"
-                            class="cursor-pointer rounded-xl border border-slate-700 bg-slate-800 px-4 py-2 text-xs font-bold text-white hover:bg-slate-700">
-                        Post-Match Audited Edit
-                    </button>
+                    <h2 class="text-lg font-black {{ $match->status === 'disputed' ? 'text-rose-400' : ($match->status === 'pending_confirmation' ? 'text-amber-300' : 'text-emerald-400') }}">
+                        {{ $match->status === 'disputed' ? 'Result Disputed' : ($match->status === 'pending_confirmation' ? 'Result Pending Confirmation' : 'Match Completed') }}
+                    </h2>
+                    @if ($match->result_text)
+                        <p class="text-base font-bold text-white">{{ $match->result_text }}</p>
+                    @endif
+                    <p class="text-sm text-slate-300">
+                        @if ($match->status === 'pending_confirmation')
+                            Awaiting confirmation from both captains (auto-confirms in 6 hours if not disputed).
+                        @elseif ($match->status === 'disputed')
+                            Disputed by a captain{{ $match->dispute_reason ? ': ' . $match->dispute_reason : '.' }}
+                        @else
+                            All innings are complete. Audited post-match corrections are available within 24 hours.
+                        @endif
+                    </p>
+                    <div class="flex flex-wrap gap-2">
+                        @if ($match->status === 'completed')
+                            <button type="button" wire:click="openPostEditModal" wire:loading.attr="disabled"
+                                    class="cursor-pointer rounded-xl border border-slate-700 bg-slate-800 px-4 py-2 text-xs font-bold text-white hover:bg-slate-700">
+                                Post-Match Audited Edit
+                            </button>
+                        @endif
+                        @if (empty($match->captain_a_confirmed_at) && empty($match->captain_b_confirmed_at))
+                            <button type="button" wire:click="openUndoModal" wire:loading.attr="disabled"
+                                    class="cursor-pointer rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-2 text-xs font-black text-amber-300 hover:bg-amber-500/20">
+                                Undo Last Ball
+                            </button>
+                        @endif
+                    </div>
                 </div>
             @else
+                {{-- Last Ball Strip + Note Pill (Visually separate from keypad) --}}
+                @if ($lastBall)
+                    <div class="rounded-xl border border-slate-800 bg-slate-900/90 px-3 py-2 space-y-1.5"
+                         x-data="{ highlight: false, timer: null }"
+                         @ball-scored.window="highlight = true; clearTimeout(timer); timer = setTimeout(() => highlight = false, 4500)">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="min-w-0 text-xs text-slate-300 truncate">
+                                <span class="font-bold text-slate-400">Last ball</span>
+                                <span class="font-mono font-bold text-emerald-400 ml-1">{{ $lastBall->over_number }}.{{ $lastBall->ball_in_over }}</span>
+                                <span class="ml-1">{{ \App\Services\LocalCricketNoteService::cleanDisplayText($lastBall->commentary) }}</span>
+                            </div>
+                            @if ($canManageNotes)
+                                <button type="button"
+                                        wire:click="openBallNoteModal({{ $lastBall->id }})"
+                                        :class="highlight ? 'ring-2 ring-amber-400/60 bg-amber-500/15 border-amber-400/60 text-amber-200' : '{{ filled($lastBall->scorer_note) ? 'border-emerald-500/50 bg-emerald-500/10 text-emerald-300' : 'border-slate-600 bg-slate-950 text-slate-200 hover:border-slate-400' }}'"
+                                        class="shrink-0 cursor-pointer rounded-full border px-2.5 py-1 text-[11px] font-bold transition">
+                                    {{ filled($lastBall->scorer_note) ? 'Note added' : '+ Note' }}
+                                </button>
+                            @endif
+                        </div>
+
+                        {{-- Compact / Collapsible Mobile Commentary Preview --}}
+                        <div class="md:hidden">
+                            @if (filled($lastBall->scorer_note))
+                                <div class="flex items-center justify-between gap-2 text-[11px] text-amber-200 bg-slate-950/80 border border-slate-800 rounded-lg px-2.5 py-1">
+                                    <span class="truncate"><span class="font-bold text-amber-400">Note:</span> {{ $lastBall->scorer_note }}</span>
+                                    <button type="button" wire:click="$toggle('showMobileCommentaryPreview')" class="shrink-0 text-[10px] font-bold text-slate-400 hover:text-white">
+                                        {{ $showMobileCommentaryPreview ? 'Hide' : 'Recent' }}
+                                    </button>
+                                </div>
+                            @else
+                                <div class="flex justify-end">
+                                    <button type="button" wire:click="$toggle('showMobileCommentaryPreview')" class="text-[10px] font-bold text-slate-400 hover:text-white">
+                                        {{ $showMobileCommentaryPreview ? 'Hide Recent Balls ▲' : 'Recent Balls ▼' }}
+                                    </button>
+                                </div>
+                            @endif
+
+                            @if ($showMobileCommentaryPreview)
+                                <div class="mt-1.5 max-h-32 overflow-y-auto space-y-1 border-t border-slate-800 pt-1.5">
+                                    @foreach ($recentBalls->take(5) as $mBall)
+                                        <div class="flex items-start justify-between gap-2 rounded-lg bg-slate-950 px-2 py-1 text-[11px]">
+                                            <div class="min-w-0">
+                                                <span class="font-mono font-bold text-emerald-400">{{ $mBall->over_number }}.{{ $mBall->ball_in_over }}</span>
+                                                <span class="text-slate-300 ml-1">{{ \App\Services\LocalCricketNoteService::cleanDisplayText($mBall->commentary) }}</span>
+                                                @if (filled($mBall->scorer_note))
+                                                    <div class="text-amber-300 text-[10px] mt-0.5">Note: {{ $mBall->scorer_note }}</div>
+                                                @endif
+                                            </div>
+                                            @if ($canManageNotes)
+                                                <button type="button" wire:click="openBallNoteModal({{ $mBall->id }})" class="shrink-0 inline-flex items-center gap-1 rounded-full border border-slate-700 px-2 py-0.5 text-[10px] font-bold text-slate-300">
+                                                    @if (filled($mBall->scorer_note))
+                                                        <span class="h-1.5 w-1.5 rounded-full bg-amber-400"></span>
+                                                    @endif
+                                                    <span>{{ filled($mBall->scorer_note) ? 'Edit' : '+ Note' }}</span>
+                                                </button>
+                                            @endif
+                                        </div>
+                                    @endforeach
+                                </div>
+                            @endif
+                        </div>
+                    </div>
+                @endif
+
                 {{-- Active Players Strip --}}
                 <div class="rounded-2xl border border-slate-800 bg-slate-900 p-3 grid grid-cols-3 gap-2 text-xs">
                     <button type="button" wire:click="swapStrike" wire:loading.attr="disabled" title="Tap to swap strike"
                             class="text-left rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-2.5 hover:bg-emerald-500/15">
                         <div class="text-[10px] font-bold uppercase text-emerald-400">Striker *</div>
-                        <div class="mt-0.5 font-black text-white truncate">{{ $strikerName }}</div>
+                        <div class="mt-0.5 flex items-center gap-1 min-w-0 font-black text-white">
+                            <span class="truncate">{{ $strikerName }}</span>
+                            @if ($strikerVerified)
+                                <span title="Verified Player" class="inline-flex items-center justify-center w-4 h-4 rounded-full bg-emerald-500/20 text-emerald-400 shrink-0">
+                                    <svg class="w-3 h-3" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                                </span>
+                            @endif
+                        </div>
                     </button>
                     <div class="rounded-xl border border-slate-800 bg-slate-950 p-2.5">
                         <div class="text-[10px] font-bold uppercase text-slate-400">Non-Striker</div>
-                        <div class="mt-0.5 font-bold text-slate-200 truncate">{{ $nonStrikerName }}</div>
+                        <div class="mt-0.5 flex items-center gap-1 min-w-0 font-bold text-slate-200">
+                            <span class="truncate">{{ $nonStrikerName }}</span>
+                            @if ($nonStrikerVerified)
+                                <span title="Verified Player" class="inline-flex items-center justify-center w-4 h-4 rounded-full bg-emerald-500/20 text-emerald-400 shrink-0">
+                                    <svg class="w-3 h-3" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                                </span>
+                            @endif
+                        </div>
                     </div>
                     <div class="rounded-xl border border-slate-800 bg-slate-950 p-2.5">
                         <div class="text-[10px] font-bold uppercase text-slate-400">Bowler</div>
-                        <div class="mt-0.5 font-bold text-amber-300 truncate">{{ $bowlerName }}</div>
+                        <div class="mt-0.5 flex items-center gap-1 min-w-0 font-bold text-amber-300">
+                            <span class="truncate">{{ $bowlerName }}</span>
+                            @if ($bowlerVerified)
+                                <span title="Verified Player" class="inline-flex items-center justify-center w-4 h-4 rounded-full bg-emerald-500/20 text-emerald-400 shrink-0">
+                                    <svg class="w-3 h-3" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                                </span>
+                            @endif
+                        </div>
                     </div>
                 </div>
 
@@ -175,17 +290,16 @@
                         <button type="button" wire:click="openExtrasModal('bye')" wire:loading.attr="disabled" class="cursor-pointer min-h-[52px] rounded-xl border border-slate-700 bg-slate-800 text-xs font-black text-slate-200 hover:bg-slate-700">B / LB</button>
                         <button type="button" wire:click="openWicketModal" wire:loading.attr="disabled" class="cursor-pointer min-h-[52px] rounded-xl bg-red-600 text-base font-black text-white hover:bg-red-500">W</button>
                         <button type="button" wire:click="swapStrike" wire:loading.attr="disabled" class="cursor-pointer min-h-[52px] rounded-xl border border-slate-700 bg-slate-800 text-xs font-bold text-slate-200 hover:bg-slate-700">Swap</button>
-                        <button type="button" wire:click="undoLastBall" wire:loading.attr="disabled" class="cursor-pointer min-h-[52px] rounded-xl border border-amber-500/40 bg-amber-500/10 text-xs font-black text-amber-300 hover:bg-amber-500/20">Undo</button>
+                        <button type="button" wire:click="openUndoModal" wire:loading.attr="disabled" class="cursor-pointer min-h-[52px] rounded-xl border border-amber-500/40 bg-amber-500/10 text-xs font-black text-amber-300 hover:bg-amber-500/20">Undo</button>
                     </div>
 
                     <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
                         <div class="flex items-center gap-2">
                             <button type="button" wire:click="openRetireModal" wire:loading.attr="disabled" class="cursor-pointer rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-[11px] font-bold text-slate-300 hover:text-white">Retire Hurt</button>
                             <button type="button" wire:click="$set('showMoreSheet', true)" class="cursor-pointer rounded-lg border border-indigo-500/40 bg-indigo-500/15 px-2.5 py-1.5 text-[11px] font-bold text-indigo-300 hover:bg-indigo-500/25">More ⋯</button>
-                            @if (\Illuminate\Support\Facades\Cache::has("local_match_live_status:{$match->id}") || $match->status === \App\Models\LocalMatch::STATUS_INNINGS_BREAK)
+                            @if ($match->status === \App\Models\LocalMatch::STATUS_LIVE && \Illuminate\Support\Facades\Cache::has("local_match_live_status:{$match->id}"))
                                 <button type="button" wire:click="resumeMatch" wire:loading.attr="disabled" class="cursor-pointer rounded-lg bg-emerald-500 px-3 py-1.5 text-[11px] font-black text-slate-950 hover:bg-emerald-400">Resume Match</button>
-                            @endif
-                            @else
+                            @elseif ($match->status === \App\Models\LocalMatch::STATUS_LIVE)
                                 <button type="button" wire:click="pauseMatch" wire:loading.attr="disabled" class="cursor-pointer rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-[11px] font-bold text-slate-300 hover:text-white">Pause</button>
                             @endif
                         </div>
@@ -205,10 +319,30 @@
                 @forelse ($recentBalls as $ball)
                     <div class="rounded-xl border border-slate-800 bg-slate-950 px-3 py-2 text-xs">
                         <div class="flex items-center justify-between text-[11px] text-slate-400">
-                            <span class="font-mono font-bold text-emerald-400">{{ $ball->over_number }}.{{ $ball->ball_in_over }}</span>
-                            <span>{{ $ball->is_wicket ? 'WICKET' : (($ball->runs + $ball->extras) . ' runs') }}</span>
+                            <div class="flex items-center gap-1.5">
+                                <span class="font-mono font-bold text-emerald-400">{{ $ball->over_number }}.{{ $ball->ball_in_over }}</span>
+                                @if (filled($ball->scorer_note))
+                                    <span title="Note added" class="inline-block h-2 w-2 rounded-full bg-amber-400"></span>
+                                @endif
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span>{{ $ball->is_wicket ? 'WICKET' : (($ball->runs + $ball->extras) . ' runs') }}</span>
+                                @if ($canManageNotes)
+                                    <button type="button"
+                                            wire:click="openBallNoteModal({{ $ball->id }})"
+                                            class="cursor-pointer rounded-full border border-slate-700 px-2 py-0.5 text-[10px] font-bold text-slate-300 hover:border-amber-400/60 hover:text-amber-300">
+                                        {{ filled($ball->scorer_note) ? 'Note' : '+ Note' }}
+                                    </button>
+                                @endif
+                            </div>
                         </div>
-                        <p class="mt-0.5 text-slate-200">{{ $ball->commentary }}</p>
+                        <p class="mt-0.5 text-slate-200">{{ \App\Services\LocalCricketNoteService::cleanDisplayText($ball->commentary) }}</p>
+                        @if (filled($ball->scorer_note))
+                            <p class="mt-1 text-[11px] text-amber-300">
+                                <span class="inline-block rounded bg-amber-500/15 border border-amber-500/30 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-amber-300 mr-1">Note</span>
+                                {{ $ball->scorer_note }}
+                            </p>
+                        @endif
                     </div>
                 @empty
                     <p class="text-xs text-slate-500">No balls bowled yet.</p>
@@ -228,7 +362,7 @@
                         <select wire:model="startStrikerId" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white">
                             <option value="">-- Select Striker --</option>
                             @foreach ($battingSquad as $m)
-                                <option value="{{ $m->id }}">{{ $m->player_name ?: $m->user?->name }}{{ ($m->user_id && $m->is_verified) ? '' : ' (Unverified)' }}</option>
+                                <option value="{{ $m->id }}">{{ $m->player_name ?: $m->user?->name }}</option>
                             @endforeach
                         </select>
                     </div>
@@ -237,7 +371,7 @@
                         <select wire:model="startNonStrikerId" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white">
                             <option value="">-- Select Non-Striker --</option>
                             @foreach ($battingSquad as $m)
-                                <option value="{{ $m->id }}">{{ $m->player_name ?: $m->user?->name }}{{ ($m->user_id && $m->is_verified) ? '' : ' (Unverified)' }}</option>
+                                <option value="{{ $m->id }}">{{ $m->player_name ?: $m->user?->name }}</option>
                             @endforeach
                         </select>
                     </div>
@@ -246,7 +380,7 @@
                         <select wire:model="startBowlerId" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white">
                             <option value="">-- Select Bowler --</option>
                             @foreach ($bowlingSquad as $m)
-                                <option value="{{ $m->id }}">{{ $m->player_name ?: $m->user?->name }}{{ ($m->user_id && $m->is_verified) ? '' : ' (Unverified)' }}</option>
+                                <option value="{{ $m->id }}">{{ $m->player_name ?: $m->user?->name }}</option>
                             @endforeach
                         </select>
                     </div>
@@ -362,7 +496,7 @@
                     <option value="">-- Select Bowler --</option>
                     @foreach ($bowlingSquad as $m)
                         @if ($m->id !== $lastOverBowlerMemberId)
-                            <option value="{{ $m->id }}">{{ $m->player_name ?: $m->user?->name }}{{ ($m->user_id && $m->is_verified) ? '' : ' (Unverified)' }}</option>
+                            <option value="{{ $m->id }}">{{ $m->player_name ?: $m->user?->name }}</option>
                         @endif
                     @endforeach
                 </select>
@@ -414,6 +548,11 @@
                 </div>
 
                 <div class="space-y-2">
+                    <button type="button" wire:click="openMatchUpdateModal()" class="w-full text-left px-4 py-3 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 text-sm font-bold text-emerald-300 transition">
+                        📢 Add Match Update
+                        <span class="block text-[11px] font-normal text-slate-400">Rain, light issue, injury, innings break or general info</span>
+                    </button>
+
                     <button type="button" wire:click="$set('showMidOverBowlerModal', true); $set('showMoreSheet', false)" class="w-full text-left px-4 py-3 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 text-sm font-bold text-white transition">
                         🔄 Bowler Change (Mid-Over)
                         <span class="block text-[11px] font-normal text-slate-400">Replace current bowler without losing balls bowled</span>
@@ -462,6 +601,136 @@
                 <div class="flex justify-end gap-2 pt-2">
                     <button type="button" wire:click="$set('showMidOverBowlerModal', false)" class="rounded-xl border border-slate-700 px-4 py-2 text-xs font-bold text-slate-300">Cancel</button>
                     <button type="button" wire:click="changeMidOverBowler" class="rounded-xl bg-emerald-500 px-4 py-2 text-xs font-black text-slate-950">Confirm Bowler</button>
+                </div>
+            </div>
+        </div>
+    @endif
+
+    {{-- Ball Note Bottom Sheet --}}
+    @if ($showBallNoteModal)
+        <div class="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 p-0 sm:p-4" wire:click.self="$set('showBallNoteModal', false)">
+            <div class="w-full max-w-md max-h-[85dvh] overflow-y-auto rounded-t-2xl sm:rounded-2xl border border-slate-800 bg-slate-900 p-5 space-y-3">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-base font-black text-white">{{ $noteHasExisting ? 'Edit Ball Note' : 'Add Ball Note' }}</h3>
+                    <button type="button" wire:click="$set('showBallNoteModal', false)" class="text-slate-400 hover:text-white text-sm font-bold">✕</button>
+                </div>
+
+                <div class="rounded-xl border border-slate-800 bg-slate-950 px-3 py-2 text-xs text-slate-300">
+                    {{ $noteBallSummary }}
+                </div>
+
+                @if (! empty($noteQuickChips))
+                    <div class="space-y-1.5">
+                        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Quick Chips</div>
+                        <div class="flex flex-wrap gap-1.5">
+                            @foreach ($noteQuickChips as $chip)
+                                <button type="button"
+                                        wire:click="selectNoteChip(@js($chip))"
+                                        class="cursor-pointer rounded-full border border-slate-700 bg-slate-950 px-2.5 py-1 text-[11px] font-semibold text-slate-200 hover:border-amber-400/60 hover:text-amber-300 transition">
+                                    {{ $chip }}
+                                </button>
+                            @endforeach
+                        </div>
+                    </div>
+                @endif
+
+                <div x-data="{ len: {{ mb_strlen($noteText) }} }" x-init="$watch('$wire.noteText', v => len = (v || '').length)">
+                    <div class="flex items-center justify-between mb-1">
+                        <label class="text-xs font-bold text-slate-400">Optional Note</label>
+                        <span class="text-[11px] font-mono" :class="len > 120 ? 'text-rose-400' : 'text-slate-400'"><span x-text="len"></span>/120</span>
+                    </div>
+                    <textarea wire:model="noteText"
+                              maxlength="120"
+                              rows="2"
+                              @input="len = $event.target.value.length"
+                              placeholder="e.g. Long on par misfield, dusra run aaram se mil gaya"
+                              class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-amber-400 focus:outline-none"></textarea>
+                    @error('noteText')
+                        <p class="mt-1 text-xs font-semibold text-rose-400">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div class="flex items-center justify-between gap-2 pt-1">
+                    <div>
+                        @if ($noteHasExisting)
+                            <button type="button" wire:click="deleteBallNote" wire:loading.attr="disabled"
+                                    class="cursor-pointer rounded-xl border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs font-bold text-rose-300 hover:bg-rose-500/20">
+                                Delete Note
+                            </button>
+                        @endif
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button type="button" wire:click="$set('showBallNoteModal', false)" class="cursor-pointer rounded-xl border border-slate-700 px-4 py-2 text-xs font-bold text-slate-300">Cancel</button>
+                        <button type="button" wire:click="saveBallNote" wire:loading.attr="disabled" class="cursor-pointer rounded-xl bg-emerald-500 px-4 py-2 text-xs font-black text-slate-950 hover:bg-emerald-400">Save note</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    @endif
+
+    {{-- Match Update Bottom Sheet --}}
+    @if ($showMatchUpdateModal)
+        <div class="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 p-0 sm:p-4" wire:click.self="$set('showMatchUpdateModal', false)">
+            <div class="w-full max-w-md max-h-[85dvh] overflow-y-auto rounded-t-2xl sm:rounded-2xl border border-slate-800 bg-slate-900 p-5 space-y-3">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-base font-black text-white">{{ $editingMatchUpdateId ? 'Edit Match Update' : 'Add Match Update' }}</h3>
+                    <button type="button" wire:click="$set('showMatchUpdateModal', false)" class="text-slate-400 hover:text-white text-sm font-bold">✕</button>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-400 mb-1">Update Type</label>
+                    <select wire:model="matchUpdateType" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white">
+                        @foreach (config('local_cricket.match_update_types', []) as $typeKey => $typeLabel)
+                            <option value="{{ $typeKey }}">{{ $typeLabel }}</option>
+                        @endforeach
+                    </select>
+                    @error('matchUpdateType')
+                        <p class="mt-1 text-xs font-semibold text-rose-400">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div x-data="{ len: {{ mb_strlen($matchUpdateMessage) }} }" x-init="$watch('$wire.matchUpdateMessage', v => len = (v || '').length)">
+                    <div class="flex items-center justify-between mb-1">
+                        <label class="text-xs font-bold text-slate-400">Optional Message</label>
+                        <span class="text-[11px] font-mono" :class="len > 160 ? 'text-rose-400' : 'text-slate-400'"><span x-text="len"></span>/160</span>
+                    </div>
+                    <textarea wire:model="matchUpdateMessage"
+                              maxlength="160"
+                              rows="2"
+                              @input="len = $event.target.value.length"
+                              placeholder="Optional short update for viewers..."
+                              class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-amber-400 focus:outline-none"></textarea>
+                    @error('matchUpdateMessage')
+                        <p class="mt-1 text-xs font-semibold text-rose-400">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div class="flex justify-end gap-2 pt-1">
+                    <button type="button" wire:click="$set('showMatchUpdateModal', false)" class="cursor-pointer rounded-xl border border-slate-700 px-4 py-2 text-xs font-bold text-slate-300">Cancel</button>
+                    <button type="button" wire:click="saveMatchUpdate" wire:loading.attr="disabled" class="cursor-pointer rounded-xl bg-emerald-500 px-4 py-2 text-xs font-black text-slate-950 hover:bg-emerald-400">Save Update</button>
+                </div>
+            </div>
+        </div>
+    @endif
+
+    {{-- Undo Confirmation Modal --}}
+    @if ($showUndoModal && $undoPreview)
+        <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4">
+            <div class="w-full max-w-sm rounded-2xl border border-slate-800 bg-slate-900 p-5 space-y-3">
+                <h3 class="text-base font-black text-amber-300">Confirm Undo Last Ball</h3>
+                <div class="rounded-xl border border-slate-800 bg-slate-950 p-3 space-y-1 text-xs">
+                    <div class="flex justify-between text-slate-400">
+                        <span>Over {{ $undoPreview['over_display'] }}</span>
+                        <span class="font-bold text-white">{{ $undoPreview['runs_text'] }}</span>
+                    </div>
+                    <div class="text-slate-300">{{ str_replace(' (Unverified)', '', $undoPreview['bowler']) }} to {{ str_replace(' (Unverified)', '', $undoPreview['striker']) }}</div>
+                    @if (! empty($undoPreview['commentary']))
+                        <p class="text-slate-400 italic">{{ str_replace(' (Unverified)', '', $undoPreview['commentary']) }}</p>
+                    @endif
+                </div>
+                <div class="flex justify-end gap-2 pt-1">
+                    <button type="button" wire:click="$set('showUndoModal', false)" class="rounded-xl border border-slate-700 px-4 py-2 text-xs font-bold text-slate-300">Cancel</button>
+                    <button type="button" wire:click="confirmUndoLastBall" class="rounded-xl bg-amber-500 px-4 py-2 text-xs font-black text-slate-950">Confirm Undo</button>
                 </div>
             </div>
         </div>

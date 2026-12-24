@@ -7,11 +7,16 @@ use App\Models\LocalInning;
 use App\Models\LocalMatch;
 use App\Models\LocalMatchEdit;
 use App\Models\LocalMatchScorer;
+use App\Models\LocalMatchUpdate;
 use App\Models\LocalTeamMember;
+use App\Services\LocalCricketNoteService;
 use App\Services\LocalCricketNrrService;
+use App\Services\LocalMatchScorecardService;
+use App\Services\LocalMatchService;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
@@ -81,6 +86,25 @@ class LocalMatchScore extends Component
     public int $editLegalBalls = 0;
     public string $editNote = '';
 
+    // Undo confirmation modal
+    public bool $showUndoModal = false;
+    public ?array $undoPreview = null;
+
+    // Ball Note bottom sheet
+    public bool $showBallNoteModal = false;
+    public ?int $noteBallId = null;
+    public string $noteBallSummary = '';
+    public string $noteText = '';
+    public array $noteQuickChips = [];
+    public bool $noteHasExisting = false;
+    public bool $showMobileCommentaryPreview = false;
+
+    // Match Update bottom sheet
+    public bool $showMatchUpdateModal = false;
+    public ?int $editingMatchUpdateId = null;
+    public string $matchUpdateType = 'rain_delay';
+    public string $matchUpdateMessage = '';
+
     public function mount(int|LocalMatch $match): void
     {
         $user = Auth::user();
@@ -133,9 +157,9 @@ class LocalMatchScore extends Component
             $this->strikerMemberId = $lastBall->striker_member_id;
             $this->nonStrikerMemberId = $lastBall->non_striker_member_id;
             $this->bowlerMemberId = $lastBall->bowler_member_id;
-            $this->strikerName = $lastBall->striker_name ?: 'Striker';
-            $this->nonStrikerName = $lastBall->non_striker_name ?: 'Non-Striker';
-            $this->bowlerName = $lastBall->bowler_name ?: 'Bowler';
+            $this->strikerName = str_replace(' (Unverified)', '', $lastBall->striker_name ?: 'Striker');
+            $this->nonStrikerName = str_replace(' (Unverified)', '', $lastBall->non_striker_name ?: 'Non-Striker');
+            $this->bowlerName = str_replace(' (Unverified)', '', $lastBall->bowler_name ?: 'Bowler');
         }
     }
 
@@ -273,6 +297,12 @@ class LocalMatchScore extends Component
             return;
         }
 
+        if ($this->match->status === 'scheduled' && ! app(LocalMatchScorecardService::class)->areBothSquadsLocked($this->match)) {
+            $required = (int) ($this->match->players_per_side ?: 11);
+            session()->flash('error', "Both teams must lock their Playing {$required} squad before starting the match.");
+            return;
+        }
+
         $this->startStrikerId = null;
         $this->startNonStrikerId = null;
         $this->startBowlerId = null;
@@ -296,6 +326,21 @@ class LocalMatchScore extends Component
         }
 
         [$battingTeamId, $bowlingTeamId, $inningsNumber, $targetRuns] = $this->resolveNextInningsTeams();
+
+        if ($inningsNumber === 1 && ! app(LocalMatchScorecardService::class)->areBothSquadsLocked($this->match)) {
+            $required = (int) ($this->match->players_per_side ?: 11);
+            session()->flash('error', "Both teams must lock their Playing {$required} squad before starting the 1st innings.");
+            return;
+        }
+
+        if (
+            ! $this->isMemberAllowedForTeam((int) $this->startStrikerId, (int) $battingTeamId)
+            || ! $this->isMemberAllowedForTeam((int) $this->startNonStrikerId, (int) $battingTeamId)
+            || ! $this->isMemberAllowedForTeam((int) $this->startBowlerId, (int) $bowlingTeamId)
+        ) {
+            session()->flash('error', 'Selected players must belong to each team\'s locked Playing Squad.');
+            return;
+        }
 
         $striker = LocalTeamMember::find($this->startStrikerId);
         $nonStriker = LocalTeamMember::find($this->startNonStrikerId);
@@ -335,31 +380,33 @@ class LocalMatchScore extends Component
         $this->lastOverBowlerMemberId = null;
 
         $this->showStartModal = false;
+        Cache::forget("local_match_live_status:{$this->match->id}");
         $this->loadInnings();
         session()->flash('success', $inningsNumber === 2 ? '2nd Innings started!' : 'Match started!');
     }
 
     private function resolveNextInningsTeams(): array
     {
-        if ($this->match->status === 'innings_break' && $this->firstInning) {
-            return [
-                $this->firstInning->bowling_team_id,
-                $this->firstInning->batting_team_id,
-                2,
-                $this->firstInning->total_runs + 1,
-            ];
-        }
-
         $tossWinner = (int) ($this->match->toss_winner_team_id ?: $this->match->team_a_id);
         $otherTeam = $tossWinner === (int) $this->match->team_a_id
             ? (int) $this->match->team_b_id
             : (int) $this->match->team_a_id;
 
-        if ($this->match->toss_decision === 'bowl') {
-            return [$otherTeam, $tossWinner, 1, null];
+        $firstBattingTeamId = $this->match->toss_decision === 'bowl' ? $otherTeam : $tossWinner;
+        $firstBowlingTeamId = $firstBattingTeamId === (int) $this->match->team_a_id
+            ? (int) $this->match->team_b_id
+            : (int) $this->match->team_a_id;
+
+        if ($this->match->status === LocalMatch::STATUS_INNINGS_BREAK) {
+            return [
+                $firstBowlingTeamId,
+                $firstBattingTeamId,
+                2,
+                ($this->firstInning ? (int) $this->firstInning->total_runs : 0) + 1,
+            ];
         }
 
-        return [$tossWinner, $otherTeam, 1, null];
+        return [$firstBattingTeamId, $firstBowlingTeamId, 1, null];
     }
 
     public function swapStrike(): void
@@ -413,6 +460,10 @@ class LocalMatchScore extends Component
                 session()->flash('error', 'Next batter cannot be the same as the dismissed batter.');
                 return;
             }
+            if ($this->inning && ! $this->isMemberAllowedForTeam((int) $this->newBatsmanMemberId, (int) $this->inning->batting_team_id)) {
+                session()->flash('error', 'Next batter must belong to the locked Playing Squad.');
+                return;
+            }
         }
 
         $this->showWicketModal = false;
@@ -446,6 +497,11 @@ class LocalMatchScore extends Component
             return;
         }
 
+        if ($this->inning && ! $this->isMemberAllowedForTeam((int) $this->nextBowlerMemberId, (int) $this->inning->bowling_team_id)) {
+            session()->flash('error', 'Bowler must belong to the locked Playing Squad.');
+            return;
+        }
+
         $bowler = LocalTeamMember::find($this->nextBowlerMemberId);
         if ($bowler) {
             $this->bowlerMemberId = $bowler->id;
@@ -469,6 +525,11 @@ class LocalMatchScore extends Component
 
         if ($this->lastOverBowlerMemberId && (int) $this->midOverBowlerMemberId === (int) $this->lastOverBowlerMemberId) {
             session()->flash('error', 'The bowler who bowled the previous completed over cannot bowl this over.');
+            return;
+        }
+
+        if ($this->inning && ! $this->isMemberAllowedForTeam((int) $this->midOverBowlerMemberId, (int) $this->inning->bowling_team_id)) {
+            session()->flash('error', 'Replacement bowler must belong to the locked Playing Squad.');
             return;
         }
 
@@ -527,6 +588,11 @@ class LocalMatchScore extends Component
             return;
         }
 
+        if ($this->inning && ! $this->isMemberAllowedForTeam((int) $this->retireReplacementMemberId, (int) $this->inning->batting_team_id)) {
+            session()->flash('error', 'Replacement batter must belong to the locked Playing Squad.');
+            return;
+        }
+
         $replacement = LocalTeamMember::find($this->retireReplacementMemberId);
         if ($replacement) {
             if ($this->retireTarget === 'non_striker') {
@@ -559,7 +625,7 @@ class LocalMatchScore extends Component
             return;
         }
 
-        $this->match->update(['is_paused' => false]);
+        Cache::forget("local_match_live_status:{$this->match->id}");
         $this->match->refresh();
         session()->flash('success', 'Match resumed.');
     }
@@ -643,6 +709,7 @@ class LocalMatchScore extends Component
 
         $this->manualCommentary = '';
         $this->inning->refresh();
+        $this->dispatch('ball-scored');
 
         // Auto strike rotation on odd runs
         if ($runs % 2 === 1) {
@@ -678,10 +745,12 @@ class LocalMatchScore extends Component
     private function handleInningsEnd(): void
     {
         $this->inning->update(['status' => 'completed']);
+        Cache::forget("local_match_live_status:{$this->match->id}");
 
         if ($this->inning->innings_number === 1) {
-            $this->match->update(['status' => 'innings_break']);
+            $this->match->update(['status' => LocalMatch::STATUS_INNINGS_BREAK]);
             $this->match->refresh();
+            $this->loadInnings();
             session()->flash('success', '1st Innings completed! Ready for 2nd Innings.');
             return;
         }
@@ -691,19 +760,30 @@ class LocalMatchScore extends Component
 
     private function finalizeMatch(): void
     {
-        $this->match->update(['status' => 'completed']);
-        $this->match->refresh();
+        Cache::forget("local_match_live_status:{$this->match->id}");
+        $this->match = app(LocalMatchScorecardService::class)->calculateAndStoreResult($this->match, true);
+        $this->loadInnings();
 
-        if ($this->match->local_tournament_id) {
-            app(LocalCricketNrrService::class)->updateTeamNRR($this->match);
-        }
+        $matchService = app(LocalMatchService::class);
+        $matchService->notifyUsers(
+            $matchService->matchCaptains($this->match),
+            'local_match_pending_confirmation',
+            'Match Result Pending Confirmation',
+            "{$this->match->teamA?->name} vs {$this->match->teamB?->name}: {$this->match->result_text}. Please confirm or dispute within 6 hours.",
+            $this->match->canonicalUrl(),
+            ['local_match_id' => $this->match->id]
+        );
 
-        session()->flash('success', 'Match completed!');
+        session()->flash('success', 'Match scoring finished! Result is pending captain confirmation.');
     }
 
-    public function undoLastBall(): void
+    public function openUndoModal(): void
     {
         if (! $this->ensureActiveScorer() || ! $this->inning) {
+            return;
+        }
+
+        if (! $this->canUndoCurrentInningsBall()) {
             return;
         }
 
@@ -713,30 +793,159 @@ class LocalMatchScore extends Component
             ->first();
 
         if (! $lastBall) {
+            session()->flash('error', 'No ball to undo in the current innings.');
+            return;
+        }
+
+        $this->undoPreview = [
+            'ball_number' => $lastBall->ball_number,
+            'over_display' => $lastBall->over_number . '.' . $lastBall->ball_in_over,
+            'striker' => $lastBall->striker_name,
+            'bowler' => $lastBall->bowler_name,
+            'runs_text' => $lastBall->is_wicket
+                ? 'WICKET (' . ($lastBall->wicket_type ?: 'Out') . ')'
+                : (($lastBall->extra_type ? strtoupper($lastBall->extra_type) . ' + ' : '') . ($lastBall->runs + $lastBall->extras) . ' runs'),
+            'commentary' => $lastBall->commentary,
+        ];
+        $this->showUndoModal = true;
+    }
+
+    public function confirmUndoLastBall(): void
+    {
+        $this->showUndoModal = false;
+        $this->undoPreview = null;
+        $this->undoLastBall();
+    }
+
+    private function canUndoCurrentInningsBall(): bool
+    {
+        if (! $this->inning) {
+            return false;
+        }
+
+        if ($this->inning->innings_number === 1) {
+            $secondInningsExists = LocalInning::where('local_match_id', $this->match->id)
+                ->where('innings_number', 2)
+                ->exists();
+            if ($secondInningsExists) {
+                session()->flash('error', '1st innings balls cannot be undone after the 2nd innings has started.');
+                return false;
+            }
+        }
+
+        if (! empty($this->match->captain_a_confirmed_at) || ! empty($this->match->captain_b_confirmed_at)) {
+            session()->flash('error', 'Cannot undo balls after a captain has confirmed the result.');
+            return false;
+        }
+
+        return true;
+    }
+
+    public function undoLastBall(): void
+    {
+        if (! $this->ensureActiveScorer() || ! $this->inning) {
+            return;
+        }
+
+        if (! $this->canUndoCurrentInningsBall()) {
+            return;
+        }
+
+        $lastBall = LocalBall::where('local_match_id', $this->match->id)
+            ->where('innings_id', $this->inning->id)
+            ->orderByDesc('ball_number')
+            ->first();
+
+        if (! $lastBall) {
+            session()->flash('error', 'No ball to undo in the current innings.');
             return;
         }
 
         DB::transaction(function () use ($lastBall) {
-            $this->inning->decrement('total_runs', $lastBall->runs + $lastBall->extras);
-            if ($lastBall->is_wicket && $this->inning->wickets > 0) {
-                $this->inning->decrement('wickets');
-            }
-            if (! in_array($lastBall->extra_type, ['wide', 'noball'], true) && $this->inning->legal_balls > 0) {
-                $this->inning->decrement('legal_balls');
-            }
+            $auditNote = "Undid ball #{$lastBall->ball_number} ({$lastBall->over_number}.{$lastBall->ball_in_over}): "
+                . ($lastBall->commentary ?: "{$lastBall->bowler_name} to {$lastBall->striker_name}");
 
             $this->strikerMemberId = $lastBall->striker_member_id;
             $this->nonStrikerMemberId = $lastBall->non_striker_member_id;
             $this->bowlerMemberId = $lastBall->bowler_member_id;
-            $this->strikerName = $lastBall->striker_name ?: 'Striker';
-            $this->nonStrikerName = $lastBall->non_striker_name ?: 'Non-Striker';
-            $this->bowlerName = $lastBall->bowler_name ?: 'Bowler';
+            $this->strikerName = str_replace(' (Unverified)', '', $lastBall->striker_name ?: 'Striker');
+            $this->nonStrikerName = str_replace(' (Unverified)', '', $lastBall->non_striker_name ?: 'Non-Striker');
+            $this->bowlerName = str_replace(' (Unverified)', '', $lastBall->bowler_name ?: 'Bowler');
+
+            $previousBallId = LocalBall::where('local_match_id', $this->match->id)
+                ->where('id', '<', $lastBall->id)
+                ->orderByDesc('id')
+                ->value('id');
+
+            LocalMatchUpdate::where('local_match_id', $this->match->id)
+                ->where('after_ball_id', $lastBall->id)
+                ->update(['after_ball_id' => $previousBallId]);
 
             $lastBall->delete();
+
+            // Recalculate innings totals from remaining ball records
+            $remainingBalls = LocalBall::where('innings_id', $this->inning->id)
+                ->orderBy('ball_number')
+                ->get();
+
+            $recalculatedRuns = $remainingBalls->sum(fn (LocalBall $b) => (int) $b->runs + (int) $b->extras);
+            $recalculatedWickets = $remainingBalls->where('is_wicket', true)->count();
+            $recalculatedLegalBalls = $remainingBalls->filter(fn (LocalBall $b) => ! in_array($b->extra_type, ['wide', 'noball'], true))->count();
+
+            $this->inning->update([
+                'total_runs' => $recalculatedRuns,
+                'wickets' => $recalculatedWickets,
+                'legal_balls' => $recalculatedLegalBalls,
+                'status' => 'live',
+            ]);
+
+            // Update lastOverBowlerMemberId from remaining balls
+            $currentOver = intdiv($recalculatedLegalBalls, 6);
+            if ($currentOver > 0) {
+                $prevOverBall = $remainingBalls
+                    ->where('over_number', $currentOver - 1)
+                    ->last();
+                $this->lastOverBowlerMemberId = $prevOverBall?->bowler_member_id;
+            } else {
+                $this->lastOverBowlerMemberId = null;
+            }
+
+            // Reopen match if it was in innings_break, pending_confirmation, or completed
+            if (in_array($this->match->status, [
+                LocalMatch::STATUS_INNINGS_BREAK,
+                LocalMatch::STATUS_COMPLETED,
+                'pending_confirmation',
+                'disputed',
+            ], true)) {
+                $this->match->update([
+                    'status' => LocalMatch::STATUS_LIVE,
+                    'ended_at' => null,
+                    'winner_team_id' => null,
+                    'margin_type' => null,
+                    'margin_value' => null,
+                    'balls_remaining' => null,
+                    'result_text' => null,
+                    'captain_a_confirmed_at' => null,
+                    'captain_b_confirmed_at' => null,
+                    'disputed_by_user_id' => null,
+                    'dispute_reason' => null,
+                    'disputed_at' => null,
+                    'stats_applied_at' => null,
+                ]);
+            }
+
+            LocalMatchEdit::create([
+                'local_match_id' => $this->match->id,
+                'edited_by_user_id' => Auth::id(),
+                'edit_note' => mb_substr($auditNote, 0, 500),
+                'created_at' => now(),
+            ]);
         });
 
-        $this->inning->refresh();
-        session()->flash('success', 'Last ball undone.');
+        $this->showBowlerModal = false;
+        $this->match->refresh();
+        $this->loadInnings();
+        session()->flash('success', 'Last ball undone and innings recalculated.');
     }
 
     public function completeMatch(): void
@@ -796,13 +1005,28 @@ class LocalMatchScore extends Component
 
         $this->showPostEditModal = false;
         $this->inning->refresh();
+        if ($this->match->status === LocalMatch::STATUS_COMPLETED) {
+            $this->match = app(LocalMatchScorecardService::class)->calculateAndStoreResult($this->match);
+        }
         session()->flash('success', 'Scorecard correction saved & audited.');
+    }
+
+    private function isMemberAllowedForTeam(int $memberId, int $teamId): bool
+    {
+        $lockedIds = app(LocalMatchScorecardService::class)->lockedPlayingSquadIds($this->match, $teamId);
+        if ($lockedIds !== null) {
+            return in_array($memberId, $lockedIds, true);
+        }
+
+        return LocalTeamMember::where('id', $memberId)
+            ->where('local_team_id', $teamId)
+            ->where('status', 'active')
+            ->exists();
     }
 
     private function formatMemberName(LocalTeamMember $member): string
     {
-        $name = $member->player_name ?: ($member->user?->name ?? 'Player');
-        return ($member->user_id && $member->is_verified) ? $name : "{$name} (Unverified)";
+        return $member->player_name ?: ($member->user?->name ?? 'Player');
     }
 
     private function buildAutoCommentary(int $runs, ?string $extraType, bool $isWicket): string
@@ -832,24 +1056,169 @@ class LocalMatchScore extends Component
         return "{$this->bowlerName} to {$this->strikerName}, {$runs} " . ($runs === 1 ? 'run' : 'runs') . '.';
     }
 
+    public function openBallNoteModal(?int $ballId = null): void
+    {
+        $user = Auth::user();
+        $noteService = app(LocalCricketNoteService::class);
+
+        if (! $user || ! $noteService->canManageNotes($user, $this->match)) {
+            session()->flash('error', $noteService->isEditingLocked($this->match)
+                ? 'Result is confirmed. Ball notes are locked.'
+                : 'Only the active scorer or match organiser can add or edit ball notes.');
+            return;
+        }
+
+        $ball = $ballId
+            ? LocalBall::where('local_match_id', $this->match->id)->find($ballId)
+            : ($this->inning
+                ? LocalBall::where('local_match_id', $this->match->id)->where('innings_id', $this->inning->id)->orderByDesc('ball_number')->first()
+                : LocalBall::where('local_match_id', $this->match->id)->orderByDesc('id')->first());
+
+        if (! $ball) {
+            session()->flash('error', 'No ball found to attach a note.');
+            return;
+        }
+
+        $this->resetValidation(['noteText']);
+        $this->noteBallId = $ball->id;
+        $this->noteBallSummary = $ball->over_number . '.' . $ball->ball_in_over . ' • ' . LocalCricketNoteService::cleanDisplayText($ball->commentary);
+        $this->noteText = (string) ($ball->scorer_note ?? '');
+        $this->noteHasExisting = trim($this->noteText) !== '';
+        $this->noteQuickChips = $noteService->quickChipsForBall($ball);
+        $this->showBallNoteModal = true;
+    }
+
+    public function selectNoteChip(string $chip): void
+    {
+        $this->noteText = mb_substr(trim($chip), 0, LocalCricketNoteService::MAX_BALL_NOTE_LENGTH);
+    }
+
+    public function saveBallNote(): void
+    {
+        $user = Auth::user();
+        if (! $user || ! $this->noteBallId) {
+            abort(403);
+        }
+
+        $ball = LocalBall::where('local_match_id', $this->match->id)->findOrFail($this->noteBallId);
+        app(LocalCricketNoteService::class)->saveBallNote($this->match, $ball, $user, $this->noteText, true);
+
+        $this->showBallNoteModal = false;
+        $this->noteBallId = null;
+        $this->noteText = '';
+        $this->noteHasExisting = false;
+        session()->flash('success', 'Ball note saved.');
+    }
+
+    public function deleteBallNote(): void
+    {
+        $user = Auth::user();
+        if (! $user || ! $this->noteBallId) {
+            abort(403);
+        }
+
+        $ball = LocalBall::where('local_match_id', $this->match->id)->findOrFail($this->noteBallId);
+        app(LocalCricketNoteService::class)->deleteBallNote($this->match, $ball, $user, true);
+
+        $this->showBallNoteModal = false;
+        $this->noteBallId = null;
+        $this->noteText = '';
+        $this->noteHasExisting = false;
+        session()->flash('success', 'Ball note deleted.');
+    }
+
+    public function openMatchUpdateModal(?int $updateId = null): void
+    {
+        $user = Auth::user();
+        $noteService = app(LocalCricketNoteService::class);
+
+        if (! $user || ! $noteService->canManageNotes($user, $this->match)) {
+            session()->flash('error', $noteService->isEditingLocked($this->match)
+                ? 'Result is confirmed. Match updates are locked.'
+                : 'Only the active scorer or match organiser can add match updates.');
+            return;
+        }
+
+        $this->resetValidation(['matchUpdateType', 'matchUpdateMessage']);
+        $this->showMoreSheet = false;
+
+        if ($updateId) {
+            $update = LocalMatchUpdate::where('local_match_id', $this->match->id)->findOrFail($updateId);
+            $this->editingMatchUpdateId = $update->id;
+            $this->matchUpdateType = $update->type;
+            $this->matchUpdateMessage = (string) ($update->message ?? '');
+        } else {
+            $this->editingMatchUpdateId = null;
+            $this->matchUpdateType = 'rain_delay';
+            $this->matchUpdateMessage = '';
+        }
+
+        $this->showMatchUpdateModal = true;
+    }
+
+    public function saveMatchUpdate(): void
+    {
+        $user = Auth::user();
+        if (! $user) {
+            abort(403);
+        }
+
+        app(LocalCricketNoteService::class)->saveMatchUpdate(
+            $this->match,
+            $user,
+            $this->matchUpdateType,
+            $this->matchUpdateMessage,
+            $this->editingMatchUpdateId,
+            true
+        );
+
+        $this->showMatchUpdateModal = false;
+        $this->editingMatchUpdateId = null;
+        $this->matchUpdateMessage = '';
+        session()->flash('success', 'Match update saved.');
+    }
+
+    public function deleteMatchUpdate(int $updateId): void
+    {
+        $user = Auth::user();
+        if (! $user) {
+            abort(403);
+        }
+
+        $update = LocalMatchUpdate::where('local_match_id', $this->match->id)->findOrFail($updateId);
+        app(LocalCricketNoteService::class)->deleteMatchUpdate($this->match, $update, $user, true);
+
+        session()->flash('success', 'Match update deleted.');
+    }
+
     public function render()
     {
         $this->match->load('scorers.user');
         $activeScorer = $this->match->scorers->firstWhere('is_active', true);
         $isActive = $activeScorer && (int) $activeScorer->user_id === (int) Auth::id();
 
-        $battingTeamId = $this->inning?->batting_team_id ?? $this->resolveNextInningsTeams()[0];
-        $bowlingTeamId = $this->inning?->bowling_team_id ?? $this->resolveNextInningsTeams()[1];
+        if ($this->match->status === LocalMatch::STATUS_INNINGS_BREAK || ! $this->inning) {
+            [$battingTeamId, $bowlingTeamId] = $this->resolveNextInningsTeams();
+        } else {
+            $battingTeamId = $this->inning->batting_team_id;
+            $bowlingTeamId = $this->inning->bowling_team_id;
+        }
+
+        $scorecardService = app(LocalMatchScorecardService::class);
+        $lockedBattingIds = $scorecardService->lockedPlayingSquadIds($this->match, (int) $battingTeamId);
+        $lockedBowlingIds = $scorecardService->lockedPlayingSquadIds($this->match, (int) $bowlingTeamId);
 
         $battingSquad = LocalTeamMember::with('user')
             ->where('local_team_id', $battingTeamId)
             ->where('status', 'active')
+            ->when($lockedBattingIds !== null, fn ($q) => $q->whereIn('id', $lockedBattingIds))
             ->orderBy('player_name')
             ->get();
 
         $bowlingSquad = LocalTeamMember::with('user')
             ->where('local_team_id', $bowlingTeamId)
             ->where('status', 'active')
+            ->when($lockedBowlingIds !== null, fn ($q) => $q->whereIn('id', $lockedBowlingIds))
             ->orderBy('player_name')
             ->get();
 
@@ -881,12 +1250,21 @@ class LocalMatchScore extends Component
         $scorerNames = $this->match->scorers->map(fn ($s) => $s->user?->name)->filter()->implode(' & ');
         $ballsCount = LocalBall::where('local_match_id', $this->match->id)->count();
 
+        $strikerMember = $this->strikerMemberId ? $battingSquad->firstWhere('id', $this->strikerMemberId) : null;
+        $nonStrikerMember = $this->nonStrikerMemberId ? $battingSquad->firstWhere('id', $this->nonStrikerMemberId) : null;
+        $bowlerMember = $this->bowlerMemberId ? $bowlingSquad->firstWhere('id', $this->bowlerMemberId) : null;
+
+        $canManageNotes = Auth::check() && app(LocalCricketNoteService::class)->canManageNotes(Auth::user(), $this->match);
+        $lastBall = $recentBalls->first();
+
         return view('livewire.pages.local-match-score', [
             'activeScorer' => $activeScorer,
             'isActive' => $isActive,
             'battingSquad' => $battingSquad,
             'bowlingSquad' => $bowlingSquad,
             'recentBalls' => $recentBalls,
+            'lastBall' => $lastBall,
+            'canManageNotes' => $canManageNotes,
             'currentOverBalls' => $currentOverBalls,
             'crr' => $crr,
             'runsNeeded' => $runsNeeded,
@@ -894,6 +1272,9 @@ class LocalMatchScore extends Component
             'rrr' => $rrr,
             'scorerNames' => $scorerNames,
             'ballsCount' => $ballsCount,
+            'strikerVerified' => (bool) ($strikerMember && $strikerMember->user_id && $strikerMember->is_verified),
+            'nonStrikerVerified' => (bool) ($nonStrikerMember && $nonStrikerMember->user_id && $nonStrikerMember->is_verified),
+            'bowlerVerified' => (bool) ($bowlerMember && $bowlerMember->user_id && $bowlerMember->is_verified),
         ]);
     }
 }

@@ -3,13 +3,19 @@
     <meta name="description" content="{{ $metaDescription }}">
 @endpush
 
-<div class="min-h-screen bg-slate-950 text-slate-100 pb-24">
+<div class="min-h-screen bg-slate-950 text-slate-100 pb-24"
+     @if(in_array($match->status, [\App\Models\LocalMatch::STATUS_LIVE, \App\Models\LocalMatch::STATUS_INNINGS_BREAK, \App\Models\LocalMatch::STATUS_PENDING_CONFIRMATION], true)) wire:poll.10s @endif>
     <x-header />
 
     <main class="max-w-4xl mx-auto px-4 py-6 space-y-5">
         @if(session('match_success'))
             <div class="rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-300 font-medium">
                 {{ session('match_success') }}
+            </div>
+        @endif
+        @if(session('match_error'))
+            <div class="rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-sm text-rose-300 font-medium">
+                {{ session('match_error') }}
             </div>
         @endif
 
@@ -104,20 +110,77 @@
                     @endif
                 </div>
             @else
-                <div class="space-y-1">
-                    @if($liveBreakStatus = \Illuminate\Support\Facades\Cache::get("local_match_live_status:{$match->id}"))
-                        <div class="mb-2 rounded-xl bg-amber-500/15 border border-amber-500/40 px-4 py-2 text-xs sm:text-sm font-bold text-amber-300 flex items-center gap-2">
-                            <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-                            <span>{{ $liveBreakStatus['label'] ?? 'Match Paused' }}</span>
+                <div class="space-y-2">
+                    @php
+                        $statusBadgeClass = match ($match->status) {
+                            \App\Models\LocalMatch::STATUS_COMPLETED => 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40',
+                            \App\Models\LocalMatch::STATUS_PENDING_CONFIRMATION => 'bg-amber-500/20 text-amber-300 border-amber-500/40',
+                            \App\Models\LocalMatch::STATUS_DISPUTED => 'bg-rose-500/20 text-rose-300 border-rose-500/40',
+                            \App\Models\LocalMatch::STATUS_INNINGS_BREAK => 'bg-amber-500/20 text-amber-300 border-amber-500/40',
+                            \App\Models\LocalMatch::STATUS_LIVE => 'bg-rose-500/20 text-rose-300 border-rose-500/40',
+                            default => 'bg-slate-800 text-slate-300 border-slate-700',
+                        };
+                        $statusLabel = match ($match->status) {
+                            \App\Models\LocalMatch::STATUS_COMPLETED => 'Completed',
+                            \App\Models\LocalMatch::STATUS_PENDING_CONFIRMATION => 'Result Pending Confirmation',
+                            \App\Models\LocalMatch::STATUS_DISPUTED => 'Disputed',
+                            \App\Models\LocalMatch::STATUS_INNINGS_BREAK => 'Innings Break',
+                            \App\Models\LocalMatch::STATUS_LIVE => 'Live',
+                            default => str_replace('_', ' ', $match->status),
+                        };
+                    @endphp
+                    <span class="inline-block rounded-full border px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider {{ $statusBadgeClass }}">
+                        {{ $statusLabel }}
+                    </span>
+
+                    @if(!empty($scorecardInnings))
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+                            @foreach($scorecardInnings as $inn)
+                                <div class="flex items-baseline justify-between rounded-xl bg-slate-900/80 border border-slate-800 px-3 py-2">
+                                    <span class="text-sm font-semibold text-slate-200">{{ $inn['batting_team_name'] }}</span>
+                                    <span class="text-base font-black text-white">
+                                        {{ $inn['total_runs'] }}/{{ $inn['wickets'] }}
+                                        <span class="text-xs font-normal text-slate-400">({{ $inn['overs_display'] }} ov)</span>
+                                    </span>
+                                </div>
+                            @endforeach
                         </div>
                     @endif
-                    <div class="text-xs font-bold uppercase tracking-wider text-amber-400">{{ str_replace('_', ' ', $match->status) }}</div>
-                    @if($match->toss_status === \App\Models\LocalMatch::TOSS_COMPLETED && $match->tossWinner)
+
+                    @if(in_array($match->status, [\App\Models\LocalMatch::STATUS_COMPLETED, \App\Models\LocalMatch::STATUS_PENDING_CONFIRMATION, \App\Models\LocalMatch::STATUS_DISPUTED], true) && $match->result_text)
+                        <p class="text-sm sm:text-base font-bold {{ $match->status === \App\Models\LocalMatch::STATUS_DISPUTED ? 'text-rose-300' : 'text-emerald-400' }} pt-1">{{ $match->result_text }}</p>
+                        @if($match->status === \App\Models\LocalMatch::STATUS_PENDING_CONFIRMATION)
+                            <div class="text-xs text-slate-400">
+                                Captain A: {{ $match->captain_a_confirmed_at ? 'Confirmed' : 'Pending' }} &middot;
+                                Captain B: {{ $match->captain_b_confirmed_at ? 'Confirmed' : 'Pending' }}
+                            </div>
+                        @elseif($match->status === \App\Models\LocalMatch::STATUS_DISPUTED && $match->dispute_reason)
+                            <p class="text-xs text-rose-300">Dispute reason: {{ $match->dispute_reason }}</p>
+                        @endif
+                    @elseif($match->toss_status === \App\Models\LocalMatch::TOSS_COMPLETED && $match->tossWinner)
                         <p class="text-sm text-slate-200">
                             {{ $match->tossWinner->name }} won the toss and decided to {{ $match->toss_decision }} first.
                         </p>
                     @else
                         <p class="text-sm text-slate-400">Match centre ready for live scorer updates.</p>
+                    @endif
+
+                    @if($this->canConfirmOrDispute)
+                        <div class="pt-2 flex flex-wrap items-center gap-2">
+                            <button type="button" wire:click="confirmResult" class="px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold transition">
+                                Confirm Result
+                            </button>
+                            <button type="button" wire:click="$toggle('showDisputeForm')" class="px-4 py-2 rounded-lg bg-rose-600/20 hover:bg-rose-600/30 border border-rose-500/40 text-rose-300 text-xs font-semibold transition">
+                                Dispute Result
+                            </button>
+                        </div>
+                        @if($showDisputeForm)
+                            <form wire:submit.prevent="disputeResult" class="mt-2 space-y-2 rounded-xl border border-rose-500/30 bg-slate-900 p-3">
+                                <textarea wire:model="dispute_reason" rows="2" placeholder="Explain why you are disputing this result..." class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white"></textarea>
+                                @error('dispute_reason') <span class="block text-xs text-rose-400">{{ $message }}</span> @enderror
+                                <button type="submit" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold">Submit Dispute</button>
+                            </form>
+                        @endif
                     @endif
                 </div>
             @endif
@@ -417,6 +480,8 @@
         {{-- Horizontally Scrollable Tabs --}}
         <nav class="flex items-center gap-2 overflow-x-auto pb-1 border-b border-slate-800 no-scrollbar">
             @foreach([
+                'live' => 'Live',
+                'commentary' => 'Commentary',
                 'scorecard' => 'Scorecard',
                 'squads' => 'Squads',
                 'info' => 'Match Info',
@@ -444,15 +509,220 @@
 
         {{-- Tab Contents --}}
         <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
-            @if($activeTab === 'scorecard')
-                <div class="space-y-3 text-center py-6">
-                    @if($match->toss_status === \App\Models\LocalMatch::TOSS_COMPLETED && $match->tossWinner)
-                        <p class="text-sm text-amber-300 font-medium">
-                            {{ $match->tossWinner->name }} won the toss and decided to {{ $match->toss_decision }} first.
-                        </p>
+            @if($activeTab === 'live')
+                <div class="space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h2 class="text-sm font-bold text-white">Latest Commentary</h2>
+                        <div class="flex items-center gap-2">
+                            @if($this->canManageNotes)
+                                <button type="button" wire:click="openMatchUpdateModal()" class="rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-1.5 text-xs font-bold text-amber-300 hover:bg-amber-500/20">
+                                    + Match Update
+                                </button>
+                            @endif
+                            <button type="button" wire:click="setTab('commentary')" class="text-xs font-semibold text-amber-400 hover:text-amber-300">
+                                Full Commentary →
+                            </button>
+                        </div>
+                    </div>
+
+                    @if(!empty($livePreviewTimeline))
+                        <div class="space-y-2.5">
+                            @foreach($livePreviewTimeline as $entry)
+                                @include('livewire.pages.partials.local-match-timeline-item', ['entry' => $entry, 'canManageNotes' => $this->canManageNotes])
+                            @endforeach
+                        </div>
+                    @else
+                        <p class="text-sm text-slate-400 text-center py-6">No ball-by-ball commentary yet.</p>
                     @endif
-                    <p class="text-sm text-slate-400">Match not started yet.</p>
                 </div>
+            @elseif($activeTab === 'commentary')
+                <div class="space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            @foreach([
+                                'all' => 'All',
+                                'wickets' => 'Wickets',
+                                'boundaries' => 'Boundaries',
+                                'notes' => 'Notes & Updates',
+                            ] as $filterKey => $filterLabel)
+                                <button type="button"
+                                        wire:click="setCommentaryFilter('{{ $filterKey }}')"
+                                        class="rounded-full px-3 py-1 text-xs font-bold transition {{ $commentaryFilter === $filterKey ? 'bg-amber-500 text-slate-950' : 'border border-slate-700 bg-slate-950 text-slate-300 hover:text-white' }}">
+                                    {{ $filterLabel }}
+                                </button>
+                            @endforeach
+                        </div>
+
+                        @if($this->canManageNotes)
+                            <button type="button" wire:click="openMatchUpdateModal()" class="rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-1.5 text-xs font-bold text-amber-300 hover:bg-amber-500/20">
+                                + Match Update
+                            </button>
+                        @endif
+                    </div>
+
+                    @if(!empty($filteredTimeline))
+                        <div class="space-y-2.5">
+                            @foreach($filteredTimeline as $entry)
+                                @include('livewire.pages.partials.local-match-timeline-item', ['entry' => $entry, 'canManageNotes' => $this->canManageNotes])
+                            @endforeach
+                        </div>
+                    @else
+                        <p class="text-sm text-slate-400 text-center py-6">No commentary entries match this filter.</p>
+                    @endif
+                </div>
+            @elseif($activeTab === 'scorecard')
+                @if(!empty($scorecardInnings))
+                    <div class="space-y-6">
+                        @if(in_array($match->status, [\App\Models\LocalMatch::STATUS_COMPLETED, \App\Models\LocalMatch::STATUS_PENDING_CONFIRMATION, \App\Models\LocalMatch::STATUS_DISPUTED], true) && $match->result_text)
+                            <div class="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-2.5 text-sm font-bold text-emerald-300">
+                                {{ $match->result_text }}
+                            </div>
+                        @elseif($match->toss_status === \App\Models\LocalMatch::TOSS_COMPLETED && $match->tossWinner)
+                            <p class="text-xs text-amber-300 font-medium">
+                                {{ $match->tossWinner->name }} won the toss and decided to {{ $match->toss_decision }} first.
+                            </p>
+                        @endif
+
+                        @foreach($scorecardInnings as $inn)
+                            <div class="rounded-xl border border-slate-800 bg-slate-950/60 overflow-hidden">
+                                <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-800/60 px-4 py-3 border-b border-slate-800">
+                                    <div>
+                                        <span class="text-sm font-bold text-white">{{ $inn['batting_team_name'] }}</span>
+                                        <span class="ml-2 text-xs text-slate-400">{{ $inn['innings_number'] === 1 ? '1st Innings' : '2nd Innings' }}</span>
+                                        @if($inn['target_runs'] !== null)
+                                            <span class="ml-2 text-xs font-semibold text-amber-300">Target: {{ $inn['target_runs'] }}</span>
+                                        @endif
+                                    </div>
+                                    <div class="text-sm font-black text-white">
+                                        {{ $inn['total_runs'] }}/{{ $inn['wickets'] }}
+                                        <span class="text-xs font-normal text-slate-300">({{ $inn['overs_display'] }} ov)</span>
+                                    </div>
+                                </div>
+
+                                {{-- Batting Card --}}
+                                <div class="overflow-x-auto">
+                                    <table class="w-full text-left text-xs">
+                                        <thead class="text-slate-400 border-b border-slate-800 bg-slate-900/50">
+                                            <tr>
+                                                <th class="py-2 px-3">Batter</th>
+                                                <th class="py-2 px-2">Dismissal</th>
+                                                <th class="py-2 px-2 text-right">R</th>
+                                                <th class="py-2 px-2 text-right">B</th>
+                                                <th class="py-2 px-2 text-right">4s</th>
+                                                <th class="py-2 px-2 text-right">6s</th>
+                                                <th class="py-2 px-3 text-right">SR</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody class="divide-y divide-slate-800/70">
+                                            @forelse($inn['batting'] as $bat)
+                                                <tr>
+                                                    <td class="py-2 px-3 font-semibold text-white">
+                                                        <span class="inline-flex items-center gap-1.5">
+                                                            <span>{{ $bat['name'] }}</span>
+                                                            @if(!empty($bat['is_verified']))
+                                                                <span title="Verified Player" class="inline-flex items-center justify-center w-4 h-4 rounded-full bg-emerald-500/20 text-emerald-400 shrink-0">
+                                                                    <svg class="w-3 h-3" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                                                                </span>
+                                                            @endif
+                                                        </span>
+                                                    </td>
+                                                    <td class="py-2 px-2 text-slate-400">{{ $bat['dismissal'] }}</td>
+                                                    <td class="py-2 px-2 text-right font-bold text-white">{{ $bat['runs'] }}</td>
+                                                    <td class="py-2 px-2 text-right text-slate-300">{{ $bat['balls'] }}</td>
+                                                    <td class="py-2 px-2 text-right text-slate-300">{{ $bat['fours'] }}</td>
+                                                    <td class="py-2 px-2 text-right text-slate-300">{{ $bat['sixes'] }}</td>
+                                                    <td class="py-2 px-3 text-right text-slate-300">{{ $bat['strike_rate'] }}</td>
+                                                </tr>
+                                            @empty
+                                                <tr><td colspan="7" class="py-3 px-3 text-center text-slate-500">No batting records yet.</td></tr>
+                                            @endforelse
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                {{-- Extras & Total --}}
+                                <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 border-t border-slate-800 bg-slate-900/40 text-xs">
+                                    <div class="text-slate-300">
+                                        <span class="font-semibold text-slate-200">Extras:</span>
+                                        {{ $inn['extras']['total'] }}
+                                        <span class="text-slate-400">(wd {{ $inn['extras']['wides'] }}, nb {{ $inn['extras']['noballs'] }}, b {{ $inn['extras']['byes'] }}, lb {{ $inn['extras']['legbyes'] }})</span>
+                                    </div>
+                                    <div class="font-bold text-white">
+                                        Total: {{ $inn['total_runs'] }}/{{ $inn['wickets'] }} ({{ $inn['overs_display'] }} Overs)
+                                    </div>
+                                </div>
+
+                                {{-- Fall of Wickets --}}
+                                @if(!empty($inn['fall_of_wickets']))
+                                    <div class="px-4 py-2.5 border-t border-slate-800 text-xs text-slate-300">
+                                        <span class="font-semibold text-slate-200">Fall of Wickets:</span>
+                                        <span class="text-slate-400">
+                                            @foreach($inn['fall_of_wickets'] as $fow)
+                                                {{ $fow['score'] }} ({{ $fow['batter_name'] }}, {{ $fow['over'] }} ov)@if(!$loop->last), @endif
+                                            @endforeach
+                                        </span>
+                                    </div>
+                                @endif
+
+                                {{-- Yet to Bat --}}
+                                @if(!empty($inn['yet_to_bat']))
+                                    <div class="px-4 py-2.5 border-t border-slate-800 text-xs text-slate-300">
+                                        <span class="font-semibold text-slate-200">Yet to bat:</span>
+                                        <span class="text-slate-400">{{ implode(', ', $inn['yet_to_bat']) }}</span>
+                                    </div>
+                                @endif
+
+                                {{-- Bowling Card --}}
+                                <div class="overflow-x-auto border-t border-slate-800">
+                                    <table class="w-full text-left text-xs">
+                                        <thead class="text-slate-400 border-b border-slate-800 bg-slate-900/50">
+                                            <tr>
+                                                <th class="py-2 px-3">Bowler</th>
+                                                <th class="py-2 px-2 text-right">O</th>
+                                                <th class="py-2 px-2 text-right">M</th>
+                                                <th class="py-2 px-2 text-right">R</th>
+                                                <th class="py-2 px-2 text-right">W</th>
+                                                <th class="py-2 px-3 text-right">Econ</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody class="divide-y divide-slate-800/70">
+                                            @forelse($inn['bowling'] as $bowl)
+                                                <tr>
+                                                    <td class="py-2 px-3 font-semibold text-white">
+                                                        <span class="inline-flex items-center gap-1.5">
+                                                            <span>{{ $bowl['name'] }}</span>
+                                                            @if(!empty($bowl['is_verified']))
+                                                                <span title="Verified Player" class="inline-flex items-center justify-center w-4 h-4 rounded-full bg-emerald-500/20 text-emerald-400 shrink-0">
+                                                                    <svg class="w-3 h-3" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                                                                </span>
+                                                            @endif
+                                                        </span>
+                                                    </td>
+                                                    <td class="py-2 px-2 text-right text-slate-300">{{ $bowl['overs'] }}</td>
+                                                    <td class="py-2 px-2 text-right text-slate-300">{{ $bowl['maidens'] }}</td>
+                                                    <td class="py-2 px-2 text-right text-slate-300">{{ $bowl['runs'] }}</td>
+                                                    <td class="py-2 px-2 text-right font-bold text-amber-300">{{ $bowl['wickets'] }}</td>
+                                                    <td class="py-2 px-3 text-right text-slate-300">{{ $bowl['economy'] }}</td>
+                                                </tr>
+                                            @empty
+                                                <tr><td colspan="6" class="py-3 px-3 text-center text-slate-500">No bowling records yet.</td></tr>
+                                            @endforelse
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                @else
+                    <div class="space-y-3 text-center py-6">
+                        @if($match->toss_status === \App\Models\LocalMatch::TOSS_COMPLETED && $match->tossWinner)
+                            <p class="text-sm text-amber-300 font-medium">
+                                {{ $match->tossWinner->name }} won the toss and decided to {{ $match->toss_decision }} first.
+                            </p>
+                        @endif
+                        <p class="text-sm text-slate-400">Match not started yet.</p>
+                    </div>
+                @endif
             @elseif($activeTab === 'squads')
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                     @foreach([
@@ -506,10 +776,18 @@
                         </p>
                     </div>
 
-                    @if($match->manOfTheMatchPlayer)
+                    @php $momDisplay = $match->resolveManOfTheMatch(); @endphp
+                    @if($momDisplay)
                         <div>
                             <div class="text-xs uppercase tracking-wider text-slate-400">Man of the Match</div>
-                            <p class="text-sm font-semibold text-amber-300 mt-1">{{ $match->manOfTheMatchPlayer->name }}</p>
+                            <p class="text-sm font-semibold text-amber-300 mt-1 inline-flex items-center gap-1.5">
+                                <span>{{ $momDisplay['name'] }}</span>
+                                @if(!empty($momDisplay['is_verified']))
+                                    <span title="Verified Player" class="inline-flex items-center justify-center w-4 h-4 rounded-full bg-emerald-500/20 text-emerald-400 shrink-0">
+                                        <svg class="w-3 h-3" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                                    </span>
+                                @endif
+                            </p>
                         </div>
                     @endif
 
@@ -517,13 +795,24 @@
                         <form wire:submit.prevent="saveManOfMatch" class="flex flex-wrap items-end gap-2 pt-2 border-t border-slate-800">
                             <div>
                                 <label class="block text-xs text-slate-400 mb-1">Update Man of the Match</label>
-                                <select wire:model="man_of_the_match_player_id" class="rounded-lg bg-slate-950 border border-slate-700 px-3 py-1.5 text-sm text-white">
+                                <select wire:model="man_of_match_member_id" class="rounded-lg bg-slate-950 border border-slate-700 px-3 py-1.5 text-sm text-white">
                                     <option value="">Select Player</option>
-                                    @foreach($squadPlayersForSelect as $pl)
-                                        <option value="{{ $pl->id }}">{{ $pl->name }}</option>
+                                    @foreach($momSquadGroups as $group)
+                                        @if(!empty($group['players']))
+                                            <optgroup label="{{ $group['team_name'] }}">
+                                                @foreach($group['players'] as $pl)
+                                                    <option value="{{ $pl['id'] }}">{{ $pl['name'] }}, {{ $group['team_name'] }}</option>
+                                                @endforeach
+                                            </optgroup>
+                                        @endif
                                     @endforeach
                                 </select>
-                                @error('man_of_the_match_player_id') <span class="block text-xs text-rose-400">{{ $message }}</span> @enderror
+                                @error('man_of_match_member_id') <span class="block text-xs text-rose-400">{{ $message }}</span> @enderror
+                                @if($momUsedLegacyFallback)
+                                    <span class="block text-[11px] text-slate-400 mt-1">Showing players from match scorecard (no locked Playing Squad found).</span>
+                                @elseif($momMissingLockedSquad && collect($momSquadGroups)->every(fn ($g) => empty($g['players'])))
+                                    <span class="block text-[11px] text-amber-300/80 mt-1">Playing Squad is not locked yet for this match.</span>
+                                @endif
                             </div>
                             <button type="submit" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold">Save</button>
                         </form>
@@ -676,4 +965,90 @@
             @endif
         </section>
     </main>
+
+    {{-- Organiser / Scorer Ball Note Modal --}}
+    @if($showBallNoteModal)
+        <div class="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 p-0 sm:p-4" wire:click.self="$set('showBallNoteModal', false)">
+            <div class="w-full max-w-md max-h-[85dvh] overflow-y-auto rounded-t-2xl sm:rounded-2xl border border-slate-800 bg-slate-900 p-5 space-y-3">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-base font-bold text-white">{{ $noteHasExisting ? 'Edit Ball Note' : 'Add Ball Note' }}</h3>
+                    <button type="button" wire:click="$set('showBallNoteModal', false)" class="text-slate-400 hover:text-white text-sm font-bold">✕</button>
+                </div>
+
+                <div class="rounded-xl border border-slate-800 bg-slate-950 px-3 py-2 text-xs text-slate-300">
+                    {{ $noteBallSummary }}
+                </div>
+
+                @if(!empty($noteQuickChips))
+                    <div class="flex flex-wrap gap-1.5">
+                        @foreach($noteQuickChips as $chip)
+                            <button type="button" wire:click="selectNoteChip(@js($chip))"
+                                    class="rounded-full border border-slate-700 bg-slate-950 px-2.5 py-1 text-[11px] font-semibold text-slate-200 hover:border-amber-400/60 hover:text-amber-300">
+                                {{ $chip }}
+                            </button>
+                        @endforeach
+                    </div>
+                @endif
+
+                <div x-data="{ len: {{ mb_strlen($noteText) }} }" x-init="$watch('$wire.noteText', v => len = (v || '').length)">
+                    <div class="flex items-center justify-between mb-1">
+                        <label class="text-xs font-bold text-slate-400">Optional Note</label>
+                        <span class="text-[11px] font-mono text-slate-400"><span x-text="len"></span>/120</span>
+                    </div>
+                    <textarea wire:model="noteText" maxlength="120" rows="2" @input="len = $event.target.value.length"
+                              class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"></textarea>
+                    @error('noteText') <p class="mt-1 text-xs text-rose-400">{{ $message }}</p> @enderror
+                </div>
+
+                <div class="flex items-center justify-between gap-2 pt-1">
+                    <div>
+                        @if($noteHasExisting)
+                            <button type="button" wire:click="deleteBallNote" class="rounded-xl border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs font-bold text-rose-300">Delete Note</button>
+                        @endif
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button type="button" wire:click="$set('showBallNoteModal', false)" class="rounded-xl border border-slate-700 px-4 py-2 text-xs font-bold text-slate-300">Cancel</button>
+                        <button type="button" wire:click="saveBallNote" class="rounded-xl bg-emerald-500 px-4 py-2 text-xs font-bold text-slate-950">Save note</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    @endif
+
+    {{-- Organiser / Scorer Match Update Modal --}}
+    @if($showMatchUpdateModal)
+        <div class="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 p-0 sm:p-4" wire:click.self="$set('showMatchUpdateModal', false)">
+            <div class="w-full max-w-md max-h-[85dvh] overflow-y-auto rounded-t-2xl sm:rounded-2xl border border-slate-800 bg-slate-900 p-5 space-y-3">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-base font-bold text-white">{{ $editingMatchUpdateId ? 'Edit Match Update' : 'Add Match Update' }}</h3>
+                    <button type="button" wire:click="$set('showMatchUpdateModal', false)" class="text-slate-400 hover:text-white text-sm font-bold">✕</button>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-400 mb-1">Update Type</label>
+                    <select wire:model="matchUpdateType" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white">
+                        @foreach(config('local_cricket.match_update_types', []) as $typeKey => $typeLabel)
+                            <option value="{{ $typeKey }}">{{ $typeLabel }}</option>
+                        @endforeach
+                    </select>
+                    @error('matchUpdateType') <p class="mt-1 text-xs text-rose-400">{{ $message }}</p> @enderror
+                </div>
+
+                <div x-data="{ len: {{ mb_strlen($matchUpdateMessage) }} }" x-init="$watch('$wire.matchUpdateMessage', v => len = (v || '').length)">
+                    <div class="flex items-center justify-between mb-1">
+                        <label class="text-xs font-bold text-slate-400">Optional Message</label>
+                        <span class="text-[11px] font-mono text-slate-400"><span x-text="len"></span>/160</span>
+                    </div>
+                    <textarea wire:model="matchUpdateMessage" maxlength="160" rows="2" @input="len = $event.target.value.length"
+                              class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"></textarea>
+                    @error('matchUpdateMessage') <p class="mt-1 text-xs text-rose-400">{{ $message }}</p> @enderror
+                </div>
+
+                <div class="flex justify-end gap-2 pt-1">
+                    <button type="button" wire:click="$set('showMatchUpdateModal', false)" class="rounded-xl border border-slate-700 px-4 py-2 text-xs font-bold text-slate-300">Cancel</button>
+                    <button type="button" wire:click="saveMatchUpdate" class="rounded-xl bg-emerald-500 px-4 py-2 text-xs font-bold text-slate-950">Save Update</button>
+                </div>
+            </div>
+        </div>
+    @endif
 </div>

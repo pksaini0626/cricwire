@@ -18,9 +18,15 @@ class LocalMatchPolicy
 
     public function directCancelOrReschedule(User $user, LocalMatch $match): bool
     {
+        if ($match->toss_status === LocalMatch::TOSS_COMPLETED) {
+            return false;
+        }
+
         if (in_array($match->status, [
             LocalMatch::STATUS_LIVE,
             LocalMatch::STATUS_INNINGS_BREAK,
+            LocalMatch::STATUS_PENDING_CONFIRMATION,
+            LocalMatch::STATUS_DISPUTED,
             LocalMatch::STATUS_COMPLETED,
             LocalMatch::STATUS_CANCELLED,
         ], true)) {
@@ -32,9 +38,15 @@ class LocalMatchPolicy
 
     public function requestChange(User $user, LocalMatch $match): bool
     {
+        if ($match->toss_status === LocalMatch::TOSS_COMPLETED) {
+            return false;
+        }
+
         if (in_array($match->status, [
             LocalMatch::STATUS_LIVE,
             LocalMatch::STATUS_INNINGS_BREAK,
+            LocalMatch::STATUS_PENDING_CONFIRMATION,
+            LocalMatch::STATUS_DISPUTED,
             LocalMatch::STATUS_COMPLETED,
             LocalMatch::STATUS_CANCELLED,
         ], true)) {

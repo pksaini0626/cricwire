@@ -17,6 +17,8 @@ class LocalMatch extends Model
     public const STATUS_SCHEDULED = 'scheduled';
     public const STATUS_LIVE = 'live';
     public const STATUS_INNINGS_BREAK = 'innings_break';
+    public const STATUS_PENDING_CONFIRMATION = 'pending_confirmation';
+    public const STATUS_DISPUTED = 'disputed';
     public const STATUS_COMPLETED = 'completed';
     public const STATUS_CANCELLED = 'cancelled';
 
@@ -56,6 +58,17 @@ class LocalMatch extends Model
         'pairs_count',
         'overs_per_pair',
         'status',
+        'winner_team_id',
+        'margin_type',
+        'margin_value',
+        'balls_remaining',
+        'result_text',
+        'captain_a_confirmed_at',
+        'captain_b_confirmed_at',
+        'disputed_by_user_id',
+        'dispute_reason',
+        'disputed_at',
+        'stats_applied_at',
         'toss_status',
         'toss_winner_team_id',
         'toss_decision',
@@ -73,6 +86,7 @@ class LocalMatch extends Model
         'ended_at',
         'man_of_match_user_id',
         'man_of_the_match_player_id',
+        'man_of_match_member_id',
         'sponsor_name',
         'sponsor_logo',
         'streaming_url',
@@ -85,6 +99,7 @@ class LocalMatch extends Model
         'cancellation_reason',
         'cancelled_by_user_id',
         'cancelled_at',
+        'is_late_cancellation',
         'prize_winners',
         'last_edited_by_user_id',
         'last_edited_at',
@@ -101,6 +116,13 @@ class LocalMatch extends Model
             'max_balls' => 'integer',
             'pairs_count' => 'integer',
             'overs_per_pair' => 'integer',
+            'winner_team_id' => 'integer',
+            'margin_value' => 'integer',
+            'balls_remaining' => 'integer',
+            'captain_a_confirmed_at' => 'datetime',
+            'captain_b_confirmed_at' => 'datetime',
+            'disputed_at' => 'datetime',
+            'stats_applied_at' => 'datetime',
             'scheduled_at' => 'datetime',
             'captain_reminder_sent_at' => 'datetime',
             'toss_scheduled_at' => 'datetime',
@@ -111,6 +133,7 @@ class LocalMatch extends Model
             'streaming_consent' => 'boolean',
             'streaming_consent_at' => 'datetime',
             'cancelled_at' => 'datetime',
+            'is_late_cancellation' => 'boolean',
             'is_edit_unlocked' => 'boolean',
             'prizes' => 'array',
             'prize_winners' => 'array',
@@ -172,6 +195,11 @@ class LocalMatch extends Model
         return $this->hasMany(LocalMatchEdit::class, 'local_match_id');
     }
 
+    public function updates(): HasMany
+    {
+        return $this->hasMany(LocalMatchUpdate::class, 'local_match_id');
+    }
+
     public function scorers(): HasMany
     {
         return $this->hasMany(LocalMatchScorer::class, 'local_match_id');
@@ -192,6 +220,67 @@ class LocalMatch extends Model
         return $this->belongsTo(User::class, 'man_of_the_match_player_id');
     }
 
+    public function manOfTheMatchMember(): BelongsTo
+    {
+        return $this->belongsTo(LocalTeamMember::class, 'man_of_match_member_id');
+    }
+
+    /**
+     * Resolve Man of the Match display data with backward compatibility for legacy user-based columns.
+     *
+     * @return array{name: string, is_verified: bool, member: ?LocalTeamMember, user: ?User}|null
+     */
+    public function resolveManOfTheMatch(): ?array
+    {
+        if ($this->man_of_match_member_id) {
+            $member = $this->relationLoaded('manOfTheMatchMember')
+                ? $this->manOfTheMatchMember
+                : $this->manOfTheMatchMember()->with('user')->first();
+
+            if ($member) {
+                $name = trim((string) ($member->player_name ?: ($member->user?->name ?? '')));
+                return [
+                    'name' => $name !== '' ? $name : 'Player',
+                    'is_verified' => (bool) ($member->user_id && $member->is_verified),
+                    'member' => $member,
+                    'user' => $member->user,
+                ];
+            }
+        }
+
+        if ($this->man_of_the_match_player_id) {
+            $user = $this->relationLoaded('manOfTheMatchPlayer')
+                ? $this->manOfTheMatchPlayer
+                : $this->manOfTheMatchPlayer()->first();
+
+            if ($user) {
+                return [
+                    'name' => $user->name,
+                    'is_verified' => true,
+                    'member' => null,
+                    'user' => $user,
+                ];
+            }
+        }
+
+        if ($this->man_of_match_user_id) {
+            $user = $this->relationLoaded('manOfMatch')
+                ? $this->manOfMatch
+                : $this->manOfMatch()->first();
+
+            if ($user) {
+                return [
+                    'name' => $user->name,
+                    'is_verified' => true,
+                    'member' => null,
+                    'user' => $user,
+                ];
+            }
+        }
+
+        return null;
+    }
+
     public function innings(): HasMany
     {
         return $this->hasMany(LocalInning::class, 'local_match_id');
@@ -200,6 +289,11 @@ class LocalMatch extends Model
     public function tossWinner(): BelongsTo
     {
         return $this->belongsTo(LocalTeam::class, 'toss_winner_team_id');
+    }
+
+    public function winnerTeam(): BelongsTo
+    {
+        return $this->belongsTo(LocalTeam::class, 'winner_team_id');
     }
 
     public function changeRequests(): HasMany
@@ -302,7 +396,15 @@ class LocalMatch extends Model
 
     public function scopeRecentLocal($query)
     {
-        return $query->with(['teamA', 'teamB', 'tournament', 'innings', 'manOfTheMatchPlayer'])
+        return $query->with([
+            'teamA',
+            'teamB',
+            'tournament',
+            'innings',
+            'manOfTheMatchMember.user',
+            'manOfTheMatchPlayer',
+            'manOfMatch',
+        ])
             ->where('status', self::STATUS_COMPLETED)
             ->orderByDesc('ended_at')
             ->orderByDesc('updated_at');

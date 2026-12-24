@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Mail\TeamChallengeNotificationMail;
+use App\Models\LocalMatch;
 use App\Models\LocalTeam;
 use App\Models\TeamChallenge;
 use App\Models\TeamChallengeResponse;
@@ -20,15 +21,39 @@ class TeamChallengeService
     {
         $now = $from ?? now(config('app.timezone'));
         $fortyEightHours = $now->copy()->addHours(48);
-        $twelveHoursBeforeMatch = $matchStart->copy()->subHours(12);
+        $twoHoursBeforeMatch = $matchStart->copy()->subHours(2);
 
-        if ($twelveHoursBeforeMatch->lessThanOrEqualTo($now)) {
-            return $matchStart->copy()->subMinutes(15)->max($now->copy()->addMinutes(5));
+        return $fortyEightHours->lessThan($twoHoursBeforeMatch)
+            ? $fortyEightHours
+            : $twoHoursBeforeMatch;
+    }
+
+    private function guardNotExpired(TeamChallenge $locked): void
+    {
+        $now = now(config('app.timezone'));
+        if (
+            $locked->status === TeamChallenge::STATUS_EXPIRED
+            || ($locked->expires_at && $locked->expires_at->lessThanOrEqualTo($now))
+        ) {
+            if ($locked->status !== TeamChallenge::STATUS_EXPIRED) {
+                $locked->update(['status' => TeamChallenge::STATUS_EXPIRED]);
+            }
+
+            throw ValidationException::withMessages([
+                'status' => 'This challenge has expired and cannot be acted upon.',
+            ]);
+        }
+    }
+
+    private function isTeamCaptain(?LocalTeam $team, User $user): bool
+    {
+        if (! $team) {
+            return false;
         }
 
-        return $fortyEightHours->lessThan($twelveHoursBeforeMatch)
-            ? $fortyEightHours
-            : $twelveHoursBeforeMatch;
+        $captainId = (int) ($team->captain_user_id ?: $team->created_by_user_id ?: $team->created_by);
+
+        return $captainId > 0 && (int) $user->id === $captainId;
     }
 
     public function createChallenge(
@@ -266,8 +291,10 @@ class TeamChallengeService
                 throw ValidationException::withMessages(['status' => 'This challenge cannot be accepted in its current state.']);
             }
 
-            if (!$locked->opponentTeam || !TeamChallenge::isLeadership($locked->opponentTeam, $user)) {
-                throw ValidationException::withMessages(['auth' => 'Only opponent team leadership can accept this challenge.']);
+            $this->guardNotExpired($locked);
+
+            if (!$locked->opponentTeam || ! $this->isTeamCaptain($locked->opponentTeam, $user)) {
+                throw ValidationException::withMessages(['auth' => 'Only opponent team captain can accept this challenge.']);
             }
 
             $locked->update([
@@ -294,8 +321,8 @@ class TeamChallengeService
                 throw ValidationException::withMessages(['status' => 'This challenge cannot be declined.']);
             }
 
-            if (!$locked->opponentTeam || !TeamChallenge::isLeadership($locked->opponentTeam, $user)) {
-                throw ValidationException::withMessages(['auth' => 'Only opponent team leadership can decline this challenge.']);
+            if (!$locked->opponentTeam || ! $this->isTeamCaptain($locked->opponentTeam, $user)) {
+                throw ValidationException::withMessages(['auth' => 'Only opponent team captain can decline this challenge.']);
             }
 
             $locked->update(['status' => TeamChallenge::STATUS_DECLINED]);
@@ -335,8 +362,21 @@ class TeamChallengeService
                 throw ValidationException::withMessages(['status' => 'Counter proposal is not allowed in the current state.']);
             }
 
-            if (!TeamChallenge::isLeadership($respondingTeam, $user)) {
-                throw ValidationException::withMessages(['auth' => 'Only team leadership can send a counter proposal.']);
+            $this->guardNotExpired($locked);
+
+            if (
+                ! in_array((int) $respondingTeam->id, [(int) $locked->challenger_team_id, (int) $locked->opponent_team_id], true)
+                || ! $this->isTeamCaptain($respondingTeam, $user)
+            ) {
+                throw ValidationException::withMessages(['auth' => 'Only the two captains involved can send a counter proposal.']);
+            }
+
+            $counterCount = $locked->responses()
+                ->where('response_type', TeamChallengeResponse::TYPE_COUNTER)
+                ->count();
+
+            if ($counterCount >= 2) {
+                throw ValidationException::withMessages(['counter' => 'Maximum 2 counter proposals are allowed for this challenge.']);
             }
 
             // Supersede previous pending counters
@@ -400,12 +440,14 @@ class TeamChallengeService
                 throw ValidationException::withMessages(['status' => 'This counter proposal is no longer active.']);
             }
 
+            $this->guardNotExpired($locked);
+
             $otherTeam = (int) $lockedCounter->responding_team_id === (int) $locked->opponent_team_id
                 ? $locked->challengerTeam
                 : $locked->opponentTeam;
 
-            if (!TeamChallenge::isLeadership($otherTeam, $user)) {
-                throw ValidationException::withMessages(['auth' => 'Only the receiving team leadership can accept this counter.']);
+            if (! $this->isTeamCaptain($otherTeam, $user)) {
+                throw ValidationException::withMessages(['auth' => 'Only the receiving team captain can accept this counter.']);
             }
 
             $terms = $lockedCounter->proposed_terms ?? [];
@@ -575,19 +617,66 @@ class TeamChallengeService
     public function cancelChallenge(TeamChallenge $challenge, User $user, ?string $reason = null): TeamChallenge
     {
         return DB::transaction(function () use ($challenge, $user, $reason) {
-            $locked = TeamChallenge::lockForUpdate()->findOrFail($challenge->id);
+            $locked = TeamChallenge::with(['challengerTeam', 'opponentTeam'])->lockForUpdate()->findOrFail($challenge->id);
+
+            if (in_array($locked->status, [
+                TeamChallenge::STATUS_CANCELLED,
+                TeamChallenge::STATUS_DECLINED,
+                TeamChallenge::STATUS_REJECTED_BY_CAPTAIN,
+                TeamChallenge::STATUS_EXPIRED,
+            ], true)) {
+                throw ValidationException::withMessages(['status' => 'This challenge is already closed.']);
+            }
+
+            $isCapA = $this->isTeamCaptain($locked->challengerTeam, $user);
+            $isCapB = $locked->opponentTeam && $this->isTeamCaptain($locked->opponentTeam, $user);
+            if (! $isCapA && ! $isCapB) {
+                throw ValidationException::withMessages(['auth' => 'Only the two captains involved can cancel this challenge.']);
+            }
+
+            $linkedMatch = LocalMatch::where('source_type', LocalMatch::SOURCE_CHALLENGE)
+                ->where('source_id', $locked->id)
+                ->first();
+
+            if ($linkedMatch && (
+                $linkedMatch->toss_status === LocalMatch::TOSS_COMPLETED
+                || in_array($linkedMatch->status, [
+                    LocalMatch::STATUS_LIVE,
+                    LocalMatch::STATUS_INNINGS_BREAK,
+                    LocalMatch::STATUS_PENDING_CONFIRMATION,
+                    LocalMatch::STATUS_DISPUTED,
+                    LocalMatch::STATUS_COMPLETED,
+                ], true)
+            )) {
+                throw ValidationException::withMessages(['status' => 'Cannot cancel after toss or match start.']);
+            }
 
             $wasAccepted = $locked->status === TeamChallenge::STATUS_ACCEPTED;
             if ($wasAccepted && empty(trim((string) $reason))) {
                 throw ValidationException::withMessages(['reason' => 'A cancellation reason is required after acceptance.']);
             }
 
+            $now = now(config('app.timezone'));
+            $matchTime = $linkedMatch?->starts_at ?? $locked->matchDateTime();
+            $isLate = $matchTime ? $now->greaterThanOrEqualTo($matchTime->copy()->subHours(24)) : false;
+
             $locked->update([
                 'status' => TeamChallenge::STATUS_CANCELLED,
                 'cancelled_by_user_id' => $user->id,
-                'cancellation_reason' => $reason,
+                'cancellation_reason' => trim((string) $reason) ?: null,
                 'cancelled_at' => now(),
+                'is_late_cancellation' => $isLate,
             ]);
+
+            if ($linkedMatch && $linkedMatch->status !== LocalMatch::STATUS_CANCELLED) {
+                $linkedMatch->update([
+                    'status' => LocalMatch::STATUS_CANCELLED,
+                    'cancellation_reason' => trim((string) $reason) ?: null,
+                    'cancelled_by_user_id' => $user->id,
+                    'cancelled_at' => now(),
+                    'is_late_cancellation' => $isLate,
+                ]);
+            }
 
             if ($wasAccepted) {
                 $recipients = $this->leadershipAndSquadUsers($locked->challengerTeam)
@@ -620,20 +709,30 @@ class TeamChallengeService
             throw ValidationException::withMessages(['status' => 'Final squad can only be locked after acceptance.']);
         }
 
-        if (!TeamChallenge::isLeadership($team, $user)) {
-            throw ValidationException::withMessages(['auth' => 'Only team leadership can lock the final squad.']);
+        if (! $this->isTeamCaptainOrViceCaptain($team, $user)) {
+            throw ValidationException::withMessages(['auth' => 'Only team captain or vice-captain can lock the playing squad.']);
+        }
+
+        $linkedMatch = LocalMatch::where('source_type', LocalMatch::SOURCE_CHALLENGE)
+            ->where('source_id', $challenge->id)
+            ->first();
+
+        if ($linkedMatch && $linkedMatch->toss_status === LocalMatch::TOSS_COMPLETED) {
+            throw ValidationException::withMessages(['squad' => 'Locked playing squad cannot be changed after toss is completed.']);
         }
 
         if (!$challenge->canEditFinalSquad()) {
             throw ValidationException::withMessages(['squad' => 'Final squad editing window has closed.']);
         }
 
-        $playingMemberIds = array_values(array_unique(array_map('intval', $playingMemberIds)));
-        $extraMemberIds = array_values(array_diff(array_unique(array_map('intval', $extraMemberIds)), $playingMemberIds));
+        $validMemberIds = $team->members()->where('status', 'active')->pluck('id')->map(fn ($id) => (int) $id)->all();
+        $playingMemberIds = array_values(array_intersect(array_unique(array_map('intval', $playingMemberIds)), $validMemberIds));
+        $extraMemberIds = array_values(array_diff(array_intersect(array_unique(array_map('intval', $extraMemberIds)), $validMemberIds), $playingMemberIds));
 
-        if (count($playingMemberIds) !== (int) $challenge->players_per_side) {
+        $requiredCount = (int) $challenge->players_per_side;
+        if (count($playingMemberIds) !== $requiredCount) {
             throw ValidationException::withMessages([
-                'squad' => "Final playing squad must have exactly {$challenge->players_per_side} players.",
+                'squad' => "Select Playing {$requiredCount}: you must lock exactly {$requiredCount} players (selected " . count($playingMemberIds) . ").",
             ]);
         }
 
@@ -664,8 +763,16 @@ class TeamChallengeService
 
     public function unlockFinalSquad(TeamChallenge $challenge, LocalTeam $team, User $user): void
     {
-        if (!TeamChallenge::isLeadership($team, $user)) {
-            throw ValidationException::withMessages(['auth' => 'Only team leadership can unlock the final squad.']);
+        if (! $this->isTeamCaptainOrViceCaptain($team, $user)) {
+            throw ValidationException::withMessages(['auth' => 'Only team captain or vice-captain can unlock the playing squad.']);
+        }
+
+        $linkedMatch = LocalMatch::where('source_type', LocalMatch::SOURCE_CHALLENGE)
+            ->where('source_id', $challenge->id)
+            ->first();
+
+        if ($linkedMatch && $linkedMatch->toss_status === LocalMatch::TOSS_COMPLETED) {
+            throw ValidationException::withMessages(['squad' => 'Locked playing squad cannot be changed after toss is completed.']);
         }
 
         if (!$challenge->canEditFinalSquad()) {
@@ -677,6 +784,12 @@ class TeamChallengeService
             : 'opponent_squad_locked_at';
 
         $challenge->update([$column => null]);
+    }
+
+    private function isTeamCaptainOrViceCaptain(LocalTeam $team, User $user): bool
+    {
+        return (int) $team->captain_user_id === (int) $user->id
+            || ($team->vice_captain_user_id && (int) $team->vice_captain_user_id === (int) $user->id);
     }
 
     public function expireChallenges(): int

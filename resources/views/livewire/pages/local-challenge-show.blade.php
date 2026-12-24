@@ -288,7 +288,7 @@
             @endphp
             <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
                 <div class="flex items-center justify-between">
-                    <h2 class="text-sm font-bold text-white">Final Squad ({{ $myTeam->name }})</h2>
+                    <h2 class="text-sm font-bold text-white">Select Playing {{ $challenge->players_per_side }} ({{ $myTeam->name }})</h2>
                     <span class="text-xs {{ $isLocked ? 'text-emerald-400' : 'text-amber-400' }}">
                         {{ $isLocked ? 'Locked' : 'Unlocked' }}
                     </span>
@@ -303,8 +303,14 @@
                     @endif
                 @else
                     <div class="text-xs text-slate-400">
-                        Select exactly {{ $challenge->players_per_side }} playing + up to 2 extras ({{ count($finalPlayingIds) }}/{{ $challenge->players_per_side }}).
+                        Select Playing {{ $challenge->players_per_side }}: choose exactly {{ $challenge->players_per_side }} playing + up to 2 extras ({{ count($finalPlayingIds) }}/{{ $challenge->players_per_side }}).
                     </div>
+                    @error('squad')
+                        <div class="rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">{{ $message }}</div>
+                    @enderror
+                    @error('auth')
+                        <div class="rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">{{ $message }}</div>
+                    @enderror
                     <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
                         @foreach($myTeam->members as $member)
                             @php

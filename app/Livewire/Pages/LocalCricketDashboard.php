@@ -330,7 +330,7 @@ class LocalCricketDashboard extends Component
                 $startsAt = Carbon::parse(
                     $lockedReq->proposed_date->format('Y-m-d') . ' ' . $lockedReq->proposed_time,
                     'Asia/Kolkata'
-                )->utc();
+                );
 
                 $match->update([
                     'starts_at' => $startsAt,

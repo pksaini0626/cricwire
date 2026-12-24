@@ -85,6 +85,7 @@ class TeamChallenge extends Model
         'cancelled_by_user_id',
         'cancellation_reason',
         'cancelled_at',
+        'is_late_cancellation',
         'expires_at',
         'reminder_sent_at',
         'challenger_squad_locked_at',
@@ -102,6 +103,7 @@ class TeamChallenge extends Model
             'approved_at' => 'datetime',
             'accepted_at' => 'datetime',
             'cancelled_at' => 'datetime',
+            'is_late_cancellation' => 'boolean',
             'expires_at' => 'datetime',
             'reminder_sent_at' => 'datetime',
             'challenger_squad_locked_at' => 'datetime',
@@ -263,6 +265,19 @@ class TeamChallenge extends Model
     {
         if ($this->status !== self::STATUS_ACCEPTED) {
             return false;
+        }
+
+        $linkedMatch = LocalMatch::where('source_type', LocalMatch::SOURCE_CHALLENGE)
+            ->where('source_id', $this->id)
+            ->first();
+
+        if ($linkedMatch) {
+            if ($linkedMatch->toss_status === LocalMatch::TOSS_COMPLETED) {
+                return false;
+            }
+            if (! in_array($linkedMatch->status, [LocalMatch::STATUS_VENUE_PENDING, LocalMatch::STATUS_SCHEDULED], true)) {
+                return false;
+            }
         }
 
         $matchStart = $this->matchDateTime();

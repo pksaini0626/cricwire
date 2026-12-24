@@ -795,9 +795,10 @@
                                 </div>
                             </div>
 
-                            @if($lm->status === \App\Models\LocalMatch::STATUS_COMPLETED && $lm->manOfTheMatchPlayer)
+                            @php $lmMom = $lm->resolveManOfTheMatch(); @endphp
+                            @if($lm->status === \App\Models\LocalMatch::STATUS_COMPLETED && $lmMom)
                                 <div class="text-[11px] text-amber-300">
-                                    🏅 PoM: {{ $lm->manOfTheMatchPlayer->name }}
+                                    🏅 PoM: {{ $lmMom['name'] }}
                                 </div>
                             @elseif($lm->starts_at)
                                 <div class="text-[11px] text-slate-400">
