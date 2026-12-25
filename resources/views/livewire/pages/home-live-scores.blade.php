@@ -413,7 +413,7 @@
                         @if(empty($liveMatches))
                             <div class="flex flex-col items-center justify-center min-h-[220px] p-8 text-center rounded-xl border border-dashed border-[#253248] bg-white/40">
                                 <span class="text-3xl block mb-2 opacity-70">🏏</span>
-                                <p class="text-[#F8FAFC] font-semibold text-sm">No Live Matches In Play</p>
+                                <p class="text-brand-navy font-semibold text-sm">No Live Matches In Play</p>
                                 <p class="text-[#64748B] text-xs mt-1">Explore upcoming fixtures or browse recent results in the tabs above.</p>
                             </div>
                         @else
@@ -439,14 +439,14 @@
                                                     type="button"
                                                     x-show="!viewAll"
                                                     @click="$refs.carousel.scrollBy({ left: -340, behavior: 'smooth' })"
-                                                    class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold flex items-center justify-center transition"
+                                                    class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-700 text-xs font-semibold flex items-center justify-center transition"
                                                     aria-label="Previous"
                                                 >‹</button>
                                                 <button
                                                     type="button"
                                                     x-show="!viewAll"
                                                     @click="$refs.carousel.scrollBy({ left: 340, behavior: 'smooth' })"
-                                                    class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold flex items-center justify-center transition"
+                                                    class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-700 text-xs font-semibold flex items-center justify-center transition"
                                                     aria-label="Next"
                                                 >›</button>
                                                 <button
@@ -505,14 +505,14 @@
                                             type="button"
                                             x-show="!viewAll"
                                             @click="$refs.carousel.scrollBy({ left: -340, behavior: 'smooth' })"
-                                            class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold flex items-center justify-center transition"
+                                            class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-700 text-xs font-semibold flex items-center justify-center transition"
                                             aria-label="Previous"
                                         >‹</button>
                                         <button
                                             type="button"
                                             x-show="!viewAll"
                                             @click="$refs.carousel.scrollBy({ left: 340, behavior: 'smooth' })"
-                                            class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold flex items-center justify-center transition"
+                                            class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-700 text-xs font-semibold flex items-center justify-center transition"
                                             aria-label="Next"
                                         >›</button>
                                         <button
@@ -549,13 +549,13 @@
                                     wire:click="prevUpcomingPage"
                                     @click="document.getElementById('matches-hub')?.scrollIntoView({ behavior: 'smooth' })"
                                     @disabled($upcomingPage <= 1)
-                                    class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg font-semibold transition active:scale-95 disabled:opacity-35 disabled:cursor-not-allowed {{ $upcomingPage > 1 ? 'bg-[#172337] hover:bg-amber-500 hover:text-slate-950 text-[#F8FAFC]' : 'bg-[#172337]/50 text-[#64748B]' }}"
+                                    class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg font-semibold transition active:scale-95 disabled:opacity-35 disabled:cursor-not-allowed {{ $upcomingPage > 1 ? 'bg-[#172337] hover:bg-amber-500 hover:text-slate-950 text-brand-navy' : 'bg-[#172337]/50 text-[#64748B]' }}"
                                 >
                                     <span>←</span> Previous
                                 </button>
 
                                 <span class="text-[#94A3B8] font-medium">
-                                    Page <strong class="text-[#F8FAFC] font-semibold">{{ $upcomingPage }}</strong> of <strong class="text-[#F8FAFC] font-semibold">{{ $upcomingTotalPages }}</strong>
+                                    Page <strong class="text-brand-navy font-semibold">{{ $upcomingPage }}</strong> of <strong class="text-brand-navy font-semibold">{{ $upcomingTotalPages }}</strong>
                                     <span class="text-[#64748B] hidden sm:inline">({{ $upcomingCount }} matches)</span>
                                 </span>
 
@@ -564,7 +564,7 @@
                                     wire:click="nextUpcomingPage"
                                     @click="document.getElementById('matches-hub')?.scrollIntoView({ behavior: 'smooth' })"
                                     @disabled($upcomingPage >= $upcomingTotalPages)
-                                    class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg font-semibold transition active:scale-95 disabled:opacity-35 disabled:cursor-not-allowed {{ $upcomingPage < $upcomingTotalPages ? 'bg-[#172337] hover:bg-amber-500 hover:text-slate-950 text-[#F8FAFC]' : 'bg-[#172337]/50 text-[#64748B]' }}"
+                                    class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg font-semibold transition active:scale-95 disabled:opacity-35 disabled:cursor-not-allowed {{ $upcomingPage < $upcomingTotalPages ? 'bg-[#172337] hover:bg-amber-500 hover:text-slate-950 text-brand-navy' : 'bg-[#172337]/50 text-[#64748B]' }}"
                                 >
                                     Next <span>→</span>
                                 </button>
@@ -593,14 +593,14 @@
                                             type="button"
                                             x-show="!viewAll"
                                             @click="$refs.carousel.scrollBy({ left: -340, behavior: 'smooth' })"
-                                            class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold flex items-center justify-center transition"
+                                            class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-700 text-xs font-semibold flex items-center justify-center transition"
                                             aria-label="Previous"
                                         >‹</button>
                                         <button
                                             type="button"
                                             x-show="!viewAll"
                                             @click="$refs.carousel.scrollBy({ left: 340, behavior: 'smooth' })"
-                                            class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold flex items-center justify-center transition"
+                                            class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-700 text-xs font-semibold flex items-center justify-center transition"
                                             aria-label="Next"
                                         >›</button>
                                         <button
@@ -637,13 +637,13 @@
                                     wire:click="prevFinishedPage"
                                     @click="document.getElementById('matches-hub')?.scrollIntoView({ behavior: 'smooth' })"
                                     @disabled($finishedPage <= 1)
-                                    class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg font-semibold transition active:scale-95 disabled:opacity-35 disabled:cursor-not-allowed {{ $finishedPage > 1 ? 'bg-[#172337] hover:bg-amber-500 hover:text-slate-950 text-[#F8FAFC]' : 'bg-[#172337]/50 text-[#64748B]' }}"
+                                    class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg font-semibold transition active:scale-95 disabled:opacity-35 disabled:cursor-not-allowed {{ $finishedPage > 1 ? 'bg-[#172337] hover:bg-amber-500 hover:text-slate-950 text-brand-navy' : 'bg-[#172337]/50 text-[#64748B]' }}"
                                 >
                                     <span>←</span> Previous
                                 </button>
 
                                 <span class="text-[#94A3B8] font-medium">
-                                    Page <strong class="text-[#F8FAFC] font-semibold">{{ $finishedPage }}</strong> of <strong class="text-[#F8FAFC] font-semibold">{{ $finishedTotalPages }}</strong>
+                                    Page <strong class="text-brand-navy font-semibold">{{ $finishedPage }}</strong> of <strong class="text-brand-navy font-semibold">{{ $finishedTotalPages }}</strong>
                                     <span class="text-[#64748B] hidden sm:inline">({{ $finishedCount }} matches)</span>
                                 </span>
 
@@ -652,7 +652,7 @@
                                     wire:click="nextFinishedPage"
                                     @click="document.getElementById('matches-hub')?.scrollIntoView({ behavior: 'smooth' })"
                                     @disabled($finishedPage >= $finishedTotalPages)
-                                    class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg font-semibold transition active:scale-95 disabled:opacity-35 disabled:cursor-not-allowed {{ $finishedPage < $finishedTotalPages ? 'bg-[#172337] hover:bg-amber-500 hover:text-slate-950 text-[#F8FAFC]' : 'bg-[#172337]/50 text-[#64748B]' }}"
+                                    class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg font-semibold transition active:scale-95 disabled:opacity-35 disabled:cursor-not-allowed {{ $finishedPage < $finishedTotalPages ? 'bg-[#172337] hover:bg-amber-500 hover:text-slate-950 text-brand-navy' : 'bg-[#172337]/50 text-[#64748B]' }}"
                                 >
                                     Next <span>→</span>
                                 </button>
@@ -779,7 +779,7 @@
                                 <span>Playing Near You</span>
                             </span>
 
-                            <p class="text-lg sm:text-xl font-bold text-slate-100 tracking-tight leading-snug">
+                            <p class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight leading-snug">
                                 Organize or join a local cricket match in minutes
                             </p>
 
@@ -802,7 +802,7 @@
                                 <a
                                     href="{{ route('local-cricket.tournaments.index') }}"
                                     wire:navigate
-                                    class="inline-flex items-center justify-center px-4 py-2 min-h-[40px] w-full sm:w-auto rounded-lg bg-slate-900/80 hover:bg-slate-800 border border-slate-700 hover:border-slate-600 text-slate-100 text-xs sm:text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B1220]"
+                                    class="inline-flex items-center justify-center px-4 py-2 min-h-[40px] w-full sm:w-auto rounded-lg bg-slate-900/80 hover:bg-slate-800 border border-slate-700 hover:border-slate-600 text-slate-900 text-xs sm:text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B1220]"
                                 >
                                     Browse Tournaments
                                 </a>
@@ -826,13 +826,13 @@
                                                 {{ $cityLabel }}
                                             </span>
                                             <span class="text-slate-600" aria-hidden="true">&bull;</span>
-                                            <span class="text-xs text-slate-300">
+                                            <span class="text-xs text-slate-700">
                                                 {{ $liveLocalMatch->starts_at ? $liveLocalMatch->starts_at->timezone('Asia/Kolkata')->format('d M, h:i A') : 'Live Now' }}
                                             </span>
                                         </div>
                                         <div class="flex items-center gap-2">
                                             @if($liveLocalMatch->overs)
-                                                <span class="px-2.5 py-0.5 rounded-full bg-slate-800/90 border border-slate-700 text-slate-200 text-[11px] font-medium">
+                                                <span class="px-2.5 py-0.5 rounded-full bg-slate-800/90 border border-slate-700 text-slate-800 text-[11px] font-medium">
                                                     {{ $liveLocalMatch->overs }} Overs
                                                 </span>
                                             @endif
@@ -853,7 +853,7 @@
                                                 <span class="w-9 h-9 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-xs font-bold flex items-center justify-center shrink-0" aria-hidden="true">
                                                     {{ $teamInitials($teamAName) }}
                                                 </span>
-                                                <span class="text-sm sm:text-base font-semibold text-slate-100 truncate">{{ $teamAName }}</span>
+                                                <span class="text-sm sm:text-base font-semibold text-slate-900 truncate">{{ $teamAName }}</span>
                                             </div>
                                             @if($latestInning && (int) $latestInning->batting_team_id === (int) $liveLocalMatch->team_a_id)
                                                 <span class="text-sm sm:text-base font-bold text-emerald-400 tabular-nums shrink-0">
@@ -864,10 +864,10 @@
 
                                         <div class="flex items-center justify-between gap-3">
                                             <div class="flex items-center gap-2.5 min-w-0">
-                                                <span class="w-9 h-9 rounded-full bg-slate-800 border border-slate-700 text-slate-200 text-xs font-bold flex items-center justify-center shrink-0" aria-hidden="true">
+                                                <span class="w-9 h-9 rounded-full bg-slate-800 border border-slate-700 text-slate-800 text-xs font-bold flex items-center justify-center shrink-0" aria-hidden="true">
                                                     {{ $teamInitials($teamBName) }}
                                                 </span>
-                                                <span class="text-sm sm:text-base font-semibold text-slate-100 truncate">{{ $teamBName }}</span>
+                                                <span class="text-sm sm:text-base font-semibold text-slate-900 truncate">{{ $teamBName }}</span>
                                             </div>
                                             @if($latestInning && (int) $latestInning->batting_team_id === (int) $liveLocalMatch->team_b_id)
                                                 <span class="text-sm sm:text-base font-bold text-emerald-400 tabular-nums shrink-0">
@@ -878,7 +878,7 @@
                                     </div>
 
                                     <div class="flex items-center justify-between gap-3 pt-3.5 border-t border-slate-800/80">
-                                        <div class="flex items-center gap-1.5 text-xs text-slate-300 min-w-0">
+                                        <div class="flex items-center gap-1.5 text-xs text-slate-700 min-w-0">
                                             <svg class="w-4 h-4 text-slate-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                                 <path d="M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10Z" />
                                                 <circle cx="12" cy="11" r="2.2" />
@@ -913,7 +913,7 @@
                                                     {{ $cityLabel }}
                                                 </span>
                                                 <div class="flex items-center gap-1.5">
-                                                    <span class="px-2 py-0.5 rounded-full bg-slate-800/90 border border-slate-700 text-slate-200 text-[11px] font-medium">
+                                                    <span class="px-2 py-0.5 rounded-full bg-slate-800/90 border border-slate-700 text-slate-800 text-[11px] font-medium">
                                                         {{ $lm->overs }} Overs
                                                     </span>
                                                     <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 text-[11px] font-medium">
@@ -926,13 +926,13 @@
                                                 <div class="text-xs text-slate-400 mb-2">
                                                     {{ $lm->starts_at ? $lm->starts_at->timezone('Asia/Kolkata')->format('d M, h:i A') : '25 Dec, 04:00 PM' }}
                                                 </div>
-                                                <h3 class="text-sm font-semibold text-slate-100 leading-snug">
+                                                <h3 class="text-sm font-semibold text-slate-900 leading-snug">
                                                     {{ $teamAName }} <span class="text-slate-400 font-normal">vs</span> {{ $teamBName }}
                                                 </h3>
                                             </div>
 
                                             <div class="flex items-center justify-between gap-2 pt-3 border-t border-slate-800/80">
-                                                <div class="flex items-center gap-1.5 text-xs text-slate-300 min-w-0">
+                                                <div class="flex items-center gap-1.5 text-xs text-slate-700 min-w-0">
                                                     <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                                         <path d="M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10Z" />
                                                         <circle cx="12" cy="11" r="2.2" />
@@ -974,12 +974,12 @@
                                             <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">
                                                 {{ $cardCity }}
                                             </div>
-                                            <div class="text-xs text-slate-300">
+                                            <div class="text-xs text-slate-700">
                                                 {{ $cardDateTime }}
                                             </div>
                                         </div>
                                         <div class="flex items-center gap-2 shrink-0">
-                                            <span class="px-2.5 py-1 rounded-full bg-slate-800/90 border border-slate-700 text-slate-200 text-[11px] font-medium">
+                                            <span class="px-2.5 py-1 rounded-full bg-slate-800/90 border border-slate-700 text-slate-800 text-[11px] font-medium">
                                                 {{ $cardOvers }} Overs
                                             </span>
                                             <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/12 border border-emerald-500/30 text-emerald-300 text-[11px] font-semibold">
@@ -1000,20 +1000,20 @@
                                                 <span class="w-11 h-11 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-sm font-bold flex items-center justify-center shrink-0" aria-hidden="true">
                                                     {{ $teamInitials($cardTeamA) }}
                                                 </span>
-                                                <span class="text-sm sm:text-base font-bold text-slate-100 leading-snug break-words">
+                                                <span class="text-sm sm:text-base font-bold text-slate-900 leading-snug break-words">
                                                     {{ $cardTeamA }}
                                                 </span>
                                             </div>
 
-                                            <span class="shrink-0 px-2.5 py-1 rounded-full bg-slate-800/90 border border-slate-700 text-[11px] font-bold uppercase tracking-wider text-slate-300">
+                                            <span class="shrink-0 px-2.5 py-1 rounded-full bg-slate-800/90 border border-slate-700 text-[11px] font-bold uppercase tracking-wider text-slate-700">
                                                 VS
                                             </span>
 
                                             <div class="flex flex-col sm:flex-row-reverse items-center gap-2.5 flex-1 min-w-0 text-center sm:text-right">
-                                                <span class="w-11 h-11 rounded-full bg-slate-800 border border-slate-700 text-slate-200 text-sm font-bold flex items-center justify-center shrink-0" aria-hidden="true">
+                                                <span class="w-11 h-11 rounded-full bg-slate-800 border border-slate-700 text-slate-800 text-sm font-bold flex items-center justify-center shrink-0" aria-hidden="true">
                                                     {{ $teamInitials($cardTeamB) }}
                                                 </span>
-                                                <span class="text-sm sm:text-base font-bold text-slate-100 leading-snug break-words">
+                                                <span class="text-sm sm:text-base font-bold text-slate-900 leading-snug break-words">
                                                     {{ $cardTeamB }}
                                                 </span>
                                             </div>
@@ -1022,7 +1022,7 @@
 
                                     <!-- Bottom Row -->
                                     <div class="flex items-center justify-between gap-3 pt-3.5 border-t border-slate-800/80">
-                                        <div class="flex items-center gap-1.5 text-xs text-slate-300 min-w-0">
+                                        <div class="flex items-center gap-1.5 text-xs text-slate-700 min-w-0">
                                             <svg class="w-4 h-4 text-slate-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                                 <path d="M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10Z" />
                                                 <circle cx="12" cy="11" r="2.2" />
@@ -1175,7 +1175,7 @@
                                             <span>•</span>
                                             <span>{{ $heroNews->published_at ? $heroNews->published_at->diffForHumans() : ($heroNews->created_at ? $heroNews->created_at->diffForHumans() : 'Recent') }}</span>
                                         </div>
-                                        <h3 class="line-clamp-2 text-sm font-semibold text-[#F8FAFC] group-hover:text-amber-400 transition-colors leading-snug">
+                                        <h3 class="line-clamp-2 text-sm font-semibold text-brand-navy group-hover:text-amber-400 transition-colors leading-snug">
                                             {{ $heroNews->title }}
                                         </h3>
                                     </div>
@@ -1196,7 +1196,7 @@
                                             </div>
                                         @endif
                                         <div class="min-w-0 flex-1">
-                                            <h3 class="line-clamp-2 text-xs sm:text-sm font-medium text-[#F8FAFC] group-hover:text-amber-400 transition-colors leading-snug">
+                                            <h3 class="line-clamp-2 text-xs sm:text-sm font-medium text-brand-navy group-hover:text-amber-400 transition-colors leading-snug">
                                                 {{ $article->title }}
                                             </h3>
                                             <div class="mt-1 text-[10px] text-[#64748B]">
@@ -1225,25 +1225,25 @@
                         <ul class="space-y-2.5 text-xs font-medium">
                             <li>
                                 <a href="{{ url('/cricket-schedule/upcoming/international') }}" wire:navigate class="hover:text-amber-400 transition flex items-center justify-between p-2 rounded-lg bg-[#0D1422] hover:bg-[#172337] border border-[#253248]/70 group">
-                                    <span class="truncate pr-2 text-[#F8FAFC] group-hover:text-amber-400">🏏 ICC Champions Trophy 2026</span>
+                                    <span class="truncate pr-2 text-brand-navy group-hover:text-amber-400">🏏 ICC Champions Trophy 2026</span>
                                     <span class="text-[10px] text-[#64748B] group-hover:text-amber-400 shrink-0">→</span>
                                 </a>
                             </li>
                             <li>
                                 <a href="{{ url('/cricket-schedule/upcoming/t20-leagues') }}" wire:navigate class="hover:text-amber-400 transition flex items-center justify-between p-2 rounded-lg bg-[#0D1422] hover:bg-[#172337] border border-[#253248]/70 group">
-                                    <span class="truncate pr-2 text-[#F8FAFC] group-hover:text-amber-400">⚡ Indian Premier League (IPL) 2026</span>
+                                    <span class="truncate pr-2 text-brand-navy group-hover:text-amber-400">⚡ Indian Premier League (IPL) 2026</span>
                                     <span class="text-[10px] text-[#64748B] group-hover:text-amber-400 shrink-0">→</span>
                                 </a>
                             </li>
                             <li>
                                 <a href="{{ url('/cricket-schedule/upcoming/international') }}" wire:navigate class="hover:text-amber-400 transition flex items-center justify-between p-2 rounded-lg bg-[#0D1422] hover:bg-[#172337] border border-[#253248]/70 group">
-                                    <span class="truncate pr-2 text-[#F8FAFC] group-hover:text-amber-400">🌍 India Tour of New Zealand 2026</span>
+                                    <span class="truncate pr-2 text-brand-navy group-hover:text-amber-400">🌍 India Tour of New Zealand 2026</span>
                                     <span class="text-[10px] text-[#64748B] group-hover:text-amber-400 shrink-0">→</span>
                                 </a>
                             </li>
                             <li>
                                 <a href="{{ url('/cricket-schedule/upcoming/t20-leagues') }}" wire:navigate class="hover:text-amber-400 transition flex items-center justify-between p-2 rounded-lg bg-[#0D1422] hover:bg-[#172337] border border-[#253248]/70 group">
-                                    <span class="truncate pr-2 text-[#F8FAFC] group-hover:text-amber-400">🔥 Big Bash League &amp; SA20</span>
+                                    <span class="truncate pr-2 text-brand-navy group-hover:text-amber-400">🔥 Big Bash League &amp; SA20</span>
                                     <span class="text-[10px] text-[#64748B] group-hover:text-amber-400 shrink-0">→</span>
                                 </a>
                             </li>
@@ -1273,19 +1273,19 @@
                                 $pB = $totalV > 0 ? (!empty($activePoll->option_c) ? (int) round(($votesB / $totalV) * 100) : max(0, 100 - $pA)) : 50;
                                 $pC = !empty($activePoll->option_c) && $totalV > 0 ? max(0, 100 - $pA - $pB) : 0;
                             @endphp
-                            <p class="text-xs text-[#F8FAFC] font-medium mb-3 leading-relaxed">{{ $activePoll->question }}</p>
+                            <p class="text-xs text-brand-navy font-medium mb-3 leading-relaxed">{{ $activePoll->question }}</p>
                             <div class="space-y-2">
                                 <a href="{{ route('polls') }}" wire:navigate class="w-full text-left text-xs bg-[#0D1422] hover:bg-[#172337] px-3 py-2.5 rounded-lg border border-[#253248] transition flex justify-between items-center group">
-                                    <span class="truncate text-[#F8FAFC]">{{ $activePoll->option_a }}</span>
+                                    <span class="truncate text-brand-navy">{{ $activePoll->option_a }}</span>
                                     <span class="text-amber-400 font-mono font-semibold text-xs shrink-0 ml-2">{{ $pA }}%</span>
                                 </a>
                                 <a href="{{ route('polls') }}" wire:navigate class="w-full text-left text-xs bg-[#0D1422] hover:bg-[#172337] px-3 py-2.5 rounded-lg border border-[#253248] transition flex justify-between items-center group">
-                                    <span class="truncate text-[#F8FAFC]">{{ $activePoll->option_b }}</span>
+                                    <span class="truncate text-brand-navy">{{ $activePoll->option_b }}</span>
                                     <span class="text-cyan-400 font-mono font-semibold text-xs shrink-0 ml-2">{{ $pB }}%</span>
                                 </a>
                                 @if(!empty($activePoll->option_c))
                                     <a href="{{ route('polls') }}" wire:navigate class="w-full text-left text-xs bg-[#0D1422] hover:bg-[#172337] px-3 py-2.5 rounded-lg border border-[#253248] transition flex justify-between items-center group">
-                                        <span class="truncate text-[#F8FAFC]">{{ $activePoll->option_c }}</span>
+                                        <span class="truncate text-brand-navy">{{ $activePoll->option_c }}</span>
                                         <span class="text-emerald-400 font-mono font-semibold text-xs shrink-0 ml-2">{{ $pC }}%</span>
                                     </a>
                                 @endif
