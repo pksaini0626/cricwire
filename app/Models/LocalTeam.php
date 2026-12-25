@@ -14,6 +14,7 @@ class LocalTeam extends Model
     protected $fillable = [
         'created_by',
         'created_by_user_id',
+        'admin_user_id',
         'name',
         'slug',
         'team_token',
@@ -26,12 +27,27 @@ class LocalTeam extends Model
         'captain_user_id',
         'vice_captain_user_id',
         'coach_name',
+        'matches_played',
+        'matches_won',
+        'matches_lost',
+    ];
+
+    protected $casts = [
+        'matches_played' => 'integer',
+        'matches_won' => 'integer',
+        'matches_lost' => 'integer',
     ];
 
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by_user_id')
             ->withDefault(fn () => User::find($this->created_by));
+    }
+
+    public function admin(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'admin_user_id')
+            ->withDefault(fn () => User::find($this->created_by_user_id ?? $this->created_by));
     }
 
     public function captain(): BelongsTo
@@ -47,5 +63,26 @@ class LocalTeam extends Model
     public function members(): HasMany
     {
         return $this->hasMany(LocalTeamMember::class, 'local_team_id');
+    }
+
+    public function isAdmin(?User $user): bool
+    {
+        return $this->isAdminUserId($user?->id);
+    }
+
+    public function isAdminUserId(?int $userId): bool
+    {
+        if (! $userId) {
+            return false;
+        }
+
+        $adminId = $this->admin_user_id ?? $this->created_by_user_id ?? $this->created_by;
+
+        return $adminId !== null && (int) $adminId === (int) $userId;
+    }
+
+    public function isCaptainUserId(?int $userId): bool
+    {
+        return $userId !== null && $this->captain_user_id !== null && (int) $this->captain_user_id === (int) $userId;
     }
 }

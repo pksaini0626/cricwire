@@ -1,7 +1,7 @@
 @props(['class' => ''])
 
 <a href="{{ route('local-cricket.landing') }}" wire:navigate
-   {{ $attributes->merge(['class' => 'group block overflow-hidden rounded-2xl border border-slate-800/80 bg-slate-900/60 shadow-lg transition-all duration-200 hover:border-amber-500/60 hover:shadow-amber-500/10 ' . $class]) }}
+   {{ $attributes->merge(['class' => 'group block overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs transition-all duration-200 hover:border-brand-navy/40 hover:shadow-md ' . $class]) }}
    aria-label="Your Local Cricket Also Deserves The Big Stage - Make Your Cricket Live">
     <img src="{{ asset('images/local-cricket-banner.webp') }}"
          alt="Your Local Cricket Also Deserves The Big Stage - Make Your Cricket Live"

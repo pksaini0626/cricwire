@@ -23,7 +23,7 @@
                     href="{{ $redirectUrl }}" 
                     target="_blank" 
                     rel="noopener noreferrer sponsored"
-                    class="block overflow-hidden rounded-xl border border-white/10 hover:border-amber-500/40 transition-all duration-200 shadow-md hover:shadow-amber-500/10 group max-w-full"
+                    class="block overflow-hidden rounded-xl border border-slate-200 hover:border-brand-navy/40 transition-all duration-200 shadow-xs hover:shadow-md group max-w-full"
                 >
                     <img 
                         src="{{ $imgUrl }}" 

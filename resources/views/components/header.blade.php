@@ -1,394 +1,718 @@
-<header class="sticky top-0 z-40 bg-slate-900/95 border-b border-white/10">
-    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2.5 md:py-3 flex items-center justify-between gap-2">
-        <!-- Brand / Logo (Mobile & Desktop) -->
-        <div class="flex items-center space-x-3 shrink-0">
-            <a href="{{ url('/') }}" wire:navigate class="flex items-center space-x-2.5 group">
-                <x-cricwire-logo size="normal" />
-            </a>
+@php
+    $currentRoute = request()->route()?->getName();
+    $currentPath = request()->path();
+    $isLocalCricketContext = str_starts_with($currentPath, 'local-cricket')
+        || str_starts_with($currentPath, 'local-match')
+        || str_starts_with((string) $currentRoute, 'local-');
+
+    $navItems = [
+        ['key' => 'live', 'label' => 'Live Scores', 'url' => url('/'), 'active' => request()->is('/') || $currentRoute === 'home'],
+        ['key' => 'local', 'label' => 'Local Cricket', 'url' => route('local-cricket.landing'), 'active' => $isLocalCricketContext],
+        ['key' => 'schedule', 'label' => 'Schedule', 'url' => route('schedule'), 'active' => str_starts_with($currentPath, 'cricket-schedule') || $currentRoute === 'schedule'],
+        ['key' => 'games', 'label' => 'Games', 'url' => route('games.index'), 'active' => str_starts_with($currentPath, 'games') || $currentRoute === 'games.index' || $currentRoute === 'games.battle.show'],
+        ['key' => 'news', 'label' => 'News', 'url' => route('news.index'), 'active' => str_starts_with($currentPath, 'cricket-news') || $currentRoute === 'news.index'],
+    ];
+
+    // City Data Contract:
+    // Priority: manual selection (session/cookie) -> logged-in user profile -> server-side IP detection -> All India fallback.
+    $resolvedLoc = app(\App\Services\LocalCricketLocationService::class)->resolve(request(), auth()->user());
+    $resolvedCityName = $resolvedLoc['district'] ?: ($resolvedLoc['state'] ?: 'All India');
+    $resolvedCitySlug = \Illuminate\Support\Str::slug($resolvedCityName);
+    $resolvedCitySource = $resolvedLoc['source'] === 'all_india' ? 'default' : $resolvedLoc['source'];
+    $resolvedStateId = $resolvedLoc['state_id'] ?? null;
+    $resolvedDistrictId = $resolvedLoc['district_id'] ?? null;
+    $headerStates = \App\Models\State::cachedAll();
+    $headerCitiesForState = $resolvedStateId ? \App\Models\City::cachedForState((int) $resolvedStateId) : collect();
+
+    $lcPendingNotificationsCount = 0;
+    if ($isLocalCricketContext && auth()->check()) {
+        $authId = auth()->id();
+        $lcPendingNotificationsCount = \App\Models\UserNotification::where('user_id', $authId)->whereNull('read_at')->count()
+            + \App\Models\Friendship::where('receiver_id', $authId)->where('status', \App\Models\Friendship::STATUS_PENDING)->count()
+            + \App\Models\ContactRequest::where('receiver_id', $authId)->where('status', \App\Models\ContactRequest::STATUS_PENDING)->count();
+    }
+    $lcReturnUri = request()->getRequestUri();
+
+    $walletUser = auth()->check() ? auth()->user() : null;
+    $walletBalance = $walletUser ? (int) ($walletUser->cric_gems ?? 0) : 0;
+    $walletStreak = $walletUser ? (int) ($walletUser->login_streak ?? 0) : 0;
+    $walletDailyReward = min(25, max(5, max(1, $walletStreak) * 5));
+    $recentGemTxs = ($walletUser && !$isLocalCricketContext)
+        ? \App\Models\CricGemTransaction::where('user_id', $walletUser->id)
+            ->latest()
+            ->limit(10)
+            ->get()
+        : collect();
+@endphp
+
+<header
+    x-data="{
+        mobileMenuOpen: false,
+        searchOpen: false,
+        cityOpen: false,
+        cityQuery: '',
+        selectedCityName: @js($resolvedCityName),
+        selectedCitySlug: @js($resolvedCitySlug),
+        selectedCitySource: @js($resolvedCitySource),
+        selectedStateId: @js($resolvedStateId ? (string) $resolvedStateId : ''),
+        selectedDistrictId: @js($resolvedDistrictId ? (string) $resolvedDistrictId : ''),
+        stateCities: @js($headerCitiesForState->map(fn ($c) => ['id' => (string) $c->id, 'name' => $c->name])->values()),
+        loadingCities: false,
+        async loadCitiesForState() {
+            this.selectedDistrictId = '';
+            if (!this.selectedStateId) {
+                this.stateCities = [];
+                return;
+            }
+            this.loadingCities = true;
+            try {
+                const res = await fetch('/api/location/cities/' + this.selectedStateId, {
+                    headers: { 'Accept': 'application/json' }
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    this.stateCities = Array.isArray(data)
+                        ? data.map(c => ({ id: String(c.id), name: c.name }))
+                        : [];
+                }
+            } catch (e) {
+                this.stateCities = [];
+            } finally {
+                this.loadingCities = false;
+            }
+        },
+        openSearch() {
+            this.cityOpen = false;
+            this.searchOpen = true;
+            this.$nextTick(() => {
+                if (this.$refs.overlaySearchInput) {
+                    this.$refs.overlaySearchInput.focus();
+                }
+            });
+        },
+        closeSearch() {
+            this.searchOpen = false;
+        },
+        toggleCity() {
+            this.searchOpen = false;
+            this.cityOpen = !this.cityOpen;
+        }
+    }"
+    @keydown.escape.window="searchOpen = false; cityOpen = false; mobileMenuOpen = false"
+    class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 text-slate-900 shadow-xs"
+>
+    @if($isLocalCricketContext)
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-[56px] lg:h-[64px] flex items-center justify-between gap-2">
+            <!-- Brand / Logo -->
+            <div class="flex items-center shrink-0">
+                <a href="{{ url('/') }}" wire:navigate class="flex items-center shrink-0" aria-label="Cricwire Home">
+                    <x-cricwire-logo size="small" class="h-7 w-auto" />
+                </a>
+            </div>
+
+            <!-- Center Desktop Nav Links -->
+            <nav class="hidden md:flex items-center space-x-1 lg:space-x-2">
+                @foreach($navItems as $item)
+                    <a
+                        href="{{ $item['url'] }}"
+                        wire:navigate
+                        class="px-3 py-1.5 rounded-xl text-xs lg:text-sm font-semibold transition-all relative whitespace-nowrap {{ $item['active'] ? 'text-slate-900 font-bold' : ($item['key'] === 'local' ? 'text-emerald-700 hover:text-emerald-800 hover:bg-emerald-50' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100') }}"
+                    >
+                        {{ $item['label'] }}
+                        @if($item['active'])
+                            <span class="absolute bottom-0 left-3 right-3 h-0.5 bg-amber-600 rounded-full"></span>
+                        @endif
+                    </a>
+                @endforeach
+            </nav>
+
+            <!-- Right Side -->
+            <div class="flex items-center gap-4 sm:gap-5 shrink-0">
+                @auth
+                    <a
+                        href="{{ route('local-cricket.landing') }}#personal-hub"
+                        class="hidden sm:inline-flex items-center gap-1.5 min-h-[40px] text-xs sm:text-sm font-semibold text-slate-700 hover:text-emerald-700 hover:underline underline-offset-4 transition"
+                    >
+                        <span>Notifications</span>
+                        @if($lcPendingNotificationsCount > 0)
+                            <span class="text-amber-700 font-bold tabular-nums">({{ $lcPendingNotificationsCount }})</span>
+                        @endif
+                    </a>
+
+                    <a
+                        href="{{ route('more') }}"
+                        wire:navigate
+                        class="hidden sm:inline-flex items-center min-h-[40px] text-xs sm:text-sm font-semibold text-slate-900 hover:text-emerald-700 hover:underline underline-offset-4 transition max-w-[140px] truncate"
+                    >
+                        {{ auth()->user()->name }}
+                    </a>
+
+                    <form method="POST" action="{{ route('logout') }}" class="hidden sm:inline-flex items-center">
+                        @csrf
+                        <button
+                            type="submit"
+                            class="inline-flex items-center min-h-[40px] text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 hover:underline underline-offset-4 transition bg-transparent border-0 p-0 cursor-pointer"
+                        >
+                            Logout
+                        </button>
+                    </form>
+                @else
+                    <a
+                        href="{{ route('google.redirect', ['intended' => $lcReturnUri]) }}"
+                        class="hidden sm:inline-flex items-center min-h-[40px] text-xs sm:text-sm font-semibold text-slate-700 hover:text-slate-900 hover:underline underline-offset-4 transition"
+                    >
+                        Login
+                    </a>
+                    <a
+                        href="{{ route('google.redirect', ['intended' => $lcReturnUri]) }}"
+                        class="hidden sm:inline-flex items-center min-h-[40px] text-xs sm:text-sm font-semibold text-emerald-700 hover:underline underline-offset-4 transition"
+                    >
+                        Join CricWire
+                    </a>
+                @endauth
+
+                <button
+                    type="button"
+                    @click="mobileMenuOpen = !mobileMenuOpen"
+                    class="md:hidden inline-flex items-center justify-center min-w-[44px] min-h-[44px] text-slate-700 hover:text-slate-900 bg-transparent border-0 p-1 cursor-pointer"
+                    aria-label="Toggle Menu"
+                    :aria-expanded="mobileMenuOpen.toString()"
+                >
+                    <x-cw-icon name="menu" class="w-5 h-5" />
+                </button>
+            </div>
         </div>
 
-        <!-- Center Desktop Nav Links (Hidden on Mobile, Visible on md & lg) -->
-        @php
-            $currentRoute = request()->route()?->getName();
-            $currentPath = request()->path();
+        <div
+            x-show="mobileMenuOpen"
+            x-cloak
+            style="display: none;"
+            class="md:hidden border-t border-slate-200 bg-white px-4 py-3 space-y-2 shadow-sm"
+        >
+            <nav class="flex flex-col space-y-1">
+                @foreach($navItems as $item)
+                    <a
+                        href="{{ $item['url'] }}"
+                        wire:navigate
+                        @click="mobileMenuOpen = false"
+                        class="min-h-[40px] flex items-center text-sm font-semibold {{ $item['active'] ? 'text-amber-700' : 'text-slate-700 hover:text-slate-900' }} hover:underline underline-offset-4 transition"
+                    >
+                        {{ $item['label'] }}
+                    </a>
+                @endforeach
+            </nav>
 
-            $navItems = [
-                ['label' => 'Live Scores', 'url' => url('/'), 'active' => request()->is('/') || $currentRoute === 'home'],
-                ['label' => 'Local Cricket', 'url' => route('local-cricket.landing'), 'active' => str_starts_with($currentPath, 'local-cricket') || str_starts_with((string) $currentRoute, 'local-cricket.')],
-                ['label' => 'Schedule', 'url' => route('schedule'), 'active' => str_starts_with($currentPath, 'cricket-schedule') || $currentRoute === 'schedule'],
-                ['label' => '🎮 Games', 'url' => route('games.index'), 'active' => str_starts_with($currentPath, 'games') || $currentRoute === 'games.index' || $currentRoute === 'games.battle.show'],
-                ['label' => 'News', 'url' => route('news.index'), 'active' => str_starts_with($currentPath, 'cricket-news') || $currentRoute === 'news.index'],
-            ];
-        @endphp
-
-        <nav class="hidden md:flex items-center space-x-1 lg:space-x-2">
-            @foreach($navItems as $item)
-                <a 
-                    href="{{ $item['url'] }}" 
-                    wire:navigate 
-                    class="px-3 py-1.5 rounded-xl text-xs lg:text-sm font-semibold transition-all relative group {{ $item['active'] ? 'text-amber-400 bg-amber-500/10 font-bold' : 'text-slate-300 hover:text-white hover:bg-slate-800/60' }}"
-                >
-                    {{ $item['label'] }}
-                    @if($item['active'])
-                        <span class="absolute bottom-0 left-3 right-3 h-0.5 bg-gradient-to-r from-amber-400 to-yellow-300 rounded-full shadow-[0_0_8px_rgba(245,158,11,0.8)]"></span>
-                    @endif
-                </a>
-            @endforeach
-        </nav>
-
-        <!-- Right Side: City Selector, Search Bar, Live Alert & Google Auth -->
-        <div class="flex items-center space-x-2 sm:space-x-3 shrink-0">
-            <!-- Compact City Selector Pill -->
-            <a
-                href="{{ route('local-cricket.landing') }}"
-                wire:navigate
-                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-800/80 hover:bg-slate-700/80 border border-white/10 text-xs font-medium text-slate-200 transition-colors"
-                title="Select City for Local Cricket"
-            >
-                <span aria-hidden="true">📍</span>
-                <span>City</span>
-                <span class="text-[10px] text-slate-400" aria-hidden="true">▾</span>
-            </a>
-
-            <!-- Search Bar (Desktop) -->
-            <div class="hidden lg:flex items-center relative">
-                <input 
-                    id="header-match-search"
-                    name="search"
-                    type="text" 
-                    aria-label="Search teams, series, matches"
-                    placeholder="Search teams, series, matches..." 
-                    class="w-48 xl:w-60 bg-slate-800/80 border border-slate-700/70 focus:border-amber-400/80 rounded-xl px-3 py-1.5 pl-8 text-xs text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-amber-400/50 transition-all"
-                >
-                <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35m1.35-5.65a7 7 0 11-14 0 7 7 0 0114 0z"/>
-                </svg>
-            </div>
-
-            <!-- Dark Mode Indicator Pill -->
-            <div class="hidden sm:flex items-center justify-center p-1.5 rounded-xl bg-slate-800/70 border border-slate-700/50 text-amber-400 text-xs" title="Dark Theme Active">
-                <span>🌙</span>
-            </div>
-
-            <!-- In-App Notification Bell & Dropdown Drawer -->
-            <div 
-                x-data="notificationCenter()"
-                class="relative"
-                @click.outside="open = false"
-            >
-                <button 
-                    @click="toggle()" 
-                    type="button"
-                    class="relative p-2 rounded-xl bg-slate-800/80 hover:bg-slate-700/80 border border-white/10 hover:border-amber-400/50 text-slate-300 hover:text-white transition shadow-sm focus:outline-none"
-                    aria-label="Notification Center"
-                >
-                    <svg class="w-4 h-4 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
-                    </svg>
-
-                    <!-- Subtle Unread Badge Dot -->
-                    <template x-if="hasUnread">
-                        <span class="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-red-500"></span>
-                    </template>
-                </button>
-
-                <!-- Dropdown Notification Drawer -->
-                <div 
-                    x-show="open" 
-                    x-transition:enter="transition ease-out duration-200"
-                    x-transition:enter-start="opacity-0 scale-95 translate-y-1"
-                    x-transition:enter-end="opacity-100 scale-100 translate-y-0"
-                    x-transition:leave="transition ease-in duration-150"
-                    x-transition:leave-start="opacity-100 scale-100 translate-y-0"
-                    x-transition:leave-end="opacity-0 scale-95 translate-y-1"
-                    style="display: none;"
-                    class="fixed inset-x-3 top-16 w-auto max-w-md mx-auto sm:absolute sm:inset-x-auto sm:top-auto sm:right-0 sm:mt-2 sm:w-96 sm:max-w-none sm:mx-0 rounded-2xl bg-slate-900/95 backdrop-blur-2xl border border-white/10 shadow-2xl z-50 overflow-hidden"
-                >
-                    <!-- Header -->
-                    <div class="px-4 py-3 border-b border-white/10 flex items-center justify-between bg-slate-800/40">
-                        <div class="flex items-center space-x-2">
-                            <span class="text-base">🔔</span>
-                            <h3 class="text-xs sm:text-sm font-bold text-white tracking-wide">Match & News Alerts</h3>
-                        </div>
-                        <button 
-                            @click="markAsSeen()" 
-                            class="text-[11px] font-semibold text-amber-400 hover:text-amber-300 transition"
+            <div class="pt-2 border-t border-slate-200 flex flex-wrap items-center gap-5">
+                @auth
+                    <a
+                        href="{{ route('local-cricket.landing') }}#personal-hub"
+                        @click="mobileMenuOpen = false"
+                        class="inline-flex items-center gap-1.5 min-h-[40px] text-sm font-semibold text-slate-700 hover:text-emerald-700 hover:underline underline-offset-4"
+                    >
+                        <span>Notifications</span>
+                        @if($lcPendingNotificationsCount > 0)
+                            <span class="text-amber-700 font-bold">({{ $lcPendingNotificationsCount }})</span>
+                        @endif
+                    </a>
+                    <a
+                        href="{{ route('more') }}"
+                        wire:navigate
+                        @click="mobileMenuOpen = false"
+                        class="inline-flex items-center min-h-[40px] text-sm font-semibold text-slate-900 hover:text-emerald-700 hover:underline underline-offset-4"
+                    >
+                        {{ auth()->user()->name }}
+                    </a>
+                    <form method="POST" action="{{ route('logout') }}" class="inline-flex items-center">
+                        @csrf
+                        <button
+                            type="submit"
+                            class="inline-flex items-center min-h-[40px] text-sm font-semibold text-slate-600 hover:text-slate-900 hover:underline underline-offset-4 bg-transparent border-0 p-0 cursor-pointer"
                         >
-                            Mark all read
+                            Logout
                         </button>
-                    </div>
-
-                    <!-- Notification List -->
-                    <div class="max-h-96 overflow-y-auto divide-y divide-white/5 scrollbar-thin scrollbar-thumb-slate-700">
-                        <template x-if="notifications.length === 0">
-                            <div class="p-8 text-center text-slate-400">
-                                <span class="text-3xl block mb-2">🏏</span>
-                                <p class="text-xs font-medium">No alerts right now</p>
-                                <p class="text-[10px] text-slate-500 mt-0.5">Live toss, wickets, and breaking news will appear here.</p>
-                            </div>
-                        </template>
-
-                        <template x-for="item in notifications" :key="item.uid || item.id">
-                            <a 
-                                :href="item.target_url && item.target_url !== '#' ? item.target_url : '{{ route('home') }}'" 
-                                class="block p-3.5 hover:bg-white/[0.04] transition group"
-                                :class="{'bg-amber-500/[0.06]': item.is_unread || (item.source !== 'user' && item.id > lastSeenId)}"
-                            >
-                                <div class="flex items-start space-x-3">
-                                    <div class="w-8 h-8 rounded-xl bg-slate-800 border border-white/10 flex items-center justify-center shrink-0 shadow-inner group-hover:border-amber-400/40 transition">
-                                        <span class="text-sm" x-text="getIcon(item.type)"></span>
-                                    </div>
-                                    <div class="flex-1 min-w-0">
-                                        <div class="flex items-center justify-between gap-1 mb-0.5">
-                                            <h4 class="text-xs font-bold text-slate-100 truncate group-hover:text-amber-400 transition" x-text="item.title"></h4>
-                                            <span class="text-[10px] text-slate-500 shrink-0" x-text="timeAgo(item.sent_at || item.created_at)"></span>
-                                        </div>
-                                        <p class="text-[11px] text-slate-400 line-clamp-2 leading-relaxed" x-text="item.body"></p>
-                                        <template x-if="item.image_url">
-                                            <img :src="item.image_url" alt="Banner" class="mt-2 w-full h-24 object-cover rounded-lg border border-white/5" />
-                                        </template>
-                                    </div>
-                                </div>
-                            </a>
-                        </template>
-                    </div>
-
-                    <!-- Footer Link -->
-                    <div class="p-2.5 bg-slate-950/60 border-t border-white/5 text-center">
-                        <a href="{{ route('more') }}" wire:navigate class="text-[11px] font-semibold text-slate-400 hover:text-amber-400 transition">
-                            Notification Preferences & Settings →
-                        </a>
-                    </div>
+                    </form>
+                @else
+                    <a
+                        href="{{ route('google.redirect', ['intended' => $lcReturnUri]) }}"
+                        class="inline-flex items-center min-h-[40px] text-sm font-semibold text-slate-700 hover:text-slate-900 hover:underline underline-offset-4"
+                    >
+                        Login
+                    </a>
+                    <a
+                        href="{{ route('google.redirect', ['intended' => $lcReturnUri]) }}"
+                        class="inline-flex items-center min-h-[40px] text-sm font-semibold text-emerald-700 hover:underline underline-offset-4"
+                    >
+                        Join CricWire
+                    </a>
+                @endauth
+            </div>
+        </div>
+    @else
+        <!-- Main Global Sticky Header (Mobile 56px | Tablet 56px + 44px | Desktop 64px) -->
+        <div
+            @auth x-data="notificationCenter()" @endauth
+            class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8"
+        >
+            <!-- Row 1: Primary Bar -->
+            <div class="h-[56px] lg:h-[64px] flex items-center justify-between gap-2 min-w-0">
+                <!-- Left: Logo (high-contrast daylight lockup) -->
+                <div class="flex items-center shrink-0">
+                    <a href="{{ url('/') }}" wire:navigate class="flex items-center shrink-0" aria-label="CricWire Home">
+                        <x-cricwire-logo size="small" class="h-7 sm:h-8 w-auto" />
+                    </a>
                 </div>
-            </div>
 
-            <!-- Google Profile / Auth Button -->
-            @auth
-                @php
-                    $walletUser = auth()->user();
-                    $walletBalance = (int) ($walletUser->cric_gems ?? 0);
-                    $walletStreak = (int) ($walletUser->login_streak ?? 0);
-                    $walletDailyReward = min(25, max(5, max(1, $walletStreak) * 5));
-                    $recentGemTxs = \App\Models\CricGemTransaction::where('user_id', $walletUser->id)
-                        ->latest()
-                        ->limit(10)
-                        ->get();
-                @endphp
-                <div 
-                    x-data="{
-                        open: false,
-                        walletOpen: false,
-                        gemsBalance: {{ $walletBalance }},
-                        formatGems(val) {
-                            return Number(val || 0).toLocaleString('en-IN');
-                        }
-                    }" 
-                    @cricgems-updated.window="if ($event.detail && $event.detail.balance !== undefined) { gemsBalance = Number($event.detail.balance); } else if ($event.detail && $event.detail.cric_gems !== undefined) { gemsBalance = Number($event.detail.cric_gems); }"
-                    @keydown.escape.window="open = false; walletOpen = false"
-                    class="flex items-center gap-2 sm:gap-2.5"
-                >
-                    <!-- Header Mini Wallet & Streak Pill -->
-                    <button
-                        type="button"
-                        @click.stop="walletOpen = !walletOpen; open = false"
-                        class="flex items-center gap-1.5 sm:gap-2 p-2 sm:px-2.5 sm:py-1.5 rounded-full bg-slate-900/95 hover:bg-slate-800 border border-amber-500/35 shadow-md shadow-amber-500/10 transition cursor-pointer select-none focus:outline-none"
-                        title="Open CricGems Wallet"
-                        aria-label="Open CricGems Wallet"
-                        :aria-expanded="walletOpen.toString()"
-                    >
-                        <svg class="w-4 h-4 sm:w-3.5 sm:h-3.5 text-amber-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7a2 2 0 012-2h13a2 2 0 012 2v2h-4a3 3 0 000 6h4v2a2 2 0 01-2 2H5a2 2 0 01-2-2V7z" />
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 12h5" />
-                        </svg>
-                        <span class="hidden sm:inline-flex items-center gap-1 text-xs leading-none">
-                            <span>💎</span>
-                            <span class="font-black text-amber-300 tabular-nums" x-text="formatGems(gemsBalance)">{{ number_format($walletBalance) }}</span>
-                        </span>
-
-                        <span class="hidden sm:inline-flex h-3.5 w-[1px] bg-slate-700/80"></span>
-
-                        <span class="hidden sm:inline-flex items-center gap-0.5 text-[11px] font-extrabold text-orange-400 tabular-nums">
-                            <span>🔥</span>
-                            <span>Day {{ $walletStreak }}</span>
-                        </span>
-                    </button>
-
-                    <!-- Avatar & Account Dropdown -->
-                    <div class="relative" @click.outside="open = false">
-                        <button 
-                            type="button" 
-                            @click="open = !open; walletOpen = false" 
-                            class="flex items-center gap-1.5 rounded-full p-0.5 border border-transparent hover:border-amber-400/60 transition focus:outline-none glow-gold" 
-                            title="Account Menu"
-                            aria-label="Account Menu"
-                            :aria-expanded="open.toString()"
+                <!-- Center: Desktop Nav Links (1024px+ only) -->
+                <nav class="hidden lg:flex items-center space-x-1 xl:space-x-2 shrink-0" aria-label="Primary Navigation">
+                    @foreach($navItems as $item)
+                        <a
+                            href="{{ $item['url'] }}"
+                            wire:navigate
+                            class="px-3 py-1.5 rounded-xl text-sm font-semibold transition-colors relative whitespace-nowrap {{ $item['active'] ? 'text-slate-900 bg-amber-50 font-bold' : ($item['key'] === 'local' ? 'text-emerald-700 hover:text-emerald-800 hover:bg-emerald-50' : ($item['key'] === 'news' ? 'text-amber-800 hover:text-amber-900 bg-amber-50/60 hover:bg-amber-100/70' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100')) }}"
                         >
-                            <x-user-avatar size="sm" />
+                            {{ $item['label'] }}
+                            @if($item['active'])
+                                <span class="absolute bottom-0 left-3 right-3 h-0.5 bg-amber-600 rounded-full"></span>
+                            @endif
+                        </a>
+                    @endforeach
+                </nav>
+
+                <!-- Right Controls -->
+                <div class="flex items-center gap-1.5 sm:gap-2.5 min-w-0 shrink-0">
+                    <!-- City Selector Pill (Opens dropdown / bottom sheet; does not navigate away) -->
+                    <div class="relative min-w-0" @click.outside="cityOpen = false">
+                        <button
+                            type="button"
+                            @click="toggleCity()"
+                            class="inline-flex items-center gap-1 h-8 px-2.5 rounded-full bg-slate-50 hover:bg-slate-100 border border-slate-200 text-xs font-medium text-slate-700 transition-colors cursor-pointer max-w-[116px] sm:max-w-[150px] lg:max-w-[140px] xl:max-w-[160px]"
+                            :aria-expanded="cityOpen.toString()"
+                            aria-haspopup="dialog"
+                            aria-label="Select City"
+                            title="{{ $resolvedCityName }}"
+                        >
+                            <svg class="w-3.5 h-3.5 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 21s-6-5.373-6-10a6 6 0 1112 0c0 4.627-6 10-6 10z" />
+                                <circle cx="12" cy="11" r="2.2" stroke-width="2" />
+                            </svg>
+                            <span class="truncate" x-text="selectedCityName">{{ $resolvedCityName }}</span>
+                            <svg class="w-3 h-3 text-slate-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                            </svg>
                         </button>
 
-                        <div 
-                            x-show="open" 
+                        <!-- City Dropdown (Tablet & Desktop) / Bottom Sheet (Mobile) -->
+                        <div
+                            x-show="cityOpen"
+                            x-cloak
                             x-transition:enter="transition ease-out duration-150"
-                            x-transition:enter-start="opacity-0 scale-95 translate-y-1"
-                            x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+                            x-transition:enter-start="opacity-0 translate-y-2 sm:translate-y-1 sm:scale-95"
+                            x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100"
                             x-transition:leave="transition ease-in duration-100"
-                            x-transition:leave-start="opacity-100 scale-100 translate-y-0"
-                            x-transition:leave-end="opacity-0 scale-95 translate-y-1"
+                            x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100"
+                            x-transition:leave-end="opacity-0 translate-y-2 sm:translate-y-1 sm:scale-95"
                             style="display: none;"
-                            class="absolute right-0 mt-2 w-56 rounded-2xl bg-slate-900/95 backdrop-blur-2xl border border-white/10 shadow-2xl z-50 overflow-hidden"
+                            role="dialog"
+                            aria-label="City Selector"
+                            class="fixed inset-x-3 top-[60px] md:absolute md:inset-x-auto md:top-full md:left-1/2 md:-translate-x-1/2 md:mt-2.5 w-auto md:w-72 rounded-2xl bg-white border border-slate-200 shadow-xl z-[45] overflow-hidden"
                         >
-                            <div class="px-4 py-3 border-b border-white/10 bg-slate-800/40">
-                                <p class="text-xs font-extrabold text-white truncate">{{ $walletUser->name }}</p>
-                                <p class="text-[11px] text-slate-400 truncate">{{ $walletUser->email }}</p>
-                            </div>
-
-                            <div class="p-1.5 space-y-1">
-                                <a 
-                                    href="{{ route('more') }}" 
-                                    wire:navigate 
-                                    @click="open = false"
-                                    class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-200 hover:text-amber-300 hover:bg-slate-800/80 transition"
-                                >
-                                    <span>⚙️</span>
-                                    <span>Profile &amp; Settings</span>
-                                </a>
-
-                                <form method="POST" action="{{ route('logout') }}">
-                                    @csrf
-                                    <button 
-                                        type="submit" 
-                                        class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-200 hover:text-white hover:bg-slate-800/80 transition text-left"
-                                    >
-                                        <svg class="w-4 h-4 text-amber-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" />
-                                        </svg>
-                                        <span>Logout</span>
-                                    </button>
-                                </form>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Interactive Quick Wallet & Passbook History Modal -->
-                    <div
-                        x-show="walletOpen"
-                        x-cloak
-                        x-transition:enter="transition ease-out duration-200"
-                        x-transition:enter-start="opacity-0"
-                        x-transition:enter-end="opacity-100"
-                        x-transition:leave="transition ease-in duration-150"
-                        x-transition:leave-start="opacity-100"
-                        x-transition:leave-end="opacity-0"
-                        @click.self="walletOpen = false"
-                        class="fixed inset-0 z-50 flex items-start justify-center sm:justify-end pt-16 px-3 sm:px-6 bg-black/60 backdrop-blur-xs"
-                        style="display: none;"
-                    >
-                        <div class="w-full max-w-sm rounded-2xl bg-slate-950 border border-slate-800 shadow-2xl shadow-amber-500/15 overflow-hidden text-slate-100">
-                            <!-- A. Top Wallet Hero Banner -->
-                            <div class="bg-gradient-to-r from-slate-900 via-amber-950/25 to-slate-900 p-4 border-b border-slate-800/80 flex items-center justify-between">
+                            <div class="px-4 py-3 border-b border-slate-200 flex items-center justify-between bg-slate-50">
                                 <div>
-                                    <p class="text-[10px] font-black uppercase tracking-widest text-amber-400/90">CRICGEMS WALLET</p>
-                                    <p class="text-2xl font-black text-white tabular-nums mt-0.5">
-                                        💎 <span x-text="formatGems(gemsBalance)">{{ number_format($walletBalance) }}</span>
-                                    </p>
+                                    <p class="text-xs font-bold text-slate-900">Select City</p>
+                                    <p class="text-[10px] text-slate-500">Personalize local cricket &amp; updates</p>
                                 </div>
-                                <div class="flex flex-col items-end gap-1.5">
+                                <button
+                                    type="button"
+                                    @click="cityOpen = false"
+                                    class="w-7 h-7 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-slate-600 hover:text-slate-900 flex items-center justify-center text-xs cursor-pointer"
+                                    aria-label="Close city selector"
+                                >
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                                    </svg>
+                                </button>
+                            </div>
+
+                            @if($resolvedCitySource === 'ip')
+                                <div class="px-4 py-2 bg-amber-50 border-b border-amber-200 text-[11px] text-amber-800 leading-snug">
+                                    Detected from your IP address ({{ $resolvedLoc['label'] }}). Change your state &amp; district below.
+                                </div>
+                            @endif
+
+                            <form method="POST" action="{{ route('location.set') }}" class="p-3.5 space-y-3">
+                                @csrf
+                                <div class="space-y-1">
+                                    <label for="header-state-select" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500">State</label>
+                                    <select
+                                        id="header-state-select"
+                                        name="state_id"
+                                        x-model="selectedStateId"
+                                        @change="loadCitiesForState()"
+                                        class="w-full bg-slate-50 border border-slate-300 focus:border-emerald-600 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none"
+                                    >
+                                        <option value="">All India</option>
+                                        @foreach($headerStates as $st)
+                                            <option value="{{ $st->id }}">{{ $st->name }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+
+                                <div class="space-y-1" x-show="selectedStateId !== ''">
+                                    <label for="header-city-select" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500">City / District</label>
+                                    <select
+                                        id="header-city-select"
+                                        name="city_id"
+                                        x-model="selectedDistrictId"
+                                        :disabled="loadingCities"
+                                        class="w-full bg-slate-50 border border-slate-300 focus:border-emerald-600 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none disabled:opacity-60"
+                                    >
+                                        <option value="" x-text="loadingCities ? 'Loading districts...' : 'Select District'"></option>
+                                        <template x-for="city in stateCities" :key="city.id">
+                                            <option :value="city.id" x-text="city.name" :selected="city.id === selectedDistrictId"></option>
+                                        </template>
+                                    </select>
+                                </div>
+
+                                <div class="flex items-center gap-2 pt-1">
+                                    <button
+                                        type="submit"
+                                        class="flex-1 min-h-[38px] px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition cursor-pointer"
+                                    >
+                                        Apply Location
+                                    </button>
                                     <button
                                         type="button"
-                                        @click="walletOpen = false"
-                                        class="w-7 h-7 rounded-lg bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 text-slate-400 hover:text-white flex items-center justify-center text-xs transition"
-                                        aria-label="Close Wallet"
+                                        @click="selectedStateId = ''; selectedDistrictId = ''; stateCities = []; $el.form.submit()"
+                                        class="min-h-[38px] px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700 text-xs font-semibold transition cursor-pointer"
                                     >
-                                        ✕
+                                        All India
                                     </button>
-                                    @if(!empty($walletUser->player_code))
-                                        <span class="text-[10px] font-mono bg-slate-900 border border-slate-700 px-2 py-0.5 rounded-md text-slate-300">
-                                            {{ $walletUser->player_code }}
-                                        </span>
-                                    @endif
                                 </div>
-                            </div>
-
-                            <!-- B. Daily Streak Strip -->
-                            <div class="px-4 py-3 bg-slate-900/60 border-b border-slate-800/80">
-                                <div class="flex items-center justify-between">
-                                    <span class="text-xs font-extrabold text-orange-400">🔥 Daily Login Streak: Day {{ $walletStreak }}</span>
-                                    <span class="text-[11px] font-bold text-emerald-400">+{{ $walletDailyReward }} 💎/day</span>
-                                </div>
-                                <div class="grid grid-cols-5 gap-1.5 mt-2">
-                                    @foreach([1 => 5, 2 => 10, 3 => 15, 4 => 20, 5 => 25] as $day => $reward)
-                                        @php
-                                            $isCompleted = $day <= min(5, $walletStreak);
-                                        @endphp
-                                        <div class="rounded-lg border px-1.5 py-1.5 text-center {{ $isCompleted ? 'bg-amber-500/20 border-amber-400/50 text-amber-300' : 'bg-slate-950 border-slate-800 text-slate-500' }}">
-                                            <div class="text-[9px] font-bold uppercase">{{ $day === 5 ? 'D5+' : 'D' . $day }}</div>
-                                            <div class="text-[10px] font-black tabular-nums">{{ $reward }}💎</div>
-                                        </div>
-                                    @endforeach
-                                </div>
-                            </div>
-
-                            <!-- C. CricGems Passbook / Transaction History -->
-                            <div>
-                                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 px-4 pt-3 pb-1.5">📜 Recent Gems History</p>
-                                <div class="max-h-60 overflow-y-auto divide-y divide-slate-800/60 px-4">
-                                    @forelse($recentGemTxs as $tx)
-                                        <div class="py-2.5 flex items-center justify-between gap-3">
-                                            <div class="min-w-0">
-                                                <p class="text-xs font-semibold text-slate-200 line-clamp-1">{{ $tx->description }}</p>
-                                                <p class="text-[10px] text-slate-500">{{ $tx->created_at?->timezone('Asia/Kolkata')->format('d M, h:i A') }}</p>
-                                            </div>
-                                            <div class="shrink-0 text-right">
-                                                @if($tx->amount >= 0)
-                                                    <span class="text-xs font-black text-emerald-400 tabular-nums">+{{ number_format($tx->amount) }} 💎</span>
-                                                @else
-                                                    <span class="text-xs font-black text-rose-400 tabular-nums">{{ number_format($tx->amount) }} 💎</span>
-                                                @endif
-                                                <span class="text-[9.5px] text-slate-500 block text-right tabular-nums">Bal: {{ number_format($tx->balance_after) }}</span>
-                                            </div>
-                                        </div>
-                                    @empty
-                                        <div class="py-6 text-center text-xs text-slate-400">
-                                            No CricGems transactions yet. Play games or keep your daily streak!
-                                        </div>
-                                    @endforelse
-                                </div>
-                            </div>
-
-                            <!-- D. Footer Actions & Legal Note -->
-                            <p class="px-4 pt-2 text-[10px] text-slate-500 text-center">
-                                CricGems are free virtual loyalty points with no real-world monetary value.
-                            </p>
-                            <div class="p-3 grid grid-cols-2 gap-2 border-t border-slate-800/80 mt-2 bg-slate-900/40">
-                                <a
-                                    href="{{ url('/games') }}"
-                                    wire:navigate
-                                    @click="walletOpen = false"
-                                    class="flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 text-[11px] font-bold text-amber-300 transition text-center"
-                                >
-                                    <span>🎮 Play &amp; Earn Gems</span>
-                                </a>
-                                <a
-                                    href="{{ url('/more') }}"
-                                    wire:navigate
-                                    @click="walletOpen = false"
-                                    class="flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-800 border border-slate-700 text-[11px] font-bold text-slate-200 transition text-center"
-                                >
-                                    <span>👤 Full Wallet &amp; Friends</span>
-                                </a>
-                            </div>
+                            </form>
                         </div>
                     </div>
-                </div>
-            @else
-                <a href="{{ route('google.redirect') }}" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-800 border border-white/10 hover:border-amber-500/40 text-xs font-semibold text-slate-200 hover:text-white transition shadow-sm group">
-                    <svg class="w-3.5 h-3.5 text-amber-400 group-hover:scale-110 transition-transform" viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M12.545,10.239v3.821h5.445c-0.712,2.315-2.647,3.972-5.445,3.972c-3.332,0-6.033-2.701-6.033-6.032s2.701-6.032,6.033-6.032c1.498,0,2.866,0.549,3.921,1.453l2.814-2.814C17.503,2.988,15.139,2,12.545,2C7.021,2,2.543,6.477,2.543,12s4.478,10,10.002,10c8.396,0,10.249-7.85,9.426-11.761H12.545z"/>
-                    </svg>
-                    <span class="text-xs font-bold">Sign In</span>
-                </a>
-            @endauth
-        </div>
-    </div>
-</header>
 
+                    <!-- Wide Search Input (Desktop 1280px+ only) -->
+                    <div class="hidden xl:flex items-center relative shrink-0">
+                        <input
+                            id="header-match-search"
+                            name="search"
+                            type="text"
+                            aria-label="Search teams, series, matches"
+                            placeholder="Search teams, series, matches"
+                            class="w-56 bg-slate-50 hover:bg-slate-100 border border-slate-200 focus:border-amber-600 focus:bg-white rounded-xl px-3 py-1.5 pl-8 text-xs text-slate-800 placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-amber-600/30 transition-colors"
+                        >
+                        <svg class="w-3.5 h-3.5 text-slate-500 absolute left-2.5 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35m1.35-5.65a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                        </svg>
+                    </div>
+
+                    @auth
+                        <!-- Notification Bell (Logged-in users only, Tablet & Desktop only) -->
+                        <div class="hidden md:block relative shrink-0" @click.outside="open = false">
+                            <button
+                                @click="toggle()"
+                                type="button"
+                                class="relative p-2 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 hover:border-amber-400 text-slate-700 hover:text-slate-900 transition shadow-xs focus:outline-none cursor-pointer"
+                                aria-label="Notification Center"
+                            >
+                                <svg class="w-4 h-4 text-slate-700" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                                </svg>
+                                <template x-if="hasUnread">
+                                    <span class="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-red-600"></span>
+                                </template>
+                            </button>
+
+                            <!-- Dropdown Notification Drawer -->
+                            <div
+                                x-show="open"
+                                x-transition:enter="transition ease-out duration-200"
+                                x-transition:enter-start="opacity-0 scale-95 translate-y-1"
+                                x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+                                x-transition:leave="transition ease-in duration-150"
+                                x-transition:leave-start="opacity-100 scale-100 translate-y-0"
+                                x-transition:leave-end="opacity-0 scale-95 translate-y-1"
+                                style="display: none;"
+                                class="absolute right-0 mt-2 w-80 lg:w-96 max-w-[calc(100vw-1.5rem)] rounded-2xl bg-white border border-slate-200 shadow-xl z-50 overflow-hidden"
+                            >
+                                <div class="px-4 py-3 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+                                    <h3 class="text-xs sm:text-sm font-bold text-slate-900 tracking-wide">Match &amp; News Alerts</h3>
+                                    <button
+                                        @click="markAsSeen()"
+                                        type="button"
+                                        class="text-[11px] font-semibold text-amber-700 hover:text-amber-800 transition cursor-pointer"
+                                    >
+                                        Mark all read
+                                    </button>
+                                </div>
+
+                                <div class="max-h-96 overflow-y-auto divide-y divide-slate-100">
+                                    <template x-if="notifications.length === 0">
+                                        <div class="p-8 text-center text-slate-500">
+                                            <p class="text-xs font-medium text-slate-700">No alerts right now</p>
+                                            <p class="text-[10px] text-slate-500 mt-0.5">Live toss, wickets, and breaking news will appear here.</p>
+                                        </div>
+                                    </template>
+
+                                    <template x-for="item in notifications" :key="item.uid || item.id">
+                                        <a
+                                            :href="item.target_url && item.target_url !== '#' ? item.target_url : '{{ route('home') }}'"
+                                            class="block p-3.5 hover:bg-slate-50 transition group"
+                                            :class="{'bg-amber-50/60': item.is_unread || (item.source !== 'user' && item.id > lastSeenId)}"
+                                        >
+                                            <div class="flex items-start space-x-3">
+                                                <div class="w-8 h-8 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center shrink-0 group-hover:border-amber-400 transition">
+                                                    <span class="text-sm" x-text="getIcon(item.type)"></span>
+                                                </div>
+                                                <div class="flex-1 min-w-0">
+                                                    <div class="flex items-center justify-between gap-1 mb-0.5">
+                                                        <h4 class="text-xs font-bold text-slate-900 truncate group-hover:text-amber-700 transition" x-text="item.title"></h4>
+                                                        <span class="text-[10px] text-slate-500 shrink-0" x-text="timeAgo(item.sent_at || item.created_at)"></span>
+                                                    </div>
+                                                    <p class="text-[11px] text-slate-600 line-clamp-2 leading-relaxed" x-text="item.body"></p>
+                                                    <template x-if="item.image_url">
+                                                        <img :src="item.image_url" alt="Banner" class="mt-2 w-full h-24 object-cover rounded-lg border border-slate-200" />
+                                                    </template>
+                                                </div>
+                                            </div>
+                                        </a>
+                                    </template>
+                                </div>
+
+                                <div class="p-2.5 bg-slate-50 border-t border-slate-200 text-center">
+                                    <a href="{{ route('more') }}" wire:navigate class="text-[11px] font-semibold text-slate-600 hover:text-amber-700 transition">
+                                        Notification Preferences &amp; Settings
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Account, Wallet & Avatar -->
+                        <div
+                            x-data="{
+                                menuOpen: false,
+                                walletOpen: false,
+                                gemsBalance: {{ $walletBalance }},
+                                formatGems(val) {
+                                    return Number(val || 0).toLocaleString('en-IN');
+                                }
+                            }"
+                            @cricgems-updated.window="if ($event.detail && $event.detail.balance !== undefined) { gemsBalance = Number($event.detail.balance); } else if ($event.detail && $event.detail.cric_gems !== undefined) { gemsBalance = Number($event.detail.cric_gems); }"
+                            @keydown.escape.window="menuOpen = false; walletOpen = false"
+                            class="flex items-center gap-2 shrink-0"
+                        >
+                            @if(isset($walletUser->cric_gems))
+                                <!-- Daylight CricGems Balance & Streak Pill (Desktop only) -->
+                                <button
+                                    type="button"
+                                    @click.stop="walletOpen = !walletOpen; menuOpen = false"
+                                    class="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 hover:bg-amber-100 border border-amber-300 text-xs font-bold text-amber-900 transition cursor-pointer tabular-nums"
+                                    title="Open CricGems Wallet"
+                                    aria-label="Open CricGems Wallet"
+                                    :aria-expanded="walletOpen.toString()"
+                                >
+                                    <span x-text="formatGems(gemsBalance)">{{ number_format($walletBalance) }}</span>
+                                    <span class="text-[10px] text-amber-700 uppercase tracking-wide">Gems</span>
+                                    @if($walletStreak > 0)
+                                        <span class="ml-0.5 px-1.5 py-0.5 rounded-full bg-orange-50 text-orange-700 border border-orange-200 text-[10px] font-bold">
+                                            {{ $walletStreak }}d
+                                        </span>
+                                    @endif
+                                </button>
+                            @endif
+
+                            <div class="relative" @click.outside="menuOpen = false">
+                                <button
+                                    type="button"
+                                    @click="menuOpen = !menuOpen; walletOpen = false"
+                                    class="relative flex items-center rounded-full p-0.5 ring-1 ring-slate-300 hover:ring-amber-500 transition focus:outline-none cursor-pointer"
+                                    title="Account Menu"
+                                    aria-label="Account Menu"
+                                    :aria-expanded="menuOpen.toString()"
+                                >
+                                    <x-user-avatar size="sm" />
+                                    <!-- Small unread notification dot on mobile avatar -->
+                                    <template x-if="hasUnread">
+                                        <span class="md:hidden absolute top-0 right-0 h-2.5 w-2.5 rounded-full bg-red-600 ring-2 ring-white" aria-label="Unread notifications"></span>
+                                    </template>
+                                </button>
+
+                                <div
+                                    x-show="menuOpen"
+                                    x-transition:enter="transition ease-out duration-150"
+                                    x-transition:enter-start="opacity-0 scale-95 translate-y-1"
+                                    x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+                                    x-transition:leave="transition ease-in duration-100"
+                                    x-transition:leave-start="opacity-100 scale-100 translate-y-0"
+                                    x-transition:leave-end="opacity-0 scale-95 translate-y-1"
+                                    style="display: none;"
+                                    class="absolute right-0 mt-2 w-56 rounded-2xl bg-white border border-slate-200 shadow-xl z-50 overflow-hidden"
+                                >
+                                    <div class="px-4 py-3 border-b border-slate-200 bg-slate-50">
+                                        <p class="text-xs font-extrabold text-slate-900 truncate">{{ $walletUser->name }}</p>
+                                        <p class="text-[11px] text-slate-500 truncate">{{ $walletUser->email }}</p>
+                                    </div>
+
+                                    <div class="p-1.5 space-y-1">
+                                        <a
+                                            href="{{ route('more') }}"
+                                            wire:navigate
+                                            @click="menuOpen = false"
+                                            class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:text-amber-800 hover:bg-amber-50 transition"
+                                        >
+                                            <span>Profile &amp; Settings</span>
+                                        </a>
+
+                                        <form method="POST" action="{{ route('logout') }}">
+                                            @csrf
+                                            <button
+                                                type="submit"
+                                                class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:text-slate-900 hover:bg-slate-100 transition text-left cursor-pointer"
+                                            >
+                                                <svg class="w-4 h-4 text-amber-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" />
+                                                </svg>
+                                                <span>Logout</span>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Interactive Quick Wallet & Passbook History Modal -->
+                            <div
+                                x-show="walletOpen"
+                                x-cloak
+                                x-transition:enter="transition ease-out duration-200"
+                                x-transition:enter-start="opacity-0"
+                                x-transition:enter-end="opacity-100"
+                                x-transition:leave="transition ease-in duration-150"
+                                x-transition:leave-start="opacity-100"
+                                x-transition:leave-end="opacity-0"
+                                @click.self="walletOpen = false"
+                                class="fixed inset-0 z-50 flex items-start justify-center sm:justify-end pt-16 px-3 sm:px-6 bg-slate-900/40 backdrop-blur-[2px]"
+                                style="display: none;"
+                            >
+                                <div class="w-full max-w-sm rounded-2xl bg-white border border-slate-200 shadow-2xl overflow-hidden text-slate-900">
+                                    <div class="bg-amber-50 p-4 border-b border-amber-200 flex items-center justify-between">
+                                        <div>
+                                            <p class="text-[10px] font-black uppercase tracking-widest text-amber-800">CricGems Wallet</p>
+                                            <p class="text-2xl font-black text-slate-900 tabular-nums mt-0.5">
+                                                <span x-text="formatGems(gemsBalance)">{{ number_format($walletBalance) }}</span> Gems
+                                            </p>
+                                        </div>
+                                        <div class="flex flex-col items-end gap-1.5">
+                                            <button
+                                                type="button"
+                                                @click="walletOpen = false"
+                                                class="w-7 h-7 rounded-lg bg-white hover:bg-amber-100 border border-amber-200 text-slate-700 hover:text-slate-900 flex items-center justify-center text-xs transition cursor-pointer"
+                                                aria-label="Close Wallet"
+                                            >
+                                                ✕
+                                            </button>
+                                            @if(!empty($walletUser->player_code))
+                                                <span class="text-[10px] font-mono bg-white border border-amber-200 px-2 py-0.5 rounded-md text-slate-700">
+                                                    {{ $walletUser->player_code }}
+                                                </span>
+                                            @endif
+                                        </div>
+                                    </div>
+
+                                    <div class="px-4 py-3 bg-orange-50/70 border-b border-orange-200">
+                                        <div class="flex items-center justify-between">
+                                            <span class="text-xs font-extrabold text-orange-700">Daily Login Streak: Day {{ $walletStreak }}</span>
+                                            <span class="text-[11px] font-bold text-emerald-700">+{{ $walletDailyReward }} /day</span>
+                                        </div>
+                                        <div class="grid grid-cols-5 gap-1.5 mt-2">
+                                            @foreach([1 => 5, 2 => 10, 3 => 15, 4 => 20, 5 => 25] as $day => $reward)
+                                                @php
+                                                    $isCompleted = $day <= min(5, $walletStreak);
+                                                @endphp
+                                                <div class="rounded-lg border px-1.5 py-1.5 text-center {{ $isCompleted ? 'bg-amber-100 border-amber-400 text-amber-900' : 'bg-white border-slate-200 text-slate-500' }}">
+                                                    <div class="text-[9px] font-bold uppercase">{{ $day === 5 ? 'D5+' : 'D' . $day }}</div>
+                                                    <div class="text-[10px] font-black tabular-nums">{{ $reward }}</div>
+                                                </div>
+                                            @endforeach
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 px-4 pt-3 pb-1.5">Recent Gems History</p>
+                                        <div class="max-h-60 overflow-y-auto divide-y divide-slate-100 px-4">
+                                            @forelse($recentGemTxs as $tx)
+                                                <div class="py-2.5 flex items-center justify-between gap-3">
+                                                    <div class="min-w-0">
+                                                        <p class="text-xs font-semibold text-slate-800 line-clamp-1">{{ $tx->description }}</p>
+                                                        <p class="text-[10px] text-slate-500">{{ $tx->created_at?->timezone('Asia/Kolkata')->format('d M, h:i A') }}</p>
+                                                    </div>
+                                                    <div class="shrink-0 text-right">
+                                                        @if($tx->amount >= 0)
+                                                            <span class="text-xs font-black text-emerald-700 tabular-nums">+{{ number_format($tx->amount) }}</span>
+                                                        @else
+                                                            <span class="text-xs font-black text-rose-700 tabular-nums">{{ number_format($tx->amount) }}</span>
+                                                        @endif
+                                                        <span class="text-[9.5px] text-slate-500 block text-right tabular-nums">Bal: {{ number_format($tx->balance_after) }}</span>
+                                                    </div>
+                                                </div>
+                                            @empty
+                                                <div class="py-6 text-center text-xs text-slate-500">
+                                                    No CricGems transactions yet. Play games or keep your daily streak!
+                                                </div>
+                                            @endforelse
+                                        </div>
+                                    </div>
+
+                                    <p class="px-4 pt-2 text-[10px] text-slate-500 text-center">
+                                        CricGems are free virtual loyalty points with no real-world monetary value.
+                                    </p>
+                                    <div class="p-3 grid grid-cols-2 gap-2 border-t border-slate-200 mt-2 bg-slate-50">
+                                        <a
+                                            href="{{ url('/games') }}"
+                                            wire:navigate
+                                            @click="walletOpen = false"
+                                            class="flex items-center justify-center px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-[11px] font-bold text-amber-900 transition text-center"
+                                        >
+                                            Play &amp; Earn Gems
+                                        </a>
+                                        <a
+                                            href="{{ url('/more') }}"
+                                            wire:navigate
+                                            @click="walletOpen = false"
+                                            class="flex items-center justify-center px-3 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-[11px] font-bold text-slate-800 transition text-center"
+                                        >
+                                            Full Wallet &amp; Friends
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    @else
+                        <!-- Guest State: Clean sign-in trigger without 0 Gems clutter -->
+                        <a
+                            href="{{ route('google.redirect') }}"
+                            class="lg:hidden inline-flex items-center justify-center h-8 px-3 rounded-full bg-slate-900 hover:bg-slate-800 text-xs font-bold text-white transition whitespace-nowrap shrink-0"
+                        >
+                            Sign in
+                        </a>
+
+                        <a
+                            href="{{ route('google.redirect') }}"
+                            class="hidden lg:inline-flex items-center px-2.5 py-1.5 text-sm font-semibold text-slate-700 hover:text-slate-900 transition whitespace-nowrap shrink-0"
+                        >
+                            Sign in
+                        </a>
+
+                        <a
+                            href="{{ route('local-cricket.landing') }}"
+                            wire:navigate
+                            class="hidden lg:inline-flex items-center px-3.5 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition whitespace-nowrap shrink-0"
+                        >
+                            Create Team
+                        </a>
+                    @endauth
+                </div>
+            </div>
+        </div>
+    @endif
+</header>

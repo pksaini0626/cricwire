@@ -1,4 +1,4 @@
-@props(['size' => 'normal'])
+@props(['size' => 'normal', 'variant' => 'dark'])
 
 @php
     $heightClass = match($size) {
@@ -6,14 +6,16 @@
         'large' => 'h-11 sm:h-12',
         default => 'h-8 sm:h-9',
     };
+
+    $logoBase = $variant === 'light' ? 'images/cricwire-logo-light' : 'images/cricwire-logo';
 @endphp
 
 <picture {{ $attributes->merge(['class' => 'inline-flex items-center select-none group']) }}>
-    <source srcset="{{ asset('images/cricwire-logo.webp') }}" type="image/webp">
+    <source srcset="{{ asset($logoBase . '.webp') }}" type="image/webp">
     <img
-        src="{{ asset('images/cricwire-logo.png') }}"
-        alt="Cricwire"
-        width="275"
+        src="{{ asset($logoBase . '.png') }}"
+        alt="CricWire"
+        width="410"
         height="96"
         class="{{ $heightClass }} w-auto object-contain group-hover:scale-[1.02] transition-transform duration-200"
         loading="eager"

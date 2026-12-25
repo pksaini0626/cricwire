@@ -3,8 +3,8 @@
     <main class="max-w-6xl mx-auto px-4 py-6 sm:py-8 space-y-6 sm:space-y-8">
     <div class="max-w-4xl mx-auto">
         <div class="mb-4">
-            <a href="{{ route('local-cricket.dashboard') }}" wire:navigate class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-400 hover:text-amber-400 transition">
-                ← Back to Dashboard
+            <a href="{{ route('local-cricket.landing') }}" wire:navigate class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-400 hover:text-amber-400 transition">
+                â† Back to Local Cricket
             </a>
         </div>
         <div class="flex items-center justify-between mb-6">
@@ -142,15 +142,15 @@
             <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
                 <div>
                     <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">First Prize</label>
-                    <input type="text" wire:model="prize_first" placeholder="e.g. ₹25,000 + Trophy" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3.5 py-2.5 text-sm text-white">
+                    <input type="text" wire:model="prize_first" placeholder="e.g. â‚¹25,000 + Trophy" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3.5 py-2.5 text-sm text-white">
                 </div>
                 <div>
                     <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Second Prize</label>
-                    <input type="text" wire:model="prize_second" placeholder="e.g. ₹10,000" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3.5 py-2.5 text-sm text-white">
+                    <input type="text" wire:model="prize_second" placeholder="e.g. â‚¹10,000" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3.5 py-2.5 text-sm text-white">
                 </div>
                 <div>
                     <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Third Prize</label>
-                    <input type="text" wire:model="prize_third" placeholder="e.g. ₹5,000" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3.5 py-2.5 text-sm text-white">
+                    <input type="text" wire:model="prize_third" placeholder="e.g. â‚¹5,000" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3.5 py-2.5 text-sm text-white">
                 </div>
             </div>
 

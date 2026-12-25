@@ -9,8 +9,8 @@
 
     <main class="max-w-4xl mx-auto px-4 py-6 space-y-5">
         <div class="flex items-center justify-between">
-            <a href="{{ route('local-cricket.dashboard') }}" wire:navigate class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-400 hover:text-amber-400 transition">
-                ← Back to Dashboard
+            <a href="{{ route('local-cricket.landing') }}" wire:navigate class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-400 hover:text-amber-400 transition">
+                &larr; Back to Local Cricket
             </a>
         </div>
         @if(session('match_success'))
@@ -86,7 +86,7 @@
                     <div>
                         <div class="text-xs font-semibold uppercase tracking-wider text-emerald-400">Scheduled</div>
                         <div class="text-base font-bold text-white mt-0.5">
-                            {{ $istTime ? $istTime->format('D, d M Y · h:i A') . ' IST' : 'Time TBA' }}
+                            {{ $istTime ? $istTime->format('D, d M Y &middot; h:i A') . ' IST' : 'Time TBA' }}
                         </div>
                         <div class="text-xs text-slate-400 mt-0.5">
                             {{ collect([$match->ground_name, $match->city, $match->state])->filter()->implode(', ') }}
@@ -142,18 +142,27 @@
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
                             @foreach($scorecardInnings as $inn)
                                 <div class="flex items-baseline justify-between rounded-xl bg-slate-900/80 border border-slate-800 px-3 py-2">
-                                    <span class="text-sm font-semibold text-slate-200">{{ $inn['batting_team_name'] }}</span>
-                                    <span class="text-base font-black text-white">
+                                    <span class="text-xs sm:text-sm font-normal text-slate-200">{{ $inn['batting_team_name'] }}</span>
+                                    <span class="text-xs sm:text-sm font-medium text-white tabular-nums">
                                         {{ $inn['total_runs'] }}/{{ $inn['wickets'] }}
-                                        <span class="text-xs font-normal text-slate-400">({{ $inn['overs_display'] }} ov)</span>
+                                        <span class="text-[11px] font-light text-slate-400">({{ $inn['overs_display'] }} ov)</span>
                                     </span>
                                 </div>
                             @endforeach
                         </div>
                     @endif
 
-                    @if(in_array($match->status, [\App\Models\LocalMatch::STATUS_COMPLETED, \App\Models\LocalMatch::STATUS_PENDING_CONFIRMATION, \App\Models\LocalMatch::STATUS_DISPUTED], true) && $match->result_text)
-                        <p class="text-sm sm:text-base font-bold {{ $match->status === \App\Models\LocalMatch::STATUS_DISPUTED ? 'text-rose-300' : 'text-emerald-400' }} pt-1">{{ $match->result_text }}</p>
+                    @php
+                        $computedResult = $match->displayResultText();
+                        $momScoreBox = $match->status === \App\Models\LocalMatch::STATUS_COMPLETED ? $match->resolveManOfTheMatch() : null;
+                    @endphp
+                    @if(in_array($match->status, [\App\Models\LocalMatch::STATUS_COMPLETED, \App\Models\LocalMatch::STATUS_PENDING_CONFIRMATION, \App\Models\LocalMatch::STATUS_DISPUTED], true) && $computedResult)
+                        <p class="text-sm sm:text-base font-bold {{ $match->status === \App\Models\LocalMatch::STATUS_DISPUTED ? 'text-rose-300' : 'text-emerald-400' }} pt-1">{{ $computedResult }}</p>
+                        @if($momScoreBox)
+                            <p class="text-xs sm:text-sm font-semibold text-amber-300">
+                                Man of the Match: {{ $momScoreBox['name'] }}
+                            </p>
+                        @endif
                         @if($match->status === \App\Models\LocalMatch::STATUS_PENDING_CONFIRMATION)
                             <div class="text-xs text-slate-400">
                                 Captain A: {{ $match->captain_a_confirmed_at ? 'Confirmed' : 'Pending' }} &middot;
@@ -525,7 +534,7 @@
                                 </button>
                             @endif
                             <button type="button" wire:click="setTab('commentary')" class="text-xs font-semibold text-amber-400 hover:text-amber-300">
-                                Full Commentary →
+                                Full Commentary &rarr;
                             </button>
                         </div>
                     </div>
@@ -566,8 +575,42 @@
                     </div>
 
                     @if(!empty($filteredTimeline))
+                        @php
+                            $inn1Overview = collect($scorecardInnings ?? [])->firstWhere('innings_number', 1);
+                            $inn2Overview = collect($scorecardInnings ?? [])->firstWhere('innings_number', 2);
+                            $shownInningsDivider = false;
+                            $seenSecondInningsBall = false;
+                        @endphp
                         <div class="space-y-2.5">
                             @foreach($filteredTimeline as $entry)
+                                @if($entry['kind'] === 'ball')
+                                    @php $entryInningsNum = (int) ($entry['item']->inning?->innings_number ?? 0); @endphp
+                                    @if($entryInningsNum === 2)
+                                        @php $seenSecondInningsBall = true; @endphp
+                                    @elseif($entryInningsNum === 1 && $seenSecondInningsBall && !$shownInningsDivider && $inn1Overview)
+                                        @php $shownInningsDivider = true; @endphp
+                                        <div class="rounded-xl border border-emerald-500/35 bg-emerald-950/30 p-4 space-y-2 my-3">
+                                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                                <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">1st Innings Complete &mdash; Overview</span>
+                                                @if(!empty($inn2Overview['target_runs']))
+                                                    <span class="text-xs font-bold text-amber-300">Target: {{ $inn2Overview['target_runs'] }} runs</span>
+                                                @endif
+                                            </div>
+                                            <div class="flex items-baseline justify-between gap-2">
+                                                <span class="text-sm font-bold text-white">{{ $inn1Overview['batting_team_name'] }}</span>
+                                                <span class="text-base font-black text-white tabular-nums">
+                                                    {{ $inn1Overview['total_runs'] }}/{{ $inn1Overview['wickets'] }}
+                                                    <span class="text-xs font-normal text-slate-400">({{ $inn1Overview['overs_display'] }} ov)</span>
+                                                </span>
+                                            </div>
+                                            @if(!empty($inn2Overview))
+                                                <p class="text-xs text-slate-300 pt-1 border-t border-white/10">
+                                                    2nd Innings started: <strong class="text-white">{{ $inn2Overview['batting_team_name'] }}</strong> chasing {{ $inn2Overview['target_runs'] ?? ($inn1Overview['total_runs'] + 1) }} runs.
+                                                </p>
+                                            @endif
+                                        </div>
+                                    @endif
+                                @endif
                                 @include('livewire.pages.partials.local-match-timeline-item', ['entry' => $entry, 'canManageNotes' => $this->canManageNotes])
                             @endforeach
                         </div>
@@ -590,53 +633,53 @@
 
                         @foreach($scorecardInnings as $inn)
                             <div class="rounded-xl border border-slate-800 bg-slate-950/60 overflow-hidden">
-                                <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-800/60 px-4 py-3 border-b border-slate-800">
+                                <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-800/60 px-3.5 py-2.5 border-b border-slate-800">
                                     <div>
-                                        <span class="text-sm font-bold text-white">{{ $inn['batting_team_name'] }}</span>
-                                        <span class="ml-2 text-xs text-slate-400">{{ $inn['innings_number'] === 1 ? '1st Innings' : '2nd Innings' }}</span>
+                                        <span class="text-xs sm:text-sm font-medium text-white">{{ $inn['batting_team_name'] }}</span>
+                                        <span class="ml-2 text-[11px] font-light text-slate-400">{{ $inn['innings_number'] === 1 ? '1st Innings' : '2nd Innings' }}</span>
                                         @if($inn['target_runs'] !== null)
-                                            <span class="ml-2 text-xs font-semibold text-amber-300">Target: {{ $inn['target_runs'] }}</span>
+                                            <span class="ml-2 text-[11px] font-normal text-amber-300">Target: {{ $inn['target_runs'] }}</span>
                                         @endif
                                     </div>
-                                    <div class="text-sm font-black text-white">
+                                    <div class="text-xs sm:text-sm font-medium text-white tabular-nums">
                                         {{ $inn['total_runs'] }}/{{ $inn['wickets'] }}
-                                        <span class="text-xs font-normal text-slate-300">({{ $inn['overs_display'] }} ov)</span>
+                                        <span class="text-[11px] font-light text-slate-400">({{ $inn['overs_display'] }} ov)</span>
                                     </div>
                                 </div>
 
                                 {{-- Batting Card --}}
                                 <div class="overflow-x-auto">
-                                    <table class="w-full text-left text-xs">
+                                    <table class="w-full text-left text-[11px] sm:text-xs font-normal">
                                         <thead class="text-slate-400 border-b border-slate-800 bg-slate-900/50">
                                             <tr>
-                                                <th class="py-2 px-3">Batter</th>
-                                                <th class="py-2 px-2">Dismissal</th>
-                                                <th class="py-2 px-2 text-right">R</th>
-                                                <th class="py-2 px-2 text-right">B</th>
-                                                <th class="py-2 px-2 text-right">4s</th>
-                                                <th class="py-2 px-2 text-right">6s</th>
-                                                <th class="py-2 px-3 text-right">SR</th>
+                                                <th class="py-1.5 px-3 font-medium">Batter</th>
+                                                <th class="py-1.5 px-2 font-medium">Dismissal</th>
+                                                <th class="py-1.5 px-2 text-right font-medium">R</th>
+                                                <th class="py-1.5 px-2 text-right font-medium">B</th>
+                                                <th class="py-1.5 px-2 text-right font-medium">4s</th>
+                                                <th class="py-1.5 px-2 text-right font-medium">6s</th>
+                                                <th class="py-1.5 px-3 text-right font-medium">SR</th>
                                             </tr>
                                         </thead>
                                         <tbody class="divide-y divide-slate-800/70">
                                             @forelse($inn['batting'] as $bat)
                                                 <tr>
-                                                    <td class="py-2 px-3 font-semibold text-white">
+                                                    <td class="py-1.5 px-3 font-normal text-white">
                                                         <span class="inline-flex items-center gap-1.5">
                                                             <span>{{ $bat['name'] }}</span>
                                                             @if(!empty($bat['is_verified']))
-                                                                <span title="Verified Player" class="inline-flex items-center justify-center w-4 h-4 rounded-full bg-emerald-500/20 text-emerald-400 shrink-0">
-                                                                    <svg class="w-3 h-3" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                                                                <span title="Verified Player" class="inline-flex items-center justify-center w-3.5 h-3.5 rounded-full bg-emerald-500/20 text-emerald-400 shrink-0">
+                                                                    <svg class="w-2.5 h-2.5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
                                                                 </span>
                                                             @endif
                                                         </span>
                                                     </td>
-                                                    <td class="py-2 px-2 text-slate-400">{{ $bat['dismissal'] }}</td>
-                                                    <td class="py-2 px-2 text-right font-bold text-white">{{ $bat['runs'] }}</td>
-                                                    <td class="py-2 px-2 text-right text-slate-300">{{ $bat['balls'] }}</td>
-                                                    <td class="py-2 px-2 text-right text-slate-300">{{ $bat['fours'] }}</td>
-                                                    <td class="py-2 px-2 text-right text-slate-300">{{ $bat['sixes'] }}</td>
-                                                    <td class="py-2 px-3 text-right text-slate-300">{{ $bat['strike_rate'] }}</td>
+                                                    <td class="py-1.5 px-2 font-light text-slate-400">{{ $bat['dismissal'] }}</td>
+                                                    <td class="py-1.5 px-2 text-right font-medium text-white tabular-nums">{{ $bat['runs'] }}</td>
+                                                    <td class="py-1.5 px-2 text-right font-light text-slate-300 tabular-nums">{{ $bat['balls'] }}</td>
+                                                    <td class="py-1.5 px-2 text-right font-light text-slate-300 tabular-nums">{{ $bat['fours'] }}</td>
+                                                    <td class="py-1.5 px-2 text-right font-light text-slate-300 tabular-nums">{{ $bat['sixes'] }}</td>
+                                                    <td class="py-1.5 px-3 text-right font-light text-slate-300 tabular-nums">{{ $bat['strike_rate'] }}</td>
                                                 </tr>
                                             @empty
                                                 <tr><td colspan="7" class="py-3 px-3 text-center text-slate-500">No batting records yet.</td></tr>
@@ -646,21 +689,21 @@
                                 </div>
 
                                 {{-- Extras & Total --}}
-                                <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 border-t border-slate-800 bg-slate-900/40 text-xs">
+                                <div class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 border-t border-slate-800 bg-slate-900/40 text-[11px] sm:text-xs font-normal">
                                     <div class="text-slate-300">
-                                        <span class="font-semibold text-slate-200">Extras:</span>
+                                        <span class="font-medium text-slate-200">Extras:</span>
                                         {{ $inn['extras']['total'] }}
-                                        <span class="text-slate-400">(wd {{ $inn['extras']['wides'] }}, nb {{ $inn['extras']['noballs'] }}, b {{ $inn['extras']['byes'] }}, lb {{ $inn['extras']['legbyes'] }})</span>
+                                        <span class="font-light text-slate-400">(wd {{ $inn['extras']['wides'] }}, nb {{ $inn['extras']['noballs'] }}, b {{ $inn['extras']['byes'] }}, lb {{ $inn['extras']['legbyes'] }})</span>
                                     </div>
-                                    <div class="font-bold text-white">
+                                    <div class="font-medium text-white tabular-nums">
                                         Total: {{ $inn['total_runs'] }}/{{ $inn['wickets'] }} ({{ $inn['overs_display'] }} Overs)
                                     </div>
                                 </div>
 
                                 {{-- Fall of Wickets --}}
                                 @if(!empty($inn['fall_of_wickets']))
-                                    <div class="px-4 py-2.5 border-t border-slate-800 text-xs text-slate-300">
-                                        <span class="font-semibold text-slate-200">Fall of Wickets:</span>
+                                    <div class="px-3.5 py-2 border-t border-slate-800 text-[11px] sm:text-xs font-light text-slate-300">
+                                        <span class="font-medium text-slate-200">Fall of Wickets:</span>
                                         <span class="text-slate-400">
                                             @foreach($inn['fall_of_wickets'] as $fow)
                                                 {{ $fow['score'] }} ({{ $fow['batter_name'] }}, {{ $fow['over'] }} ov)@if(!$loop->last), @endif
@@ -671,43 +714,43 @@
 
                                 {{-- Yet to Bat --}}
                                 @if(!empty($inn['yet_to_bat']))
-                                    <div class="px-4 py-2.5 border-t border-slate-800 text-xs text-slate-300">
-                                        <span class="font-semibold text-slate-200">Yet to bat:</span>
+                                    <div class="px-3.5 py-2 border-t border-slate-800 text-[11px] sm:text-xs font-light text-slate-300">
+                                        <span class="font-medium text-slate-200">Yet to bat:</span>
                                         <span class="text-slate-400">{{ implode(', ', $inn['yet_to_bat']) }}</span>
                                     </div>
                                 @endif
 
                                 {{-- Bowling Card --}}
                                 <div class="overflow-x-auto border-t border-slate-800">
-                                    <table class="w-full text-left text-xs">
+                                    <table class="w-full text-left text-[11px] sm:text-xs font-normal">
                                         <thead class="text-slate-400 border-b border-slate-800 bg-slate-900/50">
                                             <tr>
-                                                <th class="py-2 px-3">Bowler</th>
-                                                <th class="py-2 px-2 text-right">O</th>
-                                                <th class="py-2 px-2 text-right">M</th>
-                                                <th class="py-2 px-2 text-right">R</th>
-                                                <th class="py-2 px-2 text-right">W</th>
-                                                <th class="py-2 px-3 text-right">Econ</th>
+                                                <th class="py-1.5 px-3 font-medium">Bowler</th>
+                                                <th class="py-1.5 px-2 text-right font-medium">O</th>
+                                                <th class="py-1.5 px-2 text-right font-medium">M</th>
+                                                <th class="py-1.5 px-2 text-right font-medium">R</th>
+                                                <th class="py-1.5 px-2 text-right font-medium">W</th>
+                                                <th class="py-1.5 px-3 text-right font-medium">Econ</th>
                                             </tr>
                                         </thead>
                                         <tbody class="divide-y divide-slate-800/70">
                                             @forelse($inn['bowling'] as $bowl)
                                                 <tr>
-                                                    <td class="py-2 px-3 font-semibold text-white">
+                                                    <td class="py-1.5 px-3 font-normal text-white">
                                                         <span class="inline-flex items-center gap-1.5">
                                                             <span>{{ $bowl['name'] }}</span>
                                                             @if(!empty($bowl['is_verified']))
-                                                                <span title="Verified Player" class="inline-flex items-center justify-center w-4 h-4 rounded-full bg-emerald-500/20 text-emerald-400 shrink-0">
-                                                                    <svg class="w-3 h-3" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                                                                <span title="Verified Player" class="inline-flex items-center justify-center w-3.5 h-3.5 rounded-full bg-emerald-500/20 text-emerald-400 shrink-0">
+                                                                    <svg class="w-2.5 h-2.5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
                                                                 </span>
                                                             @endif
                                                         </span>
                                                     </td>
-                                                    <td class="py-2 px-2 text-right text-slate-300">{{ $bowl['overs'] }}</td>
-                                                    <td class="py-2 px-2 text-right text-slate-300">{{ $bowl['maidens'] }}</td>
-                                                    <td class="py-2 px-2 text-right text-slate-300">{{ $bowl['runs'] }}</td>
-                                                    <td class="py-2 px-2 text-right font-bold text-amber-300">{{ $bowl['wickets'] }}</td>
-                                                    <td class="py-2 px-3 text-right text-slate-300">{{ $bowl['economy'] }}</td>
+                                                    <td class="py-1.5 px-2 text-right font-light text-slate-300 tabular-nums">{{ $bowl['overs'] }}</td>
+                                                    <td class="py-1.5 px-2 text-right font-light text-slate-300 tabular-nums">{{ $bowl['maidens'] }}</td>
+                                                    <td class="py-1.5 px-2 text-right font-light text-slate-300 tabular-nums">{{ $bowl['runs'] }}</td>
+                                                    <td class="py-1.5 px-2 text-right font-medium text-amber-300 tabular-nums">{{ $bowl['wickets'] }}</td>
+                                                    <td class="py-1.5 px-3 text-right font-light text-slate-300 tabular-nums">{{ $bowl['economy'] }}</td>
                                                 </tr>
                                             @empty
                                                 <tr><td colspan="6" class="py-3 px-3 text-center text-slate-500">No bowling records yet.</td></tr>
@@ -907,7 +950,7 @@
             @elseif($activeTab === 'venue')
                 <div class="space-y-3 text-sm">
                     <div><span class="text-slate-400">Organised by:</span> <span class="text-white">{{ $match->organizer?->name ?? $match->creator?->name ?? 'TBA' }}</span></div>
-                    <div><span class="text-slate-400">Date &amp; Time:</span> <span class="text-white">{{ $match->starts_at ? $match->starts_at->copy()->timezone('Asia/Kolkata')->format('D, d M Y · h:i A') . ' IST' : 'TBA' }}</span></div>
+                    <div><span class="text-slate-400">Date &amp; Time:</span> <span class="text-white">{{ $match->starts_at ? $match->starts_at->copy()->timezone('Asia/Kolkata')->format('D, d M Y &middot; h:i A') . ' IST' : 'TBA' }}</span></div>
                     <div><span class="text-slate-400">Ground Name:</span> <span class="text-white">{{ $match->ground_name ?: 'TBA' }}</span></div>
                     <div><span class="text-slate-400">Ground Address:</span> <span class="text-white">{{ $match->ground_address ?: 'TBA' }}</span></div>
                     <div><span class="text-slate-400">City &amp; State:</span> <span class="text-white">{{ collect([$match->city, $match->state])->filter()->implode(', ') ?: 'TBA' }}</span></div>
@@ -977,7 +1020,7 @@
             <div class="w-full max-w-md max-h-[85dvh] overflow-y-auto rounded-t-2xl sm:rounded-2xl border border-slate-800 bg-slate-900 p-5 space-y-3">
                 <div class="flex items-center justify-between">
                     <h3 class="text-base font-bold text-white">{{ $noteHasExisting ? 'Edit Ball Note' : 'Add Ball Note' }}</h3>
-                    <button type="button" wire:click="$set('showBallNoteModal', false)" class="text-slate-400 hover:text-white text-sm font-bold">✕</button>
+                    <button type="button" wire:click="$set('showBallNoteModal', false)" class="text-slate-400 hover:text-white text-sm font-bold">âœ•</button>
                 </div>
 
                 <div class="rounded-xl border border-slate-800 bg-slate-950 px-3 py-2 text-xs text-slate-300">
@@ -1026,7 +1069,7 @@
             <div class="w-full max-w-md max-h-[85dvh] overflow-y-auto rounded-t-2xl sm:rounded-2xl border border-slate-800 bg-slate-900 p-5 space-y-3">
                 <div class="flex items-center justify-between">
                     <h3 class="text-base font-bold text-white">{{ $editingMatchUpdateId ? 'Edit Match Update' : 'Add Match Update' }}</h3>
-                    <button type="button" wire:click="$set('showMatchUpdateModal', false)" class="text-slate-400 hover:text-white text-sm font-bold">✕</button>
+                    <button type="button" wire:click="$set('showMatchUpdateModal', false)" class="text-slate-400 hover:text-white text-sm font-bold">âœ•</button>
                 </div>
 
                 <div>

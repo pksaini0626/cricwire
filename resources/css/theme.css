@@ -1,41 +1,76 @@
+:root {
+    /* Extracted Brand Colors from New CricWire Logo */
+    --cw-navy: #0B1F4A;
+    --cw-navy-hover: #132F6E;
+    --cw-navy-soft: #E8EEF8;
+    --cw-lime: #85EB01;
+    --cw-lime-hover: #73CC00;
+    --cw-lime-ink: #3F6212;
+    --cw-lime-soft: #F2FDE0;
+
+    /* Outdoor, Sunlight-Readable Daylight Design Tokens */
+    --cw-bg: #F8FAFC;
+    --cw-surface: #FFFFFF;
+    --cw-surface-muted: #F1F5F9;
+    --cw-border: #E2E8F0;
+    --cw-border-strong: #CBD5E1;
+
+    --cw-text: #0B1F4A;
+    --cw-text-secondary: #475569;
+    --cw-text-muted: #64748B;
+
+    /* Semantic Accents (High Contrast on White) */
+    --cw-amber: #D97706;
+    --cw-amber-hover: #B45309;
+    --cw-amber-soft: #FEF3C7;
+    --cw-emerald: #059669;
+    --cw-emerald-hover: #047857;
+    --cw-crimson: #DC2626;
+}
+
 @layer utilities {
-    /* Gaming Glows & Gradients */
+    /* Brand Color Helpers */
+    .bg-brand-navy { background-color: var(--cw-navy); }
+    .text-brand-navy { color: var(--cw-navy); }
+    .border-brand-navy { border-color: var(--cw-navy); }
+    .bg-brand-lime { background-color: var(--cw-lime); }
+    .text-brand-lime { color: var(--cw-lime); }
+    .text-brand-lime-ink { color: var(--cw-lime-ink); }
+    .border-brand-lime { border-color: var(--cw-lime); }
+
+    /* Crisp Light-Surface Elevation & Accent Utilities */
     .glow-gold {
-        box-shadow: 0 0 15px -3px rgba(245, 158, 11, 0.35);
+        box-shadow: 0 1px 2px 0 rgba(11, 31, 74, 0.06), 0 0 0 1px rgba(217, 119, 6, 0.25);
     }
     .glow-emerald {
-        box-shadow: 0 0 15px -3px rgba(16, 185, 129, 0.4);
+        box-shadow: 0 1px 2px 0 rgba(11, 31, 74, 0.06), 0 0 0 1px rgba(5, 150, 105, 0.25);
     }
     .glow-red {
-        box-shadow: 0 0 12px -2px rgba(239, 68, 68, 0.45);
-    }
-    
-    /* Neon Text */
-    .text-neon-gold {
-        color: #f59e0b;
-        text-shadow: 0 0 8px rgba(245, 158, 11, 0.4);
-    }
-    .text-neon-green {
-        color: #10b981;
-        text-shadow: 0 0 8px rgba(16, 185, 129, 0.4);
+        box-shadow: 0 1px 2px 0 rgba(11, 31, 74, 0.06), 0 0 0 1px rgba(220, 38, 38, 0.25);
     }
 
-    /* Premium Modern Surface */
+    /* High-Contrast Daylight Accent Text */
+    .text-neon-gold {
+        color: #D97706;
+    }
+    .text-neon-green {
+        color: #059669;
+    }
+
+    /* Daylight Elevated Card Surface */
     .gaming-card {
-        background: linear-gradient(145deg, rgba(15, 23, 42, 0.85) 0%, rgba(10, 15, 30, 0.95) 100%);
-        backdrop-filter: blur(12px);
-        -webkit-backdrop-filter: blur(12px);
-        border: 1px solid rgba(255, 255, 255, 0.08);
-        box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.4);
+        background: #FFFFFF;
+        border: 1px solid #E2E8F0;
+        box-shadow: 0 1px 3px 0 rgba(11, 31, 74, 0.06), 0 1px 2px -1px rgba(11, 31, 74, 0.04);
     }
     .gaming-card:hover {
-        border-color: rgba(245, 158, 11, 0.3);
-        box-shadow: 0 8px 30px -4px rgba(0, 0, 0, 0.5), 0 0 15px -2px rgba(245, 158, 11, 0.12);
+        border-color: #CBD5E1;
+        box-shadow: 0 4px 12px -2px rgba(11, 31, 74, 0.08), 0 2px 4px -2px rgba(11, 31, 74, 0.04);
     }
     .gaming-card-active {
-        background: linear-gradient(145deg, rgba(20, 29, 52, 0.95) 0%, rgba(10, 15, 32, 1) 100%);
-        border: 1px solid rgba(245, 158, 11, 0.4);
-        box-shadow: 0 8px 30px -4px rgba(0, 0, 0, 0.6), 0 0 20px -2px rgba(245, 158, 11, 0.22);
+        background: #FFFFFF;
+        border: 1px solid var(--cw-navy);
+        box-shadow: 0 0 0 1px rgba(11, 31, 74, 0.16), 0 4px 12px -2px rgba(11, 31, 74, 0.08);
     }
 
     /* Custom Subtle Scrollbar */
@@ -47,4 +82,3 @@
         scrollbar-width: none;
     }
 }
-

@@ -1,21 +1,38 @@
-@props(['activeTab' => 'live', 'liveCount' => null, 'upcomingCount' => null, 'finishedCount' => null])
+@props(['activeTab' => 'live', 'liveCount' => null, 'localCount' => null, 'upcomingCount' => null, 'finishedCount' => null])
 
-<div class="flex gap-1 p-0.5 bg-[#0D1422] rounded-lg border border-[#253248]">
+<div class="flex gap-1 p-1 bg-slate-100 rounded-xl border border-slate-200 overflow-x-auto no-scrollbar">
     <!-- Live Tab -->
     <button 
         type="button"
         @click="activeTab = 'live'" 
-        :class="activeTab === 'live' ? 'bg-[#EF233C] text-white font-bold' : 'text-[#94A3B8] hover:text-[#F8FAFC] hover:bg-[#172337] font-semibold'"
-        class="relative flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-md text-xs transition-all duration-100"
+        :class="activeTab === 'live' ? 'bg-red-600 text-white font-bold shadow-xs' : 'text-slate-600 hover:text-slate-900 hover:bg-white font-semibold'"
+        class="relative flex items-center justify-center gap-1.5 min-h-[44px] py-2 px-3 rounded-lg text-xs transition-all duration-100 shrink-0"
     >
-        <span class="relative flex h-1.5 w-1.5">
-            <span :class="activeTab === 'live' ? 'bg-white' : 'bg-[#EF233C]'" class="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75"></span>
-            <span :class="activeTab === 'live' ? 'bg-white' : 'bg-[#EF233C]'" class="relative inline-flex rounded-full h-1.5 w-1.5"></span>
-        </span>
+        @if(!is_null($liveCount) && $liveCount > 0)
+            <span class="relative flex h-1.5 w-1.5">
+                <span :class="activeTab === 'live' ? 'bg-white' : 'bg-red-600'" class="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75"></span>
+                <span :class="activeTab === 'live' ? 'bg-white' : 'bg-red-600'" class="relative inline-flex rounded-full h-1.5 w-1.5"></span>
+            </span>
+        @endif
         <span>Live</span>
         @if(!is_null($liveCount) && $liveCount > 0)
-            <span :class="activeTab === 'live' ? 'bg-white/25 text-white' : 'bg-[#172337] text-[#94A3B8]'" class="text-[9px] px-1 py-px font-bold rounded">
+            <span :class="activeTab === 'live' ? 'bg-white/25 text-white' : 'bg-red-50 text-red-700 border border-red-200'" class="text-[10px] px-1.5 py-px font-bold rounded">
                 {{ $liveCount }}
+            </span>
+        @endif
+    </button>
+
+    <!-- Local Tab -->
+    <button 
+        type="button"
+        @click="activeTab = 'local'" 
+        :class="activeTab === 'local' ? 'bg-brand-lime text-brand-navy font-bold shadow-xs' : 'text-emerald-700 hover:text-brand-navy hover:bg-white font-semibold'"
+        class="relative flex items-center justify-center gap-1.5 min-h-[44px] py-2 px-3 rounded-lg text-xs transition-all duration-100 shrink-0"
+    >
+        <span>Local</span>
+        @if(!is_null($localCount) && $localCount > 0)
+            <span :class="activeTab === 'local' ? 'bg-brand-navy/15 text-brand-navy' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'" class="text-[10px] px-1.5 py-px font-bold rounded">
+                {{ $localCount }}
             </span>
         @endif
     </button>
@@ -24,8 +41,8 @@
     <button 
         type="button"
         @click="activeTab = 'upcoming'" 
-        :class="activeTab === 'upcoming' ? 'bg-amber-500 text-slate-950 font-bold' : 'text-[#94A3B8] hover:text-[#F8FAFC] hover:bg-[#172337] font-semibold'"
-        class="relative flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-md text-xs transition-all duration-100"
+        :class="activeTab === 'upcoming' ? 'bg-brand-navy text-white font-bold shadow-xs' : 'text-slate-600 hover:text-slate-900 hover:bg-white font-semibold'"
+        class="relative flex items-center justify-center gap-1.5 min-h-[44px] py-2 px-3 rounded-lg text-xs transition-all duration-100 shrink-0"
     >
         <span>Upcoming</span>
     </button>
@@ -34,8 +51,8 @@
     <button 
         type="button"
         @click="activeTab = 'finished'" 
-        :class="activeTab === 'finished' ? 'bg-[#172337] text-[#F8FAFC] font-bold' : 'text-[#94A3B8] hover:text-[#F8FAFC] hover:bg-[#172337] font-semibold'"
-        class="relative flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-md text-xs transition-all duration-100"
+        :class="activeTab === 'finished' ? 'bg-white text-brand-navy border border-slate-300 font-bold shadow-xs' : 'text-slate-600 hover:text-slate-900 hover:bg-white font-semibold'"
+        class="relative flex items-center justify-center gap-1.5 min-h-[44px] py-2 px-3 rounded-lg text-xs transition-all duration-100 shrink-0"
     >
         <span>Finished</span>
     </button>

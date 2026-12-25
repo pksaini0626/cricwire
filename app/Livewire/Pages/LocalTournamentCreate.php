@@ -52,7 +52,7 @@ class LocalTournamentCreate extends Component
     {
         if (auth()->user()?->isLocalBlocked()) {
             session()->flash('error', auth()->user()->localBlockedMessage());
-            $this->redirect(route('local-cricket.dashboard'), navigate: true);
+            $this->redirect(route('local-cricket.landing'), navigate: true);
             return;
         }
 

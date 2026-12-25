@@ -56,29 +56,29 @@
     x-transition:leave-start="opacity-100 translate-y-0"
     x-transition:leave-end="opacity-0 translate-y-6"
     style="display: none;"
-    class="fixed bottom-20 md:bottom-6 left-4 right-4 md:left-auto md:right-6 md:w-96 z-50 p-4 rounded-2xl bg-slate-900/95 backdrop-blur-xl border border-amber-500/30 shadow-[0_10px_30px_rgba(0,0,0,0.8)] text-white"
+    class="fixed bottom-20 md:bottom-6 left-4 right-4 md:left-auto md:right-6 md:w-96 z-50 p-4 rounded-2xl bg-white/95 backdrop-blur-xl border border-slate-200 shadow-xl text-slate-900"
 >
     <div class="flex items-start space-x-3.5">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500/20 to-yellow-500/10 border border-amber-500/30 flex items-center justify-center shrink-0 shadow-inner">
+        <div class="w-10 h-10 rounded-xl bg-brand-lime-soft border border-lime-300 flex items-center justify-center shrink-0">
             <span class="text-xl">🏏</span>
         </div>
         <div class="flex-1">
-            <h4 class="text-xs sm:text-sm font-bold text-white tracking-wide">Never Miss a Moment!</h4>
-            <p class="text-[11px] sm:text-xs text-slate-300 mt-1 leading-snug">
+            <h4 class="text-xs sm:text-sm font-bold text-brand-navy tracking-wide">Never Miss a Moment!</h4>
+            <p class="text-[11px] sm:text-xs text-slate-600 mt-1 leading-snug">
                 Get instant toss updates, wicket alerts, and match-winning thrillers straight to your device.
             </p>
             <template x-if="errorMessage">
-                <p class="text-[11px] text-rose-400 font-semibold mt-1.5" x-text="errorMessage"></p>
+                <p class="text-[11px] text-rose-600 font-semibold mt-1.5" x-text="errorMessage"></p>
             </template>
             <div class="flex items-center gap-2 mt-3">
                 <button 
                     @click="enablePush()" 
                     :disabled="loading"
                     type="button"
-                    class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-bold text-xs shadow-md shadow-amber-500/20 transition-all flex items-center gap-1.5 disabled:opacity-50"
+                    class="px-3.5 py-1.5 rounded-xl bg-brand-navy hover:bg-brand-navy-hover text-white font-bold text-xs shadow-xs transition-all flex items-center gap-1.5 disabled:opacity-50"
                 >
                     <template x-if="loading">
-                        <svg class="animate-spin h-3.5 w-3.5 text-slate-950" viewBox="0 0 24 24" fill="none">
+                        <svg class="animate-spin h-3.5 w-3.5 text-white" viewBox="0 0 24 24" fill="none">
                             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                             <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
                         </svg>
@@ -88,7 +88,7 @@
                 <button 
                     @click="dismiss(7)" 
                     type="button"
-                    class="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-slate-400 hover:text-slate-200 text-xs font-semibold transition"
+                    class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition"
                 >
                     Later
                 </button>
@@ -97,7 +97,7 @@
         <button 
             @click="dismiss(7)" 
             type="button" 
-            class="text-slate-400 hover:text-white transition p-1"
+            class="text-slate-400 hover:text-slate-700 transition p-1"
             aria-label="Close"
         >
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

@@ -44,6 +44,9 @@
                     </span>
                 </div>
 
+                <!-- Recent Result Stories (Last 24h) -->
+                <x-recent-result-stories :stories="$recentResultStories ?? []" />
+
                 <!-- Primary Tabs (Upcoming vs Recent) -->
                 <div class="grid grid-cols-2 gap-2 bg-slate-900/80 p-1.5 rounded-2xl border border-slate-800 shadow-inner">
                     <button wire:click="setTab('upcoming')" 

@@ -375,6 +375,62 @@ class LocalMatch extends Model
         return $this->ended_at->copy()->addHours(2)->isFuture();
     }
 
+    /**
+     * Return stored result_text or derive a readable result from winner/margin/innings.
+     */
+    public function displayResultText(): ?string
+    {
+        if (filled($this->result_text)) {
+            return trim((string) $this->result_text);
+        }
+
+        if ($this->status === self::STATUS_CANCELLED) {
+            return $this->cancellation_reason ?: 'Match Cancelled';
+        }
+
+        if ($this->winner_team_id) {
+            $winnerName = $this->winnerTeam?->name;
+            if (!$winnerName) {
+                $winnerName = (int) $this->winner_team_id === (int) $this->team_a_id
+                    ? $this->teamA?->name
+                    : ((int) $this->winner_team_id === (int) $this->team_b_id ? $this->teamB?->name : null);
+            }
+            if ($winnerName && $this->margin_value !== null && $this->margin_type) {
+                $unit = $this->margin_type === 'wickets'
+                    ? ((int) $this->margin_value === 1 ? 'wicket' : 'wickets')
+                    : ((int) $this->margin_value === 1 ? 'run' : 'runs');
+                return "{$winnerName} won the match by {$this->margin_value} {$unit}";
+            }
+            if ($winnerName) {
+                return "{$winnerName} won the match";
+            }
+        }
+
+        // Fallback from innings if completed/pending_confirmation without stored result_text
+        if (in_array($this->status, [self::STATUS_COMPLETED, self::STATUS_PENDING_CONFIRMATION], true) && $this->relationLoaded('innings') && $this->innings->count() >= 2) {
+            $inn1 = $this->innings->firstWhere('innings_number', 1);
+            $inn2 = $this->innings->firstWhere('innings_number', 2);
+            if ($inn1 && $inn2) {
+                $team1Name = (int) $inn1->batting_team_id === (int) $this->team_a_id ? ($this->teamA?->name ?? 'Team A') : ($this->teamB?->name ?? 'Team B');
+                $team2Name = (int) $inn2->batting_team_id === (int) $this->team_a_id ? ($this->teamA?->name ?? 'Team A') : ($this->teamB?->name ?? 'Team B');
+
+                if ((int) $inn2->total_runs > (int) $inn1->total_runs) {
+                    $wktsRemaining = max(1, (($this->players_per_side ?: 11) - 1) - (int) $inn2->wickets);
+                    $unit = $wktsRemaining === 1 ? 'wicket' : 'wickets';
+                    return "{$team2Name} won the match by {$wktsRemaining} {$unit}";
+                }
+                if ((int) $inn1->total_runs > (int) $inn2->total_runs) {
+                    $runsMargin = (int) $inn1->total_runs - (int) $inn2->total_runs;
+                    $unit = $runsMargin === 1 ? 'run' : 'runs';
+                    return "{$team1Name} won the match by {$runsMargin} {$unit}";
+                }
+                return 'Match Tied';
+            }
+        }
+
+        return null;
+    }
+
     public function scopeLiveLocal($query)
     {
         return $query->with(['teamA', 'teamB', 'tournament', 'innings'])

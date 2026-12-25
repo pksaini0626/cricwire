@@ -16,6 +16,7 @@ class LocalTeamMember extends Model
         'player_name',
         'is_verified',
         'role_in_team',
+        'is_admin',
         'playing_role',
         'age',
         'status',
@@ -23,6 +24,7 @@ class LocalTeamMember extends Model
 
     protected $casts = [
         'is_verified' => 'boolean',
+        'is_admin' => 'boolean',
     ];
 
     public function team(): BelongsTo

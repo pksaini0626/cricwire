@@ -6,7 +6,7 @@
 @endphp
 
 @if($banner && $bannerImg)
-    <div class="relative overflow-hidden rounded-xl border border-amber-500/20 bg-[#0D1422] shadow-lg mb-5 group transition-all duration-200">
+    <div class="relative overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs mb-5 group transition-all duration-200">
 
         @if($isExternal)
             <a href="{{ route('ad.redirect', ['banner' => $banner->id]) }}" 

@@ -3,8 +3,8 @@
     <main class="max-w-6xl mx-auto px-4 py-6 sm:py-8 space-y-6 sm:space-y-8">
         <x-local-cricket-disclaimer :tournamentId="$tournament->id" :reportedUserId="$tournament->organizer_user_id" />
         <div class="flex flex-wrap items-center justify-between gap-2">
-            <a href="{{ route('local-cricket.dashboard') }}" wire:navigate class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-400 hover:text-amber-400 transition">
-                ← Back to Dashboard
+            <a href="{{ route('local-cricket.landing') }}" wire:navigate class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-400 hover:text-amber-400 transition">
+                â† Back to Local Cricket
             </a>
             <div class="flex items-center gap-2">
                 @if($this->isOrganizer)
@@ -44,11 +44,11 @@
                 <div class="flex-1">
                     <h1 class="text-2xl sm:text-3xl font-bold text-white">{{ $tournament->name }}</h1>
                     <p class="text-sm text-slate-400 mt-1">
-                        {{ $categories[$tournament->category] ?? ucfirst($tournament->category) }} •
+                        {{ $categories[$tournament->category] ?? ucfirst($tournament->category) }} â€¢
                         {{ $matchTypeLabel }}
                         @if($tournament->max_overs) ({{ $tournament->max_overs }} overs) @elseif($tournament->max_balls) ({{ $tournament->max_balls }} balls) @endif
-                        • {{ $ballTypes[$tournament->ball_type] ?? $tournament->ball_type }} Ball
-                        • {{ $pitchTypes[$tournament->pitch_type] ?? $tournament->pitch_type }} Pitch
+                        â€¢ {{ $ballTypes[$tournament->ball_type] ?? $tournament->ball_type }} Ball
+                        â€¢ {{ $pitchTypes[$tournament->pitch_type] ?? $tournament->pitch_type }} Pitch
                     </p>
                 </div>
             </div>
@@ -247,13 +247,13 @@
                                                 <div class="flex items-center justify-between gap-2">
                                                     <span class="font-semibold text-sm truncate">{{ $member->player_name }}</span>
                                                     <span class="w-4 h-4 rounded border flex items-center justify-center text-[10px] {{ $isChecked ? 'bg-emerald-500 border-emerald-500 text-slate-950 font-bold' : 'border-slate-600' }}">
-                                                        @if($isChecked) ✓ @endif
+                                                        @if($isChecked) âœ“ @endif
                                                     </span>
                                                 </div>
                                                 <div class="text-[11px] text-slate-400 mt-1">
                                                     {{ $roleLabel ? ucwords(str_replace('_', ' ', $roleLabel)) : 'Player' }}
-                                                    @if($batStyle) · {{ $batStyle }} @endif
-                                                    @if($bowlStyle) · {{ $bowlStyle }} @endif
+                                                    @if($batStyle) &middot; {{ $batStyle }} @endif
+                                                    @if($bowlStyle) &middot; {{ $bowlStyle }} @endif
                                                 </div>
                                             </button>
                                         @endforeach
@@ -295,8 +295,8 @@
                                     </div>
                                     <p class="text-xs text-slate-400 mt-1">
                                         Captain: <span class="text-slate-200">{{ $req->user?->name ?? 'N/A' }}</span>
-                                        · Contact: <span class="text-slate-200">{{ $req->captain_contact_number }}</span>
-                                        · <span class="text-amber-400 font-semibold">{{ count($reqSelectedIds) }} / {{ $this->playersPerSide }} Players Selected</span>
+                                        &middot; Contact: <span class="text-slate-200">{{ $req->captain_contact_number }}</span>
+                                        &middot; <span class="text-amber-400 font-semibold">{{ count($reqSelectedIds) }} / {{ $this->playersPerSide }} Players Selected</span>
                                     </p>
                                 </div>
                                 <div class="flex flex-wrap items-center gap-2">
@@ -496,7 +496,7 @@
                             </div>
                             <p class="text-xs text-slate-400 mt-1">
                                 {{ $match->ground_name ?: 'Ground TBD' }}
-                                @if($match->scheduled_at) • {{ $match->scheduled_at->format('d M Y, h:i A') }} @endif
+                                @if($match->scheduled_at) â€¢ {{ $match->scheduled_at->format('d M Y, h:i A') }} @endif
                             </p>
                         </a>
                     @endforeach

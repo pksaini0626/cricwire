@@ -353,57 +353,89 @@
             @else
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     @foreach($teams as $team)
-                        <div class="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-950/80 border border-slate-800">
-                            <div class="min-w-0">
-                                <div class="flex items-center gap-2">
-                                    <span class="text-sm font-black text-white truncate">{{ $team['name'] }}</span>
-                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider {{ $team['is_captain'] ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30' : ($team['is_vice_captain'] ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' : 'bg-slate-800 text-slate-300 border border-slate-700') }}">
-                                        {{ $team['badge'] }}
-                                    </span>
-                                </div>
-                                @if(!empty($team['city']) || !empty($team['state']))
-                                    <div class="text-[11px] text-slate-400 mt-0.5 truncate">
-                                        {{ collect([$team['city'], $team['state']])->filter()->implode(', ') }}
-                                    </div>
-                                @endif
-                            </div>
-
-                            <div class="shrink-0">
-                                @if($confirmLeaveTeamId === $team['id'])
-                                    <div class="flex items-center gap-1.5">
-                                        <button
-                                            type="button"
-                                            wire:click="leaveTeam({{ $team['id'] }})"
-                                            class="px-2.5 py-1.5 rounded-lg bg-rose-500 hover:bg-rose-400 text-white text-[11px] font-black transition"
-                                        >
-                                            Confirm
-                                        </button>
-                                        <button
-                                            type="button"
-                                            wire:click="cancelLeave"
-                                            class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] font-bold transition"
-                                        >
-                                            Cancel
-                                        </button>
-                                    </div>
-                                @else
-                                    <div class="flex items-center gap-2">
-                                        @if(!empty($team['slug']))
-                                            <a
-                                                href="{{ route('local-cricket.teams.show', $team['slug']) }}"
-                                                class="px-3 py-1.5 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 text-amber-300 text-[11px] font-bold transition"
-                                            >
-                                                View Squad
-                                            </a>
+                        <div class="rounded-xl bg-slate-950/80 border border-slate-800 hover:border-amber-500/40 transition overflow-hidden flex flex-col justify-between">
+                            <a href="{{ !empty($team['slug']) ? route('local-cricket.teams.show', $team['slug']) : '#' }}" wire:navigate class="block p-3.5 space-y-3">
+                                <div class="flex items-center gap-3 min-w-0">
+                                    @if(!empty($team['logo_path']))
+                                        <img src="{{ \Illuminate\Support\Facades\Storage::url($team['logo_path']) }}" alt="{{ $team['name'] }}" class="w-11 h-11 rounded-xl object-cover border border-slate-700 bg-slate-900 shrink-0" />
+                                    @else
+                                        <div class="w-11 h-11 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 flex items-center justify-center font-black text-sm shrink-0">
+                                            {{ strtoupper(substr($team['name'], 0, 2)) }}
+                                        </div>
+                                    @endif
+                                    <div class="min-w-0 flex-1">
+                                        <div class="flex items-center gap-1.5 flex-wrap">
+                                            <span class="text-sm font-black text-white truncate">{{ $team['name'] }}</span>
+                                            @if(!empty($team['is_admin']))
+                                                <span class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">Admin</span>
+                                            @endif
+                                            @if($team['is_captain'] || $team['is_vice_captain'] || empty($team['is_admin']))
+                                                <span class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider {{ $team['is_captain'] ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30' : ($team['is_vice_captain'] ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' : 'bg-slate-800 text-slate-300 border border-slate-700') }}">
+                                                    {{ $team['badge'] }}
+                                                </span>
+                                            @endif
+                                        </div>
+                                        @if(!empty($team['city']) || !empty($team['state']))
+                                            <div class="text-[11px] text-slate-400 mt-0.5 truncate">
+                                                {{ collect([$team['city'], $team['state']])->filter()->implode(', ') }}
+                                            </div>
                                         @endif
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-3 gap-2 pt-2.5 border-t border-slate-800/80 text-center">
+                                    <div>
+                                        <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Played</div>
+                                        <div class="text-sm font-black text-white tabular-nums">{{ $team['matches_played'] ?? 0 }}</div>
+                                    </div>
+                                    <div>
+                                        <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Won</div>
+                                        <div class="text-sm font-black text-emerald-400 tabular-nums">{{ $team['matches_won'] ?? 0 }}</div>
+                                    </div>
+                                    <div>
+                                        <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Lost</div>
+                                        <div class="text-sm font-black text-rose-400 tabular-nums">{{ $team['matches_lost'] ?? 0 }}</div>
+                                    </div>
+                                </div>
+                            </a>
+
+                            <div class="px-3.5 py-2.5 border-t border-slate-800/80 bg-slate-950/60 flex items-center justify-between gap-2">
+                                @if(!empty($team['slug']))
+                                    <a
+                                        href="{{ route('local-cricket.teams.show', $team['slug']) }}"
+                                        wire:navigate
+                                        class="text-[11px] font-bold text-amber-300 hover:text-amber-200 transition"
+                                    >
+                                        View All Players &rarr;
+                                    </a>
+                                @endif
+                                @if(empty($team['is_admin']))
+                                    @if($confirmLeaveTeamId === $team['id'])
+                                        <div class="flex items-center gap-1.5">
+                                            <button
+                                                type="button"
+                                                wire:click="leaveTeam({{ $team['id'] }})"
+                                                class="px-2.5 py-1 rounded-lg bg-rose-500 hover:bg-rose-400 text-white text-[11px] font-black transition"
+                                            >
+                                                Confirm
+                                            </button>
+                                            <button
+                                                type="button"
+                                                wire:click="cancelLeave"
+                                                class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] font-bold transition"
+                                            >
+                                                Cancel
+                                            </button>
+                                        </div>
+                                    @else
                                         <button
                                             type="button"
                                             wire:click="confirmLeave({{ $team['id'] }})"
-                                            class="px-3 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-300 text-[11px] font-bold transition"
+                                            class="px-2.5 py-1 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-300 text-[11px] font-bold transition"
                                         >
                                             Leave Team
                                         </button>
-                                    </div>
+                                    @endif
                                 @endif
                             </div>
                         </div>

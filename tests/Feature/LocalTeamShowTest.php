@@ -2,6 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Livewire\Components\UserCricketProfile;
+use App\Livewire\Pages\LocalPlayerShow;
+use App\Livewire\Pages\LocalTeamCreate;
 use App\Livewire\Pages\LocalTeamShow;
 use App\Models\LocalTeam;
 use App\Models\LocalTeamMember;
@@ -22,6 +25,7 @@ class LocalTeamShowTest extends TestCase
             'name' => 'Test Strikers',
             'slug' => 'test-strikers',
             'captain_user_id' => $captain->id,
+            'admin_user_id' => $captain->id,
             'created_by_user_id' => $captain->id,
             'team_token' => 'test-token-123',
         ]);
@@ -32,6 +36,7 @@ class LocalTeamShowTest extends TestCase
             'player_name' => $captain->name,
             'is_verified' => true,
             'role_in_team' => 'captain',
+            'is_admin' => true,
             'status' => 'active',
         ]);
 
@@ -60,5 +65,107 @@ class LocalTeamShowTest extends TestCase
 
         $this->assertEquals(15, LocalTeamMember::where('local_team_id', $team->id)->where('status', 'active')->count());
         $this->assertDatabaseMissing('local_team_members', ['player_name' => 'Extra Player 16']);
+    }
+
+    public function test_team_creation_assigns_admin_without_captain_by_default_and_admin_can_assign_anyone_as_captain(): void
+    {
+        $admin = User::factory()->create(['name' => 'Team Creator']);
+        $player = User::factory()->create(['name' => 'Squad Star', 'captain_username' => 'squad_star']);
+
+        $this->actingAs($admin);
+
+        Livewire::test(LocalTeamCreate::class)
+            ->set('name', 'Royal Challengers Local')
+            ->call('createTeam')
+            ->assertHasNoErrors();
+
+        $team = LocalTeam::where('name', 'Royal Challengers Local')->firstOrFail();
+
+        $this->assertSame($admin->id, (int) $team->admin_user_id);
+        $this->assertNull($team->captain_user_id);
+        $this->assertSame(0, (int) $team->matches_played);
+        $this->assertSame(0, (int) $team->matches_won);
+        $this->assertSame(0, (int) $team->matches_lost);
+
+        $adminMember = LocalTeamMember::where('local_team_id', $team->id)
+            ->where('user_id', $admin->id)
+            ->firstOrFail();
+        $this->assertTrue($adminMember->is_admin);
+        $this->assertSame('player', $adminMember->role_in_team);
+
+        // Admin (not captain) can add a registered player and assign them as captain
+        $teamShow = Livewire::test(LocalTeamShow::class, ['slug' => $team->slug])
+            ->set('playerSearch', 'squad_star')
+            ->call('searchRegisteredPlayer')
+            ->set('registeredAge', 24)
+            ->call('addRegisteredPlayer')
+            ->assertHasNoErrors();
+
+        $playerMember = LocalTeamMember::where('local_team_id', $team->id)
+            ->where('user_id', $player->id)
+            ->firstOrFail();
+
+        $teamShow->call('transferCaptain', $playerMember->id);
+
+        $team->refresh();
+        $playerMember->refresh();
+
+        $this->assertSame($player->id, (int) $team->captain_user_id);
+        $this->assertSame('captain', $playerMember->role_in_team);
+
+        // Admin can also assign themselves as captain
+        $teamShow->call('transferCaptain', $adminMember->id);
+
+        $team->refresh();
+        $adminMember->refresh();
+        $playerMember->refresh();
+
+        $this->assertSame($admin->id, (int) $team->captain_user_id);
+        $this->assertSame('captain', $adminMember->role_in_team);
+        $this->assertSame('player', $playerMember->role_in_team);
+    }
+
+    public function test_player_profile_displays_team_card_with_stats_and_link_to_squad(): void
+    {
+        $admin = User::factory()->create(['captain_username' => 'profile_admin']);
+        $team = LocalTeam::create([
+            'name' => 'Metro Kings',
+            'slug' => 'metro-kings',
+            'admin_user_id' => $admin->id,
+            'created_by_user_id' => $admin->id,
+            'matches_played' => 12,
+            'matches_won' => 8,
+            'matches_lost' => 4,
+            'team_token' => 'metro-token-1',
+        ]);
+
+        LocalTeamMember::create([
+            'local_team_id' => $team->id,
+            'user_id' => $admin->id,
+            'player_name' => $admin->name,
+            'is_verified' => true,
+            'role_in_team' => 'player',
+            'is_admin' => true,
+            'status' => 'active',
+        ]);
+
+        Livewire::test(LocalPlayerShow::class, ['identifier' => 'profile_admin'])
+            ->assertSee('Metro Kings')
+            ->assertSee('Played')
+            ->assertSee('12')
+            ->assertSee('Won')
+            ->assertSee('8')
+            ->assertSee('Lost')
+            ->assertSee('4')
+            ->assertSee(route('local-cricket.teams.show', 'metro-kings'));
+
+        $this->actingAs($admin);
+
+        Livewire::test(UserCricketProfile::class)
+            ->assertSee('Metro Kings')
+            ->assertSee('12')
+            ->assertSee('8')
+            ->assertSee('4')
+            ->assertSee(route('local-cricket.teams.show', 'metro-kings'));
     }
 }

@@ -1,819 +1,1104 @@
-@push('meta')
-    <meta name="description" content="CricWire Local Cricket — 100% free platform for local cricket tournaments, team management, live ball-by-ball mobile scoring, and public match pages in India.">
-    <link rel="canonical" href="https://cricwire.in/local-cricket">
-@endpush
+@php
+    $returnUri = route('local-cricket.landing', [], false);
+    $loginUrl = route('google.redirect', ['intended' => $returnUri]);
+    $initials = function (?string $name): string {
+        $parts = preg_split('/\s+/', trim((string) $name)) ?: [];
+        $letters = collect($parts)->filter()->take(2)->map(fn ($p) => mb_strtoupper(mb_substr($p, 0, 1)))->implode('');
+        return $letters !== '' ? $letters : 'CW';
+    };
+    $roleLabels = [
+        'batsman' => 'Batsman',
+        'bowler' => 'Bowler',
+        'all_rounder' => 'All Rounder',
+        'wicket_keeper' => 'Wicket Keeper',
+    ];
+    $battingLabels = \App\Livewire\Components\UserCricketProfile::BATTING_STYLES;
+    $bowlingLabels = \App\Livewire\Components\UserCricketProfile::BOWLING_STYLES;
+@endphp
 
-@push('head-scripts')
-    <script type="application/ld+json">
-    {
-        "@@context": "https://schema.org",
-        "@@type": "WebApplication",
-        "name": "CricWire Local Cricket",
-        "url": "https://cricwire.in/local-cricket",
-        "applicationCategory": "SportsApplication",
-        "operatingSystem": "Web, Mobile Web",
-        "offers": {
-            "@@type": "Offer",
-            "price": "0",
-            "priceCurrency": "INR",
-            "availability": "https://schema.org/InStock"
-        },
-        "featureList": [
-            "Tournament creation & fixture generation",
-            "Live ball-by-ball scoring (mobile-first)",
-            "Public match pages with canonical SEO URLs",
-            "Net Run Rate & Points Table automation",
-            "YouTube-nocookie streaming with consent",
-            "Primary/Backup scorer handoff",
-            "24-hour scorecard correction window"
-        ],
-        "aggregateRating": {
-            "@@type": "AggregateRating",
-            "ratingValue": "4.8",
-            "reviewCount": "127"
-        },
-        "description": "Free platform for local cricket tournaments, team management, live scoring, and public match pages. Supports Box Cricket, Limited Overs, Test, Pair Cricket, and The Hundred formats."
-    }
-    </script>
-@endpush
-
-<div
-    x-data="{
-        openScorerDemo: false,
-        runs: 74,
-        wickets: 2,
-        legalBalls: 27,
-        maxOvers: 6,
-        thisOver: ['1', '4', '6', 'W'],
-        history: [],
-        get oversDisplay() {
-            const ov = Math.floor(this.legalBalls / 6);
-            const b = this.legalBalls % 6;
-            return `${ov}.${b}`;
-        },
-        get crr() {
-            if (this.legalBalls === 0) return '0.00';
-            return ((this.runs * 6) / this.legalBalls).toFixed(2);
-        },
-        score(type) {
-            if (this.wickets >= 10 || this.legalBalls >= this.maxOvers * 6) return;
-            this.history.push({
-                runs: this.runs,
-                wickets: this.wickets,
-                legalBalls: this.legalBalls,
-                thisOver: [...this.thisOver]
-            });
-            if (type === 'Wd' || type === 'NB') {
-                this.runs += 1;
-                this.thisOver.push(type);
-            } else if (type === 'W') {
-                this.wickets += 1;
-                this.legalBalls += 1;
-                this.thisOver.push('W');
-            } else {
-                const r = parseInt(type, 10);
-                this.runs += r;
-                this.legalBalls += 1;
-                this.thisOver.push(String(r));
-            }
-            if (this.thisOver.length > 6) {
-                this.thisOver = this.thisOver.slice(-6);
-            }
-        },
-        undo() {
-            if (this.history.length === 0) return;
-            const prev = this.history.pop();
-            this.runs = prev.runs;
-            this.wickets = prev.wickets;
-            this.legalBalls = prev.legalBalls;
-            this.thisOver = prev.thisOver;
-        },
-        resetDemo() {
-            this.runs = 74;
-            this.wickets = 2;
-            this.legalBalls = 27;
-            this.thisOver = ['1', '4', '6', 'W'];
-            this.history = [];
-        }
-    }"
-    class="min-h-screen bg-slate-950 text-slate-100 pb-28 sm:pb-16"
->
+<div class="min-h-screen flex flex-col overflow-x-clip bg-slate-50 text-slate-900">
     <x-header />
 
-    <main class="max-w-6xl mx-auto px-4 py-8 space-y-16">
-        {{-- 1. HERO SECTION --}}
-        <section class="relative overflow-hidden rounded-3xl border border-slate-800 bg-slate-950 p-6 sm:p-10">
-            <div class="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full bg-amber-500/10 blur-3xl"></div>
-            <div class="pointer-events-none absolute -bottom-24 -left-24 h-72 w-72 rounded-full bg-emerald-500/10 blur-3xl"></div>
+    <main class="flex-1">
+        {{-- SECTION 1: HERO (Daylight Light Theme) --}}
+        <section aria-labelledby="hero-heading" class="relative overflow-hidden bg-white border-b border-slate-200 text-slate-900">
+            <div class="relative max-w-7xl mx-auto">
+                <div class="relative min-h-[420px] sm:min-h-[480px] lg:min-h-[520px] flex items-center">
+                    <img
+                        src="{{ asset('images/local-cricket/hero-local-cricket.webp') }}"
+                        alt="Indian local cricket team celebrating with trophy under stadium floodlights"
+                        width="1600"
+                        height="900"
+                        loading="eager"
+                        fetchpriority="high"
+                        class="absolute inset-0 w-full h-full object-cover object-right opacity-20"
+                    >
+                    <div class="absolute inset-0 bg-gradient-to-r from-white via-white/95 to-lime-50/60"></div>
+                    <div class="absolute inset-0 bg-gradient-to-t from-white via-transparent to-white/60"></div>
 
-            <div class="relative grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-                {{-- Left Column --}}
-                <div class="lg:col-span-7 space-y-5">
-                    <span class="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-1 text-xs font-bold text-emerald-400">
-                        <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
-                        </svg>
-                        100% Free Forever &bull; No Fees
-                    </span>
+                    <div class="relative z-10 w-full px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-20 max-w-3xl space-y-6">
+                        <p class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-brand-lime-ink bg-brand-lime-soft border border-lime-300 px-3 py-1 rounded-full">
+                            <span class="w-2 h-2 rounded-full bg-emerald-600 animate-pulse"></span>
+                            LOCAL CRICKET, LIVE NEAR YOU
+                        </p>
 
-                    <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-tight">
-                        Run Tournaments. Score Live. Share Instantly. <span class="text-amber-400">100% Free.</span>
-                    </h1>
+                        <h1 id="hero-heading" class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-brand-navy leading-[1.15]">
+                            Local Cricket Matches, Teams &amp; Tournaments Near You
+                        </h1>
 
-                    <p class="text-sm sm:text-base text-slate-300 leading-relaxed max-w-2xl">
-                        From team creation to live ball-by-ball scoring on your phone — CricWire gives organisers, captains, and scorers a single platform. No subscription. No per-match fees. Ever.
-                    </p>
+                        <p class="text-sm sm:text-base lg:text-lg text-slate-600 leading-relaxed max-w-2xl">
+                            Create your player profile and team, find players around you, challenge local teams, organise series and tournaments, and follow every local match live, ball by ball.
+                        </p>
 
-                    <div class="flex flex-wrap gap-6 text-sm text-slate-400">
-                        <span><span class="font-extrabold text-white">{{ number_format($stats['teams']) }}+</span> Teams</span>
-                        <span>&middot;</span>
-                        <span><span class="font-extrabold text-amber-400">{{ number_format($stats['organisers']) }}+</span> Organisers</span>
-                        <span>&middot;</span>
-                        <span><span class="font-extrabold text-emerald-400">{{ number_format($stats['players']) }}+</span> Players</span>
-                        <span>&middot;</span>
-                        <span><span class="font-extrabold text-white">{{ number_format($stats['cities']) }}+</span> Cities</span>
-                    </div>
-
-                    <div class="flex flex-wrap gap-2.5 pt-2">
-                        @guest
-                            <button type="button" @click="window.dispatchEvent(new CustomEvent('open-local-guest-modal', { detail: { intent: 'join_team' } }))" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-extrabold transition">
-                                Join Team
-                            </button>
-                            <button type="button" @click="window.dispatchEvent(new CustomEvent('open-local-guest-modal', { detail: { intent: 'create_team' } }))" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white text-xs sm:text-sm font-bold transition">
-                                Create Team
-                            </button>
-                            <button type="button" @click="window.dispatchEvent(new CustomEvent('open-local-guest-modal', { detail: { intent: 'create_tournament' } }))" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs sm:text-sm font-extrabold transition">
-                                Create Tournament
-                            </button>
-                            <button type="button" @click="window.dispatchEvent(new CustomEvent('open-local-guest-modal', { detail: { intent: 'join_tournament' } }))" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white text-xs sm:text-sm font-bold transition">
-                                Join Tournament
-                            </button>
-                        @else
-                            <a href="{{ route('local-cricket.teams.index') }}" wire:navigate class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-extrabold transition">
-                                Join Team
+                        {{-- Hero Main Actions --}}
+                        <div class="flex flex-wrap items-center gap-x-7 gap-y-3 pt-1">
+                            <a
+                                href="{{ auth()->check() ? route('local-cricket.teams.create') : route('google.redirect', ['intended' => route('local-cricket.teams.create', [], false)]) }}"
+                                @if(auth()->check()) wire:navigate @endif
+                                class="inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-xl bg-brand-navy hover:bg-brand-navy-hover text-sm sm:text-base font-bold text-white shadow-xs transition"
+                            >
+                                <span>Create Your Team</span>
+                                <x-cw-icon name="arrow-right" class="w-4 h-4" />
                             </a>
-                            <a href="{{ route('local-cricket.teams.create') }}" wire:navigate class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white text-xs sm:text-sm font-bold transition">
-                                Create Team
-                            </a>
-                            <a href="{{ route('local-cricket.tournaments.create') }}" wire:navigate class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs sm:text-sm font-extrabold transition">
-                                Create Tournament
-                            </a>
-                            <a href="{{ route('local-cricket.tournaments.index') }}" wire:navigate class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white text-xs sm:text-sm font-bold transition">
-                                Join Tournament
-                            </a>
-                        @endguest
-                    </div>
 
-                    <div class="flex flex-wrap gap-3 pt-1">
-                        <a href="{{ route('local-cricket.tournaments.create') }}"
-                           class="inline-flex items-center justify-center gap-2 rounded-xl bg-amber-500 px-6 py-3.5 text-sm font-extrabold text-slate-950 hover:bg-amber-400 transition shadow-lg shadow-amber-500/20">
-                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
-                            </svg>
-                            Create Free Tournament
-                        </a>
+                            <a
+                                href="#players-around-you"
+                                class="inline-flex items-center gap-2 min-h-[44px] text-sm sm:text-base font-bold text-brand-navy hover:text-emerald-700 hover:underline underline-offset-4 transition"
+                            >
+                                <span>Find Players Near You</span>
+                                <x-cw-icon name="arrow-right" class="w-4 h-4" />
+                            </a>
 
-                        <button type="button" @click="openScorerDemo = true"
-                                class="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-900/90 px-6 py-3.5 text-sm font-bold text-white hover:border-amber-400/50 transition">
-                            <svg class="h-4 w-4 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 1.5H8.25A2.25 2.25 0 0 0 6 3.75v16.5a2.25 2.25 0 0 0 2.25 2.25h7.5A2.25 2.25 0 0 0 18 20.25V3.75a2.25 2.25 0 0 0-2.25-2.25H13.5m-3 0V3h3V1.5m-3 0h3" />
-                            </svg>
-                            Try Live Scorer Demo
-                        </button>
+                            <a
+                                href="{{ auth()->check() ? route('local-cricket.tournaments.create') : route('google.redirect', ['intended' => route('local-cricket.tournaments.create', [], false)]) }}"
+                                @if(auth()->check()) wire:navigate @endif
+                                class="inline-flex items-center gap-2 min-h-[44px] text-sm sm:text-base font-bold text-amber-700 hover:underline underline-offset-4 transition"
+                            >
+                                <span>Organise a Tournament</span>
+                                <x-cw-icon name="arrow-right" class="w-4 h-4" />
+                            </a>
+                        </div>
 
-                        <a href="{{ route('local-cricket.tournaments.index') }}"
-                           class="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-900/90 px-6 py-3.5 text-sm font-bold text-white hover:border-amber-400/50 transition">
-                            <svg class="h-4 w-4 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 18.75h-9m9 0a3 3 0 0 1 3 3h-15a3 3 0 0 1 3-3m9 0v-3.375c0-.621-.503-1.125-1.125-1.125h-.871M7.5 18.75v-3.375c0-.621.504-1.125 1.125-1.125h.872m5.007 0H9.497m5.007 0a7.454 7.454 0 0 1-.982-3.172M9.497 14.25a7.454 7.454 0 0 0 .981-3.172M5.25 4.236c-.982.143-1.954.317-2.916.52A6.003 6.003 0 0 0 7.73 9.728M5.25 4.236V4.5c0 2.108.966 3.99 2.48 5.228M5.25 4.236V2.721C7.456 2.41 9.71 2.25 12 2.25c2.291 0 4.545.16 6.75.47v1.516M7.73 9.728a6.726 6.726 0 0 0 2.748 1.35m8.272-6.842V4.5c0 2.108-.966 3.99-2.48 5.228m2.48-5.492a46.32 46.32 0 0 1 2.916.52 6.003 6.003 0 0 1-5.395 4.972m0 0a6.726 6.726 0 0 1-2.749 1.35m0 0a6.772 6.772 0 0 1-3.044 0" />
-                            </svg>
-                            Browse Tournaments
-                        </a>
+                        {{-- Trust Row --}}
+                        <div class="flex flex-wrap items-center gap-x-6 gap-y-2 pt-2 text-xs sm:text-sm text-slate-700">
+                            <span class="inline-flex items-center gap-1.5 font-medium">
+                                <x-cw-icon name="check" class="w-4 h-4 text-emerald-600" />
+                                <span>Live Local Scoring</span>
+                            </span>
+                            <span class="inline-flex items-center gap-1.5 font-medium">
+                                <x-cw-icon name="check" class="w-4 h-4 text-emerald-600" />
+                                <span>Teams and Challenges</span>
+                            </span>
+                            <span class="inline-flex items-center gap-1.5 font-medium">
+                                <x-cw-icon name="check" class="w-4 h-4 text-emerald-600" />
+                                <span>Players and Tournaments Near You</span>
+                            </span>
+                        </div>
                     </div>
                 </div>
+            </div>
+        </section>
 
-                {{-- Right Column: Interactive Live Scorer Demo --}}
-                <div class="lg:col-span-5">
-                    <div class="rounded-2xl border border-slate-700/80 bg-slate-900/95 p-4 shadow-2xl space-y-3">
-                        <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
-                            <div class="flex items-center gap-2">
-                                <span class="h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                                <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Interactive Scorer Demo</span>
+        {{-- SECTION 2: PERSONAL HUB STRIP (Logged In Only, #071626) --}}
+        @auth
+            @if($personal)
+                <section id="personal-hub" aria-labelledby="personal-hub-heading" class="bg-[#071626] border-y border-white/10 text-white">
+                    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-4">
+                            <div class="flex flex-wrap items-center gap-x-6 gap-y-2">
+                                <h2 id="personal-hub-heading" class="text-sm sm:text-base font-bold text-white">
+                                    Welcome back, <span class="text-[#22C55E]">{{ auth()->user()->name }}</span>
+                                </h2>
+
+                                <nav aria-label="Personal Cricket Hub" class="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs sm:text-sm">
+                                    @if($personal['myTeams']->isNotEmpty())
+                                        <a href="#my-teams" class="inline-flex items-center gap-1 min-h-[40px] font-semibold text-slate-200 hover:text-[#22C55E] hover:underline underline-offset-4">
+                                            My Teams <span class="text-[#FACC15]">({{ $personal['myTeams']->count() }})</span>
+                                        </a>
+                                    @endif
+
+                                    @if($personal['myUpcomingMatchesCount'] > 0)
+                                        <a href="#matches-near-you" wire:click="setMatchTab('upcoming')" class="inline-flex items-center gap-1 min-h-[40px] font-semibold text-slate-200 hover:text-[#22C55E] hover:underline underline-offset-4">
+                                            My Upcoming Matches <span class="text-[#FACC15]">({{ $personal['myUpcomingMatchesCount'] }})</span>
+                                        </a>
+                                    @endif
+
+                                    @if($personal['isScorer'] || $personal['myScoringMatches']->isNotEmpty())
+                                        <button type="button" wire:click="$toggle('showPersonalDetails')" class="inline-flex items-center gap-1 min-h-[40px] font-semibold text-[#22C55E] hover:underline underline-offset-4 bg-transparent border-0 p-0 cursor-pointer">
+                                            Matches to Score @if($personal['myScoringMatches']->isNotEmpty())<span>({{ $personal['myScoringMatches']->count() }})</span>@endif
+                                        </button>
+                                    @endif
+
+                                    @if($personal['isOrganizer'] || $personal['myTournaments']->isNotEmpty())
+                                        <a href="#tournaments-near-you" class="inline-flex items-center gap-1 min-h-[40px] font-semibold text-slate-200 hover:text-[#FACC15] hover:underline underline-offset-4">
+                                            My Tournaments @if($personal['myTournaments']->isNotEmpty())<span>({{ $personal['myTournaments']->count() }})</span>@endif
+                                        </a>
+                                    @endif
+
+                                    @if($personal['pendingRequestsCount'] > 0)
+                                        <button type="button" wire:click="$toggle('showPersonalDetails')" class="inline-flex items-center gap-1 min-h-[40px] font-semibold text-[#FACC15] hover:underline underline-offset-4 bg-transparent border-0 p-0 cursor-pointer">
+                                            Pending Requests <span>({{ $personal['pendingRequestsCount'] }})</span>
+                                        </button>
+                                    @endif
+
+                                    <a href="{{ route('local-cricket.teams.create') }}" wire:navigate class="inline-flex items-center gap-1 min-h-[40px] font-semibold text-[#22C55E] hover:underline underline-offset-4">
+                                        Create Team &rarr;
+                                    </a>
+
+                                    <a href="{{ route('local-cricket.tournaments.create') }}" wire:navigate class="inline-flex items-center gap-1 min-h-[40px] font-semibold text-slate-200 hover:text-[#FACC15] hover:underline underline-offset-4">
+                                        Organise Tournament &rarr;
+                                    </a>
+                                </nav>
                             </div>
-                            <span class="rounded bg-slate-800 px-2 py-0.5 text-[10px] font-semibold text-slate-300">Box Cricket &bull; 6 Ov</span>
-                        </div>
 
-                        <div class="text-xs text-slate-400">Mumbai, Maharashtra &bull; Tap buttons below</div>
-
-                        <div class="flex items-center justify-between">
-                            <div>
-                                <div class="text-xs text-slate-400">Royal Strikers</div>
-                                <div class="text-2xl font-black text-white">
-                                    <span x-text="`${runs}/${wickets}`"></span>
-                                    <span class="text-xs font-semibold text-amber-400" x-text="`(${oversDisplay} ov)`"></span>
-                                </div>
-                            </div>
-                            <div class="text-right">
-                                <div class="text-[11px] text-slate-400">CRR</div>
-                                <div class="text-sm font-bold text-emerald-400" x-text="crr"></div>
-                            </div>
-                        </div>
-
-                        <div class="flex items-center gap-1.5 text-[11px] flex-wrap">
-                            <span class="text-slate-400 mr-1">This Over:</span>
-                            <template x-for="(ball, idx) in thisOver" :key="idx">
-                                <span
-                                    class="inline-flex h-6 w-6 items-center justify-center rounded-full font-bold text-xs"
-                                    :class="{
-                                        'bg-emerald-500/20 border border-emerald-500/40 text-emerald-300': ball === '4',
-                                        'bg-amber-500/20 border border-amber-500/40 text-amber-300': ball === '6',
-                                        'bg-rose-500/20 border border-rose-500/40 text-rose-300': ball === 'W',
-                                        'bg-sky-500/20 border border-sky-500/40 text-sky-300': ball === 'Wd' || ball === 'NB',
-                                        'bg-slate-800 text-slate-200': !['4','6','W','Wd','NB'].includes(ball)
-                                    }"
-                                    x-text="ball"
-                                ></span>
-                            </template>
-                        </div>
-
-                        <div class="grid grid-cols-5 gap-1.5 pt-1">
-                            @foreach(['0', '1', '2', '3', '4', '6', 'Wd', 'NB', 'W'] as $btn)
-                                <button
-                                    type="button"
-                                    @click="score('{{ $btn }}')"
-                                    class="rounded-lg border border-slate-700 bg-slate-950 py-2 text-center text-xs font-extrabold transition hover:border-amber-400/60 active:scale-95 {{ in_array($btn, ['4', '6']) ? 'text-amber-400 border-amber-500/40' : ($btn === 'W' ? 'text-rose-400 border-rose-500/40' : 'text-white') }}"
-                                >
-                                    {{ $btn }}
-                                </button>
-                            @endforeach
                             <button
                                 type="button"
-                                @click="undo()"
-                                :disabled="history.length === 0"
-                                class="rounded-lg border border-slate-700 bg-slate-800 py-2 text-center text-xs font-bold text-slate-200 hover:bg-slate-700 disabled:opacity-40 transition"
+                                wire:click="$toggle('showPersonalDetails')"
+                                class="inline-flex items-center gap-1.5 min-h-[40px] text-xs font-semibold text-slate-300 hover:text-white hover:underline underline-offset-4 bg-transparent border-0 p-0 cursor-pointer"
                             >
-                                Undo
+                                <span>{{ $showPersonalDetails ? 'Hide Activity & Roles' : 'Manage Activity & Roles' }}</span>
+                                <x-cw-icon name="chevron-down" class="w-4 h-4 transition-transform {{ $showPersonalDetails ? 'rotate-180' : '' }}" />
                             </button>
                         </div>
+
+                        @if($actionFeedback)
+                            <div class="text-xs font-semibold text-[#22C55E] py-1">
+                                {{ $actionFeedback }}
+                            </div>
+                        @endif
+
+                        {{-- Expanded Personal Hub (Migrated Dashboard Features: Roles, Requests, Challenges, Venue/Change Requests, Scoring Matches) --}}
+                        @if($showPersonalDetails || $personal['pendingRequestsCount'] > 0)
+                            <div class="pt-4 border-t border-white/10 space-y-6">
+                                {{-- Venue Pending & Change Requests --}}
+                                @if($personal['venuePendingCreatorMatches']->isNotEmpty() || $personal['venuePendingOpponentMatches']->isNotEmpty() || $personal['pendingChangeRequests']->isNotEmpty())
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                        @foreach($personal['venuePendingCreatorMatches'] as $vm)
+                                            <div class="rounded-xl bg-[#050E1A] border border-amber-500/30 p-3.5 flex items-center justify-between gap-3">
+                                                <div>
+                                                    <p class="text-xs font-bold text-[#FACC15]">Complete match venue &amp; time</p>
+                                                    <p class="text-sm font-semibold text-white mt-0.5">{{ $vm->teamA?->name ?? 'Team A' }} vs {{ $vm->teamB?->name ?? 'Team B' }}</p>
+                                                </div>
+                                                <a href="{{ $vm->canonicalUrl() }}" wire:navigate class="text-xs font-semibold text-[#22C55E] hover:underline underline-offset-4 shrink-0">Set Venue &rarr;</a>
+                                            </div>
+                                        @endforeach
+
+                                        @foreach($personal['venuePendingOpponentMatches'] as $vm)
+                                            <div class="rounded-xl bg-[#050E1A] border border-sky-500/30 p-3.5 flex items-center justify-between gap-3">
+                                                <div>
+                                                    <p class="text-xs font-bold text-sky-400">Match accepted, waiting for venue</p>
+                                                    <p class="text-sm font-semibold text-white mt-0.5">{{ $vm->teamA?->name ?? 'Team A' }} vs {{ $vm->teamB?->name ?? 'Team B' }}</p>
+                                                </div>
+                                                <a href="{{ $vm->canonicalUrl() }}" wire:navigate class="text-xs font-semibold text-sky-300 hover:underline underline-offset-4 shrink-0">View &rarr;</a>
+                                            </div>
+                                        @endforeach
+
+                                        @foreach($personal['pendingChangeRequests'] as $creq)
+                                            <div class="rounded-xl bg-[#050E1A] border border-rose-500/30 p-3.5 flex flex-wrap items-center justify-between gap-3">
+                                                <div>
+                                                    <p class="text-xs font-bold text-rose-400">Pending {{ ucfirst($creq->type) }} Request</p>
+                                                    <p class="text-sm font-semibold text-white mt-0.5">{{ $creq->localMatch?->teamA?->name }} vs {{ $creq->localMatch?->teamB?->name }}</p>
+                                                </div>
+                                                <div class="flex items-center gap-4">
+                                                    <button type="button" wire:click="approveChangeRequest({{ $creq->id }})" class="min-h-[40px] text-xs font-semibold text-[#22C55E] hover:underline underline-offset-4 bg-transparent border-0 p-0 cursor-pointer">Approve</button>
+                                                    <button type="button" wire:click="rejectChangeRequest({{ $creq->id }})" class="min-h-[40px] text-xs font-semibold text-rose-400 hover:underline underline-offset-4 bg-transparent border-0 p-0 cursor-pointer">Reject</button>
+                                                </div>
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                @endif
+
+                                {{-- Incoming Friend Requests & Contact Requests --}}
+                                @if($personal['incomingFriendRequests']->isNotEmpty() || $personal['incomingContactRequests']->isNotEmpty())
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                        @if($personal['incomingFriendRequests']->isNotEmpty())
+                                            <div class="rounded-xl bg-[#050E1A] border border-white/10 p-4 space-y-3">
+                                                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300">Pending Friend Requests</h3>
+                                                @foreach($personal['incomingFriendRequests'] as $freq)
+                                                    <div class="flex items-center justify-between gap-3 py-1 border-b border-white/5 last:border-0">
+                                                        <a href="{{ route('local-cricket.players.show', ['identifier' => $freq->sender?->captain_username ?: $freq->sender_id]) }}" wire:navigate class="text-sm font-semibold text-white hover:text-[#22C55E] hover:underline">
+                                                            {{ $freq->sender?->name ?? 'Player' }}
+                                                        </a>
+                                                        <div class="flex items-center gap-4">
+                                                            <button type="button" wire:click="acceptFriendRequest({{ $freq->id }})" class="min-h-[40px] text-xs font-semibold text-[#22C55E] hover:underline underline-offset-4 bg-transparent border-0 p-0 cursor-pointer">Accept</button>
+                                                            <button type="button" wire:click="declineFriendRequest({{ $freq->id }})" class="min-h-[40px] text-xs font-semibold text-slate-400 hover:text-rose-400 hover:underline underline-offset-4 bg-transparent border-0 p-0 cursor-pointer">Decline</button>
+                                                        </div>
+                                                    </div>
+                                                @endforeach
+                                            </div>
+                                        @endif
+
+                                        @if($personal['incomingContactRequests']->isNotEmpty())
+                                            <div class="rounded-xl bg-[#050E1A] border border-white/10 p-4 space-y-3">
+                                                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300">Contact Information Requests</h3>
+                                                @foreach($personal['incomingContactRequests'] as $creq)
+                                                    <div class="flex items-center justify-between gap-3 py-1 border-b border-white/5 last:border-0">
+                                                        <div>
+                                                            <a href="{{ route('local-cricket.players.show', ['identifier' => $creq->requester?->captain_username ?: $creq->requester_id]) }}" wire:navigate class="text-sm font-semibold text-white hover:text-[#22C55E] hover:underline">
+                                                                {{ $creq->requester?->name ?? 'Player' }}
+                                                            </a>
+                                                            @if($creq->message)
+                                                                <p class="text-xs text-slate-400 mt-0.5">{{ $creq->message }}</p>
+                                                            @endif
+                                                        </div>
+                                                        <div class="flex items-center gap-4 shrink-0">
+                                                            <button type="button" wire:click="respondContactRequest({{ $creq->id }}, 'accept')" class="min-h-[40px] text-xs font-semibold text-[#22C55E] hover:underline underline-offset-4 bg-transparent border-0 p-0 cursor-pointer">Accept</button>
+                                                            <button type="button" wire:click="respondContactRequest({{ $creq->id }}, 'reject')" class="min-h-[40px] text-xs font-semibold text-slate-400 hover:text-rose-400 hover:underline underline-offset-4 bg-transparent border-0 p-0 cursor-pointer">Reject</button>
+                                                        </div>
+                                                    </div>
+                                                @endforeach
+                                            </div>
+                                        @endif
+                                    </div>
+                                @endif
+
+                                @if($showPersonalDetails)
+                                    {{-- Team Challenges Hub --}}
+                                    <div class="rounded-xl bg-[#050E1A] border border-white/10 p-4 space-y-3">
+                                        <div class="flex flex-wrap items-center justify-between gap-3">
+                                            <div class="flex items-center gap-5">
+                                                <h3 class="text-sm font-bold text-white">Team Challenges</h3>
+                                                <button type="button" wire:click="setChallengeTab('received')" class="min-h-[40px] text-xs font-semibold pb-1 bg-transparent border-0 cursor-pointer {{ $challengeTab === 'received' ? 'text-[#22C55E] border-b-2 border-[#22C55E]' : 'text-slate-400 hover:text-white' }}">
+                                                    Received ({{ $personal['receivedChallenges']->count() }})
+                                                </button>
+                                                <button type="button" wire:click="setChallengeTab('sent')" class="min-h-[40px] text-xs font-semibold pb-1 bg-transparent border-0 cursor-pointer {{ $challengeTab === 'sent' ? 'text-[#22C55E] border-b-2 border-[#22C55E]' : 'text-slate-400 hover:text-white' }}">
+                                                    Sent ({{ $personal['sentChallenges']->count() }})
+                                                </button>
+                                                <button type="button" wire:click="setChallengeTab('upcoming')" class="min-h-[40px] text-xs font-semibold pb-1 bg-transparent border-0 cursor-pointer {{ $challengeTab === 'upcoming' ? 'text-[#22C55E] border-b-2 border-[#22C55E]' : 'text-slate-400 hover:text-white' }}">
+                                                    Accepted ({{ $personal['upcomingChallenges']->count() }})
+                                                </button>
+                                            </div>
+                                            <div class="flex items-center gap-4 text-xs">
+                                                <a href="{{ route('local-cricket.challenges.open') }}" wire:navigate class="font-semibold text-slate-300 hover:text-white hover:underline underline-offset-4">Open Challenges &rarr;</a>
+                                                <a href="{{ route('local-cricket.challenges.create') }}" wire:navigate class="font-semibold text-[#22C55E] hover:underline underline-offset-4">Challenge a Team &rarr;</a>
+                                            </div>
+                                        </div>
+
+                                        @php
+                                            $activeChallenges = match($challengeTab) {
+                                                'sent' => $personal['sentChallenges'],
+                                                'upcoming' => $personal['upcomingChallenges'],
+                                                default => $personal['receivedChallenges'],
+                                            };
+                                        @endphp
+                                        @if($activeChallenges->isEmpty())
+                                            <p class="text-xs text-slate-400">No challenges in this tab yet.</p>
+                                        @else
+                                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                                                @foreach($activeChallenges as $ch)
+                                                    <a href="{{ route('local-cricket.challenges.show', $ch->id) }}" wire:navigate class="block rounded-lg bg-[#071626] border border-white/10 hover:border-[#22C55E]/50 p-3 transition">
+                                                        <p class="text-xs font-bold text-white">{{ $ch->challengerTeam?->name ?? 'Team' }} vs {{ $ch->opponentTeam?->name ?? 'Open Challenge' }}</p>
+                                                        <p class="text-[11px] text-slate-400 mt-1">{{ ucfirst(str_replace('_', ' ', $ch->status)) }} @if($ch->match_date) &bull; {{ \Carbon\Carbon::parse($ch->match_date)->format('d M') }} @endif</p>
+                                                    </a>
+                                                @endforeach
+                                            </div>
+                                        @endif
+                                    </div>
+
+                                    {{-- Matches to Score --}}
+                                    @if($personal['myScoringMatches']->isNotEmpty())
+                                        <div class="rounded-xl bg-[#050E1A] border border-white/10 p-4 space-y-2.5">
+                                            <h3 class="text-sm font-bold text-white">Matches Assigned to You for Scoring</h3>
+                                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                                                @foreach($personal['myScoringMatches'] as $sm)
+                                                    <div class="rounded-lg bg-[#071626] border border-white/10 p-3 flex items-center justify-between gap-2">
+                                                        <div class="min-w-0">
+                                                            <p class="text-xs font-bold text-white truncate">{{ $sm->teamA?->name ?? 'Team A' }} vs {{ $sm->teamB?->name ?? 'Team B' }}</p>
+                                                            <p class="text-[11px] text-slate-400">{{ ucfirst(str_replace('_', ' ', $sm->status)) }}</p>
+                                                        </div>
+                                                        <a href="{{ route('local-cricket.matches.score', $sm->id) }}" wire:navigate class="text-xs font-semibold text-[#22C55E] hover:underline underline-offset-4 shrink-0">Score &rarr;</a>
+                                                    </div>
+                                                @endforeach
+                                            </div>
+                                        </div>
+                                    @endif
+
+                                    {{-- Local Cricket Roles Selector --}}
+                                    <div class="rounded-xl bg-[#050E1A] border border-white/10 p-4 space-y-3">
+                                        <div class="flex flex-wrap items-center justify-between gap-2">
+                                            <h3 class="text-sm font-bold text-white">Your Local Cricket Roles</h3>
+                                            <button type="button" wire:click="saveRoles" class="min-h-[40px] text-xs font-semibold text-[#22C55E] hover:underline underline-offset-4 bg-transparent border-0 p-0 cursor-pointer">
+                                                Save Roles &rarr;
+                                            </button>
+                                        </div>
+                                        <div class="flex flex-wrap gap-5">
+                                            @foreach(['creator' => 'Team Creator / Captain', 'organizer' => 'Tournament Organiser', 'scorer' => 'Live Match Scorer'] as $roleKey => $roleTitle)
+                                                @php $hasR = in_array($roleKey, $selectedRoles, true); @endphp
+                                                <button
+                                                    type="button"
+                                                    wire:click="toggleRole('{{ $roleKey }}')"
+                                                    class="inline-flex items-center gap-2 min-h-[40px] text-xs font-semibold bg-transparent border-0 p-0 cursor-pointer {{ $hasR ? 'text-[#22C55E]' : 'text-slate-400 hover:text-white' }}"
+                                                >
+                                                    <x-cw-icon name="{{ $hasR ? 'shield-check' : 'plus' }}" class="w-4 h-4" />
+                                                    <span>{{ $roleTitle }}</span>
+                                                </button>
+                                            @endforeach
+                                        </div>
+                                    </div>
+                                @endif
+                            </div>
+                        @endif
                     </div>
-                </div>
-            </div>
-        </section>
+                </section>
+            @endif
+        @endauth
 
-        {{-- 2. PROBLEM -> SOLUTION NARRATIVE (4 Alternating Cards) --}}
-        <section class="space-y-6">
-            <div class="text-center max-w-3xl mx-auto">
-                <span class="inline-flex items-center rounded-full bg-amber-500/10 border border-amber-500/30 px-3 py-1 text-xs font-bold uppercase tracking-wider text-amber-400">
-                    Why CricWire Local Cricket
-                </span>
-                <h2 class="mt-3 text-2xl sm:text-3xl font-extrabold text-white">Built to Fix Every Ground-Level Headache</h2>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-                @php
-                    $problemSolutions = [
-    [
-        'problem' => '😵‍💫 WhatsApp Group Chaos',
-        'problemBullets' => [
-            '📩 Fixtures get lost in 500 messages',
-            '📍 Venue changes, but captain does not know',
-            '🤯 No one knows final squad and match time',
-        ],
-        'solution' => '✅ One Link, Full Tournament Ready',
-        'solutionText' => 'Organiser creates a local cricket tournament and shares the invite link. Captains select their Playing XI and fixtures are ready automatically. Everyone gets the same update. No confusion, only cricket 🏏',
-    ],
-    [
-        'problem' => '📓 Paper Scorebook Means Fights',
-        'problemBullets' => [
-            '🗣️ I scored 50! No, you scored only 42!',
-            '🤔 No clear record of overs and wickets',
-            '❌ One mistake in writing and you cannot fix it',
-        ],
-        'solution' => '📱 Live Scoring on Your Phone',
-        'solutionText' => 'Tap big buttons for runs and wickets, ball by ball. Made a mistake? Tap Undo. You can fix the score up to 24 hours after the match. Full proof, no fights 💥',
-    ],
-    [
-        'problem' => '🥲 Good Player, But No One Knows You',
-        'problemBullets' => [
-            '💯 You hit a century, but no record is saved',
-            '📸 You have no stats to show anyone',
-            '🔍 Other teams cannot find you for tournaments',
-        ],
-        'solution' => '⭐ Your Own Cricket Profile',
-        'solutionText' => 'Every player gets a profile with runs, wickets and best matches. Share your link on WhatsApp or Instagram and get invited to more matches. Become a local star 🔥',
-    ],
-    [
-        'problem' => '😩 One Scorer Gets Fully Tired',
-        'problemBullets' => [
-            '✍️ One person has to score the full match',
-            '🔋 Battery dead or call comes, scoring stops',
-            '💀 Scorebook lost means full match data lost',
-        ],
-        'solution' => '🛡️ Backup Scorer Is Always Ready',
-        'solutionText' => 'One main scorer and one backup scorer for every match. If the main scorer is busy, the backup starts in one tap. Every ball is saved, so your data is always safe 😎',
-    ],
-];
-                @endphp
-
-                @foreach($problemSolutions as $item)
-                    <div class="rounded-2xl border border-slate-800 bg-slate-900 p-6 space-y-4 hover:border-amber-500/40 transition">
-                        <div class="flex items-center justify-between gap-3">
-                            <span class="text-xs font-bold uppercase tracking-wider text-rose-400">Problem</span>
-                            <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Solution</span>
+        {{-- SECTION 3: MATCHES NEAR YOU (Light Section) --}}
+        <section id="matches-near-you" aria-labelledby="matches-heading" class="bg-slate-50 text-slate-900 py-12 sm:py-16">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+                <div class="flex flex-wrap items-end justify-between gap-4">
+                    <div>
+                        <h2 id="matches-heading" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#050E1A]">
+                            Matches Near You
+                        </h2>
+                        <div class="mt-1.5 flex flex-wrap items-center gap-2 text-xs sm:text-sm text-slate-600">
+                            <x-cw-icon name="map-pin" class="w-4 h-4 text-[#22C55E]" />
+                            <span>Showing matches near <strong class="text-slate-900">{{ $locationLabel }}</strong></span>
+                            <button
+                                type="button"
+                                wire:click="openLocationModal"
+                                class="min-h-[40px] inline-flex items-center text-xs sm:text-sm font-semibold text-emerald-700 hover:text-emerald-900 underline underline-offset-4 bg-transparent border-0 p-0 cursor-pointer ml-1"
+                            >
+                                Change
+                            </button>
                         </div>
-                        <h3 class="text-lg font-bold text-white">{{ $item['problem'] }}</h3>
-                        <ul class="space-y-1.5 text-sm text-slate-400">
-                            @foreach($item['problemBullets'] as $bullet)
-                                <li class="flex items-start gap-2">
-                                    <span class="text-rose-400 font-bold">&bull;</span>
-                                    <span>{{ $bullet }}</span>
-                                </li>
-                            @endforeach
-                        </ul>
-                        <div class="border-t border-slate-800 pt-3">
-                            <div class="text-sm font-bold text-emerald-400 mb-1">{{ $item['solution'] }}</div>
-                            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">{{ $item['solutionText'] }}</p>
-                        </div>
+                        @if($matchesScopeNote)
+                            <p class="mt-1 text-xs text-slate-500">{{ $matchesScopeNote }}</p>
+                        @endif
                     </div>
-                @endforeach
-            </div>
-        </section>
 
-        {{-- 3. CORE FEATURE MODULES (8 Deep-Dive Sections) --}}
-        @php
-            $modules = [
-    [
-        'id' => 'tournament-engine',
-        'badge' => '🏆 Module 1 • For Organisers',
-        'title' => 'Create Your Own Tournament',
-        'subtitle' => 'Create tournament, add teams, make fixtures and points table. All from one place, no WhatsApp confusion.',
-        'ctaRoute' => route('local-cricket.tournaments.create'),
-        'ctaLabel' => 'Create Free Tournament',
-        'cards' => [
-            ['title' => '🏏 All Match Types', 'desc' => 'Box cricket 6 to 10 overs, 15 to 50 overs, Test match, Pair cricket and The Hundred. Choose what you play.'],
-            ['title' => '🎟️ Easy Team Entry by Link', 'desc' => 'Set how many players in one team and last date for entry. Share invite link and captain will select his final team.'],
-            ['title' => '📅 Fixtures Ready in One Click', 'desc' => 'No need to make fixture on paper. Matches and dates are ready automatically.'],
-            ['title' => '📊 Points Table Updates Itself', 'desc' => 'Win, loss and Net Run Rate update automatically after every match. No calculator needed.'],
-            ['title' => '🎛️ Full Control in Your Hand', 'desc' => 'Accept or reject teams, change venue, cancel match, select scorer and choose Man of the Match.'],
-        ],
-    ],
-    [
-        'id' => 'team-squad-builder',
-        'badge' => '👑 Module 2 • For Captains',
-        'title' => 'Make Your Team and Squad',
-        'subtitle' => 'Add up to 15 players in your squad. Add CricWire users or just add name of local players.',
-        'ctaRoute' => route('local-cricket.teams.create'),
-        'ctaLabel' => 'Create Your Team',
-        'cards' => [
-            ['title' => '👥 15 Players in Squad', 'desc' => 'Add registered players by username or add any local player by name only. Select Captain and Vice Captain.'],
-            ['title' => '🔗 Join Team by Link', 'desc' => 'Share your team link on WhatsApp. Players can click link and send request to join your team.'],
-            ['title' => '🔒 Lock Final Team', 'desc' => 'Lock your final playing team before match starts. You can also add 2 extra players.'],
-            ['title' => '✉️ Invite and Approve Players', 'desc' => 'Send invite to players or approve and reject join requests from your dashboard.'],
-        ],
-    ],
-    [
-        'id' => 'challenge-system',
-        'badge' => '⚔️ Module 3 • Challenge Other Teams',
-        'title' => 'Challenge Any Team Near You',
-        'subtitle' => 'Challenge a rival team directly or post open challenge for teams in your city and district.',
-        'ctaRoute' => route('local-cricket.challenges.create'),
-        'ctaLabel' => 'Send a Challenge',
-        'cards' => [
-            ['title' => '⚔️ Direct Challenge', 'desc' => 'Select a team and send challenge. Other captain can accept or give new offer. Your number stays private till match is fixed.'],
-            ['title' => '📢 Open Challenge', 'desc' => 'Post open challenge for all. Interested teams will reply and you select one team for match.'],
-            ['title' => '🔒 Both Teams Lock Squad', 'desc' => 'Both captains lock their final team before match day. No last minute confusion.'],
-            ['title' => '⏰ Auto Reminder', 'desc' => 'Match is near or challenge is expiring, you will get reminder on time. No need to remember everything.'],
-        ],
-    ],
-    [
-        'id' => 'live-scorer-panel',
-        'badge' => '📱 Module 4 • For Scorers',
-        'title' => 'Live Scoring on Mobile',
-        'subtitle' => 'Score ball by ball with big buttons. Easy for anyone, no training needed.',
-        'ctaRoute' => route('local-cricket.dashboard'),
-        'ctaLabel' => 'Open Scorer Dashboard',
-        'cards' => [
-            ['title' => '👆 Big Buttons, Easy Scoring', 'desc' => 'Tap 0, 1, 2, 3, 4, 6, Wide, No Ball or Wicket. Made a mistake? Tap Undo.'],
-            ['title' => '🛡️ Backup Scorer Ready', 'desc' => 'If main scorer stops, backup scorer can start scoring in one tap.'],
-            ['title' => '🪙 Toss and Second Innings (Coming Soon)', 'desc' => 'Add toss result, chase target in second innings and see full player scorecard.'],
-        ],
-    ],
-    [
-        'id' => 'public-match-centre',
-        'badge' => '👀 Module 5 • For Fans and Friends',
-        'title' => 'Every Match Has Its Own Page',
-        'subtitle' => 'Share match link with anyone. Friends and family can see live score from home.',
-        'ctaRoute' => route('local-cricket.tournaments.index'),
-        'ctaLabel' => 'Explore Matches',
-        'cards' => [
-            ['title' => '🏟️ Live Score at Top', 'desc' => 'See both teams, live score, overs, venue and match time in one clear box.'],
-            ['title' => '📑 All Match Details in One Place', 'desc' => 'Scorecard, squads, match info, venue and points table. Everything on one page.'],
-            ['title' => '📲 Share on WhatsApp in One Tap', 'desc' => 'Copy match link or share directly on WhatsApp. No need to send score again and again in group.'],
-        ],
-    ],
-    [
-        'id' => 'points-table-awards',
-        'badge' => '🏅 Module 6 • Points and Awards',
-        'title' => 'Points Table and Man of the Match',
-        'subtitle' => 'See who is on top and who played best in the match.',
-        'ctaRoute' => route('local-cricket.tournaments.index'),
-        'ctaLabel' => 'See Points Table',
-        'cards' => [
-            ['title' => '📊 Net Run Rate Auto Calculate', 'desc' => 'All out, close chase or no result, Net Run Rate is calculated automatically and correctly.'],
-            ['title' => '🏆 Man of the Match', 'desc' => 'Organiser selects best player from both teams after match ends.'],
-            ['title' => '🎖️ Best Player Awards (Coming Soon)', 'desc' => 'Most Runs, Most Wickets and Man of the Series will be selected automatically.'],
-        ],
-    ],
-    [
-        'id' => 'streaming-compliance',
-        'badge' => '📺 Module 7 • YouTube Live',
-        'title' => 'Watch Match Live on YouTube',
-        'subtitle' => 'Add YouTube live link and watch match on same match page with live score.',
-        'ctaRoute' => route('local-cricket.report'),
-        'ctaLabel' => 'Report a Problem',
-        'cards' => [
-            ['title' => '▶️ Only YouTube Link Works', 'desc' => 'Paste any YouTube live link. Wrong or fake link will not be accepted.'],
-            ['title' => '🔒 Safe and With Permission', 'desc' => 'Video starts only when you click play. Channel name is shown clearly and full credit goes to channel owner.'],
-            ['title' => '🚨 Report Wrong Video', 'desc' => 'See wrong or abusive video? Report it and our team can remove it quickly.'],
-        ],
-    ],
-    [
-        'id' => 'roles-permissions',
-        'badge' => '👥 Module 8 • Who Can Do What',
-        'title' => 'Everyone Has a Clear Role',
-        'subtitle' => 'Organiser, Captain, Scorer and Admin. Everyone knows their work, no confusion and no misuse.',
-        'ctaRoute' => route('local-cricket.organise'),
-        'ctaLabel' => 'See How It Works',
-        'cards' => [
-            ['title' => '🏆 Organiser Power', 'desc' => 'Only organiser can change venue, cancel match, add live video and select Man of the Match.'],
-            ['title' => '👑 Captain Power', 'desc' => 'Only captain can lock final team and accept or reject a challenge.'],
-            ['title' => '🛡️ Admin Safety Check', 'desc' => 'Our team can block wrong users, remove bad videos and cancel fake matches to keep cricket safe.'],
-        ],
-    ],
-];
-        @endphp
-
-        @foreach($modules as $module)
-            <section id="{{ $module['id'] }}" class="space-y-8 py-8 border-t border-slate-800/60">
-                <div class="text-center max-w-3xl mx-auto">
-                    <span class="inline-flex items-center gap-1.5 rounded-full bg-amber-500/10 border border-amber-500/30 px-3 py-1 text-xs font-bold uppercase tracking-wider text-amber-400">
-                        {{ $module['badge'] }}
-                    </span>
-                    <h2 class="mt-4 text-2xl sm:text-3xl font-extrabold text-white leading-tight">{{ $module['title'] }}</h2>
-                    <p class="mt-3 text-sm sm:text-base text-slate-400">{{ $module['subtitle'] }}</p>
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                    @foreach($module['cards'] as $card)
-                        <div class="rounded-2xl border border-slate-800 bg-slate-900/90 p-5 space-y-2 hover:border-amber-500/40 transition">
-                            <h3 class="text-base font-bold text-white">{{ $card['title'] }}</h3>
-                            <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">{{ $card['desc'] }}</p>
-                        </div>
-                    @endforeach
-                </div>
-
-                <div class="text-center">
-                    <a href="{{ $module['ctaRoute'] }}" class="inline-flex items-center gap-2 text-sm font-bold text-amber-400 hover:underline">
-                        {{ $module['ctaLabel'] }} &rarr;
-                    </a>
-                </div>
-            </section>
-        @endforeach
-
-        {{-- 4. FORMAT SUPPORT MATRIX --}}
-        <section class="space-y-6 py-8 border-t border-slate-800/60">
-            <div class="text-center max-w-3xl mx-auto">
-                <h2 class="text-2xl sm:text-3xl font-extrabold text-white">Format Support Matrix</h2>
-                <p class="mt-2 text-sm text-slate-400">Legend: &#9989; Live &bull; &#128993; Planned (Roadmap P1) &bull; &#9888;&#65039; Partial &bull; &#10060; Not Started</p>
-            </div>
-
-            <div class="overflow-x-auto rounded-2xl border border-slate-800 bg-slate-900">
-                <table class="min-w-full text-left text-xs sm:text-sm">
-                    <thead class="bg-slate-950/90 text-slate-300 border-b border-slate-800">
-                        <tr>
-                            <th class="px-4 py-3 font-bold">Feature</th>
-                            <th class="px-4 py-3 font-bold">Box Cricket (6–10 ov)</th>
-                            <th class="px-4 py-3 font-bold">Limited Overs (15–50 ov)</th>
-                            <th class="px-4 py-3 font-bold">Test (2 Inns)</th>
-                            <th class="px-4 py-3 font-bold">Pair Cricket</th>
-                            <th class="px-4 py-3 font-bold">The Hundred</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-slate-800 text-slate-300">
-                        <tr><td class="px-4 py-3 font-semibold text-white">Overs per Side</td><td class="px-4 py-3">6–10</td><td class="px-4 py-3">15–50</td><td class="px-4 py-3">Unlimited (2 innings)</td><td class="px-4 py-3">4 pairs &times; 4 overs</td><td class="px-4 py-3">100 balls</td></tr>
-                        <tr><td class="px-4 py-3 font-semibold text-white">Players per Side</td><td class="px-4 py-3">6–8</td><td class="px-4 py-3">11</td><td class="px-4 py-3">11</td><td class="px-4 py-3">8 (4 pairs)</td><td class="px-4 py-3">11</td></tr>
-                        <tr><td class="px-4 py-3 font-semibold text-white">Toss</td><td class="px-4 py-3">&#128993; Planned</td><td class="px-4 py-3">&#128993; Planned</td><td class="px-4 py-3">&#128993; Planned</td><td class="px-4 py-3">&#128993; Planned</td><td class="px-4 py-3">&#128993; Planned</td></tr>
-                        <tr><td class="px-4 py-3 font-semibold text-white">Powerplay Rules</td><td class="px-4 py-3">Custom</td><td class="px-4 py-3">Standard</td><td class="px-4 py-3">Standard</td><td class="px-4 py-3">Custom</td><td class="px-4 py-3">The Hundred rules</td></tr>
-                        <tr><td class="px-4 py-3 font-semibold text-white">NRR Calculation</td><td class="px-4 py-3">&#9989; Ready</td><td class="px-4 py-3">&#9989; Ready</td><td class="px-4 py-3">&#9989; Ready</td><td class="px-4 py-3">&#9989; Ready</td><td class="px-4 py-3">&#9989; Ready</td></tr>
-                        <tr><td class="px-4 py-3 font-semibold text-white">Live Scorer Support</td><td class="px-4 py-3">&#9989; MVP</td><td class="px-4 py-3">&#9989; MVP</td><td class="px-4 py-3">&#10060; 2nd inn missing</td><td class="px-4 py-3">&#9989; MVP</td><td class="px-4 py-3">&#9989; MVP</td></tr>
-                        <tr><td class="px-4 py-3 font-semibold text-white">Public Match Page</td><td class="px-4 py-3">&#9989;</td><td class="px-4 py-3">&#9989;</td><td class="px-4 py-3">&#9989;</td><td class="px-4 py-3">&#9989;</td><td class="px-4 py-3">&#9989;</td></tr>
-                        <tr><td class="px-4 py-3 font-semibold text-white">Tournament Fixtures</td><td class="px-4 py-3">&#9989;</td><td class="px-4 py-3">&#9989;</td><td class="px-4 py-3">&#9888;&#65039; Round/Group missing</td><td class="px-4 py-3">&#9989;</td><td class="px-4 py-3">&#9989;</td></tr>
-                    </tbody>
-                </table>
-            </div>
-        </section>
-
-        {{-- 5. USER JOURNEY WALKTHROUGHS (4 Personas) --}}
-        <section class="space-y-6 py-8 border-t border-slate-800/60">
-            <div class="text-center max-w-3xl mx-auto">
-                <h2 class="text-2xl sm:text-3xl font-extrabold text-white">How Every Role Uses CricWire</h2>
-                <p class="mt-2 text-sm text-slate-400">Step-by-step journeys for organisers, captains, scorers, and players.</p>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-                @php
-                    $personas = [
-                        [
-                            'title' => 'Tournament Organiser (Priya, 32, Corporate League)',
-                            'steps' => [
-                                'Create Tournament -> /local-cricket/tournament/create (format, venue, deadline, players_per_side=11)',
-                                'Share Slot Links -> WhatsApp/Email unique invite per slot',
-                                'Review Join Requests -> Captains pick exact 11 -> Organiser accepts',
-                                'Generate Fixtures -> createFixture() auto-creates LocalMatch + assigns scorers',
-                                'Match Day -> Edit venue if needed, monitor live scores, update MoM',
-                                'Points Table -> Auto-updated via NRR service (once wired)',
-                            ],
-                        ],
-                        [
-                            'title' => 'Team Captain (Rahul, 28, Weekend Warrior)',
-                            'steps' => [
-                                'Build Squad -> /local-cricket/team/create -> add 15 players -> share team_token',
-                                'Challenge Rival Team -> Direct challenge -> pick date/overs/ground -> tentative squad',
-                                'Negotiate & Lock -> Counter-offers -> contact reveal -> lock final squads',
-                                'Match Auto-Created -> LocalMatch with public_id=54120+ -> canonical URL',
-                                'Venue Setup -> Dashboard card ?setup=venue -> fill ground, time, umpires',
-                                'Match Day -> Request reschedule/cancel if rain -> view live score -> confirm MoM',
-                            ],
-                        ],
-                        [
-                            'title' => 'Scorer (Amit, 24, College Student)',
-                            'steps' => [
-                                'Assigned -> Organiser adds as Primary/Backup scorer',
-                                'Open Panel -> /local-cricket/score/{match} -> heartbeat starts',
-                                'Score 1st Innings -> Big buttons (0,1,2,3,4,6,Wd,NB,W) + wicket modal',
-                                'Handoff (If Needed) -> Backup taps "Take Over" -> is_active flips',
-                                '2nd Innings (Planned P1) -> Target displayed -> score chase',
-                                'Complete -> completeMatch() -> triggers NRR update & notifications',
-                            ],
-                        ],
-                        [
-                            'title' => 'Player / Spectator (Sneha, 22, College Cricketer)',
-                            'steps' => [
-                                'Discover -> Lands on /local-cricket -> clicks "Browse Tournaments"',
-                                'Join Team -> Clicks invite link -> /local-cricket/join-team/{token}',
-                                'Profile -> Completes cricket profile (state/city, role, batting/bowling style)',
-                                'Match Day -> Opens canonical URL /local-match/{slugAndId}/{state}/{city}',
-                                'Share -> Taps WhatsApp share -> sends clean link to group',
-                                'Watch Stream -> Clicks "Watch Live" -> YouTube-nocookie embed loads',
-                            ],
-                        ],
-                    ];
-                @endphp
-
-                @foreach($personas as $persona)
-                    <div class="rounded-2xl border border-slate-800 bg-slate-900/50 p-6 space-y-4">
-                        <h3 class="text-base sm:text-lg font-bold text-white">{{ $persona['title'] }}</h3>
-                        <ol class="space-y-2.5 text-xs sm:text-sm text-slate-300">
-                            @foreach($persona['steps'] as $i => $step)
-                                <li class="flex items-start gap-3">
-                                    <span class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-amber-500/20 text-xs font-extrabold text-amber-400 border border-amber-500/30">
-                                        {{ $i + 1 }}
-                                    </span>
-                                    <span class="pt-1">{{ $step }}</span>
-                                </li>
-                            @endforeach
-                        </ol>
-                    </div>
-                @endforeach
-            </div>
-        </section>
-
-        {{-- 6. SOCIAL PROOF & TRUST --}}
-        <section class="rounded-3xl border border-slate-800 bg-slate-900 p-6 sm:p-8 space-y-6">
-            <div class="flex flex-wrap items-center justify-between gap-4">
-                <div>
-                    <h2 class="text-2xl font-extrabold text-white">Verified Reliability &amp; Data Privacy</h2>
-                    <p class="mt-1 text-sm text-slate-400">Built with automated test coverage, admin moderation, and strict contact privacy.</p>
-                </div>
-                <span class="inline-flex items-center gap-2 rounded-full bg-emerald-500/10 border border-emerald-500/30 px-4 py-1.5 text-sm font-bold text-emerald-400">
-                    33 Automated Tests &bull; 162 Assertions Passing
-                </span>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
-                <div class="rounded-2xl border border-slate-800 bg-slate-950/70 p-4 space-y-1">
-                    <div class="font-bold text-white">Clean Canonical Match URLs</div>
-                    <p class="text-xs text-slate-400">Example: <code class="text-amber-400">cricwire.in/local-match/team-a-vs-team-b-54120/maharashtra/mumbai</code></p>
-                </div>
-                <div class="rounded-2xl border border-slate-800 bg-slate-950/70 p-4 space-y-1">
-                    <div class="font-bold text-white">Admin Moderation Built-In</div>
-                    <p class="text-xs text-slate-400">Filament dashboard for organiser moderation, abuse reports, and one-click stream removal.</p>
-                </div>
-                <div class="rounded-2xl border border-slate-800 bg-slate-950/70 p-4 space-y-1">
-                    <div class="font-bold text-white">Contact Privacy</div>
-                    <p class="text-xs text-slate-400">Player data never sold. WhatsApp numbers are hidden until challenge counter/accept.</p>
-                </div>
-            </div>
-        </section>
-
-        {{-- 7. FAQ (12 Questions with Schema:FAQPage) --}}
-        <section class="space-y-6 py-8 border-t border-slate-800/60" itemscope itemtype="https://schema.org/FAQPage">
-            <div class="text-center max-w-3xl mx-auto">
-                <h2 class="text-2xl sm:text-3xl font-extrabold text-white">Frequently Asked Questions</h2>
-            </div>
-
-            @php
-                $faqs = [
-                    ['q' => 'Is CricWire Local Cricket really free?', 'a' => 'Yes. Zero subscription, zero per-match fees, zero hidden charges. All features — tournaments, live scoring, streaming, points tables — are free forever.'],
-                    ['q' => 'How does live scoring work on mobile?', 'a' => 'Assigned scorer opens /local-cricket/score/{match} on phone. Big tap buttons for runs/wickets/extras. Every ball saves instantly. Primary/Backup handoff if needed. Works on any mobile browser — no app install.'],
-                    ['q' => 'Can I run a box cricket tournament?', 'a' => 'Yes. 5 formats supported: Box Cricket (6–10 overs), Limited Overs (15–50), Test, Pair Cricket, and The Hundred.'],
-                    ['q' => 'How do players join my tournament?', 'a' => 'Organiser creates tournament -> generates slot invite links -> shares via WhatsApp. Captain clicks link -> selects exact playing squad from their roster.'],
-                    ['q' => 'Can I challenge another team directly?', 'a' => 'Yes. Send a direct challenge to any team in your city/state or post an open challenge. Once accepted, a LocalMatch is auto-created with a unique public ID.'],
-                    ['q' => 'What happens if the scorer’s phone battery dies?', 'a' => 'You can assign a Primary and Backup scorer. The Backup scorer can tap Take Over on /local-cricket/score/{match} to continue scoring seamlessly.'],
-                    ['q' => 'How do YouTube live streams work?', 'a' => 'Creators, organisers, or scorers can add one YouTube link with streaming consent. Spectators click Watch Live to load a privacy-enhanced youtube-nocookie.com embed.'],
-                    ['q' => 'Is my WhatsApp number visible to everyone?', 'a' => 'No. Contact numbers on challenges are hidden until a counter-offer or acceptance occurs, and only visible to team leadership.'],
-                    ['q' => 'Can we reschedule or cancel a match?', 'a' => 'Yes. Captains can request a reschedule or cancel, and the match creator or tournament organiser can approve, reject, or directly cancel before the match goes live.'],
-                    ['q' => 'How is Net Run Rate (NRR) calculated?', 'a' => 'CricWire includes a unit-tested NRR service supporting standard matches, all-out innings, successful chases, and no-result matches.'],
-                    ['q' => 'Can we add players who do not have a CricWire account?', 'a' => 'Yes. Captains can add both registered CricWire users and unverified name-only players to their 15-player squad.'],
-                    ['q' => 'How do I report a fake tournament or bad stream?', 'a' => 'Use the Report Stream button on any match page or visit /local-cricket/report to submit a report for admin review.'],
-                ];
-            @endphp
-
-            <div x-data="{ openFaq: 0 }" class="max-w-3xl mx-auto space-y-3">
-                @foreach($faqs as $idx => $faq)
-                    <div class="rounded-2xl border border-slate-800 bg-slate-900/90 overflow-hidden" itemprop="mainEntity" itemscope itemtype="https://schema.org/Question">
+                    {{-- Text Tabs with Active Underline --}}
+                    <div class="flex items-center gap-6 border-b border-slate-200">
                         <button
                             type="button"
-                            @click="openFaq = openFaq === {{ $idx }} ? -1 : {{ $idx }}"
-                            class="w-full flex items-center justify-between gap-4 px-5 py-4 text-left text-sm sm:text-base font-bold text-white hover:bg-slate-800/50 transition"
+                            wire:click="setMatchTab('live')"
+                            class="min-h-[40px] pb-2 text-sm font-semibold transition bg-transparent border-0 cursor-pointer {{ $matchTab === 'live' ? 'text-emerald-700 border-b-2 border-emerald-600' : 'text-slate-500 hover:text-slate-900' }}"
                         >
-                            <span itemprop="name">{{ $faq['q'] }}</span>
-                            <span class="text-amber-400 text-lg leading-none" x-text="openFaq === {{ $idx }} ? '−' : '+'"></span>
+                            Live ({{ $liveMatches->count() }})
                         </button>
-                        <div x-show="openFaq === {{ $idx }}" x-collapse class="px-5 pb-4 text-xs sm:text-sm text-slate-300 leading-relaxed" itemprop="acceptedAnswer" itemscope itemtype="https://schema.org/Answer">
-                            <div itemprop="text">{{ $faq['a'] }}</div>
+                        <button
+                            type="button"
+                            wire:click="setMatchTab('upcoming')"
+                            class="min-h-[40px] pb-2 text-sm font-semibold transition bg-transparent border-0 cursor-pointer {{ $matchTab === 'upcoming' ? 'text-emerald-700 border-b-2 border-emerald-600' : 'text-slate-500 hover:text-slate-900' }}"
+                        >
+                            Upcoming ({{ $upcomingMatches->count() }})
+                        </button>
+                        <button
+                            type="button"
+                            wire:click="setMatchTab('recent')"
+                            class="min-h-[40px] pb-2 text-sm font-semibold transition bg-transparent border-0 cursor-pointer {{ $matchTab === 'recent' ? 'text-emerald-700 border-b-2 border-emerald-600' : 'text-slate-500 hover:text-slate-900' }}"
+                        >
+                            Recent ({{ $recentMatches->count() }})
+                        </button>
+                    </div>
+                </div>
+
+                @php
+                    $activeMatchList = match($matchTab) {
+                        'upcoming' => $upcomingMatches,
+                        'recent' => $recentMatches,
+                        default => $liveMatches,
+                    };
+                @endphp
+
+                @if($activeMatchList->isEmpty())
+                    <div class="rounded-2xl bg-white border border-slate-200 p-8 text-center space-y-3">
+                        <p class="text-sm sm:text-base font-semibold text-slate-800">
+                            No {{ $matchTab }} local matches found right now.
+                        </p>
+                        <div class="flex flex-wrap items-center justify-center gap-6">
+                            <button
+                                type="button"
+                                wire:click="openLocationModal"
+                                class="min-h-[40px] text-sm font-semibold text-emerald-700 hover:underline underline-offset-4 bg-transparent border-0 p-0 cursor-pointer"
+                            >
+                                Change Location &rarr;
+                            </button>
+                            <a
+                                href="{{ auth()->check() ? route('local-cricket.challenges.create') : route('google.redirect', ['intended' => route('local-cricket.challenges.create', [], false)]) }}"
+                                @if(auth()->check()) wire:navigate @endif
+                                class="inline-flex items-center min-h-[40px] text-sm font-semibold text-[#050E1A] hover:text-emerald-700 hover:underline underline-offset-4"
+                            >
+                                Challenge a Team &rarr;
+                            </a>
                         </div>
                     </div>
-                @endforeach
+                @else
+                    <div x-data class="relative">
+                        <div class="hidden md:flex items-center justify-end gap-4 mb-3">
+                            <button
+                                type="button"
+                                @click="$refs.matchCarousel.scrollBy({ left: -380, behavior: 'smooth' })"
+                                aria-label="Previous matches"
+                                class="min-h-[40px] min-w-[40px] inline-flex items-center justify-center text-slate-600 hover:text-[#050E1A] bg-transparent border-0 p-0 cursor-pointer"
+                            >
+                                <x-cw-icon name="chevron-left" class="w-5 h-5" />
+                            </button>
+                            <button
+                                type="button"
+                                @click="$refs.matchCarousel.scrollBy({ left: 380, behavior: 'smooth' })"
+                                aria-label="Next matches"
+                                class="min-h-[40px] min-w-[40px] inline-flex items-center justify-center text-slate-600 hover:text-[#050E1A] bg-transparent border-0 p-0 cursor-pointer"
+                            >
+                                <x-cw-icon name="chevron-right" class="w-5 h-5" />
+                            </button>
+                        </div>
+
+                        <div
+                            x-ref="matchCarousel"
+                            class="flex gap-4 overflow-x-auto snap-x snap-mandatory pb-2 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                        >
+                            @foreach($activeMatchList as $lm)
+                                @php
+                                    $isLive = in_array($lm->status, [\App\Models\LocalMatch::STATUS_LIVE, \App\Models\LocalMatch::STATUS_INNINGS_BREAK], true);
+                                    $innA = $lm->innings->firstWhere('batting_team_id', $lm->team_a_id);
+                                    $innB = $lm->innings->firstWhere('batting_team_id', $lm->team_b_id);
+                                    $ballLabel = $lm->ball_type ? ucfirst($lm->ball_type) . ' Ball' : 'Local Match';
+                                    $oversLabel = $lm->overs ? $lm->overs . ' Ov' : ($lm->max_overs ? $lm->max_overs . ' Ov' : null);
+                                @endphp
+                                <a
+                                    href="{{ $lm->canonicalUrl() }}"
+                                    wire:navigate
+                                    class="snap-start shrink-0 w-[85%] sm:w-[48%] lg:w-[31.5%] block rounded-2xl bg-white border border-slate-200 hover:border-emerald-500 p-4 shadow-sm hover:shadow-md transition space-y-3"
+                                >
+                                    <div class="flex items-center justify-between gap-2 text-xs">
+                                        @if($isLive)
+                                            <span class="inline-flex items-center gap-1.5 font-bold text-emerald-700">
+                                                <span class="w-2 h-2 rounded-full bg-[#22C55E] animate-ping"></span>
+                                                LIVE
+                                            </span>
+                                        @elseif($matchTab === 'upcoming')
+                                            <span class="font-bold text-amber-700 uppercase">Upcoming</span>
+                                        @else
+                                            <span class="font-bold text-slate-600 uppercase">{{ $lm->status === 'cancelled' ? 'Cancelled' : 'Result' }}</span>
+                                        @endif
+
+                                        <span class="text-slate-500 font-medium">
+                                            {{ $ballLabel }}@if($oversLabel) &bull; {{ $oversLabel }}@endif
+                                        </span>
+                                    </div>
+
+                                    @if($lm->tournament)
+                                        <p class="text-[11px] font-semibold text-blue-700 truncate">
+                                            {{ $lm->tournament->name }}
+                                        </p>
+                                    @endif
+
+                                    <div class="space-y-2.5">
+                                        {{-- Team A --}}
+                                        <div class="flex items-center justify-between gap-2">
+                                            <div class="flex items-center gap-2.5 min-w-0">
+                                                @if($lm->teamA?->logo_path)
+                                                    <img src="{{ asset('storage/' . $lm->teamA->logo_path) }}" alt="{{ $lm->teamA->name }}" width="32" height="32" loading="lazy" class="w-8 h-8 rounded-full object-cover shrink-0 border border-slate-200">
+                                                @else
+                                                    <span class="w-8 h-8 rounded-full bg-gradient-to-br from-[#050E1A] to-emerald-700 text-white text-xs font-bold flex items-center justify-center shrink-0">
+                                                        {{ $initials($lm->teamA?->name) }}
+                                                    </span>
+                                                @endif
+                                                <h3 class="text-xs sm:text-sm font-medium text-slate-900 truncate">{{ $lm->teamA?->name ?? 'Team A' }}</h3>
+                                            </div>
+                                            @if($innA)
+                                                <span class="text-xs sm:text-sm font-medium text-slate-900 tabular-nums shrink-0">
+                                                    {{ (int) $innA->total_runs }}/{{ (int) $innA->wickets }} <span class="text-[11px] font-light text-slate-500">({{ $innA->overs_display ?? '0.0' }})</span>
+                                                </span>
+                                            @endif
+                                        </div>
+
+                                        {{-- Team B --}}
+                                        <div class="flex items-center justify-between gap-2">
+                                            <div class="flex items-center gap-2.5 min-w-0">
+                                                @if($lm->teamB?->logo_path)
+                                                    <img src="{{ asset('storage/' . $lm->teamB->logo_path) }}" alt="{{ $lm->teamB->name }}" width="32" height="32" loading="lazy" class="w-8 h-8 rounded-full object-cover shrink-0 border border-slate-200">
+                                                @else
+                                                    <span class="w-8 h-8 rounded-full bg-gradient-to-br from-slate-700 to-blue-700 text-white text-xs font-bold flex items-center justify-center shrink-0">
+                                                        {{ $initials($lm->teamB?->name) }}
+                                                    </span>
+                                                @endif
+                                                <h3 class="text-xs sm:text-sm font-medium text-slate-900 truncate">{{ $lm->teamB?->name ?? 'Team B' }}</h3>
+                                            </div>
+                                            @if($innB)
+                                                <span class="text-xs sm:text-sm font-medium text-slate-900 tabular-nums shrink-0">
+                                                    {{ (int) $innB->total_runs }}/{{ (int) $innB->wickets }} <span class="text-[11px] font-light text-slate-500">({{ $innB->overs_display ?? '0.0' }})</span>
+                                                </span>
+                                            @endif
+                                        </div>
+                                    </div>
+
+                                    @php $recentResult = $matchTab === 'recent' ? $lm->displayResultText() : null; @endphp
+                                    <div class="pt-2 border-t border-slate-100 text-xs text-slate-600 space-y-1">
+                                        @if($matchTab === 'recent')
+                                            @if($recentResult)
+                                                <p class="font-semibold text-emerald-700 truncate">{{ $recentResult }}</p>
+                                            @else
+                                                <p class="truncate text-slate-500">{{ $lm->ground_name ?: 'Result Pending' }}</p>
+                                            @endif
+                                        @elseif($matchTab === 'upcoming' && $lm->starts_at)
+                                            <p class="font-semibold text-slate-800">
+                                                {{ $lm->starts_at->timezone('Asia/Kolkata')->format('d M Y, h:i A') }}
+                                            </p>
+                                            <p class="truncate text-slate-500">
+                                                {{ $lm->ground_name ?: 'Ground TBA' }}@if($lm->city || $lm->ground_city) &bull; {{ $lm->city ?: $lm->ground_city }}@endif
+                                            </p>
+                                        @else
+                                            <p class="truncate text-slate-500">
+                                                {{ $lm->ground_name ?: 'Ground TBA' }}@if($lm->city || $lm->ground_city) &bull; {{ $lm->city ?: $lm->ground_city }}@endif
+                                            </p>
+                                        @endif
+                                    </div>
+                                </a>
+                            @endforeach
+                        </div>
+                    </div>
+                @endif
+            </div>
+        </section>
+
+        {{-- SECTION 4: MY TEAMS (Light Theme) --}}
+        <section id="my-teams" aria-labelledby="my-teams-heading" class="bg-slate-50 border-t border-slate-200 text-slate-900 py-12 sm:py-16">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+                <div class="flex flex-wrap items-center justify-between gap-4">
+                    <h2 id="my-teams-heading" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-brand-navy">
+                        My Teams
+                    </h2>
+                    <div class="flex items-center gap-6">
+                        @auth
+                            <a href="{{ route('local-cricket.teams.index') }}" wire:navigate class="inline-flex items-center gap-1 min-h-[40px] text-sm font-semibold text-slate-600 hover:text-brand-navy hover:underline underline-offset-4">
+                                View All &rarr;
+                            </a>
+                        @endauth
+                        <a
+                            href="{{ auth()->check() ? route('local-cricket.teams.create') : route('google.redirect', ['intended' => route('local-cricket.teams.create', [], false)]) }}"
+                            @if(auth()->check()) wire:navigate @endif
+                            class="inline-flex items-center gap-1 min-h-[40px] text-sm font-bold text-emerald-700 hover:underline underline-offset-4"
+                        >
+                            Create New Team &rarr;
+                        </a>
+                    </div>
+                </div>
+
+                @auth
+                    <div class="flex gap-4 overflow-x-auto snap-x snap-mandatory pb-2 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                        @foreach($personal['myTeams'] as $team)
+                            <a
+                                href="{{ route('local-cricket.teams.show', $team->slug) }}"
+                                wire:navigate
+                                class="snap-start shrink-0 w-[85%] sm:w-[48%] lg:w-[31.5%] block rounded-2xl bg-white border border-slate-200 hover:border-brand-navy/40 shadow-xs overflow-hidden transition"
+                            >
+                                <div class="h-24 relative bg-gradient-to-r from-brand-navy to-slate-700">
+                                    @if($team->banner_path)
+                                        <img src="{{ asset('storage/' . $team->banner_path) }}" alt="{{ $team->name }} banner" width="480" height="160" loading="lazy" class="w-full h-full object-cover">
+                                    @endif
+                                </div>
+                                <div class="px-4 pb-4 -mt-7 relative">
+                                    @if($team->logo_path)
+                                        <img src="{{ asset('storage/' . $team->logo_path) }}" alt="{{ $team->name }} logo" width="56" height="56" loading="lazy" class="w-14 h-14 rounded-xl object-cover border-2 border-white bg-white shadow-xs">
+                                    @else
+                                        <div class="w-14 h-14 rounded-xl bg-brand-navy border-2 border-white text-white font-extrabold text-lg flex items-center justify-center shadow-xs">
+                                            {{ $initials($team->name) }}
+                                        </div>
+                                    @endif
+
+                                    <h3 class="mt-2.5 text-base font-bold text-slate-900 truncate">{{ $team->name }}</h3>
+                                    <p class="text-xs text-slate-500 mt-0.5 truncate">
+                                        {{ $team->city ?: $team->state ?: 'India' }}
+                                    </p>
+                                    <div class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-600">
+                                        <span>{{ $team->members_count }} {{ Str::plural('Player', $team->members_count) }}</span>
+                                        @if($team->captain)
+                                            <span>Capt: {{ $team->captain->name }}</span>
+                                        @endif
+                                    </div>
+                                </div>
+                            </a>
+                        @endforeach
+
+                        {{-- Last Card: Create New Team --}}
+                        <a
+                            href="{{ route('local-cricket.teams.create') }}"
+                            wire:navigate
+                            class="snap-start shrink-0 w-[85%] sm:w-[48%] lg:w-[31.5%] flex flex-col items-center justify-center rounded-2xl bg-white border border-dashed border-slate-300 hover:border-brand-navy p-6 text-center transition min-h-[210px]"
+                        >
+                            <x-cw-icon name="plus" class="w-8 h-8 text-emerald-600" />
+                            <h3 class="mt-3 text-base font-bold text-brand-navy">Create New Team</h3>
+                            <p class="mt-1 text-xs text-slate-500">Build your squad, invite players &amp; challenge teams nearby.</p>
+                        </a>
+                    </div>
+                @else
+                    {{-- Guest Teaser Card --}}
+                    <div class="rounded-2xl bg-white border border-slate-200 shadow-xs p-6 sm:p-8 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+                        <div class="space-y-2 max-w-2xl">
+                            <h3 class="text-xl font-extrabold text-brand-navy">Your Team Starts Here</h3>
+                            <p class="text-sm text-slate-600 leading-relaxed">
+                                Register your local cricket team for free, invite teammates with a link, challenge squads in your district, and track live match scorecards and player stats.
+                            </p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-6 shrink-0">
+                            <a
+                                href="{{ route('google.redirect', ['intended' => route('local-cricket.teams.create', [], false)]) }}"
+                                class="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl bg-brand-navy hover:bg-brand-navy-hover text-sm sm:text-base font-bold text-white transition"
+                            >
+                                Create Your Team &rarr;
+                            </a>
+                            <a
+                                href="{{ $loginUrl }}"
+                                class="inline-flex items-center gap-1.5 min-h-[44px] text-sm sm:text-base font-semibold text-white hover:text-[#FACC15] hover:underline underline-offset-4"
+                            >
+                                Login to see your teams &rarr;
+                            </a>
+                        </div>
+                    </div>
+                @endauth
+            </div>
+        </section>
+
+        {{-- SECTION 5: PLAYERS AROUND YOU (White Section) --}}
+        <section id="players-around-you" aria-labelledby="players-heading" class="bg-white text-slate-900 py-12 sm:py-16">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+                <div class="flex flex-wrap items-end justify-between gap-4">
+                    <div>
+                        <h2 id="players-heading" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#050E1A]">
+                            Players Around You
+                        </h2>
+                        @if($playersScopeNote)
+                            <p class="mt-1 text-xs sm:text-sm text-slate-500">{{ $playersScopeNote }}</p>
+                        @endif
+                    </div>
+
+                    <a
+                        href="{{ route('local-cricket.players.index') }}"
+                        wire:navigate
+                        class="inline-flex items-center gap-1 min-h-[40px] text-sm font-semibold text-emerald-700 hover:underline underline-offset-4"
+                    >
+                        View All Players &rarr;
+                    </a>
+                </div>
+
+                @if($players->isEmpty())
+                    <div class="rounded-2xl bg-slate-50 border border-slate-200 p-8 text-center">
+                        <p class="text-sm text-slate-600">No public player profiles found in this area yet.</p>
+                    </div>
+                @else
+                    <div class="flex gap-4 overflow-x-auto snap-x snap-mandatory pb-2 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                        @foreach($players as $player)
+                            @php
+                                $playerIdentifier = $player->captain_username ?: $player->id;
+                                $profileUrl = route('local-cricket.players.show', ['identifier' => $playerIdentifier]);
+                                $avgRating = $player->player_ratings_received_avg_rating ? number_format((float) $player->player_ratings_received_avg_rating, 1) : null;
+                                $ratingCount = (int) ($player->player_ratings_received_count ?? 0);
+                                $placeText = $player->hide_district
+                                    ? ($player->state ?: 'India')
+                                    : (collect([$player->city, $player->state])->filter()->implode(', ') ?: 'India');
+                                $fState = $friendStates[$player->id] ?? null;
+                            @endphp
+                            <div class="snap-start shrink-0 w-[85%] sm:w-[48%] lg:w-[24%] rounded-2xl bg-slate-50 border border-slate-200 hover:border-emerald-500 p-4 flex flex-col justify-between gap-4 transition">
+                                <a href="{{ $profileUrl }}" wire:navigate class="block space-y-3 group">
+                                    <div class="flex items-center gap-3">
+                                        @if($player->avatar)
+                                            <img src="{{ $player->avatar }}" alt="{{ $player->name }}" width="48" height="48" loading="lazy" class="w-12 h-12 rounded-full object-cover border border-slate-200 shrink-0">
+                                        @else
+                                            <span class="w-12 h-12 rounded-full bg-gradient-to-br from-[#050E1A] to-emerald-600 text-white font-bold text-sm flex items-center justify-center shrink-0">
+                                                {{ $initials($player->name) }}
+                                            </span>
+                                        @endif
+                                        <div class="min-w-0">
+                                            <h3 class="text-sm font-bold text-slate-900 group-hover:text-emerald-700 truncate">{{ $player->name }}</h3>
+                                            @if($player->captain_username)
+                                                <p class="text-xs text-slate-500 truncate">{{ '@' . $player->captain_username }}</p>
+                                            @endif
+                                        </div>
+                                    </div>
+
+                                    <div class="flex flex-wrap items-center gap-2 text-xs">
+                                        <span class="px-2 py-0.5 rounded bg-blue-50 text-blue-700 font-semibold">
+                                            {{ $roleLabels[$player->playing_role] ?? ucfirst((string) $player->playing_role) }}
+                                        </span>
+                                        @if($avgRating && $ratingCount > 0)
+                                            <span class="inline-flex items-center gap-1 text-amber-600 font-bold">
+                                                <x-cw-icon name="star" class="w-3.5 h-3.5 fill-current" />
+                                                {{ $avgRating }} ({{ $ratingCount }})
+                                            </span>
+                                        @endif
+                                    </div>
+
+                                    <div class="text-xs text-slate-600 space-y-1">
+                                        <p class="truncate">{{ $placeText }}</p>
+                                        @if($player->batting_style || $player->bowling_style)
+                                            <p class="truncate text-slate-500">
+                                                {{ $battingLabels[$player->batting_style] ?? $bowlingLabels[$player->bowling_style] ?? '' }}
+                                            </p>
+                                        @endif
+                                    </div>
+                                </a>
+
+                                <div class="pt-2 border-t border-slate-200">
+                                    @guest
+                                        <a
+                                            href="{{ route('google.redirect', ['intended' => $returnUri]) }}"
+                                            class="inline-flex items-center min-h-[40px] text-xs font-semibold text-emerald-700 hover:underline underline-offset-4"
+                                        >
+                                            Send Friend Request &rarr;
+                                        </a>
+                                    @else
+                                        @if($fState && $fState['status'] === 'friends')
+                                            <span class="inline-flex items-center min-h-[40px] text-xs font-semibold text-emerald-700">
+                                                Friends &#10003;
+                                            </span>
+                                        @elseif($fState && $fState['status'] === 'sent')
+                                            <span class="inline-flex items-center min-h-[40px] text-xs font-semibold text-slate-500">
+                                                Request Sent
+                                            </span>
+                                        @elseif($fState && $fState['status'] === 'accept')
+                                            <button
+                                                type="button"
+                                                wire:click="acceptFriendRequest({{ $fState['id'] }})"
+                                                class="inline-flex items-center min-h-[40px] text-xs font-semibold text-blue-700 hover:underline underline-offset-4 bg-transparent border-0 p-0 cursor-pointer"
+                                            >
+                                                Accept Request &rarr;
+                                            </button>
+                                        @else
+                                            <button
+                                                type="button"
+                                                wire:click="sendFriendRequest({{ $player->id }})"
+                                                class="inline-flex items-center min-h-[40px] text-xs font-semibold text-emerald-700 hover:underline underline-offset-4 bg-transparent border-0 p-0 cursor-pointer"
+                                            >
+                                                Send Friend Request &rarr;
+                                            </button>
+                                        @endif
+                                    @endguest
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                @endif
+            </div>
+        </section>
+
+        {{-- SECTION 6: TOURNAMENTS NEAR YOU (Light Theme) --}}
+        <section id="tournaments-near-you" aria-labelledby="tournaments-heading" class="bg-white border-t border-slate-200 text-slate-900 py-12 sm:py-16">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+                <div class="flex flex-wrap items-center justify-between gap-4">
+                    <div>
+                        <h2 id="tournaments-heading" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-brand-navy">
+                            Tournaments Near You
+                        </h2>
+                        @if($tournamentsScopeNote)
+                            <p class="mt-1 text-xs sm:text-sm text-slate-600">{{ $tournamentsScopeNote }}</p>
+                        @endif
+                    </div>
+
+                    <div class="flex items-center gap-6">
+                        <button
+                            type="button"
+                            wire:click="openLocationModal"
+                            class="min-h-[40px] text-sm font-semibold text-slate-600 hover:text-brand-navy underline underline-offset-4 bg-transparent border-0 p-0 cursor-pointer"
+                        >
+                            Change Location
+                        </button>
+                        <a
+                            href="{{ route('local-cricket.tournaments.index') }}"
+                            wire:navigate
+                            class="inline-flex items-center gap-1 min-h-[40px] text-sm font-bold text-emerald-700 hover:underline underline-offset-4"
+                        >
+                            View All Tournaments &rarr;
+                        </a>
+                    </div>
+                </div>
+
+                {{-- Filters & Sort --}}
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                    <input
+                        type="text"
+                        wire:model.live.debounce.350ms="tournamentSearch"
+                        placeholder="Search tournament or ground..."
+                        aria-label="Search tournament"
+                        class="w-full rounded-lg bg-slate-50 border border-slate-300 px-3 py-2 text-sm text-slate-900 placeholder-slate-500 focus:border-brand-navy focus:bg-white focus:outline-none"
+                    >
+                    <select wire:model.live="tournamentBallType" aria-label="Filter by ball type" class="w-full rounded-lg bg-slate-50 border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-brand-navy focus:bg-white focus:outline-none">
+                        <option value="">All Ball Types</option>
+                        <option value="tennis">Tennis</option>
+                        <option value="leather">Leather</option>
+                        <option value="other">Other</option>
+                    </select>
+                    <select wire:model.live="tournamentFormat" aria-label="Filter by format" class="w-full rounded-lg bg-slate-50 border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-brand-navy focus:bg-white focus:outline-none">
+                        <option value="">All Formats</option>
+                        <option value="limited_overs">Limited Overs</option>
+                        <option value="box_cricket">Box Cricket</option>
+                        <option value="test_match">Test Match</option>
+                    </select>
+                    <select wire:model.live="tournamentStatus" aria-label="Filter by status" class="w-full rounded-lg bg-slate-50 border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-brand-navy focus:bg-white focus:outline-none">
+                        <option value="">All Statuses</option>
+                        <option value="upcoming">Upcoming</option>
+                        <option value="live">Live</option>
+                        <option value="completed">Completed</option>
+                    </select>
+                    <select wire:model.live="tournamentSort" aria-label="Sort tournaments" class="w-full rounded-lg bg-slate-50 border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-brand-navy focus:bg-white focus:outline-none">
+                        <option value="nearest">Sort: Nearest</option>
+                        <option value="starting_soon">Starting Soon</option>
+                        <option value="prize_high">Prize High to Low</option>
+                        <option value="recently_added">Recently Added</option>
+                    </select>
+                </div>
+
+                @if($tournaments->isEmpty())
+                    <div class="rounded-2xl bg-slate-50 border border-slate-200 p-8 text-center space-y-3">
+                        <p class="text-sm sm:text-base font-semibold text-slate-800">No tournaments matched your filters.</p>
+                        <div class="flex flex-wrap items-center justify-center gap-6">
+                            <button type="button" wire:click="openLocationModal" class="min-h-[40px] text-sm font-bold text-emerald-700 hover:underline underline-offset-4 bg-transparent border-0 p-0 cursor-pointer">
+                                Change Location &rarr;
+                            </button>
+                            <a
+                                href="{{ auth()->check() ? route('local-cricket.tournaments.create') : route('google.redirect', ['intended' => route('local-cricket.tournaments.create', [], false)]) }}"
+                                @if(auth()->check()) wire:navigate @endif
+                                class="inline-flex items-center min-h-[40px] text-sm font-bold text-amber-700 hover:underline underline-offset-4"
+                            >
+                                Organise a Tournament &rarr;
+                            </a>
+                        </div>
+                    </div>
+                @else
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                        @foreach($tournaments as $t)
+                            <a
+                                href="{{ route('local-cricket.tournaments.show', $t->slug) }}"
+                                wire:navigate
+                                class="block rounded-2xl bg-white border border-slate-200 hover:border-brand-navy/40 shadow-xs overflow-hidden transition group"
+                            >
+                                <div class="h-36 relative bg-gradient-to-br from-brand-navy-soft via-slate-100 to-lime-50">
+                                    @if($t->banner_path)
+                                        <img src="{{ asset('storage/' . $t->banner_path) }}" alt="{{ $t->name }}" width="480" height="200" loading="lazy" class="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300">
+                                    @else
+                                        <div class="w-full h-full flex items-center justify-center">
+                                            <x-cw-icon name="trophy" class="w-10 h-10 text-amber-600/80" />
+                                        </div>
+                                    @endif
+                                    <span class="absolute top-3 right-3 px-2.5 py-0.5 rounded bg-brand-navy text-[11px] font-bold uppercase text-white shadow-xs">
+                                        {{ ucfirst((string) $t->status) }}
+                                    </span>
+                                </div>
+
+                                <div class="p-4 space-y-2.5">
+                                    <h3 class="text-base font-bold text-slate-900 group-hover:text-brand-navy transition truncate">{{ $t->name }}</h3>
+
+                                    <p class="text-xs text-slate-600 truncate">
+                                        {{ collect([$t->ground_name, $t->city ?: $t->ground_city])->filter()->implode(' • ') ?: ($t->state ?: 'India') }}
+                                    </p>
+
+                                    <div class="flex flex-wrap items-center gap-2 text-[11px] font-semibold">
+                                        @if($t->ball_type)
+                                            <span class="px-2 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200">{{ ucfirst($t->ball_type) }}</span>
+                                        @endif
+                                        @if($t->max_overs)
+                                            <span class="px-2 py-0.5 rounded bg-purple-500/15 text-purple-300">{{ $t->max_overs }} Overs</span>
+                                        @endif
+                                        @if($t->start_date)
+                                            <span class="text-slate-400">Starts {{ $t->start_date->format('d M Y') }}</span>
+                                        @endif
+                                    </div>
+
+                                    <div class="pt-2 border-t border-white/10 flex items-center justify-between text-xs text-slate-400">
+                                        <span>{{ $t->teams_count }} {{ Str::plural('Team', $t->teams_count) }} joined</span>
+                                        @if($t->organizer)
+                                            <span class="truncate max-w-[140px]">By {{ $t->organizer->name }}</span>
+                                        @endif
+                                    </div>
+                                </div>
+                            </a>
+                        @endforeach
+                    </div>
+                @endif
+            </div>
+        </section>
+
+        {{-- SECTION 7: TESTIMONIALS (Light Section) --}}
+        <section id="testimonials" aria-labelledby="testimonials-heading" class="bg-slate-50 text-slate-900 py-12 sm:py-16">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+                <h2 id="testimonials-heading" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#050E1A]">
+                    From Local Captains &amp; Organisers
+                </h2>
+
+                @if($testimonials->isNotEmpty())
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                        @foreach($testimonials as $item)
+                            <div class="rounded-2xl bg-white border border-slate-200 p-6 space-y-4 shadow-sm">
+                                <x-cw-icon name="quote" class="w-6 h-6 text-[#22C55E]" />
+                                <p class="text-sm text-slate-700 leading-relaxed">{{ $item['quote'] }}</p>
+                                <div class="flex items-center gap-3 pt-2 border-t border-slate-100">
+                                    <span class="w-10 h-10 rounded-full bg-gradient-to-br from-[#050E1A] to-emerald-600 text-white text-xs font-bold flex items-center justify-center shrink-0">
+                                        {{ $initials($item['name'] ?? '') }}
+                                    </span>
+                                    <div>
+                                        <h3 class="text-sm font-bold text-slate-900">{{ $item['name'] ?? '' }}</h3>
+                                        <p class="text-xs text-slate-500">{{ collect([$item['team'] ?? null, $item['city'] ?? null])->filter()->implode(' • ') }}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                @else
+                    <div class="rounded-2xl bg-white border border-slate-200 p-6 text-sm text-slate-600">
+                        Verified stories from local cricket captains, scorers, and tournament organisers will appear here as our community grows.
+                    </div>
+                @endif
+            </div>
+        </section>
+
+        {{-- SECTION 8: HELP AND QUERY (Light Theme) --}}
+        <section id="help-query" aria-labelledby="help-heading" class="bg-gradient-to-br from-slate-50 via-white to-lime-50/70 border-t border-slate-200 text-slate-900 py-12 sm:py-16">
+            <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+                <div class="space-y-2">
+                    <h2 id="help-heading" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-brand-navy">
+                        Need Help With Your Team or Tournament?
+                    </h2>
+                    <p class="text-sm text-slate-600">
+                        Have a question about team registration, live scoring, or organising a tournament? Send us a message and our team will respond.
+                    </p>
+                </div>
+
+                @if($helpSuccess)
+                    <div class="rounded-xl bg-brand-lime-soft border border-lime-300 p-4 text-sm font-semibold text-brand-lime-ink">
+                        {{ $helpSuccess }}
+                    </div>
+                @endif
+
+                @if($helpError)
+                    <div class="rounded-xl bg-rose-50 border border-rose-200 p-4 text-sm font-semibold text-rose-700">
+                        {{ $helpError }}
+                    </div>
+                @endif
+
+                <form wire:submit="submitHelpQuery" class="space-y-4">
+                    {{-- Honeypot --}}
+                    <div class="hidden" aria-hidden="true">
+                        <input type="text" wire:model="helpWebsite" tabindex="-1" autocomplete="off">
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="helpName" class="block text-xs font-semibold text-slate-700 mb-1">Name</label>
+                            <input id="helpName" type="text" wire:model="helpName" required class="w-full rounded-lg bg-white border border-slate-300 px-3 py-2.5 text-sm text-slate-900 focus:border-brand-navy focus:outline-none">
+                            @error('helpName') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
+                        </div>
+                        <div>
+                            <label for="helpContact" class="block text-xs font-semibold text-slate-700 mb-1">Mobile or Email</label>
+                            <input id="helpContact" type="text" wire:model="helpContact" required class="w-full rounded-lg bg-white border border-slate-300 px-3 py-2.5 text-sm text-slate-900 focus:border-brand-navy focus:outline-none">
+                            @error('helpContact') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="helpCategory" class="block text-xs font-semibold text-slate-700 mb-1">Category</label>
+                        <select id="helpCategory" wire:model="helpCategory" class="w-full rounded-lg bg-white border border-slate-300 px-3 py-2.5 text-sm text-slate-900 focus:border-brand-navy focus:outline-none">
+                            @foreach(\App\Models\HelpQuery::CATEGORIES as $catKey => $catLabel)
+                                <option value="{{ $catKey }}">{{ $catLabel }}</option>
+                            @endforeach
+                        </select>
+                        @error('helpCategory') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div>
+                        <label for="helpMessage" class="block text-xs font-semibold text-slate-700 mb-1">Message</label>
+                        <textarea id="helpMessage" rows="4" wire:model="helpMessage" required class="w-full rounded-lg bg-white border border-slate-300 px-3 py-2.5 text-sm text-slate-900 focus:border-brand-navy focus:outline-none"></textarea>
+                        @error('helpMessage') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div>
+                        <button
+                            type="submit"
+                            class="inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-xl bg-brand-navy hover:bg-brand-navy-hover text-sm sm:text-base font-bold text-white shadow-xs transition cursor-pointer"
+                        >
+                            <span>Send Query</span>
+                            <x-cw-icon name="arrow-right" class="w-4 h-4" />
+                        </button>
+                    </div>
+                </form>
             </div>
         </section>
     </main>
 
-    {{-- 8. STICKY MOBILE CTA BAR --}}
-    <div class="fixed bottom-0 inset-x-0 z-40 sm:hidden border-t border-slate-800 bg-slate-950/95 backdrop-blur px-4 py-3 flex items-center gap-2">
-        <a href="{{ route('local-cricket.tournaments.create') }}"
-           class="flex-1 rounded-xl bg-amber-500 py-2.5 text-center text-xs font-extrabold text-slate-950">
-            Create Free Tournament
-        </a>
-        <button type="button" @click="openScorerDemo = true"
-                class="rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-xs font-bold text-white">
-            Scorer Demo
-        </button>
-    </div>
+    {{-- CHANGE LOCATION MODAL (Searchable State -> District) --}}
+    @if($showLocationModal)
+        <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-xs">
+            <div class="w-full max-w-md rounded-2xl bg-[#071626] border border-white/15 p-6 text-white space-y-5 shadow-2xl">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-lg font-bold text-white">Select Location</h3>
+                    <button
+                        type="button"
+                        wire:click="$set('showLocationModal', false)"
+                        aria-label="Close location modal"
+                        class="min-h-[40px] min-w-[40px] inline-flex items-center justify-center text-slate-400 hover:text-white bg-transparent border-0 p-0 cursor-pointer"
+                    >
+                        <x-cw-icon name="x" class="w-5 h-5" />
+                    </button>
+                </div>
 
-    {{-- Interactive Scorer Demo Modal --}}
-    <div x-show="openScorerDemo" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
-        <div @click.away="openScorerDemo = false" class="w-full max-w-md rounded-2xl border border-slate-700 bg-slate-900 p-5 shadow-2xl space-y-4">
-            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-                <div class="text-sm font-extrabold text-white">Live Scorer Demo (Box Cricket &bull; 6 Ov)</div>
-                <button type="button" @click="openScorerDemo = false" class="text-slate-400 hover:text-white text-sm font-bold">Close</button>
-            </div>
-            <div class="flex items-center justify-between">
-                <div>
-                    <div class="text-xs text-slate-400">Royal Strikers</div>
-                    <div class="text-3xl font-black text-white">
-                        <span x-text="`${runs}/${wickets}`"></span>
-                        <span class="text-sm font-semibold text-amber-400" x-text="`(${oversDisplay} ov)`"></span>
+                <div class="space-y-4">
+                    {{-- Step 1: Searchable State --}}
+                    <div class="space-y-1.5">
+                        <label for="modalStateSearch" class="block text-xs font-semibold text-slate-300">State</label>
+                        <input
+                            id="modalStateSearch"
+                            type="text"
+                            wire:model.live.debounce.200ms="modalStateSearch"
+                            placeholder="Search state..."
+                            class="w-full rounded-lg bg-[#050E1A] border border-white/15 px-3 py-2 text-sm text-white focus:border-[#22C55E] focus:outline-none"
+                        >
+                        <select
+                            aria-label="Select state"
+                            wire:change="selectModalState($event.target.value)"
+                            class="w-full rounded-lg bg-[#050E1A] border border-white/15 px-3 py-2 text-sm text-white focus:border-[#22C55E] focus:outline-none"
+                        >
+                            <option value="">-- Select State --</option>
+                            @foreach($this->filteredStates as $st)
+                                <option value="{{ $st->id }}" @selected($modalStateId === $st->id)>{{ $st->name }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    {{-- Step 2: Searchable District (Disabled until State selected) --}}
+                    <div class="space-y-1.5">
+                        <label for="modalDistrictSearch" class="block text-xs font-semibold text-slate-300">District / City</label>
+                        <input
+                            id="modalDistrictSearch"
+                            type="text"
+                            wire:model.live.debounce.200ms="modalDistrictSearch"
+                            placeholder="{{ $modalStateId ? 'Search district...' : 'Select a state first' }}"
+                            @disabled(!$modalStateId)
+                            class="w-full rounded-lg bg-[#050E1A] border border-white/15 px-3 py-2 text-sm text-white disabled:opacity-50 focus:border-[#22C55E] focus:outline-none"
+                        >
+                        <select
+                            aria-label="Select district"
+                            wire:change="selectModalDistrict($event.target.value)"
+                            @disabled(!$modalStateId)
+                            class="w-full rounded-lg bg-[#050E1A] border border-white/15 px-3 py-2 text-sm text-white disabled:opacity-50 focus:border-[#22C55E] focus:outline-none"
+                        >
+                            <option value="">-- All Districts in State --</option>
+                            @foreach($this->filteredDistricts as $dist)
+                                <option value="{{ $dist->id }}" @selected($modalDistrictId === $dist->id)>{{ $dist->name }}</option>
+                            @endforeach
+                        </select>
                     </div>
                 </div>
-                <div class="text-right">
-                    <div class="text-xs text-slate-400">CRR</div>
-                    <div class="text-lg font-bold text-emerald-400" x-text="crr"></div>
-                </div>
-            </div>
-            <div class="grid grid-cols-5 gap-2">
-                @foreach(['0', '1', '2', '3', '4', '6', 'Wd', 'NB', 'W'] as $btn)
-                    <button type="button" @click="score('{{ $btn }}')"
-                            class="rounded-xl border border-slate-700 bg-slate-950 py-2.5 text-center text-sm font-extrabold text-white hover:border-amber-400 transition">
-                        {{ $btn }}
+
+                <div class="flex items-center justify-between pt-2 border-t border-white/10">
+                    <button
+                        type="button"
+                        wire:click="clearLocation"
+                        class="min-h-[40px] text-sm font-semibold text-slate-300 hover:text-white hover:underline underline-offset-4 bg-transparent border-0 p-0 cursor-pointer"
+                    >
+                        Clear Location
                     </button>
-                @endforeach
-                <button type="button" @click="undo()" :disabled="history.length === 0"
-                        class="rounded-xl border border-slate-700 bg-slate-800 py-2.5 text-center text-xs font-bold text-slate-200 disabled:opacity-40">
-                    Undo
-                </button>
-            </div>
-            <div class="flex justify-between pt-2">
-                <button type="button" @click="resetDemo()" class="text-xs font-semibold text-slate-400 hover:text-white">Reset Demo</button>
-                <a href="{{ route('local-cricket.tournaments.create') }}" class="text-xs font-bold text-amber-400 hover:underline">Create Real Tournament &rarr;</a>
+                    <button
+                        type="button"
+                        wire:click="applyLocation"
+                        class="min-h-[40px] text-sm font-bold text-[#22C55E] hover:underline underline-offset-4 bg-transparent border-0 p-0 cursor-pointer"
+                    >
+                        Apply Location &rarr;
+                    </button>
+                </div>
             </div>
         </div>
-    </div>
+    @endif
 
-    {{-- 1.5 LOCAL MATCH CENTRE (LIVE / UPCOMING / RECENT) --}}
-    <section class="max-w-6xl mx-auto px-4 sm:px-6 mt-8">
-        <div class="rounded-3xl border border-slate-800 bg-slate-950/90 p-5 sm:p-6 space-y-5">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div>
-                    <h2 class="text-lg sm:text-xl font-extrabold text-white">Local Match Centre</h2>
-                    <p class="text-xs text-slate-400">Follow live local matches, upcoming fixtures, and recent results.</p>
-                </div>
-                <div class="flex items-center gap-2 bg-slate-900 p-1 rounded-xl border border-slate-800">
-                    <button type="button" wire:click="$set('matchTab', 'live')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition {{ $matchTab === 'live' ? 'bg-rose-500 text-white' : 'text-slate-300 hover:text-white' }}">
-                        Live
-                        @if($liveLocalMatches->count() > 0)
-                            <span class="ml-1 px-1.5 py-0.5 rounded-full bg-white/20 text-[10px]">{{ $liveLocalMatches->count() }}</span>
-                        @endif
-                    </button>
-                    <button type="button" wire:click="$set('matchTab', 'upcoming')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition {{ $matchTab === 'upcoming' ? 'bg-amber-500 text-slate-950' : 'text-slate-300 hover:text-white' }}">
-                        Upcoming
-                    </button>
-                    <button type="button" wire:click="$set('matchTab', 'recent')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition {{ $matchTab === 'recent' ? 'bg-emerald-500 text-slate-950' : 'text-slate-300 hover:text-white' }}">
-                        Recent
-                    </button>
-                </div>
-            </div>
-
-            @php
-                $activeMatches = match ($matchTab) {
-                    'upcoming' => $upcomingLocalMatches,
-                    'recent' => $recentLocalMatches,
-                    default => $liveLocalMatches,
-                };
-            @endphp
-
-            @if($activeMatches->isEmpty())
-                <div class="rounded-2xl border border-dashed border-slate-800 bg-slate-900/50 p-6 text-center space-y-3">
-                    <p class="text-sm text-slate-300 font-semibold">
-                        @if($matchTab === 'live')
-                            No live local matches right now.
-                        @elseif($matchTab === 'upcoming')
-                            No upcoming scheduled matches yet.
-                        @else
-                            No completed local matches yet.
-                        @endif
-                    </p>
-                    <div class="flex flex-wrap justify-center gap-2">
-                        <a href="{{ route('local-cricket.teams.create') }}" wire:navigate class="px-3.5 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition">Create Team</a>
-                        <a href="{{ route('local-cricket.challenges.open') }}" wire:navigate class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold transition">Post Open Challenge</a>
-                        <a href="{{ route('local-cricket.tournaments.index') }}" wire:navigate class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold transition">Browse Tournaments</a>
-                    </div>
-                </div>
-            @else
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                    @foreach($activeMatches as $lm)
-                        @php
-                            $cityLabel = $lm->city ?: ($lm->ground_city ?: 'Local');
-                            $isLive = in_array($lm->status, [\App\Models\LocalMatch::STATUS_LIVE, \App\Models\LocalMatch::STATUS_INNINGS_BREAK], true);
-                            $latestInning = $lm->innings->sortByDesc('inning_number')->first();
-                        @endphp
-                        <a href="{{ $lm->canonicalUrl() }}" wire:navigate class="block rounded-2xl bg-slate-900 border border-slate-800 hover:border-amber-500/40 p-4 space-y-3 transition">
-                            <div class="flex items-center justify-between gap-2">
-                                <span class="px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 text-[10px] font-bold uppercase">LOCAL • {{ $cityLabel }}</span>
-                                @if($isLive)
-                                    <span class="px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-400 text-[10px] font-bold">● LIVE</span>
-                                @elseif($lm->status === \App\Models\LocalMatch::STATUS_COMPLETED)
-                                    <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 text-[10px] font-bold">Completed</span>
-                                @else
-                                    <span class="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 text-[10px] font-bold">Scheduled</span>
-                                @endif
-                            </div>
-
-                            <div class="space-y-1.5 text-sm font-bold text-white">
-                                <div class="flex items-center justify-between">
-                                    <span class="truncate">{{ $lm->teamA?->name ?? 'Team A' }}</span>
-                                    @php $innA = $lm->innings->firstWhere('batting_team_id', $lm->team_a_id); @endphp
-                                    @if($innA)
-                                        <span class="text-emerald-400 tabular-nums">{{ $innA->total_runs }}/{{ $innA->wickets }} ({{ intdiv($innA->legal_balls, 6) }}.{{ $innA->legal_balls % 6 }})</span>
-                                    @endif
-                                </div>
-                                <div class="flex items-center justify-between">
-                                    <span class="truncate">{{ $lm->teamB?->name ?? 'Team B' }}</span>
-                                    @php $innB = $lm->innings->firstWhere('batting_team_id', $lm->team_b_id); @endphp
-                                    @if($innB)
-                                        <span class="text-emerald-400 tabular-nums">{{ $innB->total_runs }}/{{ $innB->wickets }} ({{ intdiv($innB->legal_balls, 6) }}.{{ $innB->legal_balls % 6 }})</span>
-                                    @endif
-                                </div>
-                            </div>
-
-                            @php $lmMom = $lm->resolveManOfTheMatch(); @endphp
-                            @if($lm->status === \App\Models\LocalMatch::STATUS_COMPLETED && $lmMom)
-                                <div class="text-[11px] text-amber-300">
-                                    🏅 PoM: {{ $lmMom['name'] }}
-                                </div>
-                            @elseif($lm->starts_at)
-                                <div class="text-[11px] text-slate-400">
-                                    {{ $lm->starts_at->timezone('Asia/Kolkata')->format('d M Y, h:i A') }} IST
-                                </div>
-                            @endif
-                        </a>
-                    @endforeach
-                </div>
-            @endif
-        </div>
-    </section>
-
-    {{-- 9. FOOTER LOCAL-CRICKET LINKS --}}
     <x-footer />
-
-    <x-local-cricket-guest-modal />
+    <x-bottom-nav />
 </div>

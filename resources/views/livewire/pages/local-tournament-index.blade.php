@@ -2,8 +2,8 @@
     <x-header />
     <main class="max-w-6xl mx-auto px-4 py-6 sm:py-8 space-y-6 sm:space-y-8">
         <div>
-            <a href="{{ route('local-cricket.dashboard') }}" wire:navigate class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-400 hover:text-amber-400 transition">
-                ← Back to Dashboard
+            <a href="{{ route('local-cricket.landing') }}" wire:navigate class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-400 hover:text-amber-400 transition">
+                â† Back to Local Cricket
             </a>
         </div>
         <x-local-cricket-disclaimer class="mb-6" />
@@ -70,7 +70,7 @@
                             </span>
                             <p class="text-xs text-slate-400 mt-1">
                                 {{ $categories[$tournament->category] ?? ucfirst($tournament->category) }}
-                                @if($tournament->ground_city) • {{ $tournament->ground_city }} @endif
+                                @if($tournament->ground_city) â€¢ {{ $tournament->ground_city }} @endif
                             </p>
                             @if($tournament->start_date)
                                 <p class="text-xs text-emerald-400 mt-3 font-medium">Starts {{ $tournament->start_date->format('d M Y') }}</p>

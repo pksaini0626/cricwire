@@ -35,7 +35,7 @@ class RemovedFromTeamMail extends Mailable
                 'player' => $this->player,
                 'team' => $this->team,
                 'removedBy' => $this->removedBy,
-                'dashboardUrl' => route('local-cricket.dashboard'),
+                'dashboardUrl' => route('local-cricket.landing'),
             ],
         );
     }

@@ -14,8 +14,8 @@ class SeoConfig
      * Default template values
      */
     public const DEFAULTS = [
-        'seo_home_title' => 'Cricwire - Ultra-Fast Live Cricket Score, Ball by Ball Commentary & News',
-        'seo_home_description' => 'Follow fastest live cricket scores, ball by ball commentary, match schedules, tournament standings, and trending cricket news on Cricwire.',
+        'seo_home_title' => 'Live Cricket Score, Local Matches & Tournaments | CricWire',
+        'seo_home_description' => 'Get live cricket scores for international, IPL and domestic matches. Create your profile and team, challenge local teams, organise tournaments and earn CricGems.',
         'seo_home_keywords' => 'cricket live score, live cricket score ball by ball, cricket schedule, match commentary, ipl live score, cricwire',
         'seo_og_default_image' => null,
         'google_site_verification' => null,

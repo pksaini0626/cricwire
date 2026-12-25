@@ -1,5 +1,5 @@
-<div class="p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/50 text-xs text-slate-500 dark:text-slate-400 space-y-1">
-    <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-semibold">
+<div class="p-3 rounded-xl border border-slate-200 bg-slate-50 text-xs text-slate-600 space-y-1">
+    <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-brand-lime-soft text-brand-lime-ink text-[10px] font-semibold">
         Free Feature - No Fees by CricWire
     </span>
     <p>

@@ -37,7 +37,9 @@ class User extends Authenticatable implements FilamentUser
         'battles_won',
         'state',
         'city',
+        'hide_district',
         'age',
+        'hide_age',
         'batting_style',
         'bowling_style',
         'playing_role',
@@ -47,6 +49,7 @@ class User extends Authenticatable implements FilamentUser
         'whatsapp_number',
         'whatsapp_visibility',
         'is_local_blocked',
+        'is_verified',
         'local_blocked_reason',
         'local_blocked_at',
         'local_blocked_by',
@@ -80,6 +83,9 @@ class User extends Authenticatable implements FilamentUser
             'battles_played' => 'integer',
             'battles_won' => 'integer',
             'age' => 'integer',
+            'hide_district' => 'boolean',
+            'hide_age' => 'boolean',
+            'is_verified' => 'boolean',
             'is_local_blocked' => 'boolean',
             'local_blocked_at' => 'datetime',
         ];
@@ -248,5 +254,25 @@ class User extends Authenticatable implements FilamentUser
     public function localMatches()
     {
         return $this->hasMany(LocalMatch::class, 'created_by_user_id');
+    }
+
+    public function playerRatingsReceived()
+    {
+        return $this->hasMany(PlayerRating::class, 'rated_user_id');
+    }
+
+    public function playerRatingsGiven()
+    {
+        return $this->hasMany(PlayerRating::class, 'rater_id');
+    }
+
+    public function contactRequestsSent()
+    {
+        return $this->hasMany(ContactRequest::class, 'requester_id');
+    }
+
+    public function contactRequestsReceived()
+    {
+        return $this->hasMany(ContactRequest::class, 'receiver_id');
     }
 }

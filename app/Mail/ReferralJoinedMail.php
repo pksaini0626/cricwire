@@ -22,7 +22,7 @@ class ReferralJoinedMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Your friend joined CricWire using your referral link! 🎉'
+            subject: 'Your friend joined CricWire using your referral link! ðŸŽ‰'
         );
     }
 
@@ -34,7 +34,7 @@ class ReferralJoinedMail extends Mailable
                 'referrer' => $this->referrer,
                 'referredUser' => $this->referredUser,
                 'bonusGems' => $this->bonusGems,
-                'dashboardUrl' => route('local-cricket.dashboard'),
+                'dashboardUrl' => route('local-cricket.landing'),
             ],
         );
     }

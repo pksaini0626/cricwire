@@ -5,8 +5,8 @@
         <div class="max-w-4xl mx-auto space-y-6">
             <div>
                 <div class="flex flex-wrap items-center gap-4">
-                    <a href="{{ route('local-cricket.dashboard') }}" wire:navigate class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-400 hover:text-amber-400 transition">
-                        ← Back to Dashboard
+                    <a href="{{ route('local-cricket.landing') }}" wire:navigate class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-400 hover:text-amber-400 transition">
+                        â† Back to Local Cricket
                     </a>
                     <a href="{{ route('local-cricket.teams.show', $team->slug) }}" wire:navigate class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-amber-400 transition">
                         <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">

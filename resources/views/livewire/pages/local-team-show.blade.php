@@ -4,8 +4,8 @@
     <main class="max-w-6xl mx-auto px-4 py-6 sm:py-8 space-y-6 sm:space-y-8">
         <div class="flex items-center justify-between gap-3">
             <div class="flex flex-wrap items-center gap-4">
-                <a href="{{ route('local-cricket.dashboard') }}" wire:navigate class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-400 hover:text-amber-400 transition">
-                    ← Back to Dashboard
+                <a href="{{ route('local-cricket.landing') }}" wire:navigate class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-400 hover:text-amber-400 transition">
+                    â† Back to Local Cricket
                 </a>
                 <a href="{{ route('local-cricket.teams.index') }}" wire:navigate class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-amber-400 transition">
                     <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
@@ -60,14 +60,27 @@
                         <span><strong class="text-slate-300">Coach:</strong> {{ $team->coach_name ?: 'Not assigned' }}</span>
                     </div>
                     <div class="flex flex-wrap gap-3 text-xs text-slate-300 pt-1">
-                        <span class="rounded-full bg-amber-500/10 border border-amber-500/30 px-3 py-1 text-amber-400 font-bold">Captain: {{ $team->captain?->name ?? 'N/A' }}</span>
+                        <span class="rounded-full bg-indigo-500/10 border border-indigo-500/30 px-3 py-1 text-indigo-300 font-bold">Admin: {{ $team->admin?->name ?? $team->creator?->name ?? 'N/A' }}</span>
+                        <span class="rounded-full bg-amber-500/10 border border-amber-500/30 px-3 py-1 text-amber-400 font-bold">Captain: {{ $team->captain?->name ?? 'Not assigned' }}</span>
                         <span class="rounded-full bg-slate-950 border border-slate-800 px-3 py-1 text-slate-300 font-semibold">Vice Captain: {{ $team->viceCaptain?->name ?? 'Not assigned' }}</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-4 text-xs text-slate-300 pt-1">
+                        <span>Played: <strong class="text-white">{{ (int) $team->matches_played }}</strong></span>
+                        <span>Won: <strong class="text-emerald-400">{{ (int) $team->matches_won }}</strong></span>
+                        <span>Lost: <strong class="text-rose-400">{{ (int) $team->matches_lost }}</strong></span>
                     </div>
                     @if(auth()->check() && !\App\Models\TeamChallenge::isMember($team, auth()->user()))
                         <div class="pt-2">
                             <a href="{{ route('local-cricket.challenges.create', ['opponent' => $team->id]) }}"
                                class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition">
                                 Challenge Team
+                            </a>
+                        </div>
+                    @elseif(!auth()->check())
+                        <div class="pt-2">
+                            <a href="{{ route('google.redirect', ['intended' => route('local-cricket.challenges.create', ['opponent' => $team->id], false)]) }}"
+                               class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#22C55E] hover:underline underline-offset-4">
+                                Challenge Team &rarr;
                             </a>
                         </div>
                     @endif
@@ -129,8 +142,8 @@
             </form>
         @endif
 
-        {{-- Captain: Add Players --}}
-        @if ($this->isCaptain)
+        {{-- Admin / Captain: Add Players --}}
+        @if ($this->canManageTeam)
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {{-- Add Verified Cricwire Player --}}
                 <div class="rounded-2xl border border-slate-800 bg-slate-900 p-5 space-y-3">
@@ -232,6 +245,7 @@
                         $isVerified = $member->is_verified && $member->user_id !== null;
                         $displayName = $member->user?->name ?? $member->player_name;
                         $handle = $member->user?->captain_username ? '@' . $member->user->captain_username : null;
+                        $isAdminMember = (bool) $member->is_admin || ($member->user_id && $team->isAdminUserId((int) $member->user_id));
                         $roleBadge = match ($member->role_in_team) {
                             'captain' => 'Captain',
                             'vice_captain' => 'Vice Captain',
@@ -245,7 +259,13 @@
                             </div>
                             <div class="min-w-0">
                                 <div class="flex items-center gap-2 flex-wrap">
-                                    <span class="font-bold text-white">{{ $displayName }}</span>
+                                    @if($member->user_id)
+                                        <a href="{{ route('local-cricket.players.show', ['identifier' => $member->user?->captain_username ?: $member->user_id]) }}" wire:navigate class="font-bold text-white hover:text-[#22C55E] hover:underline underline-offset-4">
+                                            {{ $displayName }}
+                                        </a>
+                                    @else
+                                        <span class="font-bold text-white">{{ $displayName }}</span>
+                                    @endif
                                     @if ($handle)
                                         <span class="text-xs text-slate-400">{{ $handle }}</span>
                                     @endif
@@ -254,17 +274,24 @@
                                     @else
                                         <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 text-[10px] font-semibold">Not joined yet</span>
                                     @endif
-                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold
-                                        {{ $member->role_in_team === 'captain' ? 'bg-amber-500/10 border border-amber-500/30 text-amber-400' : ($member->role_in_team === 'vice_captain' ? 'bg-emerald-500/10 border border-emerald-500/30 text-emerald-400' : 'bg-slate-800 text-slate-300') }}">
-                                        {{ $roleBadge }}
-                                    </span>
+                                    @if ($isAdminMember)
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-500/15 border border-indigo-500/30 text-indigo-300">
+                                            Admin
+                                        </span>
+                                    @endif
+                                    @if ($member->role_in_team !== 'player' || !$isAdminMember)
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold
+                                            {{ $member->role_in_team === 'captain' ? 'bg-amber-500/10 border border-amber-500/30 text-amber-400' : ($member->role_in_team === 'vice_captain' ? 'bg-emerald-500/10 border border-emerald-500/30 text-emerald-400' : 'bg-slate-800 text-slate-300') }}">
+                                            {{ $roleBadge }}
+                                        </span>
+                                    @endif
                                 </div>
                                 <div class="text-xs text-slate-400 mt-0.5">
                                     @if ($member->age)
                                         Age: {{ $member->age }} &bull;
                                     @endif
                                     @if ($isVerified)
-                                        {{ collect([$member->user?->batting_style, $member->user?->bowling_style, $member->user?->city])->filter()->implode(' • ') ?: 'Profile details not set' }}
+                                        {{ collect([$member->user?->batting_style, $member->user?->bowling_style, $member->user?->city])->filter()->implode(' â€¢ ') ?: 'Profile details not set' }}
                                     @else
                                         {{ $member->playing_role ?: 'Player' }}
                                     @endif
@@ -272,7 +299,7 @@
                             </div>
                         </div>
 
-                        @if ($this->isCaptain && $member->role_in_team !== 'captain')
+                        @if ($this->canManageTeam && $member->role_in_team !== 'captain')
                             @php($canLead = (bool) ($member->user_id && $member->is_verified))
                             <div class="flex flex-wrap items-center gap-2 shrink-0">
                                 @if ($member->role_in_team !== 'vice_captain')
@@ -284,17 +311,19 @@
                                     </button>
                                 @endif
                                 <button type="button" wire:click="transferCaptain({{ $member->id }})"
-                                        wire:confirm="Transfer captaincy to {{ $displayName }}?"
+                                        wire:confirm="Assign {{ $displayName }} as Captain?"
                                         @disabled(! $canLead)
-                                        title="{{ $canLead ? 'Transfer Captaincy' : 'Only verified registered players can be Captain/VC' }}"
+                                        title="{{ $canLead ? 'Assign Captain Role' : 'Only verified registered players can be Captain/VC' }}"
                                         class="rounded-lg border px-3 py-1.5 text-xs font-bold transition {{ $canLead ? 'cursor-pointer border-amber-500/30 bg-amber-500/10 text-amber-400 hover:bg-amber-500/20' : 'cursor-not-allowed border-slate-800 bg-slate-900/50 text-slate-600' }}">
-                                    Transfer Captain
+                                    Make Captain
                                 </button>
-                                <button type="button" wire:click="removeMember({{ $member->id }})"
-                                        wire:confirm="Remove {{ $displayName }} from the team?"
-                                        class="cursor-pointer rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-1.5 text-xs font-bold text-red-400 hover:bg-red-500/20 transition">
-                                    Remove
-                                </button>
+                                @if (! $isAdminMember)
+                                    <button type="button" wire:click="removeMember({{ $member->id }})"
+                                            wire:confirm="Remove {{ $displayName }} from the team?"
+                                            class="cursor-pointer rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-1.5 text-xs font-bold text-red-400 hover:bg-red-500/20 transition">
+                                        Remove
+                                    </button>
+                                @endif
                             </div>
                         @endif
                     </div>

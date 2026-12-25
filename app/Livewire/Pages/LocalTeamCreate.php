@@ -27,6 +27,7 @@ class LocalTeamCreate extends Component
     public ?int $cityId = null;
     public string $coachName = '';
     public $logo = null;
+    public bool $assignSelfAsCaptain = false;
 
     public ?string $tournamentSlug = null;
 
@@ -54,6 +55,7 @@ class LocalTeamCreate extends Component
             'cityId' => ['nullable', 'integer', 'exists:cities,id'],
             'coachName' => ['nullable', 'string', 'max:120'],
             'logo' => ['nullable', 'image', 'max:100'], // max 100 KB
+            'assignSelfAsCaptain' => ['boolean'],
         ];
     }
 
@@ -95,11 +97,15 @@ class LocalTeamCreate extends Component
                 'state_id' => $this->stateId,
                 'city_id' => $this->cityId,
                 'logo_path' => $logoPath,
-                'captain_user_id' => $user->id,
+                'captain_user_id' => $this->assignSelfAsCaptain ? $user->id : null,
                 'vice_captain_user_id' => null,
                 'coach_name' => trim($this->coachName) !== '' ? trim($this->coachName) : null,
+                'admin_user_id' => $user->id,
                 'created_by_user_id' => $user->id,
                 'created_by' => $user->id,
+                'matches_played' => 0,
+                'matches_won' => 0,
+                'matches_lost' => 0,
             ]);
 
             LocalTeamMember::create([
@@ -107,14 +113,20 @@ class LocalTeamCreate extends Component
                 'user_id' => $user->id,
                 'player_name' => $user->name,
                 'is_verified' => true,
-                'role_in_team' => 'captain',
+                'role_in_team' => $this->assignSelfAsCaptain ? 'captain' : 'player',
+                'is_admin' => true,
                 'status' => 'active',
             ]);
 
             return $team;
         });
 
-        session()->flash('success', 'Team created! You are now the Captain & Creator.');
+        session()->flash(
+            'success',
+            $this->assignSelfAsCaptain
+                ? 'Team created! You are the Team Admin & Captain.'
+                : 'Team created! You are the Team Admin. You can assign a Captain from the squad.'
+        );
 
         if ($this->tournamentSlug) {
             return $this->redirectRoute('local-cricket.tournaments.show', [

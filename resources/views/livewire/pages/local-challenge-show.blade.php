@@ -1,7 +1,7 @@
 <div class="min-h-screen bg-slate-950 text-slate-100 pb-24">
     <main class="max-w-4xl mx-auto px-4 py-6 space-y-6">
         <div class="flex items-center justify-between">
-            <a href="{{ route('local-cricket.dashboard') }}" class="text-xs text-slate-400 hover:text-white">← Back to Dashboard</a>
+            <a href="{{ route('local-cricket.landing') }}" class="text-xs text-slate-400 hover:text-white">â† Back to Local Cricket</a>
             <span class="px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-300 text-xs font-bold">
                 {{ $challenge->statusLabel() }}
             </span>
@@ -27,7 +27,7 @@
                     @if($challenge->opponentTeam)
                         <span class="text-slate-400 font-normal">vs</span> {{ $challenge->opponentTeam->name }}
                     @else
-                        <span class="text-emerald-400 font-normal">• Open Challenge ({{ $challenge->target_district }})</span>
+                        <span class="text-emerald-400 font-normal">â€¢ Open Challenge ({{ $challenge->target_district }})</span>
                     @endif
                 </h1>
                 @if($challenge->expires_at && in_array($challenge->status, \App\Models\TeamChallenge::ACTIVE_STATUSES, true))
@@ -88,7 +88,7 @@
                             <div class="text-white mt-0.5">{{ $challenge->challenger_contact_name }}: {{ $challenge->challenger_contact_number }}</div>
                             <a href="https://wa.me/{{ preg_replace('/\D+/', '', $challenge->challenger_contact_number) }}" target="_blank"
                                class="inline-block mt-1.5 text-[11px] text-emerald-400 hover:underline">
-                                Chat on WhatsApp →
+                                Chat on WhatsApp â†’
                             </a>
                         </div>
                         @if($challenge->opponent_contact_number)
@@ -97,7 +97,7 @@
                                 <div class="text-white mt-0.5">{{ $challenge->opponent_contact_name }}: {{ $challenge->opponent_contact_number }}</div>
                                 <a href="https://wa.me/{{ preg_replace('/\D+/', '', $challenge->opponent_contact_number) }}" target="_blank"
                                    class="inline-block mt-1.5 text-[11px] text-emerald-400 hover:underline">
-                                    Chat on WhatsApp →
+                                    Chat on WhatsApp â†’
                                 </a>
                             </div>
                         @endif
@@ -383,9 +383,9 @@
                                     <div class="flex items-center gap-2 min-w-0">
                                         <span class="font-semibold text-white truncate">{{ $member->player_name }}</span>
                                         @if($isCaptain)
-                                            <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[9px] font-bold shrink-0">C 🔒</span>
+                                            <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[9px] font-bold shrink-0">C ðŸ”’</span>
                                         @elseif($isViceCaptain)
-                                            <span class="px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300 text-[9px] font-bold shrink-0">VC 🔒</span>
+                                            <span class="px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300 text-[9px] font-bold shrink-0">VC ðŸ”’</span>
                                         @endif
                                     </div>
 

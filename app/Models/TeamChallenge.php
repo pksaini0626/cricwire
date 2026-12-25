@@ -179,7 +179,8 @@ class TeamChallenge extends Model
             return false;
         }
 
-        return (int) $team->created_by_user_id === (int) $user->id
+        return (int) $team->admin_user_id === (int) $user->id
+            || (int) $team->created_by_user_id === (int) $user->id
             || (int) $team->created_by === (int) $user->id
             || (int) $team->captain_user_id === (int) $user->id
             || (int) $team->vice_captain_user_id === (int) $user->id;
@@ -191,7 +192,8 @@ class TeamChallenge extends Model
             return false;
         }
 
-        return (int) $team->created_by_user_id === (int) $user->id
+        return (int) $team->admin_user_id === (int) $user->id
+            || (int) $team->created_by_user_id === (int) $user->id
             || (int) $team->created_by === (int) $user->id
             || (int) $team->captain_user_id === (int) $user->id;
     }

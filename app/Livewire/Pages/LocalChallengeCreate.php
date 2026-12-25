@@ -65,7 +65,7 @@ class LocalChallengeCreate extends Component
         $user = Auth::user();
         if ($user?->isLocalBlocked()) {
             session()->flash('error', $user->localBlockedMessage());
-            $this->redirectRoute('local-cricket.dashboard');
+            $this->redirectroute('local-cricket.landing');
             return;
         }
 

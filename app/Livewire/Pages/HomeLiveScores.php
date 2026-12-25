@@ -23,6 +23,42 @@ class HomeLiveScores extends Component
     public int $upcomingPage = 1;
     public int $finishedPage = 1;
     public int $perPage = 10;
+    public array $sentFriendRequests = [];
+
+    public function sendFriendRequest(int $targetUserId): void
+    {
+        if (! Auth::check()) {
+            $this->redirect(route('google.redirect', ['intended' => url('/')]));
+            return;
+        }
+
+        $senderId = (int) Auth::id();
+        if ($targetUserId <= 0 || $targetUserId === $senderId) {
+            return;
+        }
+
+        $existing = \App\Models\Friendship::betweenUsers($senderId, $targetUserId)->first();
+        if ($existing) {
+            if ($existing->status === \App\Models\Friendship::STATUS_DECLINED) {
+                $existing->update([
+                    'sender_id' => $senderId,
+                    'receiver_id' => $targetUserId,
+                    'status' => \App\Models\Friendship::STATUS_PENDING,
+                ]);
+            }
+            $this->sentFriendRequests[] = $targetUserId;
+            return;
+        }
+
+        \App\Models\Friendship::create([
+            'sender_id' => $senderId,
+            'receiver_id' => $targetUserId,
+            'status' => \App\Models\Friendship::STATUS_PENDING,
+        ]);
+
+        $this->sentFriendRequests[] = $targetUserId;
+        session()->flash('friend_request_status', 'Friend request sent!');
+    }
 
     public function mount(CricGemsService $cricGemsService): void
     {
@@ -37,7 +73,7 @@ class HomeLiveScores extends Component
         if ($clean === 'recent') {
             $clean = 'finished';
         }
-        $allowed = ['live', 'upcoming', 'finished'];
+        $allowed = ['live', 'local', 'upcoming', 'finished'];
         if (in_array($clean, $allowed, true)) {
             $this->activeTab = $clean;
         }
@@ -141,28 +177,25 @@ class HomeLiveScores extends Component
             return $apiService->filterAllowedMatches($list);
         });
 
+        // Default tab rule: Live if any live match exists, otherwise Upcoming
+        if (count($liveMatches) === 0 && $this->activeTab === 'live') {
+            $this->activeTab = 'upcoming';
+        }
+
+        // Homepage slices (no pagination on homepage)
         $upcomingMatches = $upcomingBundle['upcomingMatches'];
         $todayUpcomingMatches = $upcomingBundle['todayUpcomingMatches'];
 
-        // Pagination bounds calculation
         $upcomingTotal = count($upcomingMatches);
-        $upcomingTotalPages = max(1, (int) ceil($upcomingTotal / $this->perPage));
-        if ($this->upcomingPage > $upcomingTotalPages) {
-            $this->upcomingPage = $upcomingTotalPages;
-        }
-
+        $upcomingTotalPages = 1;
         $finishedTotal = count($finishedMatches);
-        $finishedTotalPages = max(1, (int) ceil($finishedTotal / $this->perPage));
-        if ($this->finishedPage > $finishedTotalPages) {
-            $this->finishedPage = $finishedTotalPages;
-        }
+        $finishedTotalPages = 1;
 
-        // Paginated slices for upcoming and finished
-        $paginatedUpcomingMatches = array_slice($upcomingMatches, ($this->upcomingPage - 1) * $this->perPage, $this->perPage);
+        $paginatedUpcomingMatches = array_slice($upcomingMatches, 0, 6);
         if ($this->activeTab === 'upcoming' && !empty($paginatedUpcomingMatches)) {
             $paginatedUpcomingMatches = $apiService->enrichMatchesWithTossState($paginatedUpcomingMatches, false);
         }
-        $paginatedFinishedMatches = array_slice($finishedMatches, ($this->finishedPage - 1) * $this->perPage, $this->perPage);
+        $paginatedFinishedMatches = array_slice($finishedMatches, 0, 5);
 
         // Hydrate missing finished scores for the active finished page (DB archive + once-per-match scorecard lookup)
         if ($this->activeTab === 'finished' && !empty($paginatedFinishedMatches)) {
@@ -270,10 +303,6 @@ class HomeLiveScores extends Component
                 ->get();
         });
 
-        $recentResultStories = Cache::flexible('home:recent_result_stories:v1', [60, 300], function () use ($finishedMatches) {
-            return $this->buildLast24HoursResultStories($finishedMatches);
-        });
-
         $localMatches = collect();
         $localMatchesMode = 'empty';
         $user = auth()->user();
@@ -309,9 +338,51 @@ class HomeLiveScores extends Component
             }
         }
 
+        // Players Around You slider (exclude current user)
+        $currentUserId = Auth::id();
+        $userCity = $user?->city ? trim((string) $user->city) : null;
+        $nearbyPlayersQuery = \App\Models\User::query()
+            ->when($currentUserId, fn ($q) => $q->where('id', '!=', $currentUserId))
+            ->select(['id', 'name', 'captain_username', 'avatar', 'city', 'state', 'playing_role', 'player_code']);
+
+        if ($userCity) {
+            $nearbyPlayersQuery->orderByRaw('CASE WHEN city = ? THEN 0 ELSE 1 END', [$userCity]);
+        }
+        $nearbyPlayers = $nearbyPlayersQuery->latest('id')->limit(12)->get();
+
+        $acceptedFriendIds = [];
+        $pendingFriendIds = $this->sentFriendRequests;
+        if ($currentUserId && $nearbyPlayers->isNotEmpty()) {
+            $playerIds = $nearbyPlayers->pluck('id')->all();
+            $friendships = \App\Models\Friendship::query()
+                ->where(function ($q) use ($currentUserId, $playerIds) {
+                    $q->where('sender_id', $currentUserId)->whereIn('receiver_id', $playerIds);
+                })
+                ->orWhere(function ($q) use ($currentUserId, $playerIds) {
+                    $q->where('receiver_id', $currentUserId)->whereIn('sender_id', $playerIds);
+                })
+                ->get(['sender_id', 'receiver_id', 'status']);
+
+            foreach ($friendships as $fr) {
+                $otherId = (int) ($fr->sender_id == $currentUserId ? $fr->receiver_id : $fr->sender_id);
+                if ($fr->status === \App\Models\Friendship::STATUS_ACCEPTED) {
+                    $acceptedFriendIds[] = $otherId;
+                } elseif ($fr->status === \App\Models\Friendship::STATUS_PENDING) {
+                    $pendingFriendIds[] = $otherId;
+                }
+            }
+        }
+        $acceptedFriendIds = array_values(array_unique($acceptedFriendIds));
+        $pendingFriendIds = array_values(array_unique($pendingFriendIds));
+
         return view('livewire.pages.home-live-scores', [
             'activeTab' => $this->activeTab,
             'liveCount' => count($liveMatches),
+            'localCount' => $localMatches->count(),
+            'userCity' => $userCity,
+            'nearbyPlayers' => $nearbyPlayers,
+            'acceptedFriendIds' => $acceptedFriendIds,
+            'pendingFriendIds' => $pendingFriendIds,
             'upcomingCount' => $upcomingTotal,
             'finishedCount' => $finishedTotal,
             'liveMatches' => $liveMatches,
@@ -334,7 +405,6 @@ class HomeLiveScores extends Component
             'seoData' => $seoData,
             'captainAlertBattles' => $captainAlertBattles,
             'recentSquadBattles' => $recentSquadBattles,
-            'recentResultStories' => $recentResultStories,
         ])->layout('layouts.app', [
             'seoData' => $seoData,
             'title' => $seoData['title'] ?? 'CricWire - Live Cricket Scores',

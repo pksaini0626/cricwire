@@ -199,6 +199,22 @@ class LocalMatchScorecardService
                 'stats_applied_at' => now(),
             ]);
 
+            $teamIds = array_values(array_filter([
+                $locked->team_a_id ? (int) $locked->team_a_id : null,
+                $locked->team_b_id ? (int) $locked->team_b_id : null,
+            ]));
+            if (! empty($teamIds)) {
+                \App\Models\LocalTeam::whereIn('id', $teamIds)->increment('matches_played');
+                if ($locked->winner_team_id && $locked->margin_type !== 'tie') {
+                    $winnerId = (int) $locked->winner_team_id;
+                    \App\Models\LocalTeam::where('id', $winnerId)->increment('matches_won');
+                    $loserIds = array_values(array_diff($teamIds, [$winnerId]));
+                    if (! empty($loserIds)) {
+                        \App\Models\LocalTeam::whereIn('id', $loserIds)->increment('matches_lost');
+                    }
+                }
+            }
+
             if ($locked->tournament_id) {
                 $innings = LocalInning::where('local_match_id', $locked->id)
                     ->orderBy('innings_number')

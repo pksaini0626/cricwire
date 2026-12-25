@@ -5,8 +5,8 @@
         <div class="max-w-4xl mx-auto space-y-6">
             <div>
                 <div class="flex flex-wrap items-center gap-4">
-                    <a href="{{ route('local-cricket.dashboard') }}" wire:navigate class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-400 hover:text-amber-400 transition">
-                        ← Back to Dashboard
+                    <a href="{{ route('local-cricket.landing') }}" wire:navigate class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-400 hover:text-amber-400 transition">
+                        â† Back to Local Cricket
                     </a>
                     <a href="{{ route('local-cricket.teams.index') }}" wire:navigate class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-amber-400 transition">
                         <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
@@ -16,7 +16,7 @@
                     </a>
                 </div>
                 <h1 class="text-xl sm:text-2xl font-extrabold text-white mt-2">Create Local Team</h1>
-                <p class="text-sm text-slate-400">You will automatically be assigned as the Team Captain &amp; Creator.</p>
+                <p class="text-sm text-slate-400">You will automatically be assigned as the Team Admin. You can assign yourself or any squad member as Captain.</p>
             </div>
 
             @if (session('error'))
@@ -70,8 +70,18 @@
                             @error('logo') <p class="text-xs text-red-400 mt-1">{{ $message }}</p> @enderror
                         </div>
 
-                        <div class="rounded-xl bg-slate-950/70 border border-slate-800 p-4 text-xs text-slate-400">
-                            <span class="font-bold text-white">Captain:</span> {{ auth()->user()->name }} (auto-assigned; cannot be changed at creation). You can assign a Vice Captain after adding players.
+                        <div class="rounded-xl bg-slate-950/70 border border-slate-800 p-4 space-y-3 text-xs text-slate-400">
+                            <div>
+                                <span class="font-bold text-white">Team Admin:</span> {{ auth()->user()->name }} (auto-assigned as team creator).
+                            </div>
+                            <label class="flex items-start gap-2.5 cursor-pointer text-slate-300">
+                                <input type="checkbox" wire:model="assignSelfAsCaptain"
+                                       class="mt-0.5 h-4 w-4 rounded border-slate-700 bg-slate-900 text-amber-500 focus:ring-amber-500">
+                                <span>
+                                    <strong class="text-white block">Also assign me as Team Captain</strong>
+                                    <span class="text-slate-400">Leave unchecked if you want to assign another player as Captain from the squad.</span>
+                                </span>
+                            </label>
                         </div>
                     </div>
                 </div>

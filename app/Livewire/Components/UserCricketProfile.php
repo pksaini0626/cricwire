@@ -103,17 +103,21 @@ class UserCricketProfile extends Component
             return;
         }
 
-        $memberships = LocalTeamMember::query()
-            ->with('team')
-            ->where('user_id', $user->id)
-            ->where('status', 'active')
+        $teams = LocalTeam::query()
+            ->where(function ($q) use ($user) {
+                $q->where('admin_user_id', $user->id)
+                    ->orWhere('created_by_user_id', $user->id)
+                    ->orWhere('created_by', $user->id)
+                    ->orWhere('captain_user_id', $user->id)
+                    ->orWhere('vice_captain_user_id', $user->id)
+                    ->orWhereHas('members', fn ($mq) => $mq->where('user_id', $user->id)->where('status', 'active'));
+            })
             ->get();
 
-        $this->teams = $memberships
-            ->filter(fn ($m) => $m->team !== null)
-            ->map(function (LocalTeamMember $membership) use ($user) {
-                $team = $membership->team;
-                $isCaptain = (int) $team->captain_user_id === (int) $user->id;
+        $this->teams = $teams
+            ->map(function (LocalTeam $team) use ($user) {
+                $isAdmin = $team->isAdminUserId((int) $user->id);
+                $isCaptain = $team->isCaptainUserId((int) $user->id);
                 $isViceCaptain = (int) $team->vice_captain_user_id === (int) $user->id;
 
                 $badge = 'Player';
@@ -121,15 +125,22 @@ class UserCricketProfile extends Component
                     $badge = 'Captain';
                 } elseif ($isViceCaptain) {
                     $badge = 'Vice Captain';
+                } elseif ($isAdmin) {
+                    $badge = 'Admin';
                 }
 
                 return [
                     'id' => $team->id,
                     'name' => $team->name,
                     'slug' => $team->slug,
+                    'logo_path' => $team->logo_path,
                     'city' => $team->city,
                     'state' => $team->state,
+                    'matches_played' => (int) $team->matches_played,
+                    'matches_won' => (int) $team->matches_won,
+                    'matches_lost' => (int) $team->matches_lost,
                     'badge' => $badge,
+                    'is_admin' => $isAdmin,
                     'is_captain' => $isCaptain,
                     'is_vice_captain' => $isViceCaptain,
                 ];

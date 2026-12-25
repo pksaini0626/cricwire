@@ -107,7 +107,7 @@ Route::get('/local-cricket/intent/{intent}', function (string $intent) {
         'create_tournament' => route('local-cricket.tournaments.create'),
         'join_tournament' => route('local-cricket.tournaments.index'),
     ];
-    $targetUrl = $map[$intent] ?? route('local-cricket.dashboard');
+    $targetUrl = $map[$intent] ?? route('local-cricket.landing');
     session(['local_cricket_intended_url' => $targetUrl]);
 
     if (auth()->check()) {
@@ -119,17 +119,25 @@ Route::get('/local-cricket/intent/{intent}', function (string $intent) {
         return redirect()->to($targetUrl);
     }
 
-    return redirect()->route('login');
+    return redirect()->route('google.redirect', ['intended' => $targetUrl]);
 })->name('local-cricket.intent');
 Route::get('/local-cricket/organise', App\Livewire\Pages\LocalOrganiseMatch::class)
     ->name('local-cricket.organise');
 Route::get('/local-cricket/report', App\Livewire\Pages\LocalCricketReportPage::class)
     ->name('local-cricket.report');
 
-// Local Cricket Dashboard (Roles Foundation)
-Route::get('/local-cricket/dashboard', App\Livewire\Pages\LocalCricketDashboard::class)
-    ->middleware('auth')
-    ->name('local-cricket.dashboard');
+// Old Dashboard URL -> Redirect to single /local-cricket route (302 during testing)
+Route::get('/local-cricket/dashboard', function (\Illuminate\Http\Request $request) {
+    $query = $request->getQueryString();
+    $target = route('local-cricket.landing') . ($query ? '?' . $query : '');
+    return redirect()->to($target, 302);
+})->name('local-cricket.dashboard');
+
+// Public Players Directory & Profile
+Route::get('/local-cricket/players', App\Livewire\Pages\LocalPlayerIndex::class)
+    ->name('local-cricket.players.index');
+Route::get('/local-cricket/player/{identifier}', App\Livewire\Pages\LocalPlayerShow::class)
+    ->name('local-cricket.players.show');
 
 Route::get('/local-cricket/teams', App\Livewire\Pages\LocalTeamIndex::class)
     ->middleware('auth')
@@ -138,7 +146,6 @@ Route::get('/local-cricket/team/create', App\Livewire\Pages\LocalTeamCreate::cla
     ->middleware('auth')
     ->name('local-cricket.teams.create');
 Route::get('/local-cricket/team/{slug}', App\Livewire\Pages\LocalTeamShow::class)
-    ->middleware('auth')
     ->name('local-cricket.teams.show');
 // Need to add a new feature here if team is created by me so i can edit details of team if not then i can't edit
 Route::get('/local-cricket/team/{slug}/edit', App\Livewire\Pages\LocalTeamEdit::class)
@@ -273,3 +280,28 @@ Route::get('/api/finished-match/{matchId}', [\App\Http\Controllers\Cricket\Compl
 
 Route::post('/analytics/click', [\App\Http\Controllers\AnalyticsController::class, 'trackClick'])->name('analytics.click');
 Route::get('/analytics/summary', [\App\Http\Controllers\AnalyticsController::class, 'summary'])->name('analytics.summary');
+
+// Header Location Selector (State & District using seeded tables + IP detection)
+Route::get('/api/location/cities/{stateId}', function (int $stateId) {
+    $cities = \App\Models\City::cachedForState($stateId)->map(fn ($c) => [
+        'id' => $c->id,
+        'name' => $c->name,
+    ])->values();
+    return response()->json($cities);
+})->name('api.location.cities');
+
+Route::post('/location/set', function (\Illuminate\Http\Request $request, \App\Services\LocalCricketLocationService $locService) {
+    $stateId = $request->integer('state_id') ?: null;
+    $cityId = $request->integer('city_id') ?: null;
+    if ($stateId || $cityId) {
+        $locService->saveManualLocation($stateId, $cityId);
+    } else {
+        $locService->clearManualLocation();
+    }
+    return back();
+})->name('location.set');
+
+Route::post('/location/reset', function (\App\Services\LocalCricketLocationService $locService) {
+    $locService->clearManualLocation();
+    return back();
+})->name('location.reset');

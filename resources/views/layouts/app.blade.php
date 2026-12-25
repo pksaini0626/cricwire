@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="dark bg-slate-950">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-theme="light" class="bg-slate-50">
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -92,7 +92,7 @@
         <link rel="icon" type="image/png" sizes="16x16" href="{{ asset('icons/cricwire_favicons/favicon-16x16.png') }}">
         <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('icons/cricwire_favicons/apple-touch-icon.png') }}">
         <link rel="manifest" href="/manifest.json">
-        <meta name="theme-color" content="#020617">
+        <meta name="theme-color" content="#F8FAFC">
         <meta name="mobile-web-app-capable" content="yes">
         <meta name="apple-mobile-web-app-capable" content="yes">
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -137,16 +137,16 @@
     <style>
     /* Livewire SPA Top Navigation Bar */
     [wire\:navigate-progress] {
-        background-color: #f59e0b !important; /* Neon Amber */
+        background-color: #D97706 !important;
         height: 3px !important;
-        box-shadow: 0 0 10px #f59e0b, 0 0 5px #10b981;
+        box-shadow: 0 1px 4px rgba(217, 119, 6, 0.45);
     }
 </style>
-    <body class="min-h-screen bg-slate-950 text-slate-100 font-sans antialiased selection:bg-amber-500 selection:text-black">
+    <body class="min-h-screen bg-slate-50 text-slate-900 font-sans antialiased selection:bg-amber-200 selection:text-slate-900">
         <!-- Global SPA Navigation & Request Loader -->
         <x-cricket-loader />
 
-        <div class="min-h-screen bg-slate-950 text-slate-100 font-sans antialiased selection:bg-amber-500 selection:text-black flex flex-col pb-24 md:pb-0">
+        <div class="min-h-screen bg-slate-50 text-slate-900 font-sans antialiased selection:bg-amber-200 selection:text-slate-900 flex flex-col pb-24 md:pb-0">
             {{ $slot ?? '' }}
             @yield('content')
         </div>
@@ -268,23 +268,23 @@
             x-transition:leave-start="opacity-100 translate-y-0"
             x-transition:leave-end="opacity-0 translate-y-4"
             style="display: none;"
-            class="fixed bottom-20 sm:bottom-5 inset-x-3 sm:left-auto sm:right-5 sm:w-96 z-50 rounded-2xl bg-slate-950/95 backdrop-blur-xl border border-amber-500/35 shadow-2xl shadow-amber-500/15 p-4 text-slate-100"
+            class="fixed bottom-20 sm:bottom-5 inset-x-3 sm:left-auto sm:right-5 sm:w-96 z-50 rounded-2xl bg-white/95 backdrop-blur-xl border border-slate-200 shadow-xl p-4 text-slate-900"
         >
             <div class="flex items-start justify-between gap-3">
                 <div class="flex items-start gap-3 min-w-0">
-                    <div class="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/35 flex items-center justify-center text-lg shrink-0">
+                    <div class="w-10 h-10 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center text-lg shrink-0">
                         📲
                     </div>
                     <div class="min-w-0">
-                        <p class="text-xs font-extrabold text-white">Install Cricwire App</p>
+                        <p class="text-xs font-extrabold text-slate-900">Install Cricwire App</p>
                         <template x-if="!isIos">
-                            <p class="text-[11px] text-slate-400 mt-0.5 leading-relaxed">
+                            <p class="text-[11px] text-slate-600 mt-0.5 leading-relaxed">
                                 Get instant live scores, toss alerts &amp; faster loading right from your home screen.
                             </p>
                         </template>
                         <template x-if="isIos">
-                            <p class="text-[11px] text-slate-400 mt-0.5 leading-relaxed">
-                                Tap <strong class="text-amber-300">Share</strong> <span aria-hidden="true">⬆️</span> then <strong class="text-amber-300">Add to Home Screen</strong> for instant live scores.
+                            <p class="text-[11px] text-slate-600 mt-0.5 leading-relaxed">
+                                Tap <strong class="text-amber-700">Share</strong> <span aria-hidden="true">⬆️</span> then <strong class="text-amber-700">Add to Home Screen</strong> for instant live scores.
                             </p>
                         </template>
                     </div>
@@ -292,7 +292,7 @@
                 <button
                     type="button"
                     @click="dismiss()"
-                    class="text-slate-400 hover:text-white text-xs p-1 rounded-lg hover:bg-slate-800 transition shrink-0"
+                    class="text-slate-400 hover:text-slate-700 text-xs p-1 rounded-lg hover:bg-slate-100 transition shrink-0"
                     aria-label="Dismiss Install Prompt"
                 >
                     ✕
@@ -303,7 +303,7 @@
                 <button
                     type="button"
                     @click="dismiss()"
-                    class="px-3 py-1.5 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white transition"
+                    class="px-3 py-1.5 rounded-lg text-[11px] font-semibold text-slate-600 hover:text-slate-900 transition"
                 >
                     Not now
                 </button>
@@ -311,7 +311,7 @@
                     <button
                         type="button"
                         @click="installApp()"
-                        class="px-3.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-[11px] font-black transition"
+                        class="px-3.5 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-black transition"
                     >
                         Install App
                     </button>

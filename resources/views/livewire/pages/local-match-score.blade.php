@@ -5,7 +5,7 @@
             <div class="min-w-0">
                 <div class="flex items-center gap-2 text-xs text-slate-400">
                     <span class="font-mono font-bold text-emerald-400">#{{ $match->public_match_id }}</span>
-                    <span>•</span>
+                    <span>â€¢</span>
                     <span class="truncate">{{ $match->teamA?->name }} vs {{ $match->teamB?->name }}</span>
                     <span class="rounded-full bg-slate-800 px-2 py-0.5 text-[10px] font-bold uppercase text-slate-200">{{ str_replace('_', ' ', $match->status) }}</span>
                 </div>
@@ -20,16 +20,16 @@
                     </div>
                     @if ($inning->innings_number === 2 && $inning->target_runs !== null)
                         <div class="mt-0.5 text-xs font-semibold text-amber-300">
-                            Target: {{ $inning->target_runs }} • Need {{ $runsNeeded }} in {{ $ballsRemaining }} balls • RRR: {{ $rrr }}
+                            Target: {{ $inning->target_runs }} â€¢ Need {{ $runsNeeded }} in {{ $ballsRemaining }} balls â€¢ RRR: {{ $rrr }}
                         </div>
                     @endif
                 @endif
             </div>
 
             <div class="flex items-center gap-2">
-                <a href="{{ route('local-cricket.dashboard') }}" wire:navigate
+                <a href="{{ route('local-cricket.landing') }}" wire:navigate
                    class="rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1 text-xs font-bold text-slate-200 hover:bg-slate-700 hover:text-white transition">
-                    ← Dashboard
+                    â† Dashboard
                 </a>
                 @if ($isActive)
                     <span class="rounded-full bg-emerald-500/20 border border-emerald-500/40 px-2.5 py-1 text-[11px] font-bold text-emerald-300">Active Scorer</span>
@@ -52,7 +52,7 @@
                 <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 shrink-0">This Over:</span>
                 @foreach ($currentOverBalls as $ball)
                     @php
-                        $chip = $ball->is_wicket ? 'W' : ($ball->extra_type ? strtoupper(substr($ball->extra_type, 0, 2)) . ($ball->runs > 0 ? '+' . $ball->runs : '') : ($ball->runs === 0 ? '•' : (string) $ball->runs));
+                        $chip = $ball->is_wicket ? 'W' : ($ball->extra_type ? strtoupper(substr($ball->extra_type, 0, 2)) . ($ball->runs > 0 ? '+' . $ball->runs : '') : ($ball->runs === 0 ? 'â€¢' : (string) $ball->runs));
                         $chipClass = $ball->is_wicket
                             ? 'bg-red-500/25 border-red-500/50 text-red-300'
                             : ($ball->runs === 4 ? 'bg-emerald-500/25 border-emerald-500/50 text-emerald-300'
@@ -208,7 +208,7 @@
                             @else
                                 <div class="flex justify-end">
                                     <button type="button" wire:click="$toggle('showMobileCommentaryPreview')" class="text-[10px] font-bold text-slate-400 hover:text-white">
-                                        {{ $showMobileCommentaryPreview ? 'Hide Recent Balls ▲' : 'Recent Balls ▼' }}
+                                        {{ $showMobileCommentaryPreview ? 'Hide Recent Balls â–²' : 'Recent Balls â–¼' }}
                                     </button>
                                 </div>
                             @endif
@@ -300,7 +300,7 @@
                     <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
                         <div class="flex items-center gap-2">
                             <button type="button" wire:click="openRetireModal" wire:loading.attr="disabled" class="cursor-pointer rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-[11px] font-bold text-slate-300 hover:text-white">Retire Hurt</button>
-                            <button type="button" wire:click="$set('showMoreSheet', true)" class="cursor-pointer rounded-lg border border-indigo-500/40 bg-indigo-500/15 px-2.5 py-1.5 text-[11px] font-bold text-indigo-300 hover:bg-indigo-500/25">More ⋯</button>
+                            <button type="button" wire:click="$set('showMoreSheet', true)" class="cursor-pointer rounded-lg border border-indigo-500/40 bg-indigo-500/15 px-2.5 py-1.5 text-[11px] font-bold text-indigo-300 hover:bg-indigo-500/25">More â‹¯</button>
                             @if ($match->status === \App\Models\LocalMatch::STATUS_LIVE && \Illuminate\Support\Facades\Cache::has("local_match_live_status:{$match->id}"))
                                 <button type="button" wire:click="resumeMatch" wire:loading.attr="disabled" class="cursor-pointer rounded-lg bg-emerald-500 px-3 py-1.5 text-[11px] font-black text-slate-950 hover:bg-emerald-400">Resume Match</button>
                             @elseif ($match->status === \App\Models\LocalMatch::STATUS_LIVE)
@@ -495,7 +495,7 @@
     @if ($showBowlerModal)
         <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4">
             <div class="w-full max-w-sm rounded-2xl border border-slate-800 bg-slate-900 p-5 space-y-3">
-                <h3 class="text-base font-black text-amber-300">Over Complete — Select Next Bowler</h3>
+                <h3 class="text-base font-black text-amber-300">Over Complete â€” Select Next Bowler</h3>
                 <select wire:model="nextBowlerMemberId" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white">
                     <option value="">-- Select Bowler --</option>
                     @foreach ($bowlingSquad as $m)
@@ -548,32 +548,32 @@
             <div class="w-full max-w-md rounded-t-2xl sm:rounded-2xl border border-slate-800 bg-slate-900 p-5 space-y-3">
                 <div class="flex items-center justify-between">
                     <h3 class="text-base font-black text-white">Match Actions</h3>
-                    <button type="button" wire:click="$set('showMoreSheet', false)" class="text-slate-400 hover:text-white text-sm font-bold">✕</button>
+                    <button type="button" wire:click="$set('showMoreSheet', false)" class="text-slate-400 hover:text-white text-sm font-bold">âœ•</button>
                 </div>
 
                 <div class="space-y-2">
                     <button type="button" wire:click="openMatchUpdateModal()" class="w-full text-left px-4 py-3 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 text-sm font-bold text-emerald-300 transition">
-                        📢 Add Match Update
+                        ðŸ“¢ Add Match Update
                         <span class="block text-[11px] font-normal text-slate-400">Rain, light issue, injury, innings break or general info</span>
                     </button>
 
                     <button type="button" wire:click="$set('showMidOverBowlerModal', true); $set('showMoreSheet', false)" class="w-full text-left px-4 py-3 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 text-sm font-bold text-white transition">
-                        🔄 Bowler Change (Mid-Over)
+                        ðŸ”„ Bowler Change (Mid-Over)
                         <span class="block text-[11px] font-normal text-slate-400">Replace current bowler without losing balls bowled</span>
                     </button>
 
                     <button type="button" wire:click="setLiveBreakStatus('innings_break')" class="w-full text-left px-4 py-3 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 text-sm font-bold text-amber-300 transition">
-                        ⏸️ Innings Break
+                        â¸ï¸ Innings Break
                     </button>
 
                     <button type="button" wire:click="setLiveBreakStatus('rain_delay')" class="w-full text-left px-4 py-3 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 text-sm font-bold text-sky-300 transition">
-                        🌧️ Rain Delay
+                        ðŸŒ§ï¸ Rain Delay
                     </button>
 
                     <div class="rounded-xl bg-slate-950 border border-slate-800 p-3 space-y-2">
                         <button type="button" wire:click="$toggle('showInjuryOptions')" class="w-full text-left text-sm font-bold text-rose-300 flex items-center justify-between">
-                            <span>🩹 Injury Break</span>
-                            <span class="text-xs text-slate-400">{{ $showInjuryOptions ? '▲' : '▼' }}</span>
+                            <span>ðŸ©¹ Injury Break</span>
+                            <span class="text-xs text-slate-400">{{ $showInjuryOptions ? 'â–²' : 'â–¼' }}</span>
                         </button>
                         @if ($showInjuryOptions)
                             <div class="grid grid-cols-3 gap-2 pt-1">
@@ -616,7 +616,7 @@
             <div class="w-full max-w-md max-h-[85dvh] overflow-y-auto rounded-t-2xl sm:rounded-2xl border border-slate-800 bg-slate-900 p-5 space-y-3">
                 <div class="flex items-center justify-between">
                     <h3 class="text-base font-black text-white">{{ $noteHasExisting ? 'Edit Ball Note' : 'Add Ball Note' }}</h3>
-                    <button type="button" wire:click="$set('showBallNoteModal', false)" class="text-slate-400 hover:text-white text-sm font-bold">✕</button>
+                    <button type="button" wire:click="$set('showBallNoteModal', false)" class="text-slate-400 hover:text-white text-sm font-bold">âœ•</button>
                 </div>
 
                 <div class="rounded-xl border border-slate-800 bg-slate-950 px-3 py-2 text-xs text-slate-300">
@@ -678,7 +678,7 @@
             <div class="w-full max-w-md max-h-[85dvh] overflow-y-auto rounded-t-2xl sm:rounded-2xl border border-slate-800 bg-slate-900 p-5 space-y-3">
                 <div class="flex items-center justify-between">
                     <h3 class="text-base font-black text-white">{{ $editingMatchUpdateId ? 'Edit Match Update' : 'Add Match Update' }}</h3>
-                    <button type="button" wire:click="$set('showMatchUpdateModal', false)" class="text-slate-400 hover:text-white text-sm font-bold">✕</button>
+                    <button type="button" wire:click="$set('showMatchUpdateModal', false)" class="text-slate-400 hover:text-white text-sm font-bold">âœ•</button>
                 </div>
 
                 <div>

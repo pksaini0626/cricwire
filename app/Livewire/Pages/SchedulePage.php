@@ -8,6 +8,7 @@ use App\Models\NewsArticle;
 use App\Services\Cricket\CricketLiveApiService;
 use App\Services\Cricket\RapidApiCricketService;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Cache;
 use Livewire\Component;
 
 class SchedulePage extends Component
@@ -165,6 +166,10 @@ class SchedulePage extends Component
             $groupedMatches[$formattedDate][] = $match;
         }
 
+        $recentResultStories = Cache::flexible('home:recent_result_stories:v1', [60, 300], function () use ($normalizedRecent) {
+            return app(HomeLiveScores::class)->buildLast24HoursResultStories($normalizedRecent);
+        });
+
         // Query top 3 latest published news for the sidebar widget
         $latestNews = NewsArticle::where('status', 'published')
             ->latest('published_at')
@@ -194,6 +199,7 @@ class SchedulePage extends Component
             'totalMatchesCount' => count($matches),
             'upcomingCount' => $upcomingCount,
             'recentCount' => $recentCount,
+            'recentResultStories' => $recentResultStories,
             'latestNews' => $latestNews,
             'sidebarBanner' => $sidebarBanner,
             'seoData' => $seoData,

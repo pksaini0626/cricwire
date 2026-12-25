@@ -55,14 +55,24 @@ class LocalTeamShow extends Component
 
     public function mount(string $slug): void
     {
-        $this->team = LocalTeam::with(['captain', 'viceCaptain', 'creator'])
+        $this->team = LocalTeam::with(['admin', 'captain', 'viceCaptain', 'creator'])
             ->where('slug', $slug)
             ->firstOrFail();
     }
 
+    public function getIsAdminProperty(): bool
+    {
+        return Auth::check() && $this->team->isAdminUserId(Auth::id());
+    }
+
     public function getIsCaptainProperty(): bool
     {
-        return Auth::check() && (int) $this->team->captain_user_id === (int) Auth::id();
+        return Auth::check() && $this->team->isCaptainUserId(Auth::id());
+    }
+
+    public function getCanManageTeamProperty(): bool
+    {
+        return $this->isAdmin || $this->isCaptain;
     }
 
     private function isSquadFull(): bool
@@ -100,7 +110,7 @@ class LocalTeamShow extends Component
 
     public function addRegisteredPlayer(): void
     {
-        if (! $this->isCaptain || ! $this->previewUser) {
+        if (! $this->canManageTeam || ! $this->previewUser) {
             return;
         }
 
@@ -138,7 +148,7 @@ class LocalTeamShow extends Component
 
     public function addUnverifiedPlayer(): void
     {
-        if (! $this->isCaptain) {
+        if (! $this->canManageTeam) {
             return;
         }
 
@@ -180,7 +190,7 @@ class LocalTeamShow extends Component
 
     public function removeMember(int $memberId): void
     {
-        if (! $this->isCaptain) {
+        if (! $this->canManageTeam) {
             return;
         }
 
@@ -189,6 +199,11 @@ class LocalTeamShow extends Component
             ->first();
 
         if (! $member) {
+            return;
+        }
+
+        if ($member->is_admin || ($member->user_id && $this->team->isAdminUserId((int) $member->user_id))) {
+            session()->flash('error', 'Team Admin cannot be removed from the team.');
             return;
         }
 
@@ -208,7 +223,7 @@ class LocalTeamShow extends Component
 
     public function makeViceCaptain(int $memberId): void
     {
-        if (! $this->isCaptain) {
+        if (! $this->canManageTeam) {
             return;
         }
 
@@ -246,7 +261,7 @@ class LocalTeamShow extends Component
 
     public function transferCaptain(int $memberId): void
     {
-        if (! $this->isCaptain) {
+        if (! $this->canManageTeam) {
             return;
         }
 
@@ -285,12 +300,12 @@ class LocalTeamShow extends Component
         });
 
         $this->team->refresh();
-        session()->flash('success', 'Captaincy transferred.');
+        session()->flash('success', 'Captain role assigned.');
     }
 
     public function approveRequest(int $memberId): void
     {
-        if (! $this->isCaptain) {
+        if (! $this->canManageTeam) {
             return;
         }
 
@@ -309,7 +324,7 @@ class LocalTeamShow extends Component
 
     public function rejectRequest(int $memberId): void
     {
-        if (! $this->isCaptain) {
+        if (! $this->canManageTeam) {
             return;
         }
 
@@ -325,6 +340,11 @@ class LocalTeamShow extends Component
     {
         $userId = Auth::id();
         if (! $userId) {
+            return null;
+        }
+
+        if ($this->isAdmin) {
+            session()->flash('error', 'Team Admin cannot leave the team.');
             return null;
         }
 
@@ -351,7 +371,7 @@ class LocalTeamShow extends Component
         $activeMembers = $this->team->members()
             ->with('user')
             ->where('status', 'active')
-            ->orderByRaw("CASE role_in_team WHEN 'captain' THEN 1 WHEN 'vice_captain' THEN 2 ELSE 3 END")
+            ->orderByRaw("CASE WHEN role_in_team = 'captain' THEN 1 WHEN is_admin = 1 THEN 2 WHEN role_in_team = 'vice_captain' THEN 3 ELSE 4 END")
             ->get();
 
         $pendingRequests = $this->team->members()
