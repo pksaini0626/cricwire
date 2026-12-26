@@ -42,6 +42,12 @@ class LocalTournamentCreate extends Component
     public ?string $entry_deadline = null;
     public string $squad_size_option = '11';
     public ?int $custom_players_per_side = null;
+    public ?int $max_teams = null;
+    public string $join_mode = 'public';
+    public int $entry_fee_amount = 0;
+    public string $organizer_contact_name = '';
+    public string $organizer_contact_number = '';
+    public string $organizer_contact_visibility = 'logged_in';
 
     public ?LocalTournament $editingTournament = null;
 
@@ -85,6 +91,12 @@ class LocalTournamentCreate extends Component
             $this->start_date = $tournament->start_date?->format('Y-m-d');
             $this->end_date = $tournament->end_date?->format('Y-m-d');
             $this->entry_deadline = $tournament->entry_deadline?->format('Y-m-d\TH:i');
+            $this->max_teams = $tournament->max_teams;
+            $this->join_mode = $tournament->join_mode ?: 'public';
+            $this->entry_fee_amount = (int) ($tournament->entry_fee_amount ?? 0);
+            $this->organizer_contact_name = (string) ($tournament->organizer_contact_name ?? '');
+            $this->organizer_contact_number = (string) ($tournament->organizer_contact_number ?? '');
+            $this->organizer_contact_visibility = $tournament->organizer_contact_visibility ?: 'logged_in';
             $pps = (int) ($tournament->players_per_side ?? 11);
             if (in_array((string) $pps, ['5', '6', '7', '8', '9', '10', '11'], true)) {
                 $this->squad_size_option = (string) $pps;
@@ -154,6 +166,12 @@ class LocalTournamentCreate extends Component
             'start_date' => ['nullable', 'date'],
             'end_date' => ['nullable', 'date', 'after_or_equal:start_date'],
             'entry_deadline' => ['nullable', 'date'],
+            'max_teams' => ['nullable', 'integer', 'min:2', 'max:256'],
+            'join_mode' => ['nullable', Rule::in(['public', 'invite_only', 'both'])],
+            'entry_fee_amount' => ['nullable', 'integer', 'min:0'],
+            'organizer_contact_name' => ['nullable', 'string', 'max:120'],
+            'organizer_contact_number' => ['nullable', 'string', 'max:30'],
+            'organizer_contact_visibility' => ['nullable', Rule::in(['everyone', 'logged_in', 'hidden'])],
             'squad_size_option' => ['required', Rule::in(['5', '6', '7', '8', '9', '10', '11', 'other'])],
             'custom_players_per_side' => [
                 Rule::requiredIf($this->squad_size_option === 'other'),
@@ -226,6 +244,12 @@ class LocalTournamentCreate extends Component
             'start_date' => $this->start_date ?: null,
             'end_date' => $this->end_date ?: null,
             'entry_deadline' => $this->entry_deadline ?: null,
+            'max_teams' => $this->max_teams ?: null,
+            'join_mode' => $this->join_mode ?: 'public',
+            'entry_fee_amount' => max(0, (int) $this->entry_fee_amount),
+            'organizer_contact_name' => $this->organizer_contact_name ?: null,
+            'organizer_contact_number' => $this->organizer_contact_number ?: null,
+            'organizer_contact_visibility' => $this->organizer_contact_visibility ?: 'logged_in',
             'players_per_side' => $playersPerSide,
             'max_overs' => $maxOvers,
             'max_balls' => $type === LocalMatchType::THE_HUNDRED ? 100 : null,

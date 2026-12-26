@@ -10,10 +10,18 @@
                 <h1 class="text-xl font-bold text-white">Open Challenges</h1>
                 <p class="text-xs text-slate-400">Browse teams looking for an opponent in your district.</p>
             </div>
-            <a href="{{ route('local-cricket.challenges.create') }}"
-               class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition text-center">
-                + Post Open Challenge
-            </a>
+            <div class="flex flex-wrap gap-2">
+                @auth
+                    <a href="{{ route('local-cricket.challenges.my') }}"
+                       class="px-4 py-2 rounded-xl border border-slate-700 bg-slate-900 hover:bg-slate-800 text-slate-200 text-xs font-bold transition text-center">
+                        My Challenges
+                    </a>
+                @endauth
+                <a href="{{ route('local-cricket.challenges.create') }}"
+                   class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition text-center">
+                    + Post Open Challenge
+                </a>
+            </div>
         </div>
 
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">

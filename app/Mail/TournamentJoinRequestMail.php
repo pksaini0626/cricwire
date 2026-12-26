@@ -16,7 +16,8 @@ class TournamentJoinRequestMail extends Mailable
     public function __construct(
         public LocalTournamentJoinRequest $joinRequest,
         public array $selectedPlayerNames,
-        public string $tournamentUrl
+        public string $tournamentUrl,
+        public ?int $slotsLeft = null
     ) {}
 
     public function envelope(): Envelope

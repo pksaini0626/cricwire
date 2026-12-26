@@ -17,15 +17,22 @@ class LocalTournamentJoinRequest extends Model
         'captain_contact_number',
         'selected_player_ids',
         'status',
+        'source',
+        'is_waitlist',
+        'attempt_number',
         'rejection_reason',
         'reviewed_at',
+        'withdrawn_at',
     ];
 
     protected function casts(): array
     {
         return [
             'selected_player_ids' => 'array',
+            'is_waitlist' => 'boolean',
+            'attempt_number' => 'integer',
             'reviewed_at' => 'datetime',
+            'withdrawn_at' => 'datetime',
         ];
     }
 

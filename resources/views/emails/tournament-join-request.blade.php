@@ -15,6 +15,16 @@
         <strong>Captain:</strong> {{ $joinRequest->user?->name ?? 'N/A' }}<br>
         <strong>Captain Contact:</strong> {{ $joinRequest->captain_contact_number }}<br>
         <strong>Squad Selected:</strong> {{ count($selectedPlayerNames) }} / {{ $joinRequest->tournament?->players_per_side ?? 11 }} Players
+        @if(!is_null($slotsLeft))
+            <br><strong>Slots Left:</strong> {{ $slotsLeft }}
+        @endif
+        @if($joinRequest->is_waitlist)
+            <br><strong style="color: #d97706;">Status: Waitlist (slots currently full)</strong>
+        @endif
+    </p>
+
+    <p style="font-size: 13px; color: #4b5563;">
+        Please contact the captain directly to confirm entry fee and match details outside the system before approving.
     </p>
 
     <h3 style="color: #0f172a; margin-top: 20px;">Selected Players</h3>

@@ -155,6 +155,9 @@ Route::get('/local-cricket/team/{slug}/edit', App\Livewire\Pages\LocalTeamEdit::
     ->name('local-cricket.teams.edit');
 
 // Team Challenges
+Route::get('/local-cricket/challenges/my', App\Livewire\Pages\LocalMyChallenges::class)
+    ->middleware('auth')
+    ->name('local-cricket.challenges.my');
 Route::get('/local-cricket/challenges/create', App\Livewire\Pages\LocalChallengeCreate::class)
     ->middleware('auth')
     ->name('local-cricket.challenges.create');
@@ -168,6 +171,10 @@ Route::get('/local-cricket/challenges/{challenge}', App\Livewire\Pages\LocalChal
 Route::get('/local-cricket/tournaments', App\Livewire\Pages\LocalTournamentIndex::class)
     ->name('local-cricket.tournaments.index');
 
+Route::get('/local-cricket/my-tournaments', App\Livewire\Pages\LocalMyTournaments::class)
+    ->middleware('auth')
+    ->name('local-cricket.my-tournaments');
+
 Route::get('/local-cricket/tournament/create', App\Livewire\Pages\LocalTournamentCreate::class)
     ->middleware('auth')
     ->name('local-cricket.tournaments.create');
@@ -175,6 +182,10 @@ Route::get('/local-cricket/tournament/create', App\Livewire\Pages\LocalTournamen
 Route::get('/local-cricket/tournament/{slug}/edit', App\Livewire\Pages\LocalTournamentCreate::class)
     ->middleware('auth')
     ->name('local-cricket.tournaments.edit');
+
+Route::get('/local-cricket/tournament/{slug}/manage', App\Livewire\Pages\LocalTournamentManage::class)
+    ->middleware('auth')
+    ->name('local-cricket.tournaments.manage');
 
 Route::get('/local-cricket/tournament/{slug}', App\Livewire\Pages\LocalTournamentShow::class)
     ->name('local-cricket.tournaments.show');

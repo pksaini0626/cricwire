@@ -293,52 +293,32 @@ class LocalTournamentShow extends Component
 
     public function acceptJoinRequest(int $requestId): void
     {
-        abort_unless($this->canManageTournament, 403);
-        abort_if(auth()->user()->isLocalBlocked(), 403, auth()->user()->localBlockedMessage());
-
         $joinRequest = LocalTournamentJoinRequest::with('team')
             ->where('id', $requestId)
             ->where('local_tournament_id', $this->tournament->id)
             ->firstOrFail();
 
-        DB::transaction(function () use ($joinRequest) {
-            $joinRequest->update([
-                'status' => 'accepted',
-                'reviewed_at' => now(),
-                'rejection_reason' => null,
-            ]);
-
-            $team = $joinRequest->team;
-            if ($this->tournament->teams()->where('local_team_id', $team->id)->exists()) {
-                $this->tournament->teams()->updateExistingPivot($team->id, [
-                    'selected_player_ids' => json_encode($joinRequest->selected_player_ids),
-                ]);
-            } else {
-                $this->tournament->teams()->attach($team->id, [
-                    'captain_user_id' => $team->captain_user_id,
-                    'vice_captain_user_id' => $team->vice_captain_user_id,
-                    'selected_player_ids' => json_encode($joinRequest->selected_player_ids),
-                ]);
-            }
-        });
+        app(\App\Services\LocalTournamentJoinService::class)->approveRequest(
+            $this->tournament,
+            $joinRequest,
+            auth()->user()
+        );
 
         $this->refreshTournament();
     }
 
     public function rejectJoinRequest(int $requestId): void
     {
-        abort_unless($this->canManageTournament, 403);
-        abort_if(auth()->user()->isLocalBlocked(), 403, auth()->user()->localBlockedMessage());
-
         $joinRequest = LocalTournamentJoinRequest::where('id', $requestId)
             ->where('local_tournament_id', $this->tournament->id)
             ->firstOrFail();
 
-        $joinRequest->update([
-            'status' => 'rejected',
-            'reviewed_at' => now(),
-            'rejection_reason' => trim((string) ($this->joinRequestRejectionReasons[$requestId] ?? '')) ?: null,
-        ]);
+        app(\App\Services\LocalTournamentJoinService::class)->rejectRequest(
+            $this->tournament,
+            $joinRequest,
+            auth()->user(),
+            trim((string) ($this->joinRequestRejectionReasons[$requestId] ?? '')) ?: null
+        );
 
         $this->refreshTournament();
     }

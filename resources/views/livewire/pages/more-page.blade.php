@@ -181,8 +181,24 @@
                         <span class="text-[15px] font-medium text-slate-200">Start a Match</span>
                         <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
                     </a>
+                    <a href="{{ route('local-cricket.my-tournaments') }}" wire:navigate class="flex items-center justify-between px-4 min-h-[52px] hover:bg-slate-800/50 transition">
+                        <span class="text-[15px] font-medium text-slate-200 flex items-center gap-2">
+                            My Tournaments
+                            @auth
+                                @php $tInboxCount = \App\Services\LocalTournamentJoinService::inboxActionCountForUser(auth()->user()); @endphp
+                                @if($tInboxCount > 0)
+                                    <span class="px-1.5 py-0.5 text-[11px] font-bold rounded-full bg-amber-400 text-slate-900">{{ $tInboxCount }}</span>
+                                @endif
+                            @endauth
+                        </span>
+                        <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+                    </a>
                     <a href="{{ route('local-cricket.tournaments.index') }}" wire:navigate class="flex items-center justify-between px-4 min-h-[52px] hover:bg-slate-800/50 transition">
-                        <span class="text-[15px] font-medium text-slate-200">Browse Tournaments</span>
+                        <span class="text-[15px] font-medium text-slate-200">Discover Tournaments</span>
+                        <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+                    </a>
+                    <a href="{{ route('local-cricket.tournaments.create') }}" wire:navigate class="flex items-center justify-between px-4 min-h-[52px] hover:bg-slate-800/50 transition">
+                        <span class="text-[15px] font-medium text-slate-200">Create Tournament</span>
                         <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
                     </a>
                     <a href="{{ route('local-cricket.challenges.open') }}" wire:navigate class="flex items-center justify-between px-4 min-h-[52px] hover:bg-slate-800/50 transition">

@@ -7,8 +7,13 @@ use App\Models\User;
 
 class TeamChallengePolicy
 {
-    public function view(User $user, TeamChallenge $challenge): bool
+    public function view(?User $user, TeamChallenge $challenge): bool
     {
+        if (! $user) {
+            return $challenge->mode === TeamChallenge::MODE_OPEN
+                && $challenge->status === TeamChallenge::STATUS_OPEN;
+        }
+
         if (TeamChallenge::isLeadership($challenge->challengerTeam, $user)) {
             return true;
         }

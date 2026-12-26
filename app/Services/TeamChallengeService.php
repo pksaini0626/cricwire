@@ -45,6 +45,26 @@ class TeamChallengeService
         }
     }
 
+    private function guardMatchInFuture(Carbon $matchStart, string $field = 'match_date'): void
+    {
+        if ($matchStart->lessThanOrEqualTo(now(config('app.timezone')))) {
+            throw ValidationException::withMessages([
+                $field => 'Match date and start time must be in the future.',
+            ]);
+        }
+    }
+
+    public function calculateProposalExpiry(Carbon $matchStart, ?Carbon $from = null): Carbon
+    {
+        $now = $from ?? now(config('app.timezone'));
+        $fortyEightHours = $now->copy()->addHours(48);
+        $twelveHoursBeforeMatch = $matchStart->copy()->subHours(12);
+
+        return $fortyEightHours->lessThan($twelveHoursBeforeMatch)
+            ? $fortyEightHours
+            : $twelveHoursBeforeMatch;
+    }
+
     private function isTeamCaptain(?LocalTeam $team, User $user): bool
     {
         if (! $team) {
@@ -123,13 +143,17 @@ class TeamChallengeService
             }
         }
 
+        $matchStart = Carbon::parse("{$data['match_date']} {$data['start_time']}", config('app.timezone'));
+        $this->guardMatchInFuture($matchStart);
+
         $isLeadership = TeamChallenge::isLeadership($challengerTeam, $user);
         $status = $isLeadership
             ? ($mode === TeamChallenge::MODE_DIRECT ? TeamChallenge::STATUS_PENDING : TeamChallenge::STATUS_OPEN)
             : TeamChallenge::STATUS_PENDING_CAPTAIN_APPROVAL;
 
-        $matchStart = Carbon::parse("{$data['match_date']} {$data['start_time']}", config('app.timezone'));
-        $expiresAt = $this->calculateExpiry($matchStart);
+        $expiresAt = $status === TeamChallenge::STATUS_PENDING_CAPTAIN_APPROVAL
+            ? $this->calculateProposalExpiry($matchStart)
+            : $this->calculateExpiry($matchStart);
 
         $challenge = DB::transaction(function () use (
             $user,
@@ -218,6 +242,48 @@ class TeamChallengeService
                 throw ValidationException::withMessages(['auth' => 'Only captain or creator can approve this challenge.']);
             }
 
+            $this->guardMatchInFuture($locked->matchDateTime(), 'status');
+
+            if ($locked->mode === TeamChallenge::MODE_DIRECT) {
+                if (! $locked->opponentTeam || (int) $locked->opponent_team_id === (int) $locked->challenger_team_id) {
+                    throw ValidationException::withMessages(['opponent_team_id' => 'You cannot challenge your own team.']);
+                }
+
+                $duplicate = TeamChallenge::query()
+                    ->where('id', '!=', $locked->id)
+                    ->where('challenger_team_id', $locked->challenger_team_id)
+                    ->where('opponent_team_id', $locked->opponent_team_id)
+                    ->whereDate('match_date', $locked->match_date)
+                    ->whereIn('status', [TeamChallenge::STATUS_PENDING, TeamChallenge::STATUS_COUNTERED])
+                    ->exists();
+
+                if ($duplicate) {
+                    throw ValidationException::withMessages(['opponent_team_id' => 'An active challenge to this team for the same date already exists.']);
+                }
+
+                $activeDirectCount = TeamChallenge::query()
+                    ->where('id', '!=', $locked->id)
+                    ->where('challenger_team_id', $locked->challenger_team_id)
+                    ->where('mode', TeamChallenge::MODE_DIRECT)
+                    ->whereIn('status', [TeamChallenge::STATUS_PENDING, TeamChallenge::STATUS_COUNTERED])
+                    ->count();
+
+                if ($activeDirectCount >= TeamChallenge::MAX_ACTIVE_DIRECT_PER_TEAM) {
+                    throw ValidationException::withMessages(['challenger_team_id' => 'Your team has reached the maximum limit of active direct challenges.']);
+                }
+            } else {
+                $activeOpenCount = TeamChallenge::query()
+                    ->where('id', '!=', $locked->id)
+                    ->where('challenger_team_id', $locked->challenger_team_id)
+                    ->where('mode', TeamChallenge::MODE_OPEN)
+                    ->where('status', TeamChallenge::STATUS_OPEN)
+                    ->count();
+
+                if ($activeOpenCount >= TeamChallenge::MAX_ACTIVE_OPEN_PER_TEAM) {
+                    throw ValidationException::withMessages(['challenger_team_id' => 'Your team has reached the maximum limit of active open challenges.']);
+                }
+            }
+
             $newStatus = $locked->mode === TeamChallenge::MODE_DIRECT
                 ? TeamChallenge::STATUS_PENDING
                 : TeamChallenge::STATUS_OPEN;
@@ -292,6 +358,7 @@ class TeamChallengeService
             }
 
             $this->guardNotExpired($locked);
+            $this->guardMatchInFuture($locked->matchDateTime(), 'status');
 
             if (!$locked->opponentTeam || ! $this->isTeamCaptain($locked->opponentTeam, $user)) {
                 throw ValidationException::withMessages(['auth' => 'Only opponent team captain can accept this challenge.']);
