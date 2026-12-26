@@ -5,7 +5,7 @@
         <div class="flex items-center justify-between gap-3">
             <div class="flex items-center gap-4">
                 <a href="{{ route('local-cricket.landing') }}" wire:navigate class="text-xs font-semibold text-slate-400 hover:text-amber-400 transition">
-                    â† Back to Local Cricket
+                    ← Back to Local Cricket
                 </a>
                 <a href="{{ route('local-cricket.landing') }}" class="text-xs font-semibold text-slate-500 hover:text-slate-300 transition">
                     Local Cricket
@@ -37,7 +37,7 @@
 
             @if($submitted)
                 <div class="rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-5 text-sm text-emerald-300 space-y-2">
-                    <div class="font-bold text-base">Thank you â€” Report Submitted</div>
+                    <div class="font-bold text-base">Thank you — Report Submitted</div>
                     <p>Our admin team has received your report and will review it shortly. If the organiser is found violating our zero-fees policy, their privileges will be suspended immediately.</p>
                     <div class="pt-2">
                         <a href="{{ route('local-cricket.tournaments.index') }}" class="inline-flex items-center rounded-xl bg-emerald-500 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-emerald-400 transition">
@@ -65,7 +65,7 @@
                     </div>
 
                     <div>
-                        <label class="block text-xs font-semibold text-slate-300 mb-1.5">Your Contact Info (Optional â€” Phone or Email)</label>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1.5">Your Contact Info (Optional — Phone or Email)</label>
                         <input type="text" wire:model="contact_info" placeholder="Optional phone or email if admin needs follow-up"
                                class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-amber-400 focus:outline-none">
                         @error('contact_info') <p class="mt-1 text-xs text-rose-400">{{ $message }}</p> @enderror

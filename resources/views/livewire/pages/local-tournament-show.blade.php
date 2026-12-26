@@ -4,7 +4,7 @@
         <x-local-cricket-disclaimer :tournamentId="$tournament->id" :reportedUserId="$tournament->organizer_user_id" />
         <div class="flex flex-wrap items-center justify-between gap-2">
             <a href="{{ route('local-cricket.landing') }}" wire:navigate class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-400 hover:text-amber-400 transition">
-                â† Back to Local Cricket
+                ← Back to Local Cricket
             </a>
             <div class="flex items-center gap-2">
                 @if($this->isOrganizer)
@@ -44,11 +44,11 @@
                 <div class="flex-1">
                     <h1 class="text-2xl sm:text-3xl font-bold text-white">{{ $tournament->name }}</h1>
                     <p class="text-sm text-slate-400 mt-1">
-                        {{ $categories[$tournament->category] ?? ucfirst($tournament->category) }} â€¢
+                        {{ $categories[$tournament->category] ?? ucfirst($tournament->category) }} •
                         {{ $matchTypeLabel }}
                         @if($tournament->max_overs) ({{ $tournament->max_overs }} overs) @elseif($tournament->max_balls) ({{ $tournament->max_balls }} balls) @endif
-                        â€¢ {{ $ballTypes[$tournament->ball_type] ?? $tournament->ball_type }} Ball
-                        â€¢ {{ $pitchTypes[$tournament->pitch_type] ?? $tournament->pitch_type }} Pitch
+                        • {{ $ballTypes[$tournament->ball_type] ?? $tournament->ball_type }} Ball
+                        • {{ $pitchTypes[$tournament->pitch_type] ?? $tournament->pitch_type }} Pitch
                     </p>
                 </div>
             </div>
@@ -247,7 +247,7 @@
                                                 <div class="flex items-center justify-between gap-2">
                                                     <span class="font-semibold text-sm truncate">{{ $member->player_name }}</span>
                                                     <span class="w-4 h-4 rounded border flex items-center justify-center text-[10px] {{ $isChecked ? 'bg-emerald-500 border-emerald-500 text-slate-950 font-bold' : 'border-slate-600' }}">
-                                                        @if($isChecked) âœ“ @endif
+                                                        @if($isChecked) ✓ @endif
                                                     </span>
                                                 </div>
                                                 <div class="text-[11px] text-slate-400 mt-1">
@@ -597,7 +597,7 @@
                             </div>
                             <p class="text-xs text-slate-400 mt-1">
                                 {{ $match->ground_name ?: 'Ground TBD' }}
-                                @if($match->scheduled_at) â€¢ {{ $match->scheduled_at->format('d M Y, h:i A') }} @endif
+                                @if($match->scheduled_at) • {{ $match->scheduled_at->format('d M Y, h:i A') }} @endif
                             </p>
                         </a>
                     @endforeach

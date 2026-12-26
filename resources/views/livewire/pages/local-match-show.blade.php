@@ -1020,7 +1020,7 @@
             <div class="w-full max-w-md max-h-[85dvh] overflow-y-auto rounded-t-2xl sm:rounded-2xl border border-slate-800 bg-slate-900 p-5 space-y-3">
                 <div class="flex items-center justify-between">
                     <h3 class="text-base font-bold text-white">{{ $noteHasExisting ? 'Edit Ball Note' : 'Add Ball Note' }}</h3>
-                    <button type="button" wire:click="$set('showBallNoteModal', false)" class="text-slate-400 hover:text-white text-sm font-bold">âœ•</button>
+                    <button type="button" wire:click="$set('showBallNoteModal', false)" class="text-slate-400 hover:text-white text-sm font-bold">✕</button>
                 </div>
 
                 <div class="rounded-xl border border-slate-800 bg-slate-950 px-3 py-2 text-xs text-slate-300">
@@ -1069,7 +1069,7 @@
             <div class="w-full max-w-md max-h-[85dvh] overflow-y-auto rounded-t-2xl sm:rounded-2xl border border-slate-800 bg-slate-900 p-5 space-y-3">
                 <div class="flex items-center justify-between">
                     <h3 class="text-base font-bold text-white">{{ $editingMatchUpdateId ? 'Edit Match Update' : 'Add Match Update' }}</h3>
-                    <button type="button" wire:click="$set('showMatchUpdateModal', false)" class="text-slate-400 hover:text-white text-sm font-bold">âœ•</button>
+                    <button type="button" wire:click="$set('showMatchUpdateModal', false)" class="text-slate-400 hover:text-white text-sm font-bold">✕</button>
                 </div>
 
                 <div>

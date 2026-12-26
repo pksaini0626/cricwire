@@ -5,7 +5,7 @@
             <div class="min-w-0">
                 <div class="flex items-center gap-2 text-xs text-slate-400">
                     <span class="font-mono font-bold text-emerald-400">#{{ $match->public_match_id }}</span>
-                    <span>â€¢</span>
+                    <span>•</span>
                     <span class="truncate">{{ $match->teamA?->name }} vs {{ $match->teamB?->name }}</span>
                     <span class="rounded-full bg-slate-800 px-2 py-0.5 text-[10px] font-bold uppercase text-slate-200">{{ str_replace('_', ' ', $match->status) }}</span>
                 </div>
@@ -20,7 +20,7 @@
                     </div>
                     @if ($inning->innings_number === 2 && $inning->target_runs !== null)
                         <div class="mt-0.5 text-xs font-semibold text-amber-300">
-                            Target: {{ $inning->target_runs }} â€¢ Need {{ $runsNeeded }} in {{ $ballsRemaining }} balls â€¢ RRR: {{ $rrr }}
+                            Target: {{ $inning->target_runs }} • Need {{ $runsNeeded }} in {{ $ballsRemaining }} balls • RRR: {{ $rrr }}
                         </div>
                     @endif
                 @endif
@@ -29,7 +29,7 @@
             <div class="flex items-center gap-2">
                 <a href="{{ route('local-cricket.landing') }}" wire:navigate
                    class="rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1 text-xs font-bold text-slate-200 hover:bg-slate-700 hover:text-white transition">
-                    â† Dashboard
+                    ← Dashboard
                 </a>
                 @if ($isActive)
                     <span class="rounded-full bg-emerald-500/20 border border-emerald-500/40 px-2.5 py-1 text-[11px] font-bold text-emerald-300">Active Scorer</span>
@@ -52,7 +52,7 @@
                 <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 shrink-0">This Over:</span>
                 @foreach ($currentOverBalls as $ball)
                     @php
-                        $chip = $ball->is_wicket ? 'W' : ($ball->extra_type ? strtoupper(substr($ball->extra_type, 0, 2)) . ($ball->runs > 0 ? '+' . $ball->runs : '') : ($ball->runs === 0 ? 'â€¢' : (string) $ball->runs));
+                        $chip = $ball->is_wicket ? 'W' : ($ball->extra_type ? strtoupper(substr($ball->extra_type, 0, 2)) . ($ball->runs > 0 ? '+' . $ball->runs : '') : ($ball->runs === 0 ? '•' : (string) $ball->runs));
                         $chipClass = $ball->is_wicket
                             ? 'bg-red-500/25 border-red-500/50 text-red-300'
                             : ($ball->runs === 4 ? 'bg-emerald-500/25 border-emerald-500/50 text-emerald-300'
@@ -495,7 +495,7 @@
     @if ($showBowlerModal)
         <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4">
             <div class="w-full max-w-sm rounded-2xl border border-slate-800 bg-slate-900 p-5 space-y-3">
-                <h3 class="text-base font-black text-amber-300">Over Complete â€” Select Next Bowler</h3>
+                <h3 class="text-base font-black text-amber-300">Over Complete — Select Next Bowler</h3>
                 <select wire:model="nextBowlerMemberId" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white">
                     <option value="">-- Select Bowler --</option>
                     @foreach ($bowlingSquad as $m)
@@ -548,7 +548,7 @@
             <div class="w-full max-w-md rounded-t-2xl sm:rounded-2xl border border-slate-800 bg-slate-900 p-5 space-y-3">
                 <div class="flex items-center justify-between">
                     <h3 class="text-base font-black text-white">Match Actions</h3>
-                    <button type="button" wire:click="$set('showMoreSheet', false)" class="text-slate-400 hover:text-white text-sm font-bold">âœ•</button>
+                    <button type="button" wire:click="$set('showMoreSheet', false)" class="text-slate-400 hover:text-white text-sm font-bold">✕</button>
                 </div>
 
                 <div class="space-y-2">
@@ -616,7 +616,7 @@
             <div class="w-full max-w-md max-h-[85dvh] overflow-y-auto rounded-t-2xl sm:rounded-2xl border border-slate-800 bg-slate-900 p-5 space-y-3">
                 <div class="flex items-center justify-between">
                     <h3 class="text-base font-black text-white">{{ $noteHasExisting ? 'Edit Ball Note' : 'Add Ball Note' }}</h3>
-                    <button type="button" wire:click="$set('showBallNoteModal', false)" class="text-slate-400 hover:text-white text-sm font-bold">âœ•</button>
+                    <button type="button" wire:click="$set('showBallNoteModal', false)" class="text-slate-400 hover:text-white text-sm font-bold">✕</button>
                 </div>
 
                 <div class="rounded-xl border border-slate-800 bg-slate-950 px-3 py-2 text-xs text-slate-300">
@@ -678,7 +678,7 @@
             <div class="w-full max-w-md max-h-[85dvh] overflow-y-auto rounded-t-2xl sm:rounded-2xl border border-slate-800 bg-slate-900 p-5 space-y-3">
                 <div class="flex items-center justify-between">
                     <h3 class="text-base font-black text-white">{{ $editingMatchUpdateId ? 'Edit Match Update' : 'Add Match Update' }}</h3>
-                    <button type="button" wire:click="$set('showMatchUpdateModal', false)" class="text-slate-400 hover:text-white text-sm font-bold">âœ•</button>
+                    <button type="button" wire:click="$set('showMatchUpdateModal', false)" class="text-slate-400 hover:text-white text-sm font-bold">✕</button>
                 </div>
 
                 <div>

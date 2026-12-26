@@ -4,7 +4,7 @@
     <div class="max-w-3xl mx-auto">
         <div class="mb-4">
             <a href="{{ route('local-cricket.landing') }}" wire:navigate class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-400 hover:text-amber-400 transition">
-                â† Back to Local Cricket
+                ← Back to Local Cricket
             </a>
         </div>
         @if ($isPlayerInvite && $team)

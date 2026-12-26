@@ -4,7 +4,7 @@
     <main class="max-w-6xl mx-auto px-4 py-8 space-y-14">
         <div>
             <a href="{{ route('local-cricket.landing') }}" wire:navigate class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-400 hover:text-amber-400 transition">
-                â† Back to Local Cricket
+                ← Back to Local Cricket
             </a>
         </div>
         {{-- 1. Gully Cricket Banner Section --}}
@@ -29,7 +29,7 @@
                 </h1>
 
                 <p class="text-sm sm:text-base text-slate-200 leading-relaxed max-w-2xl">
-                    Whether it's a 5v5 gully clash, a weekend 10-over box cricket knockout, or a 3-match city series â€” bring international-grade live scoring, points tables, NRR, and awards to your ground for free.
+                    Whether it's a 5v5 gully clash, a weekend 10-over box cricket knockout, or a 3-match city series — bring international-grade live scoring, points tables, NRR, and awards to your ground for free.
                 </p>
 
                 <div class="flex flex-wrap gap-3 pt-2">
@@ -57,7 +57,7 @@
                     <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">How You Can Play &amp; Organise Local Cricket</h2>
                 </div>
                 <p class="text-sm text-slate-400 max-w-md">
-                    From building your squad to sharing live ball-by-ball scorecards with everyone â€” 7 simple steps.
+                    From building your squad to sharing live ball-by-ball scorecards with everyone — 7 simple steps.
                 </p>
             </div>
 
@@ -73,7 +73,7 @@
                     [
                         'num' => '02',
                         'title' => 'Organise a match',
-                        'desc' => 'Start a single decider match or a multi-match series / tournament â€” 100% free of cost for every player.',
+                        'desc' => 'Start a single decider match or a multi-match series / tournament — 100% free of cost for every player.',
                         'link' => route('local-cricket.tournaments.create'),
                         'cta' => 'Organise Now',
                     ],
@@ -94,7 +94,7 @@
                     [
                         'num' => '05',
                         'title' => 'Choose a scorer',
-                        'desc' => 'Assign dedicated scorers â€” you can add 2 scorers for both innings so scoring never stops.',
+                        'desc' => 'Assign dedicated scorers — you can add 2 scorers for both innings so scoring never stops.',
                         'link' => null,
                         'cta' => null,
                     ],

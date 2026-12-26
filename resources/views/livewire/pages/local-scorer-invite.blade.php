@@ -2,7 +2,7 @@
     <div class="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-5 shadow-xl">
         <div class="flex items-center justify-between">
             <a href="{{ route('local-cricket.landing') }}" wire:navigate class="text-xs font-semibold text-slate-400 hover:text-amber-400 transition">
-                â† Back to Local Cricket
+                ← Back to Local Cricket
             </a>
         </div>
         <div class="space-y-1 text-center">
@@ -25,7 +25,7 @@
                     inputmode="numeric"
                     maxlength="4"
                     wire:model="pin"
-                    placeholder="â€¢â€¢â€¢â€¢"
+                    placeholder="••••"
                     autofocus
                     class="w-full text-center text-2xl tracking-[0.6em] rounded-xl bg-slate-950 border border-slate-700 px-4 py-3 text-white focus:border-emerald-500 focus:ring-emerald-500"
                 >

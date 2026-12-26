@@ -40,7 +40,7 @@
                                 <button type="button" wire:click="$set('challengerTeamId', {{ $team->id }})"
                                         class="text-left p-3 rounded-xl border transition {{ $challengerTeamId === $team->id ? 'bg-amber-500/15 border-amber-500 text-white' : 'bg-slate-950/60 border-slate-800 text-slate-300 hover:border-slate-700' }}">
                                     <div class="text-sm font-bold">{{ $team->name }}</div>
-                                    <div class="text-[11px] text-slate-400">{{ $team->city }}{{ $team->state ? ', ' . $team->state : '' }} â€¢ {{ $team->members_count }} players</div>
+                                    <div class="text-[11px] text-slate-400">{{ $team->city }}{{ $team->state ? ', ' . $team->state : '' }} • {{ $team->members_count }} players</div>
                                 </button>
                             @endforeach
                         </div>
@@ -58,7 +58,7 @@
                 <div class="pt-2 flex justify-end">
                     <button type="button" wire:click="nextStep"
                             class="w-full sm:w-auto px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-sm font-bold transition">
-                        Next: Choose Opponent â†’
+                        Next: Choose Opponent →
                     </button>
                 </div>
             </section>
@@ -120,7 +120,7 @@
                                     <div>
                                         <div class="text-sm font-bold text-white">{{ $opp->name }}</div>
                                         <div class="text-[11px] text-slate-400 mt-0.5">
-                                            {{ $opp->city }} â€¢ {{ $opp->members_count }} players
+                                            {{ $opp->city }} • {{ $opp->members_count }} players
                                         </div>
                                         @if($opp->captain || $opp->creator)
                                             <div class="text-[11px] text-slate-500 mt-0.5">
@@ -154,7 +154,7 @@
                                     <div class="rounded-xl bg-slate-950/40 border border-slate-800 p-3 flex items-center justify-between gap-2">
                                         <div>
                                             <div class="text-xs font-bold text-white">{{ $opp->name }}</div>
-                                            <div class="text-[11px] text-slate-400">{{ $opp->city }} â€¢ {{ $opp->members_count }} players</div>
+                                            <div class="text-[11px] text-slate-400">{{ $opp->city }} • {{ $opp->members_count }} players</div>
                                         </div>
                                         <button type="button" wire:click="selectOpponent({{ $opp->id }})"
                                                 class="px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 text-xs font-bold">
@@ -170,7 +170,7 @@
                 <div class="flex justify-between">
                     <button type="button" wire:click="previousStep"
                             class="px-5 py-2.5 rounded-xl bg-slate-800 text-slate-200 text-xs font-semibold">
-                        â† Back
+                        ← Back
                     </button>
                 </div>
             </section>
@@ -308,7 +308,7 @@
                         <div class="flex items-center justify-between">
                             <label class="text-xs font-bold uppercase tracking-wider text-slate-300">Tentative Squad (Optional)</label>
                             <span class="text-[11px] text-slate-400">
-                                Playing: {{ count($tentativePlayingIds) }}/{{ $playersPerSide }} â€¢ Extras: {{ count($tentativeExtraIds) }}/2
+                                Playing: {{ count($tentativePlayingIds) }}/{{ $playersPerSide }} • Extras: {{ count($tentativeExtraIds) }}/2
                             </span>
                         </div>
                         <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-48 overflow-y-auto">
@@ -332,14 +332,14 @@
                     <div class="font-bold text-amber-400 uppercase text-[11px]">Review Summary</div>
                     <div><strong>Match:</strong> {{ $selectedChallenger?->name }} vs {{ $mode === 'open' ? "Open Challenge ({$targetDistrict})" : $selectedOpponent?->name }}</div>
                     <div><strong>When:</strong> {{ $matchDate }} at {{ $startTime }}</div>
-                    <div><strong>Format:</strong> {{ $overs ? $overs . ' Overs' : ucfirst(str_replace('_', ' ', $matchType)) }} â€¢ {{ $playersPerSide }}v{{ $playersPerSide }} â€¢ {{ ucfirst($ballType) }} Ball</div>
+                    <div><strong>Format:</strong> {{ $overs ? $overs . ' Overs' : ucfirst(str_replace('_', ' ', $matchType)) }} • {{ $playersPerSide }}v{{ $playersPerSide }} • {{ ucfirst($ballType) }} Ball</div>
                     <div><strong>Ground:</strong> {{ $groundChoices[$groundChoice] ?? $groundChoice }}</div>
                 </div>
 
                 <div class="flex flex-col sm:flex-row sm:justify-between gap-3 pt-2">
                     <button type="button" wire:click="previousStep"
                             class="px-5 py-3 rounded-xl bg-slate-800 text-slate-200 text-xs font-semibold">
-                        â† Back
+                        ← Back
                     </button>
                     <button type="button" wire:click="submit"
                             class="px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-sm font-bold transition">

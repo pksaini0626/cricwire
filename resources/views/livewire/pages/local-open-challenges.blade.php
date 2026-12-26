@@ -2,7 +2,7 @@
     <main class="max-w-4xl mx-auto px-4 py-6 space-y-6">
         <div>
             <a href="{{ route('local-cricket.landing') }}" wire:navigate class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-400 hover:text-amber-400 transition">
-                â† Back to Local Cricket
+                ← Back to Local Cricket
             </a>
         </div>
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
@@ -51,7 +51,7 @@
                         </div>
                         <div class="text-xs text-slate-400 space-y-1">
                             <div>Date: {{ $ch->match_date?->format('d M Y') }} at {{ \Carbon\Carbon::parse($ch->start_time)->format('h:i A') }}</div>
-                            <div>Format: {{ $ch->overs ? $ch->overs . ' Overs' : ucfirst(str_replace('_', ' ', $ch->match_type)) }} â€¢ {{ $ch->players_per_side }}v{{ $ch->players_per_side }} â€¢ {{ ucfirst($ch->ball_type) }} Ball</div>
+                            <div>Format: {{ $ch->overs ? $ch->overs . ' Overs' : ucfirst(str_replace('_', ' ', $ch->match_type)) }} • {{ $ch->players_per_side }}v{{ $ch->players_per_side }} • {{ ucfirst($ch->ball_type) }} Ball</div>
                             <div>Ground: {{ \App\Models\TeamChallenge::GROUND_CHOICES[$ch->ground_choice] ?? $ch->ground_choice }}</div>
                         </div>
                         <a href="{{ route('local-cricket.challenges.show', $ch->id) }}"
