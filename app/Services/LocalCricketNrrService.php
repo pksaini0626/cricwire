@@ -2,7 +2,11 @@
 
 namespace App\Services;
 
+use App\Models\LocalInning;
+use App\Models\LocalMatch;
+use App\Models\LocalTournament;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class LocalCricketNrrService
 {
@@ -48,6 +52,216 @@ class LocalCricketNrrService
         $againstRate = $totalBallsBowled > 0 ? ($totalRunsConceded / ($totalBallsBowled / 6.0)) : 0.0;
 
         return round($forRate - $againstRate, 3);
+    }
+
+    /**
+     * Deterministically rebuild the entire Points Table and NRR for a tournament
+     * from scratch inside a database transaction. Prevents double-counting and
+     * handles ICC All-Out, Tie/Super Over, No Result/Abandoned/Cancelled, and Walkover.
+     */
+    public function recalculateTournamentStandings(LocalTournament $tournament): void
+    {
+        $defaultConfig = [
+            'win' => 2,
+            'tie' => 1,
+            'nr' => 1,
+            'loss' => 0,
+        ];
+        $config = array_merge($defaultConfig, is_array($tournament->points_config) ? $tournament->points_config : []);
+        $ptsWin = (int) $config['win'];
+        $ptsTie = (int) $config['tie'];
+        $ptsNr = (int) $config['nr'];
+        $ptsLoss = (int) $config['loss'];
+
+        $hasStageType = Schema::hasColumn('local_matches', 'stage_type');
+        $hasResultResolution = Schema::hasColumn('local_matches', 'result_resolution');
+
+        DB::transaction(function () use ($tournament, $ptsWin, $ptsTie, $ptsNr, $ptsLoss, $hasStageType, $hasResultResolution) {
+            DB::table('local_tournament_teams')
+                ->where('local_tournament_id', $tournament->id)
+                ->update([
+                    'matches_played' => 0,
+                    'wins' => 0,
+                    'losses' => 0,
+                    'ties' => 0,
+                    'no_results' => 0,
+                    'points' => 0,
+                    'net_run_rate' => 0.000,
+                    'total_runs_scored' => 0,
+                    'total_balls_faced' => 0,
+                    'total_runs_conceded' => 0,
+                    'total_balls_bowled' => 0,
+                    'updated_at' => now(),
+                ]);
+
+            $teamIds = DB::table('local_tournament_teams')
+                ->where('local_tournament_id', $tournament->id)
+                ->pluck('local_team_id')
+                ->map(fn ($id) => (int) $id)
+                ->all();
+
+            if (empty($teamIds)) {
+                return;
+            }
+
+            $stats = [];
+            foreach ($teamIds as $tid) {
+                $stats[$tid] = [
+                    'matches_played' => 0,
+                    'wins' => 0,
+                    'losses' => 0,
+                    'ties' => 0,
+                    'no_results' => 0,
+                    'points' => 0,
+                    'total_runs_scored' => 0,
+                    'total_balls_faced' => 0,
+                    'total_runs_conceded' => 0,
+                    'total_balls_bowled' => 0,
+                ];
+            }
+
+            $matchesQuery = LocalMatch::query()
+                ->where('tournament_id', $tournament->id)
+                ->whereIn('status', ['completed', 'finished', 'no_result', 'abandoned', 'cancelled', 'walkover']);
+
+            if ($hasStageType) {
+                $matchesQuery->where(function ($q) {
+                    $q->whereNull('stage_type')
+                        ->orWhereIn('stage_type', ['league', 'group']);
+                });
+            }
+
+            $matches = $matchesQuery->get();
+
+            foreach ($matches as $match) {
+                $teamAId = (int) $match->team_a_id;
+                $teamBId = (int) $match->team_b_id;
+                if (!isset($stats[$teamAId]) || !isset($stats[$teamBId])) {
+                    continue;
+                }
+
+                $status = strtolower((string) $match->status);
+                $resolution = $hasResultResolution ? strtolower((string) ($match->result_resolution ?? 'normal')) : 'normal';
+                $winnerId = $match->winner_team_id ? (int) $match->winner_team_id : null;
+
+                // No Result / Abandoned / Cancelled -> NR points, 0 NRR impact
+                if (in_array($status, ['no_result', 'abandoned', 'cancelled'], true) || in_array($resolution, ['no_result', 'abandoned', 'cancelled'], true)) {
+                    $stats[$teamAId]['matches_played']++;
+                    $stats[$teamAId]['no_results']++;
+                    $stats[$teamAId]['points'] += $ptsNr;
+                    $stats[$teamBId]['matches_played']++;
+                    $stats[$teamBId]['no_results']++;
+                    $stats[$teamBId]['points'] += $ptsNr;
+                    continue;
+                }
+
+                // Walkover / Forfeit -> Win/Loss points, 0 NRR impact
+                if ($status === 'walkover' || in_array($resolution, ['walkover', 'forfeit'], true)) {
+                    if ($winnerId === $teamAId || $winnerId === $teamBId) {
+                        $loserId = $winnerId === $teamAId ? $teamBId : $teamAId;
+                        $stats[$winnerId]['matches_played']++;
+                        $stats[$winnerId]['wins']++;
+                        $stats[$winnerId]['points'] += $ptsWin;
+                        $stats[$loserId]['matches_played']++;
+                        $stats[$loserId]['losses']++;
+                        $stats[$loserId]['points'] += $ptsLoss;
+                    }
+                    continue;
+                }
+
+                // Completed / Finished / Tie / Super Over -> use ONLY main match innings (1 & 2)
+                $innings = LocalInning::where('local_match_id', $match->id)
+                    ->whereIn('innings_number', [1, 2])
+                    ->orderBy('innings_number')
+                    ->get();
+
+                $first = $innings->firstWhere('innings_number', 1);
+                $second = $innings->firstWhere('innings_number', 2);
+
+                if (!$first || !$second) {
+                    continue;
+                }
+
+                $firstTeamId = (int) $first->batting_team_id;
+                $secondTeamId = (int) $second->batting_team_id;
+                if (!isset($stats[$firstTeamId]) || !isset($stats[$secondTeamId])) {
+                    continue;
+                }
+
+                $maxOvers = (float) ($match->max_overs ?: $match->overs ?: $tournament->max_overs ?: 20);
+                $playersPerSide = max(2, (int) ($match->players_per_side ?: $tournament->players_per_side ?: 11));
+                $allOutWickets = $playersPerSide - 1;
+
+                $firstRuns = (int) $first->total_runs;
+                $firstBalls = (int) $first->legal_balls;
+                if ((int) $first->wickets >= $allOutWickets) {
+                    $firstBalls = (int) round($maxOvers * 6);
+                }
+
+                $secondRuns = (int) $second->total_runs;
+                $secondBalls = (int) $second->legal_balls;
+                if ((int) $second->wickets >= $allOutWickets) {
+                    $secondBalls = (int) round($maxOvers * 6);
+                }
+
+                $stats[$firstTeamId]['matches_played']++;
+                $stats[$firstTeamId]['total_runs_scored'] += $firstRuns;
+                $stats[$firstTeamId]['total_balls_faced'] += $firstBalls;
+                $stats[$firstTeamId]['total_runs_conceded'] += $secondRuns;
+                $stats[$firstTeamId]['total_balls_bowled'] += $secondBalls;
+
+                $stats[$secondTeamId]['matches_played']++;
+                $stats[$secondTeamId]['total_runs_scored'] += $secondRuns;
+                $stats[$secondTeamId]['total_balls_faced'] += $secondBalls;
+                $stats[$secondTeamId]['total_runs_conceded'] += $firstRuns;
+                $stats[$secondTeamId]['total_balls_bowled'] += $firstBalls;
+
+                $isTieNoWinner = ($match->margin_type === 'tie' || $resolution === 'tie') && $winnerId === null;
+                if ($isTieNoWinner) {
+                    $stats[$firstTeamId]['ties']++;
+                    $stats[$firstTeamId]['points'] += $ptsTie;
+                    $stats[$secondTeamId]['ties']++;
+                    $stats[$secondTeamId]['points'] += $ptsTie;
+                } elseif ($winnerId === $firstTeamId) {
+                    $stats[$firstTeamId]['wins']++;
+                    $stats[$firstTeamId]['points'] += $ptsWin;
+                    $stats[$secondTeamId]['losses']++;
+                    $stats[$secondTeamId]['points'] += $ptsLoss;
+                } elseif ($winnerId === $secondTeamId) {
+                    $stats[$secondTeamId]['wins']++;
+                    $stats[$secondTeamId]['points'] += $ptsWin;
+                    $stats[$firstTeamId]['losses']++;
+                    $stats[$firstTeamId]['points'] += $ptsLoss;
+                }
+            }
+
+            foreach ($stats as $tid => $row) {
+                $nrr = self::calculateNrr(
+                    $row['total_runs_scored'],
+                    $row['total_balls_faced'],
+                    $row['total_runs_conceded'],
+                    $row['total_balls_bowled']
+                );
+
+                DB::table('local_tournament_teams')
+                    ->where('local_tournament_id', $tournament->id)
+                    ->where('local_team_id', $tid)
+                    ->update([
+                        'matches_played' => $row['matches_played'],
+                        'wins' => $row['wins'],
+                        'losses' => $row['losses'],
+                        'ties' => $row['ties'],
+                        'no_results' => $row['no_results'],
+                        'points' => $row['points'],
+                        'total_runs_scored' => $row['total_runs_scored'],
+                        'total_balls_faced' => $row['total_balls_faced'],
+                        'total_runs_conceded' => $row['total_runs_conceded'],
+                        'total_balls_bowled' => $row['total_balls_bowled'],
+                        'net_run_rate' => $nrr,
+                        'updated_at' => now(),
+                    ]);
+            }
+        });
     }
 
     /**

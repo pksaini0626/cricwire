@@ -186,6 +186,7 @@ class LocalTournamentShow extends Component
     public function submitJoinRequest(): void
     {
         abort_unless(auth()->check(), 403);
+        abort_if(auth()->user()->isLocalBlocked(), 403, auth()->user()->localBlockedMessage());
 
         if (!$this->editing_join_request_id && $this->tournament->isEntryClosed()) {
             $this->squad_selection_error = 'Tournament entries are closed. The entry deadline has passed.';
@@ -198,6 +199,15 @@ class LocalTournamentShow extends Component
         ]);
 
         $team = LocalTeam::with('members')->findOrFail($this->entry_team_id);
+
+        $user = auth()->user();
+        $userId = (int) $user->id;
+        $isTeamCreator = (int) ($team->created_by_user_id ?? 0) === $userId
+            || (int) ($team->created_by ?? 0) === $userId;
+        $isTeamCaptain = (int) ($team->captain_user_id ?? 0) === $userId;
+        $isAdmin = method_exists($user, 'hasRole') && $user->hasRole('admin');
+        abort_unless($isTeamCreator || $isTeamCaptain || $isAdmin, 403, 'Only the team creator, captain, or admin can submit a join request.');
+
         $validMemberIds = $team->members->pluck('id')->map(fn ($id) => (int) $id)->all();
         $selectedIds = array_values(array_intersect(array_map('intval', $this->selected_player_ids), $validMemberIds));
 
@@ -283,7 +293,8 @@ class LocalTournamentShow extends Component
 
     public function acceptJoinRequest(int $requestId): void
     {
-        abort_unless($this->isOrganizer, 403);
+        abort_unless($this->canManageTournament, 403);
+        abort_if(auth()->user()->isLocalBlocked(), 403, auth()->user()->localBlockedMessage());
 
         $joinRequest = LocalTournamentJoinRequest::with('team')
             ->where('id', $requestId)
@@ -316,7 +327,8 @@ class LocalTournamentShow extends Component
 
     public function rejectJoinRequest(int $requestId): void
     {
-        abort_unless($this->isOrganizer, 403);
+        abort_unless($this->canManageTournament, 403);
+        abort_if(auth()->user()->isLocalBlocked(), 403, auth()->user()->localBlockedMessage());
 
         $joinRequest = LocalTournamentJoinRequest::where('id', $requestId)
             ->where('local_tournament_id', $this->tournament->id)
@@ -336,6 +348,32 @@ class LocalTournamentShow extends Component
         return auth()->check() && (int) auth()->id() === (int) $this->tournament->organizer_id;
     }
 
+    public function getCanManageTournamentProperty(): bool
+    {
+        if (!auth()->check()) {
+            return false;
+        }
+        if ((int) auth()->id() === (int) $this->tournament->organizer_id) {
+            return true;
+        }
+
+        return \Illuminate\Support\Facades\Schema::hasTable('local_tournament_staff')
+            && $this->tournament->staff()
+                ->where('user_id', auth()->id())
+                ->where('role', 'co_organiser')
+                ->exists();
+    }
+
+    public function recalculateStandings(): void
+    {
+        abort_unless($this->canManageTournament, 403);
+        abort_if(auth()->user()->isLocalBlocked(), 403, auth()->user()->localBlockedMessage());
+
+        app(\App\Services\LocalCricketNrrService::class)->recalculateTournamentStandings($this->tournament);
+        $this->refreshTournament();
+        $this->entry_success_message = 'Points table and Net Run Rate recalculated successfully.';
+    }
+
     private function syncTeamInputs(): void
     {
         foreach ($this->tournament->teams as $team) {
@@ -347,7 +385,8 @@ class LocalTournamentShow extends Component
 
     public function addTeam(): void
     {
-        abort_unless($this->isOrganizer, 403);
+        abort_unless($this->canManageTournament, 403);
+        abort_if(auth()->user()->isLocalBlocked(), 403, auth()->user()->localBlockedMessage());
 
         $this->validate([
             'selected_team_id' => ['required', 'integer', 'exists:local_teams,id'],
@@ -411,7 +450,8 @@ class LocalTournamentShow extends Component
 
     public function createFixture(): void
     {
-        abort_unless($this->isOrganizer, 403);
+        abort_unless($this->canManageTournament, 403);
+        abort_if(auth()->user()->isLocalBlocked(), 403, auth()->user()->localBlockedMessage());
 
         $this->validate([
             'fixture_team_a_id' => ['required', 'integer', 'exists:local_teams,id'],
@@ -421,6 +461,21 @@ class LocalTournamentShow extends Component
             'fixture_scorer_1_username' => ['required', 'string'],
             'fixture_scorer_2_username' => ['nullable', 'string', 'different:fixture_scorer_1_username'],
         ]);
+
+        $hasPivotStatus = \Illuminate\Support\Facades\Schema::hasColumn('local_tournament_teams', 'status');
+        $validTeamQuery = $this->tournament->teams()
+            ->whereIn('local_teams.id', [$this->fixture_team_a_id, $this->fixture_team_b_id]);
+        if ($hasPivotStatus) {
+            $validTeamQuery->where(function ($q) {
+                $q->whereIn('local_tournament_teams.status', ['approved', 'accepted'])
+                    ->orWhereNull('local_tournament_teams.status');
+            });
+        }
+        $validCount = $validTeamQuery->count();
+        if ($validCount !== 2) {
+            $this->addError('fixture_team_a_id', 'Both teams must belong to this tournament with approved/accepted status.');
+            return;
+        }
 
         $scorer1 = User::where('captain_username', trim($this->fixture_scorer_1_username))->first();
         if (!$scorer1 || !$scorer1->hasRole('scorer')) {

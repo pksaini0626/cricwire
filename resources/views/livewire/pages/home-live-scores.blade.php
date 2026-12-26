@@ -686,8 +686,24 @@
                     };
 
                     $localCollection = collect($localMatches ?? []);
-                    $liveLocalMatch = $localCollection->first(fn ($lm) => in_array($lm->status, [\App\Models\LocalMatch::STATUS_LIVE, \App\Models\LocalMatch::STATUS_INNINGS_BREAK], true));
-                    $upcomingLocalMatches = $localCollection->reject(fn ($lm) => in_array($lm->status, [\App\Models\LocalMatch::STATUS_LIVE, \App\Models\LocalMatch::STATUS_INNINGS_BREAK], true))->take(3)->values();
+                    $rawDistrict = auth()->user()?->city
+                        ?? session('user_city')
+                        ?? session('selected_city')
+                        ?? session('district')
+                        ?? '';
+                    $activeDistrict = $normalizeCity($rawDistrict);
+                    $hasDistrict = $activeDistrict !== '';
+                    $districtDisplay = $hasDistrict ? $activeDistrict : 'Your City';
+
+                    $cityLocalMatches = $hasDistrict
+                        ? $localCollection->filter(function ($lm) use ($activeDistrict, $normalizeCity) {
+                            $mCity = $normalizeCity($lm->city ?: ($lm->ground_city ?: ''));
+                            return $mCity !== '' && strcasecmp($mCity, $activeDistrict) === 0;
+                        })->values()
+                        : $localCollection->values();
+
+                    $liveLocalMatch = $cityLocalMatches->first(fn ($lm) => in_array($lm->status, [\App\Models\LocalMatch::STATUS_LIVE, \App\Models\LocalMatch::STATUS_INNINGS_BREAK], true));
+                    $upcomingLocalMatches = $cityLocalMatches->reject(fn ($lm) => in_array($lm->status, [\App\Models\LocalMatch::STATUS_LIVE, \App\Models\LocalMatch::STATUS_INNINGS_BREAK], true))->take(3)->values();
 
                     $featuredMatch = $liveLocalMatch ?? $upcomingLocalMatches->first();
 
@@ -748,10 +764,10 @@
                             </div>
                             <div class="min-w-0">
                                 <h2 id="local-cricket-heading" class="text-base sm:text-lg font-bold text-brand-navy tracking-tight leading-snug">
-                                    Local Cricket Tournaments &amp; Turf Matches in Yamunanagar
+                                    Cricket Matches and Tournaments in {{ $districtDisplay }}
                                 </h2>
                                 <p class="text-xs sm:text-sm text-slate-600 mt-0.5 leading-relaxed">
-                                    Find upcoming local cricket matches, turf tournaments, and team creation tools on Cricwire.
+                                    Find live &amp; upcoming local cricket matches, turf tournaments, and free team tools in {{ $districtDisplay }}.
                                 </p>
                             </div>
                         </div>
@@ -761,7 +777,7 @@
                             wire:navigate
                             class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-brand-navy hover:text-emerald-700 transition-colors shrink-0 self-start sm:self-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-navy focus-visible:ring-offset-2"
                         >
-                            <span>Explore all local cricket matches in Yamunanagar</span>
+                            <span>Explore all matches in {{ $districtDisplay }}</span>
                             <svg class="w-4 h-4 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                                 <path fill-rule="evenodd" d="M3 10a.75.75 0 0 1 .75-.75h10.638L10.23 5.29a.75.75 0 1 1 1.04-1.08l5.5 5.25a.75.75 0 0 1 0 1.08l-5.5 5.25a.75.75 0 1 1-1.04-1.08l4.158-3.96H3.75A.75.75 0 0 1 3 10Z" clip-rule="evenodd" />
                             </svg>
@@ -783,15 +799,15 @@
                                 Organize or join a local cricket match in minutes
                             </p>
 
-                            <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
-                                Create a cricket team, track scores, and compete in local turf tournaments around Yamunanagar.
+                            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                                Create a cricket team, track live scores, and compete in local turf tournaments around {{ $districtDisplay }}.
                             </p>
 
                             <div class="flex flex-col sm:flex-row lg:flex-wrap items-stretch sm:items-center gap-2.5 pt-1">
                                 <a
                                     href="{{ route('local-cricket.teams.create') }}"
                                     wire:navigate
-                                    class="inline-flex items-center justify-center gap-1.5 px-4 py-2 min-h-[40px] w-full sm:w-auto rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B1220]"
+                                    class="inline-flex items-center justify-center gap-1.5 px-4 py-2 min-h-[40px] w-full sm:w-auto rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-xs transition-colors"
                                 >
                                     <svg class="w-4 h-4 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                                         <path d="M10.75 4.75a.75.75 0 0 0-1.5 0v4.5h-4.5a.75.75 0 0 0 0 1.5h4.5v4.5a.75.75 0 0 0 1.5 0v-4.5h4.5a.75.75 0 0 0 0-1.5h-4.5v-4.5Z" />
@@ -800,11 +816,11 @@
                                 </a>
 
                                 <a
-                                    href="{{ route('local-cricket.tournaments.index') }}"
+                                    href="{{ route('organise-tournaments-free') }}"
                                     wire:navigate
-                                    class="inline-flex items-center justify-center px-4 py-2 min-h-[40px] w-full sm:w-auto rounded-lg bg-slate-900/80 hover:bg-slate-800 border border-slate-700 hover:border-slate-600 text-slate-900 text-xs sm:text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B1220]"
+                                    class="inline-flex items-center justify-center px-4 py-2 min-h-[40px] w-full sm:w-auto rounded-lg bg-white hover:bg-slate-50 border border-slate-300 text-slate-900 text-xs sm:text-sm font-semibold shadow-xs transition-colors"
                                 >
-                                    Browse Tournaments
+                                    How does it work &rarr;
                                 </a>
                             </div>
                         </div>
@@ -953,6 +969,38 @@
                                             </div>
                                         </article>
                                     @endforeach
+                                </div>
+                            @elseif($upcomingLocalMatches->isEmpty())
+                                <div class="rounded-2xl bg-white border border-slate-200 shadow-xs p-6 sm:p-8 text-center space-y-3">
+                                    <div class="w-11 h-11 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center mx-auto">
+                                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <circle cx="12" cy="12" r="9" />
+                                            <path d="M12 8v4l2.5 2.5" />
+                                        </svg>
+                                    </div>
+                                    <h3 class="text-base sm:text-lg font-bold text-slate-900">
+                                        No matches in {{ $districtDisplay }} right now
+                                    </h3>
+                                    <p class="text-xs sm:text-sm text-slate-600 max-w-md mx-auto leading-relaxed">
+                                        There is not any match in your city right now, but you can organise a cricket match or tournament free of cost.
+                                    </p>
+                                    <div class="flex flex-wrap items-center justify-center gap-2.5 pt-2">
+                                        <a
+                                            href="{{ route('local-cricket.tournaments.create') }}"
+                                            wire:navigate
+                                            class="inline-flex items-center justify-center px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-xs transition-colors"
+                                        >
+                                            Organise Match Free
+                                        </a>
+                                        <a
+                                            href="{{ route('organise-tournaments-free') }}"
+                                            wire:navigate
+                                            class="inline-flex items-center justify-center gap-1 px-4 py-2 rounded-lg bg-white hover:bg-slate-50 border border-slate-300 text-slate-900 text-xs sm:text-sm font-semibold shadow-xs transition-colors"
+                                        >
+                                            <span>How does it work - Get more info</span>
+                                            <span aria-hidden="true">&rarr;</span>
+                                        </a>
+                                    </div>
                                 </div>
                             @else
                                 @php

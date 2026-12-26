@@ -79,6 +79,9 @@ class LocalMatch extends Model
         'scorer_id',
         'scorer_invite_token',
         'scorer_invite_pin',
+        'overlay_token',
+        'overlay_token_rotated_at',
+        'overlay_version',
         'scheduled_at',
         'captain_reminder_sent_at',
         'starts_at',
@@ -135,6 +138,8 @@ class LocalMatch extends Model
             'cancelled_at' => 'datetime',
             'is_late_cancellation' => 'boolean',
             'is_edit_unlocked' => 'boolean',
+            'overlay_token_rotated_at' => 'datetime',
+            'overlay_version' => 'integer',
             'prizes' => 'array',
             'prize_winners' => 'array',
         ];

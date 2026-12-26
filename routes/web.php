@@ -100,6 +100,8 @@ Route::get('/profile', fn () => redirect()->route('more', [], 301))->name('profi
 // Local Cricket Landing & Report
 Route::get('/local-cricket', App\Livewire\Pages\LocalCricketLanding::class)
     ->name('local-cricket.landing');
+Route::view('/organise-tournaments-free', 'pages.organise-tournaments-free')
+    ->name('organise-tournaments-free');
 Route::get('/local-cricket/intent/{intent}', function (string $intent) {
     $map = [
         'join_team' => route('local-cricket.teams.index'),
@@ -196,6 +198,12 @@ Route::get('/local-cricket/score/{match}', App\Livewire\Pages\LocalMatchScore::c
 Route::get('/local-cricket/scorer-invite/{token}', App\Livewire\Pages\LocalScorerInvite::class)
     ->middleware('auth')
     ->name('local-cricket.scorer-invite');
+
+// Public Tokenized Broadcast Overlay (PRISM Live / OBS / YouTube)
+Route::get('/overlay/matches/{match}', [\App\Http\Controllers\LocalMatchOverlayController::class, 'show'])
+    ->name('overlay.match.show');
+Route::get('/overlay/matches/{match}/data', [\App\Http\Controllers\LocalMatchOverlayController::class, 'data'])
+    ->name('overlay.match.data');
 
 // Temporary UI/UX testing preview for the Scorer Screen (noindex, nofollow). Comment out to disable.
 Route::get('/local-cricket/scorer-preview', function () {

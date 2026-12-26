@@ -1,4 +1,4 @@
-<div class="min-h-screen bg-slate-950 text-slate-100 pb-24">
+<div class="min-h-screen bg-[#F8FAFC] text-slate-900 pb-24">
     <x-header />
     <main class="max-w-6xl mx-auto px-4 py-6 sm:py-8 space-y-6 sm:space-y-8">
         <x-local-cricket-disclaimer :tournamentId="$tournament->id" :reportedUserId="$tournament->organizer_user_id" />
@@ -442,6 +442,107 @@
                 </div>
             @endif
         </div>
+
+        {{-- Daylight Light-Theme Points Table --}}
+        <section class="rounded-2xl bg-white border border-slate-200 shadow-xs p-5 sm:p-6 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-xl font-bold text-slate-900 tracking-tight">Points Table</h2>
+                    <p class="text-xs text-slate-600 mt-0.5">ICC All-Out NRR rule &bull; Updated automatically on match completion</p>
+                </div>
+                @if($this->canManageTournament)
+                    <button type="button" wire:click="recalculateStandings" wire:loading.attr="disabled"
+                        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition disabled:opacity-60">
+                        <span wire:loading.remove wire:target="recalculateStandings">Recalculate Table</span>
+                        <span wire:loading wire:target="recalculateStandings">Recalculating...</span>
+                    </button>
+                @endif
+            </div>
+
+            @php
+                $tournamentGroups = \Illuminate\Support\Facades\Schema::hasTable('local_tournament_groups')
+                    ? $tournament->groups()->get()
+                    : collect();
+                $tiebreakerSort = function ($teams) use ($tournament) {
+                    $order = is_array($tournament->tiebreaker_order) && !empty($tournament->tiebreaker_order)
+                        ? $tournament->tiebreaker_order
+                        : ['points', 'wins', 'net_run_rate', 'name'];
+                    return $teams->sort(function ($a, $b) use ($order) {
+                        foreach ($order as $key) {
+                            $cmp = match ($key) {
+                                'points' => ((int) ($b->pivot->points ?? 0)) <=> ((int) ($a->pivot->points ?? 0)),
+                                'wins' => ((int) ($b->pivot->wins ?? 0)) <=> ((int) ($a->pivot->wins ?? 0)),
+                                'net_run_rate' => ((float) ($b->pivot->net_run_rate ?? 0)) <=> ((float) ($a->pivot->net_run_rate ?? 0)),
+                                default => strcasecmp((string) $a->name, (string) $b->name),
+                            };
+                            if ($cmp !== 0) return $cmp;
+                        }
+                        return 0;
+                    })->values();
+                };
+                $tableGroups = $tournamentGroups->isNotEmpty()
+                    ? $tournamentGroups->map(fn ($g) => ['title' => $g->name, 'teams' => $tiebreakerSort($tournament->teams->filter(fn ($t) => (int) ($t->pivot->group_id ?? 0) === (int) $g->id))])
+                    : collect([['title' => null, 'teams' => $tiebreakerSort($tournament->teams)]]);
+            @endphp
+
+            @if($tournament->teams->isEmpty())
+                <div class="rounded-xl bg-slate-50 border border-slate-200 p-6 text-center text-sm text-slate-600">
+                    No teams added yet. Standings will appear once teams join.
+                </div>
+            @else
+                <div class="space-y-6">
+                    @foreach($tableGroups as $grp)
+                        <div class="space-y-2">
+                            @if($grp['title'])
+                                <h3 class="text-sm font-bold text-slate-800 uppercase tracking-wider">{{ $grp['title'] }}</h3>
+                            @endif
+                            <div class="overflow-x-auto rounded-xl border border-slate-200">
+                                <table class="min-w-full divide-y divide-slate-200 text-sm">
+                                    <thead class="bg-slate-50 text-slate-600 text-xs uppercase tracking-wider">
+                                        <tr>
+                                            <th class="px-3 py-2.5 text-left font-semibold w-10">#</th>
+                                            <th class="px-3 py-2.5 text-left font-semibold">Team</th>
+                                            <th class="px-3 py-2.5 text-center font-semibold">M</th>
+                                            <th class="px-3 py-2.5 text-center font-semibold">W</th>
+                                            <th class="px-3 py-2.5 text-center font-semibold">L</th>
+                                            <th class="px-3 py-2.5 text-center font-semibold">T</th>
+                                            <th class="px-3 py-2.5 text-center font-semibold">NR</th>
+                                            <th class="px-3 py-2.5 text-center font-semibold">Pts</th>
+                                            <th class="px-3 py-2.5 text-right font-semibold">NRR</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-slate-100 bg-white">
+                                        @forelse($grp['teams'] as $idx => $team)
+                                            @php
+                                                $nrrVal = (float) ($team->pivot->net_run_rate ?? 0);
+                                                $nrrFormatted = \App\Services\LocalCricketNrrService::formatNrr($nrrVal);
+                                            @endphp
+                                            <tr class="hover:bg-slate-50/80 transition">
+                                                <td class="px-3 py-2.5 font-semibold text-slate-500 tabular-nums">{{ $idx + 1 }}</td>
+                                                <td class="px-3 py-2.5 font-bold text-slate-900">{{ $team->name }}</td>
+                                                <td class="px-3 py-2.5 text-center text-slate-700 tabular-nums">{{ (int) ($team->pivot->matches_played ?? 0) }}</td>
+                                                <td class="px-3 py-2.5 text-center text-emerald-700 font-semibold tabular-nums">{{ (int) ($team->pivot->wins ?? 0) }}</td>
+                                                <td class="px-3 py-2.5 text-center text-slate-600 tabular-nums">{{ (int) ($team->pivot->losses ?? 0) }}</td>
+                                                <td class="px-3 py-2.5 text-center text-amber-700 tabular-nums">{{ (int) ($team->pivot->ties ?? 0) }}</td>
+                                                <td class="px-3 py-2.5 text-center text-slate-600 tabular-nums">{{ (int) ($team->pivot->no_results ?? 0) }}</td>
+                                                <td class="px-3 py-2.5 text-center font-bold text-slate-900 tabular-nums">{{ (int) ($team->pivot->points ?? 0) }}</td>
+                                                <td class="px-3 py-2.5 text-right font-bold tabular-nums {{ $nrrVal > 0 ? 'text-emerald-700' : ($nrrVal < 0 ? 'text-red-600' : 'text-slate-600') }}">
+                                                    {{ $nrrFormatted }}
+                                                </td>
+                                            </tr>
+                                        @empty
+                                            <tr>
+                                                <td colspan="9" class="px-3 py-4 text-center text-xs text-slate-500">No teams assigned to this group yet.</td>
+                                            </tr>
+                                        @endforelse
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            @endif
+        </section>
 
         {{-- Fixtures Section (STEP 7) --}}
         <div class="rounded-2xl bg-slate-900 border border-slate-800 p-6 space-y-5">

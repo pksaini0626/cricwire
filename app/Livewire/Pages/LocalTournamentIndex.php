@@ -23,7 +23,7 @@ class LocalTournamentIndex extends Component
     public function render()
     {
         $tournaments = LocalTournament::query()
-            ->when($this->search !== '', fn ($q) => $q->where('name', 'like', "%{$this->search}%")->orWhere('ground_city', 'like', "%{$this->search}%"))
+            ->when($this->search !== '', fn ($q) => $q->where(fn ($sub) => $sub->where('name', 'like', "%{$this->search}%")->orWhere('ground_city', 'like', "%{$this->search}%")))
             ->when($this->status !== '', fn ($q) => $q->where('status', $this->status))
             ->latest()
             ->paginate(12);

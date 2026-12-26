@@ -105,6 +105,11 @@ class LocalMatchScore extends Component
     public string $matchUpdateType = 'rain_delay';
     public string $matchUpdateMessage = '';
 
+    // Broadcast Overlay (PRISM Live / OBS / YouTube)
+    public bool $showStreamModal = false;
+    public ?string $overlayUrl = null;
+    public bool $canRotateOverlayToken = false;
+
     public function mount(int|LocalMatch $match): void
     {
         $user = Auth::user();
@@ -630,15 +635,29 @@ class LocalMatchScore extends Component
         session()->flash('success', 'Match resumed.');
     }
 
-    public function scoreBall(int $runs, ?string $extraType = null, bool $isWicket = false): void
+    public function scoreBall(int $runs, ?string $extraType = null, bool $isWicket = false, ?string $idempotencyKey = null): void
     {
         if (! $this->ensureActiveScorer()) {
+            return;
+        }
+
+        if ($this->match->tournament_id && $this->match->status === LocalMatch::STATUS_COMPLETED && ! ($this->match->is_edit_unlocked ?? false)) {
+            session()->flash('error', 'Completed tournament match is locked. Only the Tournament Organiser can unlock it.');
             return;
         }
 
         if (! $this->inning || $this->match->status !== 'live') {
             session()->flash('error', 'Match must be live to score.');
             return;
+        }
+
+        if (filled($idempotencyKey)) {
+            $alreadyRecorded = LocalBall::where('local_match_id', $this->match->id)
+                ->where('idempotency_key', $idempotencyKey)
+                ->exists();
+            if ($alreadyRecorded) {
+                return;
+            }
         }
 
         $this->inning->refresh();
@@ -668,13 +687,14 @@ class LocalMatchScore extends Component
         try {
             DB::transaction(function () use (
                 $nextBallNumber, $overNumber, $ballInOver, $runs, $extras, $extraType,
-                $isWicket, $isLegal, $totalBallRuns, $autoComment, $dismissedMemberId
+                $isWicket, $isLegal, $totalBallRuns, $autoComment, $dismissedMemberId, $idempotencyKey
             ) {
                 LocalBall::create([
                     'local_match_id' => $this->match->id,
                     'innings_id' => $this->inning->id,
                     'scored_by_user_id' => Auth::id(),
                     'ball_number' => $nextBallNumber,
+                    'idempotency_key' => filled($idempotencyKey) ? $idempotencyKey : null,
                     'over_number' => $overNumber,
                     'ball_in_over' => $ballInOver,
                     'striker_member_id' => $this->strikerMemberId,
@@ -709,6 +729,7 @@ class LocalMatchScore extends Component
 
         $this->manualCommentary = '';
         $this->inning->refresh();
+        app(\App\Services\OverlaySnapshotPublisher::class)->publish($this->match->fresh());
         $this->dispatch('ball-scored');
 
         // Auto strike rotation on odd runs
@@ -787,6 +808,11 @@ class LocalMatchScore extends Component
             return;
         }
 
+        if ($this->match->tournament_id && $this->match->status === LocalMatch::STATUS_COMPLETED && ! ($this->match->is_edit_unlocked ?? false)) {
+            session()->flash('error', 'Completed tournament match is locked. Only the Tournament Organiser can unlock it.');
+            return;
+        }
+
         $lastBall = LocalBall::where('local_match_id', $this->match->id)
             ->where('innings_id', $this->inning->id)
             ->orderByDesc('ball_number')
@@ -848,6 +874,11 @@ class LocalMatchScore extends Component
         }
 
         if (! $this->canUndoCurrentInningsBall()) {
+            return;
+        }
+
+        if ($this->match->tournament_id && $this->match->status === LocalMatch::STATUS_COMPLETED && ! ($this->match->is_edit_unlocked ?? false)) {
+            session()->flash('error', 'Completed tournament match is locked. Only the Tournament Organiser can unlock it.');
             return;
         }
 
@@ -940,11 +971,41 @@ class LocalMatchScore extends Component
                 'edit_note' => mb_substr($auditNote, 0, 500),
                 'created_at' => now(),
             ]);
+
+            if ($this->match->tournament_id) {
+                \App\Models\LocalMatchAuditLog::create([
+                    'local_match_id' => $this->match->id,
+                    'user_id' => Auth::id(),
+                    'role' => $this->resolveAuditRole(),
+                    'action' => 'ball_undo',
+                    'before_payload' => [
+                        'ball_id' => $lastBall->id,
+                        'ball_number' => $lastBall->ball_number,
+                        'runs' => (int) $lastBall->runs,
+                        'extras' => (int) $lastBall->extras,
+                        'is_wicket' => (bool) $lastBall->is_wicket,
+                    ],
+                    'after_payload' => [
+                        'total_runs' => $recalculatedRuns,
+                        'wickets' => $recalculatedWickets,
+                        'legal_balls' => $recalculatedLegalBalls,
+                    ],
+                    'reason' => mb_substr($auditNote, 0, 255),
+                    'created_at' => now(),
+                ]);
+            }
         });
 
         $this->showBowlerModal = false;
         $this->match->refresh();
         $this->loadInnings();
+        if ($this->match->tournament_id) {
+            $tournament = \App\Models\LocalTournament::find($this->match->tournament_id);
+            if ($tournament) {
+                app(\App\Services\LocalCricketNrrService::class)->recalculateTournamentStandings($tournament);
+            }
+        }
+        app(\App\Services\OverlaySnapshotPublisher::class)->publish($this->match->fresh());
         session()->flash('success', 'Last ball undone and innings recalculated.');
     }
 
@@ -978,6 +1039,11 @@ class LocalMatchScore extends Component
             return;
         }
 
+        if ($this->match->tournament_id && $this->match->status === LocalMatch::STATUS_COMPLETED && ! ($this->match->is_edit_unlocked ?? false)) {
+            session()->flash('error', 'Completed tournament match is locked. Only the Tournament Organiser can unlock it.');
+            return;
+        }
+
         $within24h = $this->match->updated_at && $this->match->updated_at->gt(now()->subHours(24));
         if (! $within24h && ! ($this->match->is_edit_unlocked ?? false)) {
             session()->flash('error', 'Post-match edit window (24h) has expired. Ask Organiser/Admin to unlock.');
@@ -990,6 +1056,12 @@ class LocalMatchScore extends Component
         }
 
         DB::transaction(function () {
+            $before = [
+                'total_runs' => (int) $this->inning->total_runs,
+                'wickets' => (int) $this->inning->wickets,
+                'legal_balls' => (int) $this->inning->legal_balls,
+            ];
+
             $this->inning->update([
                 'total_runs' => max(0, $this->editTotalRuns),
                 'wickets' => max(0, $this->editWickets),
@@ -1001,14 +1073,74 @@ class LocalMatchScore extends Component
                 'edited_by_user_id' => Auth::id(),
                 'edit_note' => trim($this->editNote),
             ]);
+
+            if ($this->match->tournament_id) {
+                \App\Models\LocalMatchAuditLog::create([
+                    'local_match_id' => $this->match->id,
+                    'user_id' => Auth::id(),
+                    'role' => $this->resolveAuditRole(),
+                    'action' => 'ball_edit',
+                    'before_payload' => $before,
+                    'after_payload' => [
+                        'total_runs' => max(0, $this->editTotalRuns),
+                        'wickets' => max(0, $this->editWickets),
+                        'legal_balls' => max(0, $this->editLegalBalls),
+                    ],
+                    'reason' => trim($this->editNote),
+                    'created_at' => now(),
+                ]);
+            }
         });
 
         $this->showPostEditModal = false;
         $this->inning->refresh();
         if ($this->match->status === LocalMatch::STATUS_COMPLETED) {
-            $this->match = app(LocalMatchScorecardService::class)->calculateAndStoreResult($this->match);
+            $this->match = app(LocalMatchScorecardService::class)->calculateAndStoreResult($this->match, false);
+        } elseif ($this->match->tournament_id) {
+            $tournament = \App\Models\LocalTournament::find($this->match->tournament_id);
+            if ($tournament) {
+                app(\App\Services\LocalCricketNrrService::class)->recalculateTournamentStandings($tournament);
+            }
         }
+        app(\App\Services\OverlaySnapshotPublisher::class)->publish($this->match->fresh());
         session()->flash('success', 'Scorecard correction saved & audited.');
+    }
+
+    public function openStreamModal(): void
+    {
+        $publisher = app(\App\Services\OverlaySnapshotPublisher::class);
+        $token = $publisher->ensureToken($this->match);
+        $this->overlayUrl = route('overlay.match.show', ['match' => $this->match->id, 'token' => $token]);
+        $this->canRotateOverlayToken = $this->resolveAuditRole() === 'organiser';
+        $this->showStreamModal = true;
+    }
+
+    public function regenerateOverlayToken(): void
+    {
+        if ($this->resolveAuditRole() !== 'organiser') {
+            abort(403, 'Only the organiser can regenerate the overlay token.');
+        }
+
+        $publisher = app(\App\Services\OverlaySnapshotPublisher::class);
+        $token = $publisher->rotateToken($this->match);
+        $this->match->refresh();
+        $this->overlayUrl = route('overlay.match.show', ['match' => $this->match->id, 'token' => $token]);
+        session()->flash('success', 'Overlay token rotated. Previous URL is now revoked.');
+    }
+
+    private function resolveAuditRole(): string
+    {
+        $userId = (int) Auth::id();
+        if ($this->match->tournament_id) {
+            $tournament = \App\Models\LocalTournament::find($this->match->tournament_id);
+            if ($tournament && (int) $tournament->organizer_id === $userId) {
+                return 'organiser';
+            }
+        } elseif ((int) $this->match->organizer_id === $userId) {
+            return 'organiser';
+        }
+
+        return 'scorer';
     }
 
     private function isMemberAllowedForTeam(int $memberId, int $teamId): bool

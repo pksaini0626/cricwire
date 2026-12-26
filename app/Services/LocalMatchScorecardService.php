@@ -93,7 +93,19 @@ class LocalMatchScorecardService
             'disputed_at' => null,
         ]);
 
-        return $match->fresh();
+        if (! $pendingConfirmation && $match->tournament_id) {
+            DB::transaction(function () use ($match) {
+                $tournament = \App\Models\LocalTournament::find($match->tournament_id);
+                if ($tournament) {
+                    app(LocalCricketNrrService::class)->recalculateTournamentStandings($tournament);
+                }
+            });
+        }
+
+        $fresh = $match->fresh();
+        app(OverlaySnapshotPublisher::class)->publish($fresh);
+
+        return $fresh;
     }
 
     public function isTeamACaptain(LocalMatch $match, ?User $user): bool
@@ -216,37 +228,128 @@ class LocalMatchScorecardService
             }
 
             if ($locked->tournament_id) {
-                $innings = LocalInning::where('local_match_id', $locked->id)
-                    ->orderBy('innings_number')
-                    ->get();
-                $first = $innings->firstWhere('innings_number', 1);
-                $second = $innings->firstWhere('innings_number', 2);
-
-                if ($first && $second) {
-                    app(LocalCricketNrrService::class)->updateTeamNRR([
-                        'tournament_id' => (int) $locked->tournament_id,
-                        'status' => $locked->margin_type === 'tie' ? 'tie' : 'completed',
-                        'winner_team_id' => $locked->winner_team_id,
-                        'max_overs' => (int) ($locked->max_overs ?: $locked->overs ?: 20),
-                        'max_wickets' => max(1, ((int) ($locked->players_per_side ?: 11)) - 1),
-                        'team_a' => [
-                            'team_id' => (int) $first->batting_team_id,
-                            'runs' => (int) $first->total_runs,
-                            'wickets' => (int) $first->wickets,
-                            'balls' => (int) $first->legal_balls,
-                        ],
-                        'team_b' => [
-                            'team_id' => (int) $second->batting_team_id,
-                            'runs' => (int) $second->total_runs,
-                            'wickets' => (int) $second->wickets,
-                            'balls' => (int) $second->legal_balls,
-                        ],
-                    ]);
+                $tournament = \App\Models\LocalTournament::find($locked->tournament_id);
+                if ($tournament) {
+                    app(LocalCricketNrrService::class)->recalculateTournamentStandings($tournament);
                 }
             }
 
+            $fresh = $locked->fresh();
+            app(OverlaySnapshotPublisher::class)->publish($fresh);
+
+            return $fresh;
+        });
+    }
+
+    /**
+     * Unlock a completed match for post-completion editing.
+     * ONLY Tournament Organiser or Co-Organiser may unlock; Scorers receive 403.
+     */
+    public function unlockCompletedMatch(LocalMatch $match, User $user, ?string $reason = null): LocalMatch
+    {
+        $role = $this->resolveMatchManagementRole($match, $user);
+        abort_unless(in_array($role, ['organiser', 'co_organiser'], true), 403, 'Only the Tournament Organiser or Co-Organiser can unlock a completed match.');
+
+        return DB::transaction(function () use ($match, $user, $role, $reason) {
+            $locked = LocalMatch::lockForUpdate()->findOrFail($match->id);
+            $before = ['is_edit_unlocked' => (bool) ($locked->is_edit_unlocked ?? false), 'status' => $locked->status];
+
+            if (\Illuminate\Support\Facades\Schema::hasColumn('local_matches', 'is_edit_unlocked')) {
+                $locked->update(['is_edit_unlocked' => true]);
+            }
+
+            \App\Models\LocalMatchAuditLog::create([
+                'local_match_id' => $locked->id,
+                'user_id' => $user->id,
+                'role' => $role,
+                'action' => 'match_unlock',
+                'before_payload' => $before,
+                'after_payload' => ['is_edit_unlocked' => true, 'status' => $locked->status],
+                'reason' => $reason,
+                'created_at' => now(),
+            ]);
+
             return $locked->fresh();
         });
+    }
+
+    /**
+     * Re-lock a completed match after edits, write audit log, and deterministically rebuild standings.
+     */
+    public function relockCompletedMatch(LocalMatch $match, User $user, ?string $reason = null): LocalMatch
+    {
+        $role = $this->resolveMatchManagementRole($match, $user);
+        abort_unless(in_array($role, ['organiser', 'co_organiser'], true), 403, 'Only the Tournament Organiser or Co-Organiser can re-lock a completed match.');
+
+        return DB::transaction(function () use ($match, $user, $role, $reason) {
+            $locked = LocalMatch::lockForUpdate()->findOrFail($match->id);
+            $before = ['is_edit_unlocked' => (bool) ($locked->is_edit_unlocked ?? false), 'status' => $locked->status];
+
+            if (\Illuminate\Support\Facades\Schema::hasColumn('local_matches', 'is_edit_unlocked')) {
+                $locked->update(['is_edit_unlocked' => false]);
+            }
+
+            \App\Models\LocalMatchAuditLog::create([
+                'local_match_id' => $locked->id,
+                'user_id' => $user->id,
+                'role' => $role,
+                'action' => 'match_relock',
+                'before_payload' => $before,
+                'after_payload' => ['is_edit_unlocked' => false, 'status' => $locked->status],
+                'reason' => $reason,
+                'created_at' => now(),
+            ]);
+
+            if ($locked->tournament_id) {
+                $tournament = \App\Models\LocalTournament::find($locked->tournament_id);
+                if ($tournament) {
+                    app(LocalCricketNrrService::class)->recalculateTournamentStandings($tournament);
+                }
+            }
+
+            $fresh = $locked->fresh();
+            app(OverlaySnapshotPublisher::class)->publish($fresh);
+
+            return $fresh;
+        });
+    }
+
+    /**
+     * Guard tournament match mutations against the Phase 1 lock rule.
+     * Completed tournament matches cannot be edited unless unlocked by the organiser/co-organiser.
+     */
+    public function assertTournamentMatchEditable(LocalMatch $match, ?User $user = null): void
+    {
+        if (! $match->tournament_id) {
+            return;
+        }
+
+        if ($match->status === LocalMatch::STATUS_COMPLETED && ! ($match->is_edit_unlocked ?? false)) {
+            abort(403, 'Completed tournament match is locked. Only the Tournament Organiser can unlock it for edits.');
+        }
+    }
+
+    private function resolveMatchManagementRole(LocalMatch $match, User $user): string
+    {
+        if ($match->tournament_id) {
+            $tournament = \App\Models\LocalTournament::find($match->tournament_id);
+            if ($tournament && (int) $tournament->organizer_id === (int) $user->id) {
+                return 'organiser';
+            }
+            if ($tournament && \Illuminate\Support\Facades\Schema::hasTable('local_tournament_staff')) {
+                $isCoOrg = $tournament->staff()
+                    ->where('user_id', $user->id)
+                    ->where('role', 'co_organiser')
+                    ->exists();
+                if ($isCoOrg) {
+                    return 'co_organiser';
+                }
+            }
+        } elseif ((int) $match->organizer_id === (int) $user->id) {
+            return 'organiser';
+        }
+
+        return 'scorer';
     }
 
     public function lazyAutoConfirmIfElapsed(LocalMatch $match): LocalMatch

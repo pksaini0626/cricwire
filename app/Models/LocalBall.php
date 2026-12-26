@@ -15,6 +15,7 @@ class LocalBall extends Model
         'innings_id',
         'scored_by_user_id',
         'ball_number',
+        'idempotency_key',
         'over_number',
         'ball_in_over',
         'striker_member_id',

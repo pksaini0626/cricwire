@@ -178,12 +178,15 @@ class LocalTournamentCreate extends Component
 
         $this->validate($rules);
 
-        $baseSlug = Str::slug($this->name) ?: 'tournament';
-        $slug = $baseSlug;
-        $counter = 1;
-        while (LocalTournament::where('slug', $slug)->exists()) {
-            $slug = "{$baseSlug}-{$counter}";
-            $counter++;
+        $slug = null;
+        if (!$this->editingTournament) {
+            $baseSlug = Str::slug($this->name) ?: 'tournament';
+            $slug = $baseSlug;
+            $counter = 1;
+            while (LocalTournament::where('slug', $slug)->exists()) {
+                $slug = "{$baseSlug}-{$counter}";
+                $counter++;
+            }
         }
 
         $bannerPath = $this->banner ? $this->banner->store('tournaments/banners', 'public') : null;

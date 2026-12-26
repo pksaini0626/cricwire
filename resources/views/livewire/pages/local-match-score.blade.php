@@ -739,4 +739,66 @@
             </div>
         </div>
     @endif
+
+    {{-- Broadcast Overlay Trigger Button --}}
+    <div class="mt-4 flex justify-end px-4 pb-4">
+        <button type="button"
+                wire:click="openStreamModal"
+                class="cursor-pointer inline-flex items-center gap-2 rounded-xl border border-rose-500/40 bg-rose-500/15 px-3.5 py-2 text-xs font-bold text-rose-200 hover:bg-rose-500/25">
+            <span>📺</span>
+            <span>Stream on YouTube (PRISM Live)</span>
+        </button>
+    </div>
+
+    {{-- Stream on YouTube (PRISM Live) Modal --}}
+    @if ($showStreamModal)
+        <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4" x-data="{ copied: false }">
+            <div class="w-full max-w-md rounded-2xl border border-slate-800 bg-slate-900 p-5 space-y-4">
+                <div class="flex items-start justify-between gap-3">
+                    <div>
+                        <h3 class="text-base font-black text-white">Stream on YouTube (PRISM Live)</h3>
+                        <p class="text-xs text-slate-400">Transparent 1920x1080 broadcast ticker for PRISM Live Studio &amp; OBS.</p>
+                    </div>
+                    <button type="button" wire:click="$set('showStreamModal', false)" class="text-slate-400 hover:text-white text-sm font-bold">✕</button>
+                </div>
+
+                <div class="space-y-2">
+                    <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Tokenized Overlay URL</label>
+                    <div class="flex gap-2">
+                        <input type="text"
+                               readonly
+                               value="{{ $overlayUrl }}"
+                               class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-emerald-300 font-mono">
+                        <button type="button"
+                                @click="navigator.clipboard.writeText(@js($overlayUrl)); copied = true; setTimeout(() => copied = false, 2000)"
+                                class="shrink-0 cursor-pointer rounded-xl bg-emerald-500 px-3 py-2 text-xs font-black text-slate-950 hover:bg-emerald-400">
+                            <span x-text="copied ? 'Copied!' : 'Copy URL'">Copy URL</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="rounded-xl border border-slate-800 bg-slate-950 p-3 space-y-1.5 text-xs text-slate-300">
+                    <div class="font-bold text-amber-300">3-Step PRISM Live Studio Setup</div>
+                    <ol class="list-decimal list-inside space-y-1 text-slate-300">
+                        <li>Open PRISM Live Studio and tap <strong>Sources &rarr; Web Widget</strong>.</li>
+                        <li>Paste the Overlay URL above and set size to <strong>1920 &times; 1080</strong>.</li>
+                        <li>Align over your camera feed &mdash; the canvas is already transparent and auto-updates every 2s.</li>
+                    </ol>
+                </div>
+
+                <div class="flex items-center justify-between gap-2 pt-1">
+                    @if ($canRotateOverlayToken)
+                        <button type="button"
+                                wire:click="regenerateOverlayToken"
+                                class="cursor-pointer rounded-xl border border-amber-500/40 bg-amber-500/15 px-3 py-2 text-xs font-bold text-amber-200 hover:bg-amber-500/25">
+                            Regenerate Token
+                        </button>
+                    @else
+                        <span class="text-[11px] text-slate-500">Only the organiser can rotate the token.</span>
+                    @endif
+                    <button type="button" wire:click="$set('showStreamModal', false)" class="cursor-pointer rounded-xl border border-slate-700 px-4 py-2 text-xs font-bold text-slate-300">Close</button>
+                </div>
+            </div>
+        </div>
+    @endif
 </div>
