@@ -375,6 +375,113 @@ class HomeLiveScores extends Component
         $acceptedFriendIds = array_values(array_unique($acceptedFriendIds));
         $pendingFriendIds = array_values(array_unique($pendingFriendIds));
 
+        // Desktop Sidebar Widgets Data (District -> State -> All India fallback, 5-min cached)
+        $loc = app(\App\Services\LocalCricketLocationService::class)->resolve(request(), Auth::user());
+        $sidebarDistrict = $loc['district'] ?? null;
+        $sidebarState = $loc['state'] ?? null;
+
+        $sidebarUserTeam = null;
+        $sidebarNextMatch = null;
+        $sidebarPendingChallenges = 0;
+        if (Auth::check()) {
+            $uid = (int) Auth::id();
+            $sidebarUserTeam = \App\Models\LocalTeam::where('captain_user_id', $uid)
+                ->orWhere('created_by', $uid)
+                ->first();
+            if ($sidebarUserTeam) {
+                $sidebarNextMatch = \App\Models\LocalMatch::with(['teamA', 'teamB'])
+                    ->where(function ($q) use ($sidebarUserTeam) {
+                        $q->where('team_a_id', $sidebarUserTeam->id)->orWhere('team_b_id', $sidebarUserTeam->id);
+                    })
+                    ->whereIn('status', [\App\Models\LocalMatch::STATUS_LIVE, \App\Models\LocalMatch::STATUS_SCHEDULED, 'upcoming'])
+                    ->orderBy('starts_at')
+                    ->first();
+                $sidebarPendingChallenges = (int) \App\Models\TeamChallenge::where('opponent_team_id', $sidebarUserTeam->id)
+                    ->where('status', 'pending')
+                    ->count();
+            }
+        }
+
+        $locCacheKey = md5(($sidebarDistrict ?? '') . '|' . ($sidebarState ?? ''));
+
+        $sidebarChallengesData = Cache::remember("home:sidebar_challenges:{$locCacheKey}:v1", 300, function () use ($sidebarDistrict, $sidebarState) {
+            $base = fn () => \App\Models\TeamChallenge::with('challengerTeam')
+                ->where('status', 'open')
+                ->latest('id')
+                ->take(4);
+
+            if ($sidebarDistrict) {
+                $rows = $base()->whereRaw('LOWER(city) = ?', [mb_strtolower($sidebarDistrict)])->get();
+                if ($rows->isNotEmpty()) {
+                    return ['items' => $rows, 'heading' => "Open Challenges in {$sidebarDistrict}"];
+                }
+            }
+            if ($sidebarState) {
+                $rows = $base()->whereRaw('LOWER(state) = ?', [mb_strtolower($sidebarState)])->get();
+                if ($rows->isNotEmpty()) {
+                    return ['items' => $rows, 'heading' => "Open Challenges in {$sidebarState}"];
+                }
+            }
+            return ['items' => $base()->get(), 'heading' => 'Open Challenges in India'];
+        });
+
+        $sidebarTournamentsData = Cache::remember("home:sidebar_tournaments:{$locCacheKey}:v1", 300, function () use ($sidebarDistrict, $sidebarState) {
+            $base = fn () => \App\Models\LocalTournament::withCount('teams')
+                ->whereIn('status', ['live', 'upcoming', 'registration_open', 'draft'])
+                ->latest('id')
+                ->take(3);
+
+            if ($sidebarDistrict) {
+                $rows = $base()->whereRaw('LOWER(city) = ?', [mb_strtolower($sidebarDistrict)])->get();
+                if ($rows->isNotEmpty()) {
+                    return ['items' => $rows, 'heading' => "Tournaments in {$sidebarDistrict}"];
+                }
+            }
+            if ($sidebarState) {
+                $rows = $base()->whereRaw('LOWER(state) = ?', [mb_strtolower($sidebarState)])->get();
+                if ($rows->isNotEmpty()) {
+                    return ['items' => $rows, 'heading' => "Tournaments in {$sidebarState}"];
+                }
+            }
+            return ['items' => $base()->get(), 'heading' => 'Tournaments in India'];
+        });
+
+        $sidebarLocalMatches = $localMatches->take(3);
+        $sidebarMatchesFallbackResults = false;
+        if ($sidebarLocalMatches->isEmpty()) {
+            $sidebarLocalMatches = \App\Models\LocalMatch::recentLocal()->take(3)->get();
+            $sidebarMatchesFallbackResults = $sidebarLocalMatches->isNotEmpty();
+        }
+        $sidebarMatchesHeading = $sidebarMatchesFallbackResults
+            ? 'Recent Local Results'
+            : ($sidebarDistrict ? "Local Matches in {$sidebarDistrict}" : ($sidebarState ? "Local Matches in {$sidebarState}" : 'Local Matches in India'));
+
+        $sidebarNextIndiaMatch = null;
+        foreach ($upcomingMatches as $um) {
+            $title = (string) ($um['title'] ?? ($um['team_a'] ?? '') . ' vs ' . ($um['team_b'] ?? ''));
+            if (stripos($title, 'india') !== false || stripos($title, 'ind ') !== false) {
+                $sidebarNextIndiaMatch = [
+                    'title' => trim($title),
+                    'countdown' => $um['start_time_ist'] ?? ($um['date'] ?? null),
+                ];
+                break;
+            }
+        }
+
+        $sidebarRankings = Cache::remember('home:sidebar_icc_rankings:v1', 600, function () {
+            $out = [];
+            foreach (['t20', 'odi', 'test'] as $fmt) {
+                $out[$fmt] = \App\Models\Ranking::where('format', $fmt)
+                    ->where('category', 'teams')
+                    ->orderBy('rank')
+                    ->take(5)
+                    ->get()
+                    ->map(fn ($r) => ['name' => $r->team_name ?? $r->name ?? 'Team', 'rating' => $r->rating ?? '-'])
+                    ->all();
+            }
+            return $out;
+        });
+
         return view('livewire.pages.home-live-scores', [
             'activeTab' => $this->activeTab,
             'liveCount' => count($liveMatches),
@@ -405,6 +512,16 @@ class HomeLiveScores extends Component
             'seoData' => $seoData,
             'captainAlertBattles' => $captainAlertBattles,
             'recentSquadBattles' => $recentSquadBattles,
+            'sidebarUserTeam' => $sidebarUserTeam,
+            'sidebarNextMatch' => $sidebarNextMatch,
+            'sidebarPendingChallenges' => $sidebarPendingChallenges,
+            'sidebarChallengesData' => $sidebarChallengesData,
+            'sidebarTournamentsData' => $sidebarTournamentsData,
+            'sidebarLocalMatches' => $sidebarLocalMatches,
+            'sidebarMatchesHeading' => $sidebarMatchesHeading,
+            'sidebarMatchesFallbackResults' => $sidebarMatchesFallbackResults,
+            'sidebarNextIndiaMatch' => $sidebarNextIndiaMatch,
+            'sidebarRankings' => $sidebarRankings,
         ])->layout('layouts.app', [
             'seoData' => $seoData,
             'title' => $seoData['title'] ?? 'CricWire - Live Cricket Scores',

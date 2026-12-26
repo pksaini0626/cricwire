@@ -767,7 +767,7 @@
                                     Cricket Matches and Tournaments in {{ $districtDisplay }}
                                 </h2>
                                 <p class="text-xs sm:text-sm text-slate-600 mt-0.5 leading-relaxed">
-                                    Find live &amp; upcoming local cricket matches, turf tournaments, and free team tools in {{ $districtDisplay }}.
+                                    Find live &amp; upcoming local cricket matches, turf tournaments near you.
                                 </p>
                             </div>
                         </div>
@@ -1213,9 +1213,9 @@
                                         default => 'News',
                                     };
                                 @endphp
-                                <a href="{{ route('news.show', ['article' => $heroNews->slug]) }}" wire:navigate class="block rounded-xl bg-[#0D1422]/70 hover:bg-[#0D1422] border border-[#253248]/70 hover:border-amber-500/40 overflow-hidden transition-colors group">
+                                <a href="{{ route('news.show', ['article' => $heroNews->slug]) }}" wire:navigate class="block rounded-xl bg-white hover:bg-slate-50 border border-slate-200 hover:border-amber-500/40 overflow-hidden transition-colors group">
                                     @if($heroThumb)
-                                        <img src="{{ route('img.opt', ['src' => $heroThumb, 'w' => 640, 'h' => 360, 'q' => 78]) }}" alt="{{ $heroNews->title }}" loading="lazy" decoding="async" class="aspect-video w-full object-cover block border-b border-[#253248]" />
+                                        <img src="{{ route('img.opt', ['src' => $heroThumb, 'w' => 640, 'h' => 360, 'q' => 78]) }}" alt="{{ $heroNews->title }}" loading="lazy" decoding="async" class="aspect-video w-full object-cover block border-b border-slate-200" />
                                     @endif
                                     <div class="p-3 space-y-1.5">
                                         <div class="flex items-center gap-2 text-[11px] text-[#64748B]">
@@ -1235,11 +1235,11 @@
                                     @php
                                         $thumb = $resolveNewsThumb($article);
                                     @endphp
-                                    <a href="{{ route('news.show', ['article' => $article->slug]) }}" wire:navigate class="flex items-center gap-3 p-2 rounded-xl bg-[#0D1422]/70 hover:bg-[#0D1422] border border-[#253248]/60 hover:border-amber-500/40 transition-colors group">
+                                    <a href="{{ route('news.show', ['article' => $article->slug]) }}" wire:navigate class="flex items-center gap-3 p-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 hover:border-amber-500/40 transition-colors group">
                                         @if(!empty($thumb))
-                                            <img src="{{ route('img.opt', ['src' => $thumb, 'w' => 128, 'h' => 128, 'q' => 78]) }}" alt="{{ $article->title }}" width="56" height="56" loading="lazy" decoding="async" onerror="this.style.display='none'" class="w-14 h-14 rounded-lg object-cover block shrink-0 border border-[#253248]" />
+                                            <img src="{{ route('img.opt', ['src' => $thumb, 'w' => 128, 'h' => 128, 'q' => 78]) }}" alt="{{ $article->title }}" width="56" height="56" loading="lazy" decoding="async" onerror="this.style.display='none'" class="w-14 h-14 rounded-lg object-cover block shrink-0 border border-slate-200" />
                                         @else
-                                            <div class="w-14 h-14 rounded-lg bg-[#172337] border border-[#253248] flex items-center justify-center shrink-0 text-amber-400/70 text-base">
+                                            <div class="w-14 h-14 rounded-lg bg-slate-100 border border-slate-200 flex items-center justify-center shrink-0 text-amber-500/80 text-base">
                                                 🏏
                                             </div>
                                         @endif
@@ -1260,91 +1260,45 @@
             </main>
 
             <!-- SIDEBAR RAIL: Sports Pulse & Community Widgets (Right, 4-cols on desktop) -->
-            <aside class="cricket-rail">
-                <!-- 1. Featured Tournaments & Hubs Card (Desktop Sidebar) -->
-                <section class="cricket-card hidden lg:block">
-                    <div class="cricket-card-header">
-                        <h2 class="text-xs font-semibold uppercase tracking-wider text-amber-400 flex items-center gap-2">
-                            <span>🏆</span> Featured Series Hub
-                        </h2>
-                        <a href="{{ route('series.index') }}" wire:navigate class="text-[11px] text-[#94A3B8] hover:text-amber-400 transition">View Hub →</a>
-                    </div>
-                    <div class="cricket-card-body">
-                        <ul class="space-y-2.5 text-xs font-medium">
-                            <li>
-                                <a href="{{ url('/cricket-schedule/upcoming/international') }}" wire:navigate class="hover:text-amber-400 transition flex items-center justify-between p-2 rounded-lg bg-[#0D1422] hover:bg-[#172337] border border-[#253248]/70 group">
-                                    <span class="truncate pr-2 text-brand-navy group-hover:text-amber-400">🏏 ICC Champions Trophy 2026</span>
-                                    <span class="text-[10px] text-[#64748B] group-hover:text-amber-400 shrink-0">→</span>
-                                </a>
-                            </li>
-                            <li>
-                                <a href="{{ url('/cricket-schedule/upcoming/t20-leagues') }}" wire:navigate class="hover:text-amber-400 transition flex items-center justify-between p-2 rounded-lg bg-[#0D1422] hover:bg-[#172337] border border-[#253248]/70 group">
-                                    <span class="truncate pr-2 text-brand-navy group-hover:text-amber-400">⚡ Indian Premier League (IPL) 2026</span>
-                                    <span class="text-[10px] text-[#64748B] group-hover:text-amber-400 shrink-0">→</span>
-                                </a>
-                            </li>
-                            <li>
-                                <a href="{{ url('/cricket-schedule/upcoming/international') }}" wire:navigate class="hover:text-amber-400 transition flex items-center justify-between p-2 rounded-lg bg-[#0D1422] hover:bg-[#172337] border border-[#253248]/70 group">
-                                    <span class="truncate pr-2 text-brand-navy group-hover:text-amber-400">🌍 India Tour of New Zealand 2026</span>
-                                    <span class="text-[10px] text-[#64748B] group-hover:text-amber-400 shrink-0">→</span>
-                                </a>
-                            </li>
-                            <li>
-                                <a href="{{ url('/cricket-schedule/upcoming/t20-leagues') }}" wire:navigate class="hover:text-amber-400 transition flex items-center justify-between p-2 rounded-lg bg-[#0D1422] hover:bg-[#172337] border border-[#253248]/70 group">
-                                    <span class="truncate pr-2 text-brand-navy group-hover:text-amber-400">🔥 Big Bash League &amp; SA20</span>
-                                    <span class="text-[10px] text-[#64748B] group-hover:text-amber-400 shrink-0">→</span>
-                                </a>
-                            </li>
-                        </ul>
-                    </div>
-                </section>
+            <aside class="cricket-rail hidden lg:flex lg:flex-col lg:gap-4">
+                {{-- 1. My Cricket Card --}}
+                <x-sidebar.my-cricket-card
+                    :user="auth()->user()"
+                    :team="$sidebarUserTeam ?? null"
+                    :next-match="$sidebarNextMatch ?? null"
+                    :pending-challenge-count="$sidebarPendingChallenges ?? 0"
+                />
 
-                <!-- Ad Banner Slot (Desktop Left/Rail) -->
-                <x-ad-banner placement="desktop_left" />
+                {{-- 2. Open Challenges Near You --}}
+                <x-sidebar.open-challenges
+                    :challenges="$sidebarChallengesData['items'] ?? collect()"
+                    :heading="$sidebarChallengesData['heading'] ?? 'Open Challenges'"
+                />
 
-                <!-- 2. Community Fan Poll Widget -->
-                @if($activePoll)
-                    <section class="cricket-card">
-                        <div class="cricket-card-header">
-                            <h2 class="text-xs font-semibold uppercase tracking-wider text-amber-400 flex items-center gap-2">
-                                <span>🗳️</span> Fan Pulse Poll
-                            </h2>
-                            <a href="{{ route('polls') }}" wire:navigate class="text-[11px] text-[#94A3B8] hover:text-amber-400 transition">All Polls →</a>
-                        </div>
-                        <div class="cricket-card-body">
-                            @php
-                                $votesA = (int) ($activePoll->votes_a ?? 0);
-                                $votesB = (int) ($activePoll->votes_b ?? 0);
-                                $votesC = !empty($activePoll->option_c) ? (int) ($activePoll->votes_c ?? 0) : 0;
-                                $totalV = $votesA + $votesB + $votesC;
-                                $pA = $totalV > 0 ? (int) round(($votesA / $totalV) * 100) : 50;
-                                $pB = $totalV > 0 ? (!empty($activePoll->option_c) ? (int) round(($votesB / $totalV) * 100) : max(0, 100 - $pA)) : 50;
-                                $pC = !empty($activePoll->option_c) && $totalV > 0 ? max(0, 100 - $pA - $pB) : 0;
-                            @endphp
-                            <p class="text-xs text-brand-navy font-medium mb-3 leading-relaxed">{{ $activePoll->question }}</p>
-                            <div class="space-y-2">
-                                <a href="{{ route('polls') }}" wire:navigate class="w-full text-left text-xs bg-[#0D1422] hover:bg-[#172337] px-3 py-2.5 rounded-lg border border-[#253248] transition flex justify-between items-center group">
-                                    <span class="truncate text-brand-navy">{{ $activePoll->option_a }}</span>
-                                    <span class="text-amber-400 font-mono font-semibold text-xs shrink-0 ml-2">{{ $pA }}%</span>
-                                </a>
-                                <a href="{{ route('polls') }}" wire:navigate class="w-full text-left text-xs bg-[#0D1422] hover:bg-[#172337] px-3 py-2.5 rounded-lg border border-[#253248] transition flex justify-between items-center group">
-                                    <span class="truncate text-brand-navy">{{ $activePoll->option_b }}</span>
-                                    <span class="text-cyan-400 font-mono font-semibold text-xs shrink-0 ml-2">{{ $pB }}%</span>
-                                </a>
-                                @if(!empty($activePoll->option_c))
-                                    <a href="{{ route('polls') }}" wire:navigate class="w-full text-left text-xs bg-[#0D1422] hover:bg-[#172337] px-3 py-2.5 rounded-lg border border-[#253248] transition flex justify-between items-center group">
-                                        <span class="truncate text-brand-navy">{{ $activePoll->option_c }}</span>
-                                        <span class="text-emerald-400 font-mono font-semibold text-xs shrink-0 ml-2">{{ $pC }}%</span>
-                                    </a>
-                                @endif
-                            </div>
-                        </div>
-                    </section>
-                @endif
-
-                <!-- Ad Banner Slot (Desktop Right) -->
+                {{-- 3. Ad Banner Slot (Desktop Right) --}}
                 <x-ad-banner placement="desktop_right" />
 
+                {{-- 4. Live & Upcoming Local Matches (fallback to Recent Local Results) --}}
+                <x-sidebar.local-matches
+                    :matches="$sidebarLocalMatches ?? collect()"
+                    :heading="$sidebarMatchesHeading ?? 'Local Matches'"
+                    :is-fallback-results="$sidebarMatchesFallbackResults ?? false"
+                />
+
+                {{-- 5. Tournaments Near You --}}
+                <x-sidebar.tournaments
+                    :tournaments="$sidebarTournamentsData['items'] ?? collect()"
+                    :heading="$sidebarTournamentsData['heading'] ?? 'Tournaments Near You'"
+                />
+
+                {{-- 6. International Pulse (Next India Match + ICC Rankings Top 5 Tabs) --}}
+                <x-sidebar.international-pulse
+                    :next-india-match="$sidebarNextIndiaMatch ?? null"
+                    :rankings="$sidebarRankings ?? []"
+                />
+
+                {{-- 7. Poll of the Day (Sticky below header) --}}
+                <x-sidebar.poll-of-the-day :poll="$activePoll ?? null" />
             </aside>
 
         </div>
