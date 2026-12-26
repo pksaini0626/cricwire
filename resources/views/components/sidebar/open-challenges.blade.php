@@ -22,7 +22,7 @@
                     </span>
                 </div>
                 <div class="text-[11px] text-slate-500 mt-1 truncate">
-                    {{ $challenge->city ?: ($challenge->state ?: 'All India') }}
+                    {{ $challenge->target_district ?: ($challenge->target_state ?: 'All India') }}
                     @if(!empty($challenge->ball_type))
                         · {{ ucfirst($challenge->ball_type) }}
                     @endif

@@ -411,13 +411,13 @@ class HomeLiveScores extends Component
                 ->take(4);
 
             if ($sidebarDistrict) {
-                $rows = $base()->whereRaw('LOWER(city) = ?', [mb_strtolower($sidebarDistrict)])->get();
+                $rows = $base()->whereRaw('LOWER(target_district) = ?', [mb_strtolower($sidebarDistrict)])->get();
                 if ($rows->isNotEmpty()) {
                     return ['items' => $rows, 'heading' => "Open Challenges in {$sidebarDistrict}"];
                 }
             }
             if ($sidebarState) {
-                $rows = $base()->whereRaw('LOWER(state) = ?', [mb_strtolower($sidebarState)])->get();
+                $rows = $base()->whereRaw('LOWER(target_state) = ?', [mb_strtolower($sidebarState)])->get();
                 if ($rows->isNotEmpty()) {
                     return ['items' => $rows, 'heading' => "Open Challenges in {$sidebarState}"];
                 }
@@ -471,12 +471,19 @@ class HomeLiveScores extends Component
         $sidebarRankings = Cache::remember('home:sidebar_icc_rankings:v1', 600, function () {
             $out = [];
             foreach (['t20', 'odi', 'test'] as $fmt) {
-                $out[$fmt] = \App\Models\Ranking::where('format', $fmt)
+                $row = \App\Models\Ranking::where('format', $fmt)
                     ->where('category', 'teams')
-                    ->orderBy('rank')
+                    ->latest('updated_at')
+                    ->first();
+
+                $items = is_array($row?->rank_data_json) ? $row->rank_data_json : [];
+                $out[$fmt] = collect($items)
                     ->take(5)
-                    ->get()
-                    ->map(fn ($r) => ['name' => $r->team_name ?? $r->name ?? 'Team', 'rating' => $r->rating ?? '-'])
+                    ->map(fn ($r) => [
+                        'name' => is_array($r) ? ($r['team'] ?? $r['name'] ?? $r['team_name'] ?? 'Team') : 'Team',
+                        'rating' => is_array($r) ? ($r['rating'] ?? $r['points'] ?? '-') : '-',
+                    ])
+                    ->values()
                     ->all();
             }
             return $out;

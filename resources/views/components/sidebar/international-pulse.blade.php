@@ -29,7 +29,7 @@
 
         @foreach(['t20', 'odi', 'test'] as $fmt)
             <div x-show="tab === '{{ $fmt }}'" @if($fmt !== 't20') x-cloak @endif class="space-y-1.5">
-                @forelse(($rankings[$fmt] ?? collect())->take(5) as $idx => $row)
+                @forelse(collect($rankings[$fmt] ?? [])->take(5) as $idx => $row)
                     <div class="flex items-center justify-between gap-2 text-xs py-1 border-b border-slate-100 last:border-0">
                         <div class="flex items-center gap-2 min-w-0">
                             <span class="w-4 text-[11px] font-bold text-slate-400">{{ $idx + 1 }}</span>

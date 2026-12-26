@@ -1260,7 +1260,7 @@
             </main>
 
             <!-- SIDEBAR RAIL: Sports Pulse & Community Widgets (Right, 4-cols on desktop) -->
-            <aside class="cricket-rail hidden lg:flex lg:flex-col lg:gap-4">
+            <aside class="cricket-rail hidden lg:flex lg:flex-col lg:gap-4 lg:px-2">
                 {{-- 1. My Cricket Card --}}
                 <x-sidebar.my-cricket-card
                     :user="auth()->user()"
