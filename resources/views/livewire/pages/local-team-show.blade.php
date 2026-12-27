@@ -52,7 +52,7 @@
                         {{ strtoupper(substr($team->name, 0, 2)) }}
                     </div>
                 @endif
-                <div class="flex-1 space-y-2 pt-1 sm:pt-4">
+                <div class="flex-1 space-y-2 pt-4 sm:pt-4">
                     <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">{{ $team->name }}</h1>
                     <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs sm:text-sm text-slate-600">
                         <span><strong class="text-slate-900">City:</strong> {{ $team->city ?: 'Not set' }}</span>

@@ -2,11 +2,14 @@
 
 namespace App\Livewire\Pages;
 
+use App\Mail\TeamJoinRequestReceivedMail;
 use App\Models\LocalTeam;
 use App\Models\LocalTeamInvite;
 use App\Models\LocalTeamMember;
 use App\Models\User;
+use App\Models\UserNotification;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 
@@ -82,6 +85,31 @@ class LocalTeamJoin extends Component
             'role_in_team' => 'player',
             'status' => 'pending',
         ]);
+
+        // Notify team admin and captain (deduplicated)
+        $recipientIds = collect([
+            $this->team->admin_user_id ?? $this->team->created_by_user_id ?? $this->team->created_by,
+            $this->team->captain_user_id,
+        ])->filter()->map(fn ($id) => (int) $id)->unique()->reject(fn ($id) => $id === (int) $user->id);
+
+        $teamUrl = route('local-cricket.teams.show', ['slug' => $this->team->slug]);
+        foreach (User::whereIn('id', $recipientIds)->get() as $recipient) {
+            UserNotification::create([
+                'user_id' => $recipient->id,
+                'type' => UserNotification::TYPE_TEAM_JOIN_REQUEST,
+                'title' => 'New Team Join Request',
+                'body' => "{$user->name} requested to join {$this->team->name}.",
+                'action_url' => $teamUrl,
+            ]);
+
+            if ($recipient->email) {
+                try {
+                    Mail::to($recipient->email)->send(new TeamJoinRequestReceivedMail($user, $this->team));
+                } catch (\Throwable $e) {
+                    report($e);
+                }
+            }
+        }
 
         $this->joinStatus = 'pending';
         session()->flash('success', 'Join request sent to the team captain.');

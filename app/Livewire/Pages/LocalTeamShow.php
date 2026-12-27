@@ -3,6 +3,8 @@
 namespace App\Livewire\Pages;
 
 use App\Mail\TeamInvitationMail;
+use App\Mail\TeamJoinRequestAcceptedMail;
+use App\Mail\TeamJoinRequestRejectedMail;
 use App\Models\LocalTeam;
 use App\Models\LocalTeamMember;
 use App\Models\User;
@@ -359,10 +361,27 @@ class LocalTeamShow extends Component
             return;
         }
 
-        LocalTeamMember::where('local_team_id', $this->team->id)
+        $member = LocalTeamMember::with('user')
+            ->where('local_team_id', $this->team->id)
             ->where('id', $memberId)
             ->where('status', 'pending')
-            ->update(['status' => 'active']);
+            ->first();
+
+        if (! $member) {
+            return;
+        }
+
+        $member->update(['status' => 'active']);
+
+        if ($member->user?->email) {
+            try {
+                Mail::to($member->user->email)->send(
+                    new TeamJoinRequestAcceptedMail($member->user, $this->team, Auth::user())
+                );
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        }
 
         session()->flash('success', 'Join request approved.');
     }
@@ -373,10 +392,34 @@ class LocalTeamShow extends Component
             return;
         }
 
-        LocalTeamMember::where('local_team_id', $this->team->id)
+        $member = LocalTeamMember::with('user')
+            ->where('local_team_id', $this->team->id)
             ->where('id', $memberId)
             ->where('status', 'pending')
-            ->delete();
+            ->first();
+
+        if (! $member) {
+            return;
+        }
+
+        $player = $member->user;
+        $member->delete();
+
+        if ($player?->email) {
+            $query = array_filter([
+                'state' => $player->state ?: null,
+                'city' => $player->city ?: null,
+            ]);
+            $browseTeamsUrl = route('local-cricket.teams.index', $query);
+
+            try {
+                Mail::to($player->email)->send(
+                    new TeamJoinRequestRejectedMail($player, $this->team, $browseTeamsUrl)
+                );
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        }
 
         session()->flash('success', 'Join request rejected.');
     }
