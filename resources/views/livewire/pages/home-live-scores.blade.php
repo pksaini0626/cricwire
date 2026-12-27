@@ -271,7 +271,7 @@
                         <a
                             href="{{ route('games.battle.show', $ab->slug) }}"
                             wire:navigate
-                            class="inline-flex items-center gap-2 text-xs font-semibold text-amber-200 hover:text-white whitespace-nowrap transition shrink-0"
+                            class="inline-flex items-center gap-2 text-xs font-semibold text-amber-200 hover:text-slate-900 whitespace-nowrap transition shrink-0"
                         >
                             <span>{{ $bannerMsg }}</span>
                             <span class="px-2 py-0.5 rounded bg-emerald-500 text-slate-950 text-[10px] font-black">Join →</span>
@@ -492,7 +492,7 @@
                                 <div class="flex items-center justify-between gap-2">
                                     <div class="flex items-center gap-2 min-w-0">
                                         <span class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
-                                        <h3 class="text-xs sm:text-sm font-bold text-white truncate">Upcoming Matches</h3>
+                                        <h3 class="text-xs sm:text-sm font-bold text-slate-900 truncate">Upcoming Matches</h3>
                                         <span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-semibold shrink-0">
                                             {{ count($paginatedUpcomingMatches) }} Upcoming
                                         </span>
@@ -580,7 +580,7 @@
                                 <div class="flex items-center justify-between gap-2">
                                     <div class="flex items-center gap-2 min-w-0">
                                         <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
-                                        <h3 class="text-xs sm:text-sm font-bold text-white truncate">Finished Matches</h3>
+                                        <h3 class="text-xs sm:text-sm font-bold text-slate-900 truncate">Finished Matches</h3>
                                         <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-semibold shrink-0">
                                             {{ count($paginatedFinishedMatches) }} Finished
                                         </span>
@@ -804,7 +804,7 @@
                                 <a
                                     href="{{ route('local-cricket.teams.create') }}"
                                     wire:navigate
-                                    class="inline-flex items-center justify-center gap-1.5 px-4 py-2 min-h-[40px] w-full sm:w-auto rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-xs transition-colors"
+                                    class="inline-flex items-center justify-center gap-1.5 px-4 py-2 min-h-[40px] w-full sm:w-auto rounded-lg bg-emerald-600 hover:bg-emerald-700 text-slate-900 text-xs sm:text-sm font-semibold shadow-xs transition-colors"
                                 >
                                     <svg class="w-4 h-4 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                                         <path d="M10.75 4.75a.75.75 0 0 0-1.5 0v4.5h-4.5a.75.75 0 0 0 0 1.5h4.5v4.5a.75.75 0 0 0 1.5 0v-4.5h4.5a.75.75 0 0 0 0-1.5h-4.5v-4.5Z" />
@@ -985,7 +985,7 @@
                                         <a
                                             href="{{ route('local-cricket.tournaments.create') }}"
                                             wire:navigate
-                                            class="inline-flex items-center justify-center px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-xs transition-colors"
+                                            class="inline-flex items-center justify-center px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-slate-900 text-xs sm:text-sm font-semibold shadow-xs transition-colors"
                                         >
                                             Organise Match Free
                                         </a>
@@ -1390,7 +1390,7 @@
                                         wire:click="sendFriendRequest({{ $player->id }})"
                                         wire:loading.attr="disabled"
                                         wire:target="sendFriendRequest({{ $player->id }})"
-                                        class="w-full inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg bg-brand-navy hover:bg-brand-navy-hover text-white text-[11px] font-bold transition disabled:opacity-60"
+                                        class="w-full inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg bg-brand-navy hover:bg-brand-navy-hover text-slate-900 text-[11px] font-bold transition disabled:opacity-60"
                                     >
                                         <span wire:loading.remove wire:target="sendFriendRequest({{ $player->id }})">+ Add Friend</span>
                                         <span wire:loading wire:target="sendFriendRequest({{ $player->id }})">Sending...</span>
@@ -1418,7 +1418,7 @@
             <a
                 href="{{ route('guest-post.create') }}"
                 wire:navigate
-                class="shrink-0 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-brand-navy hover:bg-brand-navy-hover text-white text-xs sm:text-sm font-bold shadow-xs transition active:scale-95"
+                class="shrink-0 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-brand-navy hover:bg-brand-navy-hover text-slate-900 text-xs sm:text-sm font-bold shadow-xs transition active:scale-95"
             >
                 <span>Write for Cricwire</span>
                 <span>→</span>

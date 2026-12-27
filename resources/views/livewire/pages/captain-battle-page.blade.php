@@ -33,7 +33,7 @@
                 <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[10px] font-black uppercase tracking-wider mb-2">
                     ⚔️ 1v1 Friends • Live Squad Draft
                 </div>
-                <h1 class="text-2xl sm:text-3xl font-black text-white tracking-tight">
+                <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
                     Captain Squad Battle
                 </h1>
                 <p class="text-xs sm:text-sm text-slate-300 mt-1 max-w-2xl">
@@ -73,7 +73,7 @@
                         @foreach($incomingChallenges as $challenge)
                             <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                                 <div class="space-y-0.5">
-                                    <div class="text-sm font-bold text-white">
+                                    <div class="text-sm font-bold text-slate-900">
                                         {{ $challenge->challenger?->captainTitle() ?? 'Captain' }} challenged you!
                                     </div>
                                     <div class="text-xs text-slate-400">
@@ -104,7 +104,7 @@
 
             <!-- Create 1v1 Challenge -->
             <section class="rounded-2xl bg-white/95 border border-slate-200 p-4 sm:p-6 shadow-xl space-y-5">
-                <h2 class="text-base sm:text-lg font-black text-white">
+                <h2 class="text-base sm:text-lg font-black text-slate-900">
                     Create 1v1 Challenge
                 </h2>
 
@@ -143,7 +143,7 @@
                                         <button
                                             type="button"
                                             wire:click="selectOpponent({{ $friend->id }})"
-                                            class="w-full p-2.5 rounded-xl border text-left transition flex items-center justify-between gap-2 {{ (int) $selectedOpponentId === (int) $friend->id ? 'bg-emerald-500/15 border-emerald-400 text-white' : 'bg-slate-50 border-slate-200 hover:border-slate-300 text-slate-300' }}"
+                                            class="w-full p-2.5 rounded-xl border text-left transition flex items-center justify-between gap-2 {{ (int) $selectedOpponentId === (int) $friend->id ? 'bg-emerald-500/15 border-emerald-400 text-slate-900' : 'bg-slate-50 border-slate-200 hover:border-slate-300 text-slate-300' }}"
                                         >
                                             <span class="text-xs font-bold truncate">{{ $friend->captainTitle() }}</span>
                                             <span class="text-[11px] font-black {{ (int) $selectedOpponentId === (int) $friend->id ? 'text-emerald-300' : 'text-slate-500' }}">
@@ -181,7 +181,7 @@
 
                             <select
                                 wire:model.live="selectedMatchId"
-                                class="w-full bg-slate-50 border border-slate-300 focus:border-emerald-400 rounded-xl px-3 py-2.5 text-xs text-white font-semibold focus:outline-none"
+                                class="w-full bg-slate-50 border border-slate-300 focus:border-emerald-400 rounded-xl px-3 py-2.5 text-xs text-slate-900 font-semibold focus:outline-none"
                             >
                                 <option value="">-- Choose an upcoming match --</option>
                                 @foreach($eligibleMatches as $em)
@@ -240,7 +240,7 @@
             @if($user)
                 <section class="grid grid-cols-1 lg:grid-cols-2 gap-5">
                     <div class="rounded-2xl bg-white/95 border border-slate-200 p-4 sm:p-5 space-y-3">
-                        <h3 class="text-sm sm:text-base font-black text-white">My Active Battles</h3>
+                        <h3 class="text-sm sm:text-base font-black text-slate-900">My Active Battles</h3>
                         @if($myActiveBattles->isEmpty())
                             <p class="text-xs text-slate-400">No active battles right now.</p>
                         @else
@@ -252,7 +252,7 @@
                                         class="block p-3 rounded-xl bg-slate-50 border border-slate-200 hover:border-emerald-500/40 transition"
                                     >
                                         <div class="flex items-center justify-between gap-2">
-                                            <span class="text-xs font-bold text-white">
+                                            <span class="text-xs font-bold text-slate-900">
                                                 {{ $b->challenger?->captainTitle() }} vs {{ $b->opponent?->captainTitle() }}
                                             </span>
                                             <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 text-[10px] font-bold uppercase">
@@ -269,7 +269,7 @@
                     </div>
 
                     <div class="rounded-2xl bg-white/95 border border-slate-200 p-4 sm:p-5 space-y-3">
-                        <h3 class="text-sm sm:text-base font-black text-white">Public &amp; Recent Battles</h3>
+                        <h3 class="text-sm sm:text-base font-black text-slate-900">Public &amp; Recent Battles</h3>
                         @if($publicBattles->isEmpty())
                             <p class="text-xs text-slate-400">No public battles yet.</p>
                         @else
@@ -281,7 +281,7 @@
                                         class="block p-3 rounded-xl bg-slate-50 border border-slate-200 hover:border-slate-300 transition"
                                     >
                                         <div class="flex items-center justify-between gap-2">
-                                            <span class="text-xs font-bold text-white">
+                                            <span class="text-xs font-bold text-slate-900">
                                                 {{ $pb->challenger?->captainTitle() }} vs {{ $pb->opponent?->captainTitle() }}
                                             </span>
                                             <span class="px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 text-[10px] font-bold uppercase">

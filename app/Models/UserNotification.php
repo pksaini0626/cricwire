@@ -15,6 +15,7 @@ class UserNotification extends Model
     public const TYPE_BATTLE_PLAYING_XI = 'battle_playing_xi';
     public const TYPE_BATTLE_RESULT = 'battle_result';
     public const TYPE_TOSS_PREDICTION_RESULT = 'toss_prediction_result';
+    public const TYPE_PLAYER_PROFILE_CLAIMED = 'player_profile_claimed';
 
     protected $fillable = [
         'user_id',

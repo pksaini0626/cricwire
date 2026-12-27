@@ -2,10 +2,10 @@
     <main class="max-w-3xl mx-auto px-4 py-6 space-y-6">
         <div class="flex items-center justify-between">
             <div>
-                <h1 class="text-xl font-bold text-white">Challenge a Team</h1>
+                <h1 class="text-xl font-bold text-slate-900">Challenge a Team</h1>
                 <p class="text-xs text-slate-400">Step {{ $step }} of 3</p>
             </div>
-            <a href="{{ route('local-cricket.landing') }}" class="text-xs text-slate-400 hover:text-white">Cancel</a>
+            <a href="{{ route('local-cricket.landing') }}" class="text-xs text-slate-400 hover:text-slate-900">Cancel</a>
         </div>
 
         {{-- Progress Bar --}}
@@ -38,7 +38,7 @@
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                             @foreach($eligibleTeams as $team)
                                 <button type="button" wire:click="$set('challengerTeamId', {{ $team->id }})"
-                                        class="text-left p-3 rounded-xl border transition {{ $challengerTeamId === $team->id ? 'bg-amber-500/15 border-amber-500 text-white' : 'bg-slate-100/80 border-slate-200 text-slate-300 hover:border-slate-300' }}">
+                                        class="text-left p-3 rounded-xl border transition {{ $challengerTeamId === $team->id ? 'bg-amber-500/15 border-amber-500 text-slate-900' : 'bg-slate-100/80 border-slate-200 text-slate-300 hover:border-slate-300' }}">
                                     <div class="text-sm font-bold">{{ $team->name }}</div>
                                     <div class="text-[11px] text-slate-400">{{ $team->city }}{{ $team->state ? ', ' . $team->state : '' }} • {{ $team->members_count }} players</div>
                                 </button>
@@ -84,15 +84,15 @@
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                         <input type="text" wire:model.live.debounce.300ms="opponentSearch"
                                placeholder="Search team name..."
-                               class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-xs text-white focus:border-amber-500 focus:outline-none">
+                               class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-xs text-slate-900 focus:border-amber-500 focus:outline-none">
                         <select wire:model.live="sortBy"
-                                class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-xs text-white">
+                                class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-xs text-slate-900">
                             <option value="recommended">Sort: Recommended</option>
                             <option value="players">Sort: Most Players</option>
                             <option value="newest">Sort: Newest</option>
                         </select>
                         <select wire:model.live="minPlayers"
-                                class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-xs text-white">
+                                class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-xs text-slate-900">
                             <option value="0">All Squad Sizes</option>
                             <option value="7">7+ Players</option>
                             <option value="11">11+ Players</option>
@@ -118,7 +118,7 @@
                             @foreach($opponents as $opp)
                                 <div class="rounded-xl bg-slate-100/80 border border-slate-200 p-3.5 flex flex-col justify-between gap-3">
                                     <div>
-                                        <div class="text-sm font-bold text-white">{{ $opp->name }}</div>
+                                        <div class="text-sm font-bold text-slate-900">{{ $opp->name }}</div>
                                         <div class="text-[11px] text-slate-400 mt-0.5">
                                             {{ $opp->city }} • {{ $opp->members_count }} players
                                         </div>
@@ -153,7 +153,7 @@
                                 @foreach($stateOpponents as $opp)
                                     <div class="rounded-xl bg-slate-50/40 border border-slate-200 p-3 flex items-center justify-between gap-2">
                                         <div>
-                                            <div class="text-xs font-bold text-white">{{ $opp->name }}</div>
+                                            <div class="text-xs font-bold text-slate-900">{{ $opp->name }}</div>
                                             <div class="text-[11px] text-slate-400">{{ $opp->city }} • {{ $opp->members_count }} players</div>
                                         </div>
                                         <button type="button" wire:click="selectOpponent({{ $opp->id }})"
@@ -194,8 +194,8 @@
                         <button type="button" wire:click="setQuickDate('next_sunday')" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs">Next Sunday</button>
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <input type="date" wire:model="matchDate" class="rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-xs text-white">
-                        <input type="time" wire:model="startTime" class="rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-xs text-white">
+                        <input type="date" wire:model="matchDate" class="rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-xs text-slate-900">
+                        <input type="time" wire:model="startTime" class="rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-xs text-slate-900">
                     </div>
                     @error('matchDate') <p class="text-xs text-rose-400">{{ $message }}</p> @enderror
                 </div>
@@ -204,7 +204,7 @@
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div>
                         <label class="block text-xs font-semibold text-slate-400 mb-1">Format / Overs</label>
-                        <select wire:model.live="formatChoice" class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-xs text-white">
+                        <select wire:model.live="formatChoice" class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-xs text-slate-900">
                             <option value="limited_5">5 Overs</option>
                             <option value="limited_7">7 Overs</option>
                             <option value="limited_10">10 Overs</option>
@@ -217,7 +217,7 @@
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-400 mb-1">Players Per Side</label>
-                        <select wire:model="playersPerSide" class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-xs text-white">
+                        <select wire:model="playersPerSide" class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-xs text-slate-900">
                             @foreach([5, 6, 7, 8, 9, 10, 11] as $pps)
                                 <option value="{{ $pps }}">{{ $pps }} Players</option>
                             @endforeach
@@ -225,7 +225,7 @@
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-400 mb-1">Ball Type</label>
-                        <select wire:model="ballType" class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-xs text-white">
+                        <select wire:model="ballType" class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-xs text-slate-900">
                             @foreach($ballTypes as $key => $label)
                                 <option value="{{ $key }}">{{ $label }}</option>
                             @endforeach
@@ -238,7 +238,7 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
                             <label class="block text-xs font-semibold text-slate-400 mb-1">Ground Choice</label>
-                            <select wire:model.live="groundChoice" class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-xs text-white">
+                            <select wire:model.live="groundChoice" class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-xs text-slate-900">
                                 @foreach($groundChoices as $key => $label)
                                     <option value="{{ $key }}">{{ $label }}</option>
                                 @endforeach
@@ -246,7 +246,7 @@
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-slate-400 mb-1">Pitch Type (Optional)</label>
-                            <select wire:model="pitchType" class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-xs text-white">
+                            <select wire:model="pitchType" class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-xs text-slate-900">
                                 <option value="">Any / Not decided</option>
                                 @foreach($pitchTypes as $key => $label)
                                     <option value="{{ $key }}">{{ $label }}</option>
@@ -258,11 +258,11 @@
                     @if($groundChoice === \App\Models\TeamChallenge::GROUND_WE_HAVE)
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div>
-                                <input type="text" wire:model="groundName" placeholder="Ground Name *" class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-xs text-white">
+                                <input type="text" wire:model="groundName" placeholder="Ground Name *" class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-xs text-slate-900">
                                 @error('groundName') <p class="text-xs text-rose-400 mt-1">{{ $message }}</p> @enderror
                             </div>
                             <div>
-                                <input type="text" wire:model="groundAddress" placeholder="Ground Address *" class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-xs text-white">
+                                <input type="text" wire:model="groundAddress" placeholder="Ground Address *" class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-xs text-slate-900">
                                 @error('groundAddress') <p class="text-xs text-rose-400 mt-1">{{ $message }}</p> @enderror
                             </div>
                         </div>
@@ -281,7 +281,7 @@
                         @endforeach
                     </div>
                     <textarea wire:model="rulesNote" rows="2" placeholder="Optional rules or match notes..."
-                              class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-xs text-white"></textarea>
+                              class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-xs text-slate-900"></textarea>
                 </div>
 
                 {{-- Contact --}}
@@ -289,11 +289,11 @@
                     <label class="text-xs font-bold uppercase tracking-wider text-slate-300">Contact Details</label>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
-                            <input type="text" wire:model="contactName" placeholder="Contact Name *" class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-xs text-white">
+                            <input type="text" wire:model="contactName" placeholder="Contact Name *" class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-xs text-slate-900">
                             @error('contactName') <p class="text-xs text-rose-400 mt-1">{{ $message }}</p> @enderror
                         </div>
                         <div>
-                            <input type="text" wire:model="contactNumber" placeholder="Mobile / WhatsApp Number *" class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-xs text-white">
+                            <input type="text" wire:model="contactNumber" placeholder="Mobile / WhatsApp Number *" class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-xs text-slate-900">
                             @error('contactNumber') <p class="text-xs text-rose-400 mt-1">{{ $message }}</p> @enderror
                         </div>
                     </div>

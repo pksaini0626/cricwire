@@ -9,7 +9,7 @@
         </div>
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
-                <h1 class="text-xl sm:text-2xl font-extrabold text-white">Local Teams</h1>
+                <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">Local Teams</h1>
                 <p class="text-sm text-slate-400">Create your squad, add verified or name-only players, and manage roles.</p>
             </div>
             <a href="{{ route('local-cricket.teams.create') }}" wire:navigate
@@ -28,7 +28,7 @@
         @endif
 
         <section class="space-y-4">
-            <h2 class="text-xl sm:text-2xl font-extrabold text-white">My Teams</h2>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">My Teams</h2>
             @if ($myTeams->isEmpty())
                 <div class="rounded-2xl border border-dashed border-slate-200 bg-white p-8 text-center space-y-3">
                     <div class="mx-auto h-12 w-12 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-center text-slate-400">
@@ -55,7 +55,7 @@
                                 </div>
                             @endif
                             <div class="min-w-0 flex-1">
-                                <div class="font-bold text-white truncate">{{ $team->name }}</div>
+                                <div class="font-bold text-slate-900 truncate">{{ $team->name }}</div>
                                 <div class="text-xs text-slate-400 mt-0.5">
                                     {{ collect([$team->city, $team->state])->filter()->implode(', ') ?: 'Location not set' }}
                                     &bull; {{ $team->active_members_count }} {{ Str::plural('player', $team->active_members_count) }}
@@ -72,7 +72,7 @@
             @if ($showInviteTeams)
                 <div class="rounded-2xl border border-amber-500/30 bg-amber-500/5 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
-                        <h3 class="text-sm font-bold text-white">Invite Teams in Your Area</h3>
+                        <h3 class="text-sm font-bold text-slate-900">Invite Teams in Your Area</h3>
                         <p class="text-xs text-slate-400 mt-0.5">Share this link with other captains so they can log in on Cricwire, complete their profile, and register their team.</p>
                     </div>
                     <button type="button"
@@ -87,21 +87,21 @@
         <section class="space-y-4">
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                 <div>
-                    <h2 class="text-xl sm:text-2xl font-extrabold text-white">
+                    <h2 class="text-md sm:text-2xl font-semibold text-slate-900">
                         Registered Teams in Your Area
                         @if ($userCity !== '')
                             <span class="text-amber-400">({{ $userCity }})</span>
                         @endif
                     </h2>
-                    <p class="text-xs text-slate-400 mt-0.5">Showing teams registered in your profile city.</p>
+                    <p class="text-xs text-slate-400 mt-0.5">Teams in your city.</p>
                 </div>
                 <input type="text" wire:model.live.debounce.300ms="search" placeholder="Search teams in your city..."
-                       class="w-full sm:w-80 rounded-xl bg-slate-50 border border-slate-200 px-4 py-3 text-sm text-white placeholder:text-slate-500 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 outline-none">
+                       class="w-full sm:w-80 rounded-xl bg-slate-50 border border-slate-200 px-4 py-3 text-sm text-slate-900 placeholder:text-slate-500 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 outline-none">
             </div>
 
             @if ($userCity === '')
                 <div class="rounded-2xl border border-dashed border-amber-500/30 bg-amber-500/5 p-6 text-center space-y-3">
-                    <p class="text-sm text-slate-300">Add your city in your profile to see registered teams in your area.</p>
+                    <p class="text-sm text-slate-300">Add your city and getfind the teams in your area.</p>
                     <a href="{{ route('more') }}" wire:navigate
                        class="inline-flex items-center gap-2 rounded-xl bg-amber-500 px-5 py-2.5 text-xs font-extrabold text-slate-950 hover:bg-amber-400 transition">
                         Complete Your Profile
@@ -124,7 +124,7 @@
                                 </div>
                             @endif
                             <div class="min-w-0 flex-1">
-                                <div class="font-bold text-white truncate">{{ $team->name }}</div>
+                                <div class="font-bold text-slate-900 truncate">{{ $team->name }}</div>
                                 <div class="text-xs text-slate-400 mt-0.5">
                                     {{ collect([$team->city, $team->state])->filter()->implode(', ') ?: 'Location not set' }}
                                     &bull; {{ $team->active_members_count }} {{ Str::plural('player', $team->active_members_count) }}
@@ -141,7 +141,7 @@
             @if ($showInviteTeams)
                 <div class="rounded-2xl border border-amber-500/30 bg-amber-500/5 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
-                        <h3 class="text-sm font-bold text-white">Invite Teams in Your Area</h3>
+                        <h3 class="text-sm font-bold text-slate-900">Invite Teams in Your Area</h3>
                         <p class="text-xs text-slate-400 mt-0.5">Share this link with other captains so they can log in on Cricwire, complete their profile, and register their team.</p>
                     </div>
                     <button type="button"

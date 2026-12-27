@@ -9,7 +9,7 @@
             <span class="inline-block px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-300 text-xs font-semibold uppercase tracking-wider">
                 Scorer Invite
             </span>
-            <h1 class="text-xl font-bold text-white pt-1">
+            <h1 class="text-xl font-bold text-slate-900 pt-1">
                 {{ $match->teamA?->name ?? 'Team A' }} vs {{ $match->teamB?->name ?? 'Team B' }}
             </h1>
             <p class="text-xs text-slate-400">
@@ -27,7 +27,7 @@
                     wire:model="pin"
                     placeholder="••••"
                     autofocus
-                    class="w-full text-center text-2xl tracking-[0.6em] rounded-xl bg-slate-50 border border-slate-300 px-4 py-3 text-white focus:border-emerald-500 focus:ring-emerald-500"
+                    class="w-full text-center text-2xl tracking-[0.6em] rounded-xl bg-slate-50 border border-slate-300 px-4 py-3 text-slate-900 focus:border-emerald-500 focus:ring-emerald-500"
                 >
                 @error('pin')
                     <p class="mt-1.5 text-xs text-rose-400">{{ $message }}</p>

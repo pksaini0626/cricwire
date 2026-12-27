@@ -24,7 +24,7 @@
                     @foreach($venuePendingCreatorMatches as $vm)
                         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 bg-white/90 border border-slate-200 rounded-xl p-3">
                             <div>
-                                <div class="text-sm font-semibold text-white">{{ $vm->teamA?->name }} vs {{ $vm->teamB?->name }}</div>
+                                <div class="text-sm font-semibold text-slate-900">{{ $vm->teamA?->name }} vs {{ $vm->teamB?->name }}</div>
                                 <div class="text-xs text-slate-400">Match #{{ $vm->public_id }} &middot; {{ $vm->overs }} Overs &middot; {{ $vm->players_per_side ?? 11 }} Players/Side</div>
                             </div>
                             <a href="{{ $vm->canonicalUrl() }}?setup=venue" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold text-center transition">
@@ -42,7 +42,7 @@
                 @foreach($venuePendingOpponentMatches as $vm)
                     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 bg-white/90 border border-slate-200 rounded-xl p-3">
                         <div>
-                            <div class="text-sm font-semibold text-white">{{ $vm->teamA?->name }} vs {{ $vm->teamB?->name }}</div>
+                            <div class="text-sm font-semibold text-slate-900">{{ $vm->teamA?->name }} vs {{ $vm->teamB?->name }}</div>
                             <div class="text-xs text-slate-400">Match #{{ $vm->public_id }} &middot; Venue &amp; time awaited</div>
                         </div>
                         <a href="{{ $vm->canonicalUrl() }}" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold text-center transition">
@@ -59,7 +59,7 @@
                 @foreach($pendingChangeRequests as $req)
                     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-white/90 border border-slate-200 rounded-xl p-3">
                         <div>
-                            <div class="text-sm font-semibold text-white">
+                            <div class="text-sm font-semibold text-slate-900">
                                 {{ ucfirst($req->type) }} Request: {{ $req->localMatch?->teamA?->name }} vs {{ $req->localMatch?->teamB?->name }}
                             </div>
                             <div class="text-xs text-slate-400">
@@ -86,7 +86,7 @@
             <div class="flex items-center gap-3">
                 <x-user-avatar :user="$user" size="md" />
                 <div>
-                    <h1 class="text-xl font-bold text-white tracking-tight">Local Cricket Hub</h1>
+                    <h1 class="text-xl font-bold text-slate-900 tracking-tight">Local Cricket Hub</h1>
                     <p class="text-xs text-slate-400">
                         {{ $user->captainTitle() }} &middot; Single account, multiple roles
                     </p>
@@ -113,7 +113,7 @@
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                 <div>
                     <div class="flex items-center gap-2">
-                        <h2 class="text-base font-bold text-white">Team Challenges</h2>
+                        <h2 class="text-base font-bold text-slate-900">Team Challenges</h2>
                         @if($actionBadgeCount > 0)
                             <span class="px-2 py-0.5 rounded-full bg-amber-500 text-slate-950 text-xs font-bold">
                                 {{ $actionBadgeCount }} Action Needed
@@ -137,15 +137,15 @@
             {{-- Tabs --}}
             <div class="flex items-center gap-2 border-b border-slate-200 pb-2 overflow-x-auto">
                 <button type="button" wire:click="setChallengeTab('received')"
-                        class="px-3 py-1.5 rounded-lg text-xs font-semibold transition {{ $challengeTab === 'received' ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40' : 'text-slate-400 hover:text-white' }}">
+                        class="px-3 py-1.5 rounded-lg text-xs font-semibold transition {{ $challengeTab === 'received' ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40' : 'text-slate-400 hover:text-slate-900' }}">
                     Received ({{ $receivedChallenges->count() }})
                 </button>
                 <button type="button" wire:click="setChallengeTab('sent')"
-                        class="px-3 py-1.5 rounded-lg text-xs font-semibold transition {{ $challengeTab === 'sent' ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40' : 'text-slate-400 hover:text-white' }}">
+                        class="px-3 py-1.5 rounded-lg text-xs font-semibold transition {{ $challengeTab === 'sent' ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40' : 'text-slate-400 hover:text-slate-900' }}">
                     Sent ({{ $sentChallenges->count() }})
                 </button>
                 <button type="button" wire:click="setChallengeTab('upcoming')"
-                        class="px-3 py-1.5 rounded-lg text-xs font-semibold transition {{ $challengeTab === 'upcoming' ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40' : 'text-slate-400 hover:text-white' }}">
+                        class="px-3 py-1.5 rounded-lg text-xs font-semibold transition {{ $challengeTab === 'upcoming' ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40' : 'text-slate-400 hover:text-slate-900' }}">
                     Upcoming ({{ $upcomingChallenges->count() }})
                 </button>
             </div>
@@ -168,7 +168,7 @@
                         <a href="{{ route('local-cricket.challenges.show', $ch->id) }}"
                            class="block rounded-xl bg-slate-100/80 border border-slate-200 hover:border-amber-500/50 p-3.5 transition">
                             <div class="flex items-center justify-between gap-2">
-                                <span class="text-xs font-bold text-white truncate">
+                                <span class="text-xs font-bold text-slate-900 truncate">
                                     {{ $ch->challengerTeam?->name }}
                                     @if($ch->opponentTeam)
                                         <span class="text-slate-400 font-normal">vs</span> {{ $ch->opponentTeam->name }}
@@ -201,7 +201,7 @@
                             <a href="{{ route('local-cricket.challenges.show', $openCh->id) }}"
                                class="block rounded-xl bg-slate-50/40 border border-slate-200 hover:border-emerald-500/40 p-3 transition">
                                 <div class="flex items-center justify-between">
-                                    <span class="text-xs font-bold text-white">{{ $openCh->challengerTeam?->name }}</span>
+                                    <span class="text-xs font-bold text-slate-900">{{ $openCh->challengerTeam?->name }}</span>
                                     <span class="text-[11px] text-emerald-400 font-semibold">{{ $openCh->target_district }}</span>
                                 </div>
                                 <div class="text-[11px] text-slate-400 mt-1">
@@ -217,7 +217,7 @@
         @if ($showRoleSelector || (!$isCreator && !$isOrganizer && !$isScorer))
             <section class="bg-white border border-slate-200 rounded-2xl p-5 space-y-4">
                 <div>
-                    <h2 class="text-base font-bold text-white">Choose Your Local Cricket Roles</h2>
+                    <h2 class="text-base font-bold text-slate-900">Choose Your Local Cricket Roles</h2>
                     <p class="text-xs text-slate-400 mt-1">Select one or more roles. You can be Creator, Organizer, and Scorer at the same time.</p>
                 </div>
 
@@ -263,7 +263,7 @@
                                             </svg>
                                         </div>
                                         <div>
-                                            <div class="text-sm font-extrabold text-white">{{ $card['title'] }}</div>
+                                            <div class="text-sm font-extrabold text-slate-900">{{ $card['title'] }}</div>
                                             <div class="text-[11px] font-semibold text-amber-400">{{ $card['subtitle'] }}</div>
                                         </div>
                                     </div>
@@ -305,7 +305,7 @@
             <section class="bg-white border border-slate-200 rounded-2xl p-5 space-y-4">
                 <div class="flex items-center justify-between">
                     <div>
-                        <h2 class="text-lg font-extrabold text-white">My Teams</h2>
+                        <h2 class="text-lg font-extrabold text-slate-900">My Teams</h2>
                         <p class="text-xs text-slate-400">{{ $myTeams->count() }} teams managed</p>
                     </div>
                     <a href="{{ route('local-cricket.teams.create') }}" class="inline-flex items-center gap-1.5 rounded-xl bg-amber-500 px-4 py-2 text-xs font-extrabold text-slate-950 hover:bg-amber-400 transition">
@@ -341,7 +341,7 @@
                                             </div>
                                         @endif
                                         <div class="min-w-0">
-                                            <div class="font-bold text-sm text-white truncate">{{ $team->name }}</div>
+                                            <div class="font-bold text-sm text-slate-900 truncate">{{ $team->name }}</div>
                                             <div class="text-xs text-slate-400 truncate">{{ $team->city ?? 'City N/A' }}</div>
                                         </div>
                                     </div>
@@ -368,7 +368,7 @@
         <section class="bg-white border border-slate-200 rounded-2xl p-5 space-y-4">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                    <h2 class="text-lg font-extrabold text-white">
+                    <h2 class="text-lg font-extrabold text-slate-900">
                         {{ $showAreaMatches ? 'Area Matches' : 'My Local Matches' }}
                     </h2>
                     <p class="text-xs text-slate-400">
@@ -382,13 +382,13 @@
                         </button>
                     @endif
                     <div class="flex items-center gap-1 bg-slate-50 p-1 rounded-xl border border-slate-200">
-                        <button type="button" wire:click="$set('matchFeedTab', 'live')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition {{ $matchFeedTab === 'live' ? 'bg-rose-500 text-white' : 'text-slate-300 hover:text-white' }}">
+                        <button type="button" wire:click="$set('matchFeedTab', 'live')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition {{ $matchFeedTab === 'live' ? 'bg-rose-500 text-slate-900' : 'text-slate-300 hover:text-slate-900' }}">
                             Live ({{ $dashboardLiveMatches->count() }})
                         </button>
-                        <button type="button" wire:click="$set('matchFeedTab', 'upcoming')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition {{ $matchFeedTab === 'upcoming' ? 'bg-amber-500 text-slate-950' : 'text-slate-300 hover:text-white' }}">
+                        <button type="button" wire:click="$set('matchFeedTab', 'upcoming')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition {{ $matchFeedTab === 'upcoming' ? 'bg-amber-500 text-slate-950' : 'text-slate-300 hover:text-slate-900' }}">
                             Upcoming ({{ $dashboardUpcomingMatches->count() }})
                         </button>
-                        <button type="button" wire:click="$set('matchFeedTab', 'recent')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition {{ $matchFeedTab === 'recent' ? 'bg-emerald-500 text-slate-950' : 'text-slate-300 hover:text-white' }}">
+                        <button type="button" wire:click="$set('matchFeedTab', 'recent')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition {{ $matchFeedTab === 'recent' ? 'bg-emerald-500 text-slate-950' : 'text-slate-300 hover:text-slate-900' }}">
                             Recent ({{ $dashboardRecentMatches->count() }})
                         </button>
                     </div>
@@ -434,7 +434,7 @@
                                 @endif
                             </div>
 
-                            <div class="space-y-1 text-sm font-bold text-white">
+                            <div class="space-y-1 text-sm font-bold text-slate-900">
                                 <div class="flex items-center justify-between">
                                     <span class="truncate">{{ $dm->teamA?->name ?? 'Team A' }}</span>
                                     @if($innA)
@@ -458,7 +458,7 @@
                             @endif
 
                             <div class="flex flex-wrap gap-2 pt-1">
-                                <a href="{{ $dm->canonicalUrl() }}" wire:navigate class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold transition">
+                                <a href="{{ $dm->canonicalUrl() }}" wire:navigate class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-900 text-xs font-semibold transition">
                                     {{ $isLiveDm ? 'View Match Centre' : 'View Match' }}
                                 </a>
                                 @if($isScorerForDm && $isLiveDm)
@@ -481,7 +481,7 @@
             <section class="bg-white border border-slate-200 rounded-2xl p-5 space-y-4">
                 <div class="flex items-center justify-between">
                     <div>
-                        <h2 class="text-lg font-extrabold text-white">My Tournaments &amp; Matches</h2>
+                        <h2 class="text-lg font-extrabold text-slate-900">My Tournaments &amp; Matches</h2>
                         <p class="text-xs text-slate-400">{{ $myTournaments->count() }} tournaments, {{ $myMatches->count() }} matches</p>
                     </div>
                     <a href="{{ route('local-cricket.tournaments.create') }}" class="inline-flex items-center gap-1.5 rounded-xl bg-amber-500 px-4 py-2 text-xs font-extrabold text-slate-950 hover:bg-amber-400 transition">
@@ -516,7 +516,7 @@
                             @endphp
                             <a href="{{ route('local-cricket.tournaments.show', ['slug' => $tournament->slug]) }}" class="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200 hover:border-amber-500/40 transition">
                                 <div class="min-w-0">
-                                    <div class="font-bold text-sm text-white truncate">{{ $tournament->name }}</div>
+                                    <div class="font-bold text-sm text-slate-900 truncate">{{ $tournament->name }}</div>
                                     <div class="text-xs text-slate-400 mt-0.5 truncate">
                                         {{ $tournament->city ?: ($tournament->ground_city ?: 'Tournament') }}
                                         @if ($tournament->start_date)
@@ -544,7 +544,7 @@
                             @endphp
                             <a href="{{ route('local-cricket.matches.show', $match) }}" class="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200 hover:border-amber-500/40 transition">
                                 <div class="min-w-0">
-                                    <div class="font-bold text-sm text-white truncate">Match #{{ $match->id }} ({{ strtoupper($match->match_type) }})</div>
+                                    <div class="font-bold text-sm text-slate-900 truncate">Match #{{ $match->id }} ({{ strtoupper($match->match_type) }})</div>
                                     <div class="text-xs text-slate-400 mt-0.5">Tap to view match</div>
                                 </div>
                                 <span class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-bold uppercase shrink-0 {{ $badgeClass }}">
@@ -564,7 +564,7 @@
             <section class="bg-white border border-slate-200 rounded-2xl p-5 space-y-4">
                 <div class="flex items-center justify-between">
                     <div>
-                        <h2 class="text-lg font-extrabold text-white">My Scoring Matches</h2>
+                        <h2 class="text-lg font-extrabold text-slate-900">My Scoring Matches</h2>
                         <p class="text-xs text-slate-400">{{ $myScoringMatches->count() }} assigned</p>
                     </div>
                 </div>
@@ -576,7 +576,7 @@
                             </svg>
                         </div>
                         <p class="text-sm text-slate-400">No matches assigned to you yet.</p>
-                        <a href="{{ route('local-cricket.tournaments.index') }}" class="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-xs font-bold text-white hover:border-amber-400/50 transition">
+                        <a href="{{ route('local-cricket.tournaments.index') }}" class="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-xs font-bold text-slate-900 hover:border-amber-400/50 transition">
                             Browse Tournaments
                         </a>
                     </div>
@@ -586,7 +586,7 @@
                             @php $isLive = strtolower((string) ($match->status ?? '')) === 'live'; @endphp
                             <a href="{{ route('local-cricket.matches.score', $match) }}" class="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200 hover:border-amber-500/40 transition">
                                 <div class="min-w-0">
-                                    <div class="font-bold text-sm text-white truncate">Match #{{ $match->id }} ({{ strtoupper($match->match_type) }})</div>
+                                    <div class="font-bold text-sm text-slate-900 truncate">Match #{{ $match->id }} ({{ strtoupper($match->match_type) }})</div>
                                     <div class="text-xs text-slate-400 mt-0.5">Open live scorer</div>
                                 </div>
                                 @if($isLive)

@@ -15,7 +15,7 @@
                         Back to Team
                     </a>
                 </div>
-                <h1 class="text-xl sm:text-2xl font-extrabold text-white mt-2">Edit Team: {{ $team->name }}</h1>
+                <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-2">Edit Team: {{ $team->name }}</h1>
                 <p class="text-sm text-slate-400">Update your team details, location, coach, logo, and banner.</p>
             </div>
 
@@ -31,7 +31,7 @@
                         <div>
                             <label class="text-xs font-bold text-slate-300 mb-1.5 block">Team Name <span class="text-red-400">*</span></label>
                             <input type="text" wire:model="name" maxlength="150" required
-                                   class="w-full rounded-xl bg-slate-50 border border-slate-200 px-4 py-3 text-sm text-white placeholder:text-slate-500 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 outline-none"
+                                   class="w-full rounded-xl bg-slate-50 border border-slate-200 px-4 py-3 text-sm text-slate-900 placeholder:text-slate-500 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 outline-none"
                                    placeholder="e.g. Mumbai Strikers XI">
                             @error('name') <p class="text-xs text-red-400 mt-1">{{ $message }}</p> @enderror
                         </div>
@@ -45,7 +45,7 @@
                         <div>
                             <label class="text-xs font-bold text-slate-300 mb-1.5 block">Coach Name <span class="text-slate-500 font-normal">(optional)</span></label>
                             <input type="text" wire:model="coachName" maxlength="120"
-                                   class="w-full rounded-xl bg-slate-50 border border-slate-200 px-4 py-3 text-sm text-white placeholder:text-slate-500 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 outline-none"
+                                   class="w-full rounded-xl bg-slate-50 border border-slate-200 px-4 py-3 text-sm text-slate-900 placeholder:text-slate-500 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 outline-none"
                                    placeholder="e.g. Ramesh Sharma">
                             @error('coachName') <p class="text-xs text-red-400 mt-1">{{ $message }}</p> @enderror
                         </div>
@@ -94,7 +94,7 @@
 
                 <div class="flex flex-col-reverse sm:flex-row justify-end gap-3 pt-2 border-t border-slate-200">
                     <a href="{{ route('local-cricket.teams.show', $team->slug) }}" wire:navigate
-                       class="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-6 py-3.5 text-sm font-bold text-white hover:border-amber-400/50 transition">
+                       class="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-6 py-3.5 text-sm font-bold text-slate-900 hover:border-amber-400/50 transition">
                         Cancel
                     </a>
                     <button type="submit" wire:loading.attr="disabled"

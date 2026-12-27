@@ -92,7 +92,7 @@
                                     @if($player->avatar)
                                         <img src="{{ $player->avatar }}" alt="{{ $player->name }}" width="48" height="48" loading="lazy" class="w-12 h-12 rounded-full object-cover border border-slate-200 shrink-0">
                                     @else
-                                        <span class="w-12 h-12 rounded-full bg-gradient-to-br from-[#050E1A] to-emerald-600 text-white font-bold text-sm flex items-center justify-center shrink-0">
+                                        <span class="w-12 h-12 rounded-full bg-gradient-to-br from-[#050E1A] to-emerald-600 text-slate-900 font-bold text-sm flex items-center justify-center shrink-0">
                                             {{ $initials($player->name) }}
                                         </span>
                                     @endif

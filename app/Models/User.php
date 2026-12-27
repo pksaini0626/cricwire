@@ -47,6 +47,7 @@ class User extends Authenticatable implements FilamentUser
         'youtube_url',
         'facebook_url',
         'whatsapp_number',
+        'phone_verified_at',
         'whatsapp_visibility',
         'is_local_blocked',
         'is_verified',
@@ -74,6 +75,7 @@ class User extends Authenticatable implements FilamentUser
     {
         return [
             'email_verified_at' => 'datetime',
+            'phone_verified_at' => 'datetime',
             'last_login_at' => 'datetime',
             'password' => 'hashed',
             'referral_rewarded' => 'boolean',

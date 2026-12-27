@@ -4,6 +4,7 @@ namespace App\Livewire\Components;
 
 use App\Models\LocalTeam;
 use App\Models\LocalTeamMember;
+use App\Models\UserNotification;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -43,6 +44,9 @@ class UserCricketProfile extends Component
 
     /** @var array<int, array<string, mixed>> */
     public array $teams = [];
+
+    /** @var array<int, array<string, mixed>> */
+    public array $matchingUnclaimedProfiles = [];
 
     public const BATTING_STYLES = [
         'left_handed_bat' => 'Left Handed Bat',
@@ -93,6 +97,94 @@ class UserCricketProfile extends Component
             : 'hide';
 
         $this->loadTeams();
+        $this->loadMatchingUnclaimedProfiles();
+    }
+
+    public function loadMatchingUnclaimedProfiles(): void
+    {
+        $user = Auth::user();
+        $number = $user ? preg_replace('/\D+/', '', (string) ($user->whatsapp_number ?? '')) : '';
+
+        if (! $user || $number === '') {
+            $this->matchingUnclaimedProfiles = [];
+            return;
+        }
+
+        $this->matchingUnclaimedProfiles = LocalTeamMember::with('team')
+            ->whereNull('user_id')
+            ->where('contact_number', $number)
+            ->get()
+            ->map(fn (LocalTeamMember $m) => [
+                'id' => $m->id,
+                'player_name' => $m->player_name,
+                'playing_role' => $m->playing_role,
+                'age' => $m->age,
+                'team_name' => $m->team?->name ?? 'Local Team',
+                'team_slug' => $m->team?->slug,
+            ])
+            ->values()
+            ->all();
+    }
+
+    public function claimMatchingProfile(int $memberId): void
+    {
+        $this->successMessage = null;
+        $this->errorMessage = null;
+
+        $user = Auth::user();
+        $number = $user ? preg_replace('/\D+/', '', (string) ($user->whatsapp_number ?? '')) : '';
+
+        if (! $user || $number === '') {
+            $this->errorMessage = 'Please save your contact number first.';
+            return;
+        }
+
+        $claimed = DB::transaction(function () use ($memberId, $user, $number) {
+            $member = LocalTeamMember::with('team')
+                ->where('id', $memberId)
+                ->whereNull('user_id')
+                ->where('contact_number', $number)
+                ->lockForUpdate()
+                ->first();
+
+            if (! $member) {
+                return null;
+            }
+
+            $member->update([
+                'user_id' => $user->id,
+                'claimed_via' => 'number_match',
+                'claimed_at' => now(),
+                'status' => 'claimed_unverified',
+                'is_verified' => false,
+            ]);
+
+            $team = $member->team;
+            if ($team) {
+                $adminId = $team->admin_user_id ?? $team->created_by_user_id ?? $team->created_by;
+                if ($adminId && (int) $adminId !== (int) $user->id) {
+                    UserNotification::create([
+                        'user_id' => $adminId,
+                        'type' => UserNotification::TYPE_PLAYER_PROFILE_CLAIMED,
+                        'title' => 'Player Profile Claimed',
+                        'body' => "{$user->name} claimed the player profile \"{$member->player_name}\" in {$team->name} via number match.",
+                        'action_url' => route('local-cricket.teams.show', ['slug' => $team->slug]),
+                    ]);
+                }
+            }
+
+            return $member;
+        });
+
+        if (! $claimed) {
+            $this->errorMessage = 'This player profile is no longer available to claim.';
+            $this->loadMatchingUnclaimedProfiles();
+            return;
+        }
+
+        $this->loadTeams();
+        $this->loadMatchingUnclaimedProfiles();
+        $this->successMessage = "Claimed player profile \"{$claimed->player_name}\" (unverified).";
     }
 
     public function loadTeams(): void
@@ -194,11 +286,16 @@ class UserCricketProfile extends Component
             'instagramUrl' => ['nullable', 'string', 'max:255'],
             'youtubeUrl' => ['nullable', 'string', 'max:255'],
             'facebookUrl' => ['nullable', 'string', 'max:255'],
-            'whatsappNumber' => ['nullable', 'regex:/^[0-9]{10}$/'],
+            'whatsappNumber' => [
+                'nullable',
+                'regex:/^[0-9]{10}$/',
+                Rule::unique('users', 'whatsapp_number')->ignore($user->id),
+            ],
             'whatsappVisibility' => ['required', Rule::in(['teammates', 'hide'])],
         ], [
             'captainUsername.regex' => 'Username may only contain letters, numbers, and underscores.',
             'whatsappNumber.regex' => 'WhatsApp number must be a valid 10-digit number.',
+            'whatsappNumber.unique' => 'This contact number is already linked to another account.',
             'age.min' => 'Age must be between 8 and 90.',
             'age.max' => 'Age must be between 8 and 90.',
         ]);
@@ -241,6 +338,7 @@ class UserCricketProfile extends Component
         $this->facebookUrl = (string) ($normalizedFacebook ?? '');
 
         $this->loadTeams();
+        $this->loadMatchingUnclaimedProfiles();
         $this->successMessage = 'Cricket Profile saved successfully!';
 
         $nextUrl = session()->pull('local_cricket_intended_url') ?: request()->query('next');

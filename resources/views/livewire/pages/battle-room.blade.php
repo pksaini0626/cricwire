@@ -74,7 +74,7 @@
                                 ⏰ Cutoff: {{ $battle->locks_at?->copy()->timezone('Asia/Kolkata')->format('d M Y, h:i A') }} IST (5 mins before start)
                             </span>
                         </div>
-                        <h1 class="text-xl sm:text-2xl font-black text-white tracking-tight">
+                        <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
                             {{ $challengerTitle }} <span class="text-amber-400">vs</span> {{ $opponentTitle }}
                         </h1>
                         <p class="text-xs sm:text-sm text-slate-300">
@@ -114,7 +114,7 @@
             @if($battle->status === 'pending_accept')
                 <section class="rounded-2xl bg-white/95 border border-amber-500/30 p-6 text-center space-y-4 shadow-xl">
                     <div class="text-4xl">⚔️</div>
-                    <h2 class="text-lg sm:text-xl font-black text-white">
+                    <h2 class="text-lg sm:text-xl font-black text-slate-900">
                         {{ $challengerTitle }} Challenged {{ $opponentTitle }}!
                     </h2>
                     <p class="text-xs sm:text-sm text-slate-300 max-w-xl mx-auto">
@@ -165,7 +165,7 @@
                             <span class="text-2xl shrink-0">{{ $myBenchedCount > 0 ? '⚠️' : '✅' }}</span>
                             <div class="text-xs sm:text-sm font-bold {{ $myBenchedCount > 0 ? 'text-amber-200' : 'text-emerald-200' }}">
                                 @if($myBenchedCount > 0)
-                                    Playing XI Announced! You have <strong class="text-white">{{ $myBenchedCount }} Benched player(s)</strong> — Tap <strong class="text-amber-300">'Trade / Swap'</strong> before {{ $battle->locks_at?->copy()->timezone('Asia/Kolkata')->format('h:i A') }} IST!
+                                    Playing XI Announced! You have <strong class="text-slate-900">{{ $myBenchedCount }} Benched player(s)</strong> — Tap <strong class="text-amber-300">'Trade / Swap'</strong> before {{ $battle->locks_at?->copy()->timezone('Asia/Kolkata')->format('h:i A') }} IST!
                                 @else
                                     Playing XI Announced! All your picked players are in the <strong class="text-emerald-300">● Playing XI</strong>.
                                 @endif
@@ -197,7 +197,7 @@
                     <div class="w-full max-w-2xl rounded-2xl bg-white border border-amber-400/60 shadow-2xl overflow-hidden">
                         <div class="px-4 py-3.5 border-b border-slate-200 flex items-center justify-between bg-white/90">
                             <div>
-                                <h3 class="text-sm font-black text-white flex items-center gap-2">
+                                <h3 class="text-sm font-black text-slate-900 flex items-center gap-2">
                                     <span>🔄</span> Trade / Swap Benched Player
                                 </h3>
                                 <p class="text-[11px] text-amber-300 mt-0.5">
@@ -227,7 +227,7 @@
                                         @if(!empty($pl['is_playing_xi']) && !isset($pickedMap[$pk]))
                                             <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 hover:border-emerald-400 flex items-center justify-between gap-2 transition">
                                                 <div class="min-w-0">
-                                                    <div class="text-xs font-bold text-white truncate">{{ $pl['name'] }}</div>
+                                                    <div class="text-xs font-bold text-slate-900 truncate">{{ $pl['name'] }}</div>
                                                     <div class="text-[10px] text-slate-400">{{ $pl['role'] }} • <span class="text-emerald-400 font-bold">● Playing XI</span></div>
                                                 </div>
                                                 <button
@@ -271,7 +271,7 @@
                                 <div class="text-[11px] font-bold uppercase tracking-wider text-amber-300">
                                     System Coin Toss Winner: {{ $battle->tossWinner?->captainTitle() ?? 'Captain' }}
                                 </div>
-                                <div class="text-sm sm:text-base font-black text-white mt-0.5">
+                                <div class="text-sm sm:text-base font-black text-slate-900 mt-0.5">
                                     @if($isMyTurn)
                                         <span class="text-emerald-300">🟢 YOUR TURN — Tap "+ Pick" on any available player below (Pick {{ $myPicksCount + 1 }} of {{ $battle->team_size }})</span>
                                     @elseif($isDraftPaused)
@@ -319,7 +319,7 @@
                                     <div class="p-2.5 rounded-xl bg-slate-50 border {{ $isBenchedAfterXi ? 'border-rose-500/50' : 'border-slate-200' }} flex items-center justify-between gap-2">
                                         <div class="min-w-0">
                                             <div class="flex items-center gap-1.5 flex-wrap">
-                                                <span class="text-xs font-bold text-white truncate">{{ $p->player_name }}</span>
+                                                <span class="text-xs font-bold text-slate-900 truncate">{{ $p->player_name }}</span>
                                                 @if($playingXiAnnounced && $p->is_playing_xi)
                                                     <span class="px-1.5 py-0.5 rounded text-[9px] font-black bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">● Playing</span>
                                                 @elseif($isBenchedAfterXi)
@@ -352,7 +352,7 @@
                 <section class="rounded-2xl bg-white/95 border border-slate-200 p-4 sm:p-6 space-y-4">
                     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                         <div>
-                            <h2 class="text-sm sm:text-base font-black text-white">🏏 Full Match Squads</h2>
+                            <h2 class="text-sm sm:text-base font-black text-slate-900">🏏 Full Match Squads</h2>
                             <p class="text-[11px] text-slate-400">
                                 @if($playingXiAnnounced)
                                     <span class="text-emerald-400 font-bold">● Playing XI Announced!</span> Pick confirmed starters or swap benched players before lock.
@@ -406,7 +406,7 @@
                                         <div class="p-3 rounded-xl bg-white border border-emerald-500/60 hover:border-emerald-400 flex items-center justify-between gap-2.5 transition">
                                             <div class="min-w-0">
                                                 <div class="flex items-center gap-1.5 flex-wrap">
-                                                    <span class="text-xs font-bold text-white truncate">{{ $player['name'] }}</span>
+                                                    <span class="text-xs font-bold text-slate-900 truncate">{{ $player['name'] }}</span>
                                                     <span class="px-1.5 py-0.5 rounded bg-slate-800 text-[9px] font-mono font-bold text-slate-300">{{ $player['role'] }}</span>
                                                     <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-500/40 text-[9px] font-black text-emerald-300">● Playing XI</span>
                                                 </div>
@@ -425,7 +425,7 @@
                                         <div class="p-3 rounded-xl bg-white border border-slate-300 hover:border-emerald-400 cursor-pointer flex items-center justify-between gap-2.5 transition shadow-sm">
                                             <div class="min-w-0">
                                                 <div class="flex items-center gap-1.5 flex-wrap">
-                                                    <span class="text-xs sm:text-sm font-bold text-white truncate">{{ $player['name'] }}</span>
+                                                    <span class="text-xs sm:text-sm font-bold text-slate-900 truncate">{{ $player['name'] }}</span>
                                                     <span class="px-1.5 py-0.5 rounded bg-slate-800 text-[9px] font-mono font-bold text-slate-300">{{ $player['role'] }}</span>
                                                     @if($playingXiAnnounced)
                                                         @if($player['is_playing_xi'])
@@ -489,7 +489,7 @@
                             <div class="text-xs font-black uppercase tracking-widest text-emerald-300 mb-1">
                                 Congratulations Captain!
                             </div>
-                            <h2 class="text-xl sm:text-3xl font-black text-white">
+                            <h2 class="text-xl sm:text-3xl font-black text-slate-900">
                                 {{ $winnerBannerText }}
                             </h2>
                             @if((int) $battle->run_margin > 0 && $winnerCaptainName)
@@ -625,7 +625,7 @@
                                 <div class="text-[10px] font-black uppercase tracking-widest text-amber-400">⚡ Cricwire Captain Battle</div>
                                 <div class="text-3xl">🏆</div>
                                 <div class="text-xs font-black uppercase tracking-wider text-emerald-300">Congratulations Captain!</div>
-                                <div class="text-lg font-black text-white">{{ $winnerCaptainName ?: 'Match Tied' }}</div>
+                                <div class="text-lg font-black text-slate-900">{{ $winnerCaptainName ?: 'Match Tied' }}</div>
                                 <div class="text-[11px] text-slate-300">{{ $battle->match_title }} • {{ $battle->modeLabel() }} {{ $battle->match_format }}</div>
                                 <div class="py-2.5 px-4 rounded-xl bg-white/95 border border-slate-200 flex items-center justify-around font-mono">
                                     <div>
@@ -657,7 +657,7 @@
                                 <button
                                     type="button"
                                     @click="downloadCard()"
-                                    class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-300 text-white text-xs font-bold transition"
+                                    class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-300 text-slate-900 text-xs font-bold transition"
                                 >
                                     ⬇️ Download PNG
                                 </button>
@@ -665,7 +665,7 @@
                                     href="https://wa.me/?text={{ urlencode("🏆 {$winnerBannerText} in {$battle->match_title} ({$battle->modeLabel()}) on Cricwire! View scorecard: {$battleUrl}") }}"
                                     target="_blank"
                                     rel="noopener"
-                                    class="px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition"
+                                    class="px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-slate-900 text-xs font-bold transition"
                                 >
                                     💬 WhatsApp
                                 </a>
@@ -704,7 +704,7 @@
                                 </div>
                                 <div class="text-right">
                                     <div class="text-[10px] uppercase font-bold text-slate-400">Total Runs</div>
-                                    <div class="text-2xl font-black font-mono text-white">{{ $card['total'] }}</div>
+                                    <div class="text-2xl font-black font-mono text-slate-900">{{ $card['total'] }}</div>
                                 </div>
                             </div>
 
@@ -717,7 +717,7 @@
                                     <div class="p-3 rounded-xl bg-slate-50 border {{ $canBenchSwap ? 'border-rose-500/50' : 'border-slate-200' }} flex items-center justify-between gap-3">
                                         <div class="min-w-0">
                                             <div class="flex items-center gap-1.5 flex-wrap">
-                                                <span class="text-xs sm:text-sm font-bold text-white truncate">{{ $p->player_name }}</span>
+                                                <span class="text-xs sm:text-sm font-bold text-slate-900 truncate">{{ $p->player_name }}</span>
                                                 @if($playingXiAnnounced && $p->is_playing_xi)
                                                     <span class="px-1.5 py-0.5 rounded text-[9px] font-black bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">● Playing XI</span>
                                                 @elseif($playingXiAnnounced && !$p->is_playing_xi)
@@ -764,7 +764,7 @@
             @if(in_array($battle->status, ['declined', 'expired_incomplete'], true))
                 <section class="rounded-2xl bg-white/95 border border-slate-200 p-6 text-center space-y-3">
                     <div class="text-4xl">{{ $battle->status === 'declined' ? '🚫' : '⏱️' }}</div>
-                    <h2 class="text-lg font-black text-white">
+                    <h2 class="text-lg font-black text-slate-900">
                         {{ $battle->status === 'declined' ? 'Challenge Declined' : 'Draft Expired Incomplete' }}
                     </h2>
                     <p class="text-xs sm:text-sm text-slate-400 max-w-md mx-auto">

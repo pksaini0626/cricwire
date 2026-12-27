@@ -299,6 +299,30 @@
                         @error('whatsappVisibility') <div class="text-[11px] text-rose-400 font-semibold mt-1">{{ $message }}</div> @enderror
                     </div>
                 </div>
+
+                @if(!empty($matchingUnclaimedProfiles))
+                    <div class="mt-3 rounded-xl border border-amber-500/40 bg-amber-500/10 p-3.5 space-y-2.5">
+                        <div class="text-xs font-extrabold text-amber-300">
+                            Matching Unclaimed Player {{ count($matchingUnclaimedProfiles) === 1 ? 'Profile' : 'Profiles' }} Found
+                        </div>
+                        @foreach($matchingUnclaimedProfiles as $match)
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-lg border border-amber-500/20 bg-white/80 p-3">
+                                <div class="text-xs text-slate-800">
+                                    <span class="font-bold">{{ $match['player_name'] }}</span>
+                                    <span class="text-slate-600"> &bull; {{ $match['team_name'] }}</span>
+                                    @if(!empty($match['playing_role']))
+                                        <span class="text-slate-500"> ({{ $match['playing_role'] }})</span>
+                                    @endif
+                                </div>
+                                <button type="button"
+                                        wire:click="claimMatchingProfile({{ $match['id'] }})"
+                                        class="inline-flex items-center justify-center rounded-lg bg-amber-500 px-3.5 py-1.5 text-xs font-extrabold text-slate-950 hover:bg-amber-400 transition shrink-0 cursor-pointer">
+                                    Claim this profile
+                                </button>
+                            </div>
+                        @endforeach
+                    </div>
+                @endif
             </div>
 
             {{-- Save Button & Toast --}}

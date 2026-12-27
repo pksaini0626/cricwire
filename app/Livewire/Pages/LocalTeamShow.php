@@ -9,6 +9,7 @@ use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 
@@ -27,6 +28,8 @@ class LocalTeamShow extends Component
     public string $unverifiedPlayingRole = 'Batsman';
     public ?int $registeredAge = null;
     public ?int $unverifiedAge = null;
+    public string $unverifiedEmail = '';
+    public string $unverifiedContactNumber = '';
 
     public string $inviteEmail = '';
     public ?string $inviteEmailMessage = null;
@@ -158,12 +161,22 @@ class LocalTeamShow extends Component
         }
 
         $this->unverifiedName = trim($this->unverifiedName);
+        $this->unverifiedEmail = trim($this->unverifiedEmail);
+        $this->unverifiedContactNumber = preg_replace('/\D+/', '', trim($this->unverifiedContactNumber)) ?? '';
 
         $this->validate([
             'unverifiedName' => ['required', 'string', 'max:120'],
             'unverifiedPlayingRole' => ['nullable', 'string', 'max:40'],
             'unverifiedAge' => ['required', 'integer', 'min:10', 'max:80'],
+            'unverifiedEmail' => ['nullable', 'email', 'max:150'],
+            'unverifiedContactNumber' => ['nullable', 'regex:/^[0-9]{10}$/'],
+        ], [
+            'unverifiedContactNumber.regex' => 'Contact number must be a valid 10-digit number.',
         ]);
+
+        $contactNumber = $this->unverifiedContactNumber !== '' ? $this->unverifiedContactNumber : null;
+        $inviteToken = $contactNumber ? Str::random(32) : null;
+        $inviteExpiresAt = $contactNumber ? now()->addDays(7) : null;
 
         try {
             LocalTeamMember::create([
@@ -174,6 +187,10 @@ class LocalTeamShow extends Component
                 'role_in_team' => 'player',
                 'playing_role' => $this->unverifiedPlayingRole ?: null,
                 'age' => $this->unverifiedAge,
+                'email' => $this->unverifiedEmail !== '' ? $this->unverifiedEmail : null,
+                'contact_number' => $contactNumber,
+                'invite_token' => $inviteToken,
+                'invite_token_expires_at' => $inviteExpiresAt,
                 'status' => 'active',
             ]);
         } catch (\Throwable $e) {
@@ -182,10 +199,36 @@ class LocalTeamShow extends Component
             return;
         }
 
-        $this->reset(['unverifiedName', 'unverifiedAge']);
+        $this->reset(['unverifiedName', 'unverifiedAge', 'unverifiedEmail', 'unverifiedContactNumber']);
         $this->unverifiedPlayingRole = 'Batsman';
         $this->resetErrorBag();
-        session()->flash('success', 'Unverified player added by name.');
+        session()->flash('success', $contactNumber
+            ? 'Player profile added. You can now share the invite link on WhatsApp.'
+            : 'Unverified player added by name.');
+    }
+
+    public function regenerateInviteLink(int $memberId): void
+    {
+        if (! $this->canManageTeam) {
+            return;
+        }
+
+        $member = LocalTeamMember::where('local_team_id', $this->team->id)
+            ->where('id', $memberId)
+            ->whereNull('user_id')
+            ->first();
+
+        if (! $member || ! $member->contact_number) {
+            return;
+        }
+
+        $member->update([
+            'invite_token' => Str::random(32),
+            'invite_token_expires_at' => now()->addDays(7),
+            'invite_token_used_at' => null,
+        ]);
+
+        session()->flash('success', 'New invite link generated (valid for 7 days).');
     }
 
     public function removeMember(int $memberId): void
@@ -227,7 +270,8 @@ class LocalTeamShow extends Component
             return;
         }
 
-        $member = LocalTeamMember::where('local_team_id', $this->team->id)
+        $member = LocalTeamMember::with('user')
+            ->where('local_team_id', $this->team->id)
             ->where('id', $memberId)
             ->where('status', 'active')
             ->first();
@@ -236,8 +280,8 @@ class LocalTeamShow extends Component
             return;
         }
 
-        if (! $member->user_id || ! $member->is_verified) {
-            session()->flash('error', 'Only verified registered players can be Captain/VC.');
+        if (! $member->user_id || ! $member->is_verified || ! $member->user?->phone_verified_at) {
+            session()->flash('error', 'Only OTP-verified players can be assigned as Captain or Vice Captain.');
             return;
         }
 
@@ -265,7 +309,8 @@ class LocalTeamShow extends Component
             return;
         }
 
-        $member = LocalTeamMember::where('local_team_id', $this->team->id)
+        $member = LocalTeamMember::with('user')
+            ->where('local_team_id', $this->team->id)
             ->where('id', $memberId)
             ->where('status', 'active')
             ->first();
@@ -274,8 +319,8 @@ class LocalTeamShow extends Component
             return;
         }
 
-        if (! $member->user_id || ! $member->is_verified) {
-            session()->flash('error', 'Only verified registered players can be Captain/VC.');
+        if (! $member->user_id || ! $member->is_verified || ! $member->user?->phone_verified_at) {
+            session()->flash('error', 'Only OTP-verified players can be assigned as Captain or Vice Captain.');
             return;
         }
 
@@ -370,7 +415,7 @@ class LocalTeamShow extends Component
     {
         $activeMembers = $this->team->members()
             ->with('user')
-            ->where('status', 'active')
+            ->whereIn('status', ['active', 'claimed_unverified'])
             ->orderByRaw("CASE WHEN role_in_team = 'captain' THEN 1 WHEN is_admin = 1 THEN 2 WHEN role_in_team = 'vice_captain' THEN 3 ELSE 4 END")
             ->get();
 

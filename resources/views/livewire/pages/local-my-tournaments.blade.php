@@ -9,7 +9,7 @@
             <a href="{{ route('local-cricket.tournaments.index') }}" class="px-4 py-2 rounded-lg border border-slate-300 text-slate-700 text-sm font-medium hover:bg-slate-50">
                 Discover Tournaments
             </a>
-            <a href="{{ route('local-cricket.tournaments.create') }}" class="px-4 py-2 rounded-lg bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700">
+            <a href="{{ route('local-cricket.tournaments.create') }}" class="px-4 py-2 rounded-lg bg-emerald-600 text-slate-900 text-sm font-semibold hover:bg-emerald-700">
                 Create Tournament
             </a>
         </div>
@@ -48,7 +48,7 @@
         <div class="flex gap-2 overflow-x-auto pb-1">
             @foreach(['inbox' => 'Inbox', 'created' => 'Created by Me', 'joined' => 'Joined', 'history' => 'History'] as $key => $label)
                 <button wire:click="switchTab('{{ $key }}')"
-                    class="px-3.5 py-2 rounded-lg text-sm font-medium whitespace-nowrap {{ $tab === $key ? 'bg-white text-white' : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50' }}">
+                    class="px-3.5 py-2 rounded-lg text-sm font-medium whitespace-nowrap {{ $tab === $key ? 'bg-white text-slate-900' : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50' }}">
                     {{ $label }}
                     @if($key === 'inbox' && $inboxCount > 0)
                         <span class="ml-1 inline-flex items-center px-1.5 py-0.5 rounded-full text-xs bg-amber-400 text-slate-900 font-bold">{{ $inboxCount }}</span>
@@ -107,7 +107,7 @@
                         </div>
                         <div class="flex flex-col gap-2 sm:items-end min-w-[210px]">
                             <div class="flex gap-2">
-                                <button wire:click="approveRequest({{ $req->id }})" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700">
+                                <button wire:click="approveRequest({{ $req->id }})" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-slate-900 text-sm font-semibold hover:bg-emerald-700">
                                     Approve
                                 </button>
                                 <button wire:click="rejectRequest({{ $req->id }})" class="px-3 py-1.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-sm font-medium hover:bg-rose-100">
@@ -136,7 +136,7 @@
                             @endif
                         </div>
                         <div class="flex gap-2">
-                            <button wire:click="approveWithdrawal({{ $wd->local_tournament_id }}, {{ $wd->local_team_id }})" class="px-3 py-1.5 rounded-lg bg-amber-600 text-white text-sm font-semibold">Approve Withdrawal</button>
+                            <button wire:click="approveWithdrawal({{ $wd->local_tournament_id }}, {{ $wd->local_team_id }})" class="px-3 py-1.5 rounded-lg bg-amber-600 text-slate-900 text-sm font-semibold">Approve Withdrawal</button>
                             <button wire:click="declineWithdrawal({{ $wd->local_tournament_id }}, {{ $wd->local_team_id }})" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-700 text-sm">Decline</button>
                         </div>
                     </div>
@@ -179,7 +179,7 @@
                         @endif
                     </div>
                     <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-100">
-                        <a href="{{ route('local-cricket.tournaments.manage', $t->slug) }}" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700">Manage</a>
+                        <a href="{{ route('local-cricket.tournaments.manage', $t->slug) }}" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-slate-900 text-xs font-semibold hover:bg-emerald-700">Manage</a>
                         <a href="{{ route('local-cricket.tournaments.show', $t->slug) }}" class="px-3 py-1.5 rounded-lg border border-slate-300 text-slate-700 text-xs font-medium hover:bg-slate-50">View Public</a>
                         <a href="{{ route('local-cricket.tournaments.edit', $t->slug) }}" class="px-3 py-1.5 rounded-lg border border-slate-300 text-slate-700 text-xs font-medium hover:bg-slate-50">Edit</a>
                     </div>
@@ -187,7 +187,7 @@
             @empty
                 <div class="col-span-full bg-white rounded-xl border border-slate-200 p-8 text-center">
                     <p class="text-slate-600 text-sm mb-3">You have not created any tournament yet.</p>
-                    <a href="{{ route('local-cricket.tournaments.create') }}" class="inline-block px-4 py-2 rounded-lg bg-emerald-600 text-white text-sm font-semibold">Create Tournament</a>
+                    <a href="{{ route('local-cricket.tournaments.create') }}" class="inline-block px-4 py-2 rounded-lg bg-emerald-600 text-slate-900 text-sm font-semibold">Create Tournament</a>
                 </div>
             @endforelse
         </div>
@@ -245,7 +245,7 @@
             @empty
                 <div class="bg-white rounded-xl border border-slate-200 p-8 text-center">
                     <p class="text-slate-600 text-sm mb-3">Your team has not joined any tournament yet.</p>
-                    <a href="{{ route('local-cricket.tournaments.index') }}" class="inline-block px-4 py-2 rounded-lg bg-emerald-600 text-white text-sm font-semibold">Discover Tournaments</a>
+                    <a href="{{ route('local-cricket.tournaments.index') }}" class="inline-block px-4 py-2 rounded-lg bg-emerald-600 text-slate-900 text-sm font-semibold">Discover Tournaments</a>
                 </div>
             @endforelse
         </div>
@@ -266,7 +266,7 @@
                     <div class="flex gap-2">
                         <a href="{{ route('local-cricket.tournaments.show', $req->tournament->slug) }}" class="px-3 py-1.5 rounded-lg border border-slate-300 text-slate-700 text-xs">View Tournament</a>
                         @if($req->status === 'rejected' && $req->tournament && !$req->tournament->isEntryClosed() && ($req->attempt_number ?? 1) < 3)
-                            <a href="{{ route('local-cricket.tournaments.show', $req->tournament->slug) }}" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold">Reapply</a>
+                            <a href="{{ route('local-cricket.tournaments.show', $req->tournament->slug) }}" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-slate-900 text-xs font-semibold">Reapply</a>
                         @endif
                     </div>
                 </div>
@@ -299,7 +299,7 @@
                 <textarea wire:model="withdrawReason" rows="3" placeholder="Reason for withdrawal..." class="w-full rounded-lg border border-slate-300 p-2 text-sm"></textarea>
                 <div class="flex justify-end gap-2">
                     <button wire:click="$set('withdrawModalTournamentId', null)" class="px-4 py-2 rounded-lg border border-slate-300 text-sm">Cancel</button>
-                    <button wire:click="submitTeamWithdrawal" class="px-4 py-2 rounded-lg bg-amber-600 text-white text-sm font-semibold">Send Request</button>
+                    <button wire:click="submitTeamWithdrawal" class="px-4 py-2 rounded-lg bg-amber-600 text-slate-900 text-sm font-semibold">Send Request</button>
                 </div>
             </div>
         </div>

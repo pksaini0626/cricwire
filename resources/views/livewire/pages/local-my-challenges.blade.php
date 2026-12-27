@@ -1,7 +1,7 @@
 <div class="mx-auto max-w-5xl px-4 py-6 sm:px-6 lg:px-8">
     <div class="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-            <h1 class="text-2xl font-bold text-slate-900 dark:text-white">My Challenges</h1>
+            <h1 class="text-2xl font-bold text-slate-900 dark:text-slate-900">My Challenges</h1>
             <p class="text-sm text-slate-600 dark:text-slate-400">
                 Manage incoming requests, team proposals, sent challenges, and upcoming matches.
             </p>
@@ -12,7 +12,7 @@
                 Open Challenges
             </a>
             <a href="{{ route('local-cricket.challenges.create') }}"
-               class="inline-flex items-center rounded-lg bg-emerald-600 px-3 py-2 text-sm font-semibold text-white hover:bg-emerald-700">
+               class="inline-flex items-center rounded-lg bg-emerald-600 px-3 py-2 text-sm font-semibold text-slate-900 hover:bg-emerald-700">
                 + New Challenge
             </a>
         </div>
@@ -49,9 +49,9 @@
         @endphp
         @foreach ($tabs as $key => $info)
             <button type="button" wire:click="setTab('{{ $key }}')"
-                    class="whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold transition {{ $tab === $key ? 'bg-emerald-600 text-white' : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800' }}">
+                    class="whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold transition {{ $tab === $key ? 'bg-emerald-600 text-slate-900' : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800' }}">
                 {{ $info['label'] }}
-                <span class="ml-1 rounded-full px-1.5 py-0.5 text-xs {{ $tab === $key ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200' }}">
+                <span class="ml-1 rounded-full px-1.5 py-0.5 text-xs {{ $tab === $key ? 'bg-white/20 text-slate-900' : 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200' }}">
                     {{ $info['count'] }}
                 </span>
             </button>
@@ -67,7 +67,7 @@
                    class="mt-2 w-full rounded-lg border border-amber-300 bg-white px-3 py-2 text-sm text-slate-900">
             <div class="mt-3 flex gap-2">
                 <button type="button" wire:click="confirmCancel"
-                        class="rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-700">
+                        class="rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-slate-900 hover:bg-rose-700">
                     Confirm Cancel
                 </button>
                 <button type="button" wire:click="$set('cancellingChallengeId', null)"
@@ -114,7 +114,7 @@
                                 </span>
                             </div>
 
-                            <h3 class="mt-1.5 text-base font-bold text-slate-900 dark:text-white">
+                            <h3 class="mt-1.5 text-base font-bold text-slate-900 dark:text-slate-900">
                                 {{ $ch->challengerTeam?->name ?? 'Team' }}
                                 @if ($ch->opponentTeam)
                                     <span class="font-normal text-slate-400">vs</span> {{ $ch->opponentTeam->name }}
@@ -139,11 +139,11 @@
 
                             @if ($tab === 'inbox' && $ch->status === \App\Models\TeamChallenge::STATUS_PENDING_CAPTAIN_APPROVAL && in_array($ch->challenger_team_id, $ledTeamIds, true))
                                 <button type="button" wire:click="approveProposal({{ $ch->id }})"
-                                        class="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700">
+                                        class="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-slate-900 hover:bg-emerald-700">
                                     Approve and Send
                                 </button>
                                 <button type="button" wire:click="rejectProposal({{ $ch->id }})"
-                                        class="rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-700">
+                                        class="rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-slate-900 hover:bg-rose-700">
                                     Reject
                                 </button>
                             @endif
@@ -157,7 +157,7 @@
 
                             @if ($tab === 'accepted' && isset($matchLinks[$ch->id]))
                                 <a href="{{ route('local-cricket.matches.show', $matchLinks[$ch->id]) }}"
-                                   class="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700">
+                                   class="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-slate-900 hover:bg-emerald-700">
                                     Open Match
                                 </a>
                             @endif

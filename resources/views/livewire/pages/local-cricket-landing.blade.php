@@ -55,7 +55,7 @@
                             <a
                                 href="{{ auth()->check() ? route('local-cricket.teams.create') : route('google.redirect', ['intended' => route('local-cricket.teams.create', [], false)]) }}"
                                 @if(auth()->check()) wire:navigate @endif
-                                class="inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-xl bg-brand-navy hover:bg-brand-navy-hover text-sm sm:text-base font-bold text-white shadow-xs transition"
+                                class="inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-xl bg-brand-navy hover:bg-brand-navy-hover text-sm sm:text-base font-bold text-slate-900 shadow-xs transition"
                             >
                                 <span>Create Your Team</span>
                                 <x-cw-icon name="arrow-right" class="w-4 h-4" />
@@ -102,11 +102,11 @@
         {{-- SECTION 2: PERSONAL HUB STRIP (Logged In Only, #071626) --}}
         @auth
             @if($personal)
-                <section id="personal-hub" aria-labelledby="personal-hub-heading" class="bg-[#071626] border-y border-white/10 text-white">
+                <section id="personal-hub" aria-labelledby="personal-hub-heading" class="bg-[#071626] border-y border-white/10 text-slate-900">
                     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 space-y-4">
                         <div class="flex flex-wrap items-center justify-between gap-4">
                             <div class="flex flex-wrap items-center gap-x-6 gap-y-2">
-                                <h2 id="personal-hub-heading" class="text-sm sm:text-base font-bold text-white">
+                                <h2 id="personal-hub-heading" class="text-sm sm:text-base font-bold text-slate-900">
                                     Welcome back, <span class="text-[#22C55E]">{{ auth()->user()->name }}</span>
                                 </h2>
 
@@ -154,7 +154,7 @@
                             <button
                                 type="button"
                                 wire:click="$toggle('showPersonalDetails')"
-                                class="inline-flex items-center gap-1.5 min-h-[40px] text-xs font-semibold text-slate-300 hover:text-white hover:underline underline-offset-4 bg-transparent border-0 p-0 cursor-pointer"
+                                class="inline-flex items-center gap-1.5 min-h-[40px] text-xs font-semibold text-slate-300 hover:text-slate-900 hover:underline underline-offset-4 bg-transparent border-0 p-0 cursor-pointer"
                             >
                                 <span>{{ $showPersonalDetails ? 'Hide Activity & Roles' : 'Manage Activity & Roles' }}</span>
                                 <x-cw-icon name="chevron-down" class="w-4 h-4 transition-transform {{ $showPersonalDetails ? 'rotate-180' : '' }}" />
@@ -177,7 +177,7 @@
                                             <div class="rounded-xl bg-[#050E1A] border border-amber-500/30 p-3.5 flex items-center justify-between gap-3">
                                                 <div>
                                                     <p class="text-xs font-bold text-[#FACC15]">Complete match venue &amp; time</p>
-                                                    <p class="text-sm font-semibold text-white mt-0.5">{{ $vm->teamA?->name ?? 'Team A' }} vs {{ $vm->teamB?->name ?? 'Team B' }}</p>
+                                                    <p class="text-sm font-semibold text-slate-900 mt-0.5">{{ $vm->teamA?->name ?? 'Team A' }} vs {{ $vm->teamB?->name ?? 'Team B' }}</p>
                                                 </div>
                                                 <a href="{{ $vm->canonicalUrl() }}" wire:navigate class="text-xs font-semibold text-[#22C55E] hover:underline underline-offset-4 shrink-0">Set Venue &rarr;</a>
                                             </div>
@@ -187,7 +187,7 @@
                                             <div class="rounded-xl bg-[#050E1A] border border-sky-500/30 p-3.5 flex items-center justify-between gap-3">
                                                 <div>
                                                     <p class="text-xs font-bold text-sky-400">Match accepted, waiting for venue</p>
-                                                    <p class="text-sm font-semibold text-white mt-0.5">{{ $vm->teamA?->name ?? 'Team A' }} vs {{ $vm->teamB?->name ?? 'Team B' }}</p>
+                                                    <p class="text-sm font-semibold text-slate-900 mt-0.5">{{ $vm->teamA?->name ?? 'Team A' }} vs {{ $vm->teamB?->name ?? 'Team B' }}</p>
                                                 </div>
                                                 <a href="{{ $vm->canonicalUrl() }}" wire:navigate class="text-xs font-semibold text-sky-300 hover:underline underline-offset-4 shrink-0">View &rarr;</a>
                                             </div>
@@ -197,7 +197,7 @@
                                             <div class="rounded-xl bg-[#050E1A] border border-rose-500/30 p-3.5 flex flex-wrap items-center justify-between gap-3">
                                                 <div>
                                                     <p class="text-xs font-bold text-rose-400">Pending {{ ucfirst($creq->type) }} Request</p>
-                                                    <p class="text-sm font-semibold text-white mt-0.5">{{ $creq->localMatch?->teamA?->name }} vs {{ $creq->localMatch?->teamB?->name }}</p>
+                                                    <p class="text-sm font-semibold text-slate-900 mt-0.5">{{ $creq->localMatch?->teamA?->name }} vs {{ $creq->localMatch?->teamB?->name }}</p>
                                                 </div>
                                                 <div class="flex items-center gap-4">
                                                     <button type="button" wire:click="approveChangeRequest({{ $creq->id }})" class="min-h-[40px] text-xs font-semibold text-[#22C55E] hover:underline underline-offset-4 bg-transparent border-0 p-0 cursor-pointer">Approve</button>
@@ -216,7 +216,7 @@
                                                 <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300">Pending Friend Requests</h3>
                                                 @foreach($personal['incomingFriendRequests'] as $freq)
                                                     <div class="flex items-center justify-between gap-3 py-1 border-b border-white/5 last:border-0">
-                                                        <a href="{{ route('local-cricket.players.show', ['identifier' => $freq->sender?->captain_username ?: $freq->sender_id]) }}" wire:navigate class="text-sm font-semibold text-white hover:text-[#22C55E] hover:underline">
+                                                        <a href="{{ route('local-cricket.players.show', ['identifier' => $freq->sender?->captain_username ?: $freq->sender_id]) }}" wire:navigate class="text-sm font-semibold text-slate-900 hover:text-[#22C55E] hover:underline">
                                                             {{ $freq->sender?->name ?? 'Player' }}
                                                         </a>
                                                         <div class="flex items-center gap-4">
@@ -234,7 +234,7 @@
                                                 @foreach($personal['incomingContactRequests'] as $creq)
                                                     <div class="flex items-center justify-between gap-3 py-1 border-b border-white/5 last:border-0">
                                                         <div>
-                                                            <a href="{{ route('local-cricket.players.show', ['identifier' => $creq->requester?->captain_username ?: $creq->requester_id]) }}" wire:navigate class="text-sm font-semibold text-white hover:text-[#22C55E] hover:underline">
+                                                            <a href="{{ route('local-cricket.players.show', ['identifier' => $creq->requester?->captain_username ?: $creq->requester_id]) }}" wire:navigate class="text-sm font-semibold text-slate-900 hover:text-[#22C55E] hover:underline">
                                                                 {{ $creq->requester?->name ?? 'Player' }}
                                                             </a>
                                                             @if($creq->message)
@@ -257,19 +257,19 @@
                                     <div class="rounded-xl bg-[#050E1A] border border-white/10 p-4 space-y-3">
                                         <div class="flex flex-wrap items-center justify-between gap-3">
                                             <div class="flex items-center gap-5">
-                                                <h3 class="text-sm font-bold text-white">Team Challenges</h3>
-                                                <button type="button" wire:click="setChallengeTab('received')" class="min-h-[40px] text-xs font-semibold pb-1 bg-transparent border-0 cursor-pointer {{ $challengeTab === 'received' ? 'text-[#22C55E] border-b-2 border-[#22C55E]' : 'text-slate-400 hover:text-white' }}">
+                                                <h3 class="text-sm font-bold text-slate-900">Team Challenges</h3>
+                                                <button type="button" wire:click="setChallengeTab('received')" class="min-h-[40px] text-xs font-semibold pb-1 bg-transparent border-0 cursor-pointer {{ $challengeTab === 'received' ? 'text-[#22C55E] border-b-2 border-[#22C55E]' : 'text-slate-400 hover:text-slate-900' }}">
                                                     Received ({{ $personal['receivedChallenges']->count() }})
                                                 </button>
-                                                <button type="button" wire:click="setChallengeTab('sent')" class="min-h-[40px] text-xs font-semibold pb-1 bg-transparent border-0 cursor-pointer {{ $challengeTab === 'sent' ? 'text-[#22C55E] border-b-2 border-[#22C55E]' : 'text-slate-400 hover:text-white' }}">
+                                                <button type="button" wire:click="setChallengeTab('sent')" class="min-h-[40px] text-xs font-semibold pb-1 bg-transparent border-0 cursor-pointer {{ $challengeTab === 'sent' ? 'text-[#22C55E] border-b-2 border-[#22C55E]' : 'text-slate-400 hover:text-slate-900' }}">
                                                     Sent ({{ $personal['sentChallenges']->count() }})
                                                 </button>
-                                                <button type="button" wire:click="setChallengeTab('upcoming')" class="min-h-[40px] text-xs font-semibold pb-1 bg-transparent border-0 cursor-pointer {{ $challengeTab === 'upcoming' ? 'text-[#22C55E] border-b-2 border-[#22C55E]' : 'text-slate-400 hover:text-white' }}">
+                                                <button type="button" wire:click="setChallengeTab('upcoming')" class="min-h-[40px] text-xs font-semibold pb-1 bg-transparent border-0 cursor-pointer {{ $challengeTab === 'upcoming' ? 'text-[#22C55E] border-b-2 border-[#22C55E]' : 'text-slate-400 hover:text-slate-900' }}">
                                                     Accepted ({{ $personal['upcomingChallenges']->count() }})
                                                 </button>
                                             </div>
                                             <div class="flex items-center gap-4 text-xs">
-                                                <a href="{{ route('local-cricket.challenges.open') }}" wire:navigate class="font-semibold text-slate-300 hover:text-white hover:underline underline-offset-4">Open Challenges &rarr;</a>
+                                                <a href="{{ route('local-cricket.challenges.open') }}" wire:navigate class="font-semibold text-slate-300 hover:text-slate-900 hover:underline underline-offset-4">Open Challenges &rarr;</a>
                                                 <a href="{{ route('local-cricket.challenges.create') }}" wire:navigate class="font-semibold text-[#22C55E] hover:underline underline-offset-4">Challenge a Team &rarr;</a>
                                             </div>
                                         </div>
@@ -287,7 +287,7 @@
                                             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                                                 @foreach($activeChallenges as $ch)
                                                     <a href="{{ route('local-cricket.challenges.show', $ch->id) }}" wire:navigate class="block rounded-lg bg-[#071626] border border-white/10 hover:border-[#22C55E]/50 p-3 transition">
-                                                        <p class="text-xs font-bold text-white">{{ $ch->challengerTeam?->name ?? 'Team' }} vs {{ $ch->opponentTeam?->name ?? 'Open Challenge' }}</p>
+                                                        <p class="text-xs font-bold text-slate-900">{{ $ch->challengerTeam?->name ?? 'Team' }} vs {{ $ch->opponentTeam?->name ?? 'Open Challenge' }}</p>
                                                         <p class="text-[11px] text-slate-400 mt-1">{{ ucfirst(str_replace('_', ' ', $ch->status)) }} @if($ch->match_date) &bull; {{ \Carbon\Carbon::parse($ch->match_date)->format('d M') }} @endif</p>
                                                     </a>
                                                 @endforeach
@@ -298,12 +298,12 @@
                                     {{-- Matches to Score --}}
                                     @if($personal['myScoringMatches']->isNotEmpty())
                                         <div class="rounded-xl bg-[#050E1A] border border-white/10 p-4 space-y-2.5">
-                                            <h3 class="text-sm font-bold text-white">Matches Assigned to You for Scoring</h3>
+                                            <h3 class="text-sm font-bold text-slate-900">Matches Assigned to You for Scoring</h3>
                                             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                                                 @foreach($personal['myScoringMatches'] as $sm)
                                                     <div class="rounded-lg bg-[#071626] border border-white/10 p-3 flex items-center justify-between gap-2">
                                                         <div class="min-w-0">
-                                                            <p class="text-xs font-bold text-white truncate">{{ $sm->teamA?->name ?? 'Team A' }} vs {{ $sm->teamB?->name ?? 'Team B' }}</p>
+                                                            <p class="text-xs font-bold text-slate-900 truncate">{{ $sm->teamA?->name ?? 'Team A' }} vs {{ $sm->teamB?->name ?? 'Team B' }}</p>
                                                             <p class="text-[11px] text-slate-400">{{ ucfirst(str_replace('_', ' ', $sm->status)) }}</p>
                                                         </div>
                                                         <a href="{{ route('local-cricket.matches.score', $sm->id) }}" wire:navigate class="text-xs font-semibold text-[#22C55E] hover:underline underline-offset-4 shrink-0">Score &rarr;</a>
@@ -316,7 +316,7 @@
                                     {{-- Local Cricket Roles Selector --}}
                                     <div class="rounded-xl bg-[#050E1A] border border-white/10 p-4 space-y-3">
                                         <div class="flex flex-wrap items-center justify-between gap-2">
-                                            <h3 class="text-sm font-bold text-white">Your Local Cricket Roles</h3>
+                                            <h3 class="text-sm font-bold text-slate-900">Your Local Cricket Roles</h3>
                                             <button type="button" wire:click="saveRoles" class="min-h-[40px] text-xs font-semibold text-[#22C55E] hover:underline underline-offset-4 bg-transparent border-0 p-0 cursor-pointer">
                                                 Save Roles &rarr;
                                             </button>
@@ -327,7 +327,7 @@
                                                 <button
                                                     type="button"
                                                     wire:click="toggleRole('{{ $roleKey }}')"
-                                                    class="inline-flex items-center gap-2 min-h-[40px] text-xs font-semibold bg-transparent border-0 p-0 cursor-pointer {{ $hasR ? 'text-[#22C55E]' : 'text-slate-400 hover:text-white' }}"
+                                                    class="inline-flex items-center gap-2 min-h-[40px] text-xs font-semibold bg-transparent border-0 p-0 cursor-pointer {{ $hasR ? 'text-[#22C55E]' : 'text-slate-400 hover:text-slate-900' }}"
                                                 >
                                                     <x-cw-icon name="{{ $hasR ? 'shield-check' : 'plus' }}" class="w-4 h-4" />
                                                     <span>{{ $roleTitle }}</span>
@@ -491,7 +491,7 @@
                                                 @if($lm->teamA?->logo_path)
                                                     <img src="{{ asset('storage/' . $lm->teamA->logo_path) }}" alt="{{ $lm->teamA->name }}" width="32" height="32" loading="lazy" class="w-8 h-8 rounded-full object-cover shrink-0 border border-slate-200">
                                                 @else
-                                                    <span class="w-8 h-8 rounded-full bg-gradient-to-br from-[#050E1A] to-emerald-700 text-white text-xs font-bold flex items-center justify-center shrink-0">
+                                                    <span class="w-8 h-8 rounded-full bg-gradient-to-br from-[#050E1A] to-emerald-700 text-slate-900 text-xs font-bold flex items-center justify-center shrink-0">
                                                         {{ $initials($lm->teamA?->name) }}
                                                     </span>
                                                 @endif
@@ -510,7 +510,7 @@
                                                 @if($lm->teamB?->logo_path)
                                                     <img src="{{ asset('storage/' . $lm->teamB->logo_path) }}" alt="{{ $lm->teamB->name }}" width="32" height="32" loading="lazy" class="w-8 h-8 rounded-full object-cover shrink-0 border border-slate-200">
                                                 @else
-                                                    <span class="w-8 h-8 rounded-full bg-gradient-to-br from-slate-700 to-blue-700 text-white text-xs font-bold flex items-center justify-center shrink-0">
+                                                    <span class="w-8 h-8 rounded-full bg-gradient-to-br from-slate-700 to-blue-700 text-slate-900 text-xs font-bold flex items-center justify-center shrink-0">
                                                         {{ $initials($lm->teamB?->name) }}
                                                     </span>
                                                 @endif
@@ -593,7 +593,7 @@
                                     @if($team->logo_path)
                                         <img src="{{ asset('storage/' . $team->logo_path) }}" alt="{{ $team->name }} logo" width="56" height="56" loading="lazy" class="w-14 h-14 rounded-xl object-cover border-2 border-white bg-white shadow-xs">
                                     @else
-                                        <div class="w-14 h-14 rounded-xl bg-brand-navy border-2 border-white text-white font-extrabold text-lg flex items-center justify-center shadow-xs">
+                                        <div class="w-14 h-14 rounded-xl bg-brand-navy border-2 border-white text-slate-900 font-extrabold text-lg flex items-center justify-center shadow-xs">
                                             {{ $initials($team->name) }}
                                         </div>
                                     @endif
@@ -635,13 +635,13 @@
                         <div class="flex flex-wrap items-center gap-6 shrink-0">
                             <a
                                 href="{{ route('google.redirect', ['intended' => route('local-cricket.teams.create', [], false)]) }}"
-                                class="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl bg-brand-navy hover:bg-brand-navy-hover text-sm sm:text-base font-bold text-white transition"
+                                class="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl bg-brand-navy hover:bg-brand-navy-hover text-sm sm:text-base font-bold text-slate-900 transition"
                             >
                                 Create Your Team &rarr;
                             </a>
                             <a
                                 href="{{ $loginUrl }}"
-                                class="inline-flex items-center gap-1.5 min-h-[44px] text-sm sm:text-base font-semibold text-white hover:text-[#FACC15] hover:underline underline-offset-4"
+                                class="inline-flex items-center gap-1.5 min-h-[44px] text-sm sm:text-base font-semibold text-slate-900 hover:text-[#FACC15] hover:underline underline-offset-4"
                             >
                                 Login to see your teams &rarr;
                             </a>
@@ -696,7 +696,7 @@
                                         @if($player->avatar)
                                             <img src="{{ $player->avatar }}" alt="{{ $player->name }}" width="48" height="48" loading="lazy" class="w-12 h-12 rounded-full object-cover border border-slate-200 shrink-0">
                                         @else
-                                            <span class="w-12 h-12 rounded-full bg-gradient-to-br from-[#050E1A] to-emerald-600 text-white font-bold text-sm flex items-center justify-center shrink-0">
+                                            <span class="w-12 h-12 rounded-full bg-gradient-to-br from-[#050E1A] to-emerald-600 text-slate-900 font-bold text-sm flex items-center justify-center shrink-0">
                                                 {{ $initials($player->name) }}
                                             </span>
                                         @endif
@@ -871,7 +871,7 @@
                                             <x-cw-icon name="trophy" class="w-10 h-10 text-amber-600/80" />
                                         </div>
                                     @endif
-                                    <span class="absolute top-3 right-3 px-2.5 py-0.5 rounded bg-brand-navy text-[11px] font-bold uppercase text-white shadow-xs">
+                                    <span class="absolute top-3 right-3 px-2.5 py-0.5 rounded bg-brand-navy text-[11px] font-bold uppercase text-slate-900 shadow-xs">
                                         {{ ucfirst((string) $t->status) }}
                                     </span>
                                 </div>
@@ -923,7 +923,7 @@
                                 <x-cw-icon name="quote" class="w-6 h-6 text-[#22C55E]" />
                                 <p class="text-sm text-slate-700 leading-relaxed">{{ $item['quote'] }}</p>
                                 <div class="flex items-center gap-3 pt-2 border-t border-slate-100">
-                                    <span class="w-10 h-10 rounded-full bg-gradient-to-br from-[#050E1A] to-emerald-600 text-white text-xs font-bold flex items-center justify-center shrink-0">
+                                    <span class="w-10 h-10 rounded-full bg-gradient-to-br from-[#050E1A] to-emerald-600 text-slate-900 text-xs font-bold flex items-center justify-center shrink-0">
                                         {{ $initials($item['name'] ?? '') }}
                                     </span>
                                     <div>
@@ -1004,7 +1004,7 @@
                     <div>
                         <button
                             type="submit"
-                            class="inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-xl bg-brand-navy hover:bg-brand-navy-hover text-sm sm:text-base font-bold text-white shadow-xs transition cursor-pointer"
+                            class="inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-xl bg-brand-navy hover:bg-brand-navy-hover text-sm sm:text-base font-bold text-slate-900 shadow-xs transition cursor-pointer"
                         >
                             <span>Send Query</span>
                             <x-cw-icon name="arrow-right" class="w-4 h-4" />
@@ -1018,14 +1018,14 @@
     {{-- CHANGE LOCATION MODAL (Searchable State -> District) --}}
     @if($showLocationModal)
         <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-xs">
-            <div class="w-full max-w-md rounded-2xl bg-[#071626] border border-white/15 p-6 text-white space-y-5 shadow-2xl">
+            <div class="w-full max-w-md rounded-2xl bg-[#071626] border border-white/15 p-6 text-slate-900 space-y-5 shadow-2xl">
                 <div class="flex items-center justify-between">
-                    <h3 class="text-lg font-bold text-white">Select Location</h3>
+                    <h3 class="text-lg font-bold text-slate-900">Select Location</h3>
                     <button
                         type="button"
                         wire:click="$set('showLocationModal', false)"
                         aria-label="Close location modal"
-                        class="min-h-[40px] min-w-[40px] inline-flex items-center justify-center text-slate-400 hover:text-white bg-transparent border-0 p-0 cursor-pointer"
+                        class="min-h-[40px] min-w-[40px] inline-flex items-center justify-center text-slate-400 hover:text-slate-900 bg-transparent border-0 p-0 cursor-pointer"
                     >
                         <x-cw-icon name="x" class="w-5 h-5" />
                     </button>
@@ -1040,12 +1040,12 @@
                             type="text"
                             wire:model.live.debounce.200ms="modalStateSearch"
                             placeholder="Search state..."
-                            class="w-full rounded-lg bg-[#050E1A] border border-white/15 px-3 py-2 text-sm text-white focus:border-[#22C55E] focus:outline-none"
+                            class="w-full rounded-lg bg-[#050E1A] border border-white/15 px-3 py-2 text-sm text-slate-900 focus:border-[#22C55E] focus:outline-none"
                         >
                         <select
                             aria-label="Select state"
                             wire:change="selectModalState($event.target.value)"
-                            class="w-full rounded-lg bg-[#050E1A] border border-white/15 px-3 py-2 text-sm text-white focus:border-[#22C55E] focus:outline-none"
+                            class="w-full rounded-lg bg-[#050E1A] border border-white/15 px-3 py-2 text-sm text-slate-900 focus:border-[#22C55E] focus:outline-none"
                         >
                             <option value="">-- Select State --</option>
                             @foreach($this->filteredStates as $st)
@@ -1063,13 +1063,13 @@
                             wire:model.live.debounce.200ms="modalDistrictSearch"
                             placeholder="{{ $modalStateId ? 'Search district...' : 'Select a state first' }}"
                             @disabled(!$modalStateId)
-                            class="w-full rounded-lg bg-[#050E1A] border border-white/15 px-3 py-2 text-sm text-white disabled:opacity-50 focus:border-[#22C55E] focus:outline-none"
+                            class="w-full rounded-lg bg-[#050E1A] border border-white/15 px-3 py-2 text-sm text-slate-900 disabled:opacity-50 focus:border-[#22C55E] focus:outline-none"
                         >
                         <select
                             aria-label="Select district"
                             wire:change="selectModalDistrict($event.target.value)"
                             @disabled(!$modalStateId)
-                            class="w-full rounded-lg bg-[#050E1A] border border-white/15 px-3 py-2 text-sm text-white disabled:opacity-50 focus:border-[#22C55E] focus:outline-none"
+                            class="w-full rounded-lg bg-[#050E1A] border border-white/15 px-3 py-2 text-sm text-slate-900 disabled:opacity-50 focus:border-[#22C55E] focus:outline-none"
                         >
                             <option value="">-- All Districts in State --</option>
                             @foreach($this->filteredDistricts as $dist)
@@ -1083,7 +1083,7 @@
                     <button
                         type="button"
                         wire:click="clearLocation"
-                        class="min-h-[40px] text-sm font-semibold text-slate-300 hover:text-white hover:underline underline-offset-4 bg-transparent border-0 p-0 cursor-pointer"
+                        class="min-h-[40px] text-sm font-semibold text-slate-300 hover:text-slate-900 hover:underline underline-offset-4 bg-transparent border-0 p-0 cursor-pointer"
                     >
                         Clear Location
                     </button>

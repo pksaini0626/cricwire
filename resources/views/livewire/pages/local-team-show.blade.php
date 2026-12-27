@@ -193,6 +193,18 @@
                                    class="w-full rounded-xl bg-slate-50 border border-slate-300 px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-500 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 outline-none">
                             @error('unverifiedName') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
                         </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <div>
+                                <input type="email" wire:model="unverifiedEmail" placeholder="Email (optional)"
+                                       class="w-full rounded-xl bg-slate-50 border border-slate-300 px-3 py-2.5 text-sm text-slate-900 placeholder:text-slate-500 focus:border-amber-500 outline-none">
+                                @error('unverifiedEmail') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
+                            </div>
+                            <div>
+                                <input type="tel" wire:model="unverifiedContactNumber" maxlength="10" placeholder="Contact number (optional)"
+                                       class="w-full rounded-xl bg-slate-50 border border-slate-300 px-3 py-2.5 text-sm text-slate-900 placeholder:text-slate-500 focus:border-amber-500 outline-none">
+                                @error('unverifiedContactNumber') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
+                            </div>
+                        </div>
                         <div class="grid grid-cols-1 sm:grid-cols-[5.5rem_1fr_auto] gap-2">
                             <input type="number" wire:model="unverifiedAge" min="10" max="80" placeholder="Age*" required
                                    class="w-full rounded-xl bg-slate-50 border border-slate-300 px-3 py-2.5 text-sm text-slate-900 placeholder:text-slate-500 focus:border-amber-500 outline-none">
@@ -226,7 +238,7 @@
                                     <span class="text-xs text-slate-600 ml-2">{{ $req->user?->city ?? '' }}</span>
                                 </div>
                                 <div class="flex gap-2">
-                                    <button type="button" wire:click="approveRequest({{ $req->id }})" class="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-extrabold text-white hover:bg-emerald-700 transition">Approve</button>
+                                    <button type="button" wire:click="approveRequest({{ $req->id }})" class="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-extrabold text-slate-900 hover:bg-emerald-700 transition">Approve</button>
                                     <button type="button" wire:click="rejectRequest({{ $req->id }})" class="rounded-lg bg-red-50 border border-red-200 px-3 py-1.5 text-xs font-bold text-red-700 hover:bg-red-100 transition">Reject</button>
                                 </div>
                             </div>
@@ -300,12 +312,28 @@
                         </div>
 
                         @if ($this->canManageTeam && $member->role_in_team !== 'captain')
-                            @php($canLead = (bool) ($member->user_id && $member->is_verified))
+                            @php($canLead = (bool) ($member->user_id && $member->is_verified && $member->user?->phone_verified_at))
                             <div class="flex flex-wrap items-center gap-2 shrink-0">
+                                @if (! $member->user_id && $member->contact_number)
+                                    @if ($member->invite_token && ! $member->isInviteUsed() && ! $member->isInviteExpired())
+                                        @php($claimUrl = url('/claim/' . $member->invite_token))
+                                        @php($waText = rawurlencode("Hi {$displayName}, you have been added to {$team->name} on Cricwire. Claim your player profile here: {$claimUrl}"))
+                                        <a href="https://wa.me/91{{ $member->contact_number }}?text={{ $waText }}"
+                                           target="_blank" rel="noopener noreferrer"
+                                           class="inline-flex items-center gap-1 rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-700 hover:bg-emerald-100 transition">
+                                            Share invite on WhatsApp
+                                        </a>
+                                    @else
+                                        <button type="button" wire:click="regenerateInviteLink({{ $member->id }})"
+                                                class="cursor-pointer rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-700 hover:bg-emerald-100 transition">
+                                            New WhatsApp Invite
+                                        </button>
+                                    @endif
+                                @endif
                                 @if ($member->role_in_team !== 'vice_captain')
                                     <button type="button" wire:click="makeViceCaptain({{ $member->id }})"
                                             @disabled(! $canLead)
-                                            title="{{ $canLead ? 'Assign as Vice Captain' : 'Only verified registered players can be Captain/VC' }}"
+                                            title="{{ $canLead ? 'Assign as Vice Captain' : 'Only OTP-verified players can be assigned as Captain or Vice Captain' }}"
                                             class="rounded-lg border px-3 py-1.5 text-xs font-bold transition {{ $canLead ? 'cursor-pointer border-slate-300 bg-slate-50 text-slate-900 hover:border-amber-400 hover:bg-amber-50' : 'cursor-not-allowed border-slate-200 bg-slate-100 text-slate-500' }}">
                                         Make Vice Captain
                                     </button>
@@ -313,7 +341,7 @@
                                 <button type="button" wire:click="transferCaptain({{ $member->id }})"
                                         wire:confirm="Assign {{ $displayName }} as Captain?"
                                         @disabled(! $canLead)
-                                        title="{{ $canLead ? 'Assign Captain Role' : 'Only verified registered players can be Captain/VC' }}"
+                                        title="{{ $canLead ? 'Assign Captain Role' : 'Only OTP-verified players can be assigned as Captain or Vice Captain' }}"
                                         class="rounded-lg border px-3 py-1.5 text-xs font-bold transition {{ $canLead ? 'cursor-pointer border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100' : 'cursor-not-allowed border-slate-200 bg-slate-100 text-slate-500' }}">
                                     Make Captain
                                 </button>

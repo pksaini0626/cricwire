@@ -7,7 +7,7 @@
         </div>
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div>
-                <h1 class="text-xl font-bold text-white">Open Challenges</h1>
+                <h1 class="text-xl font-bold text-slate-900">Open Challenges</h1>
                 <p class="text-xs text-slate-400">Browse teams looking for an opponent in your district.</p>
             </div>
             <div class="flex flex-wrap gap-2">
@@ -42,7 +42,7 @@
                     <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3">
                         <div class="flex items-start justify-between gap-2">
                             <div>
-                                <h3 class="text-sm font-bold text-white">{{ $ch->challengerTeam?->name }}</h3>
+                                <h3 class="text-sm font-bold text-slate-900">{{ $ch->challengerTeam?->name }}</h3>
                                 <p class="text-xs text-emerald-400">{{ $ch->target_district }}{{ $ch->target_state ? ', ' . $ch->target_state : '' }}</p>
                             </div>
                             <span class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 text-[10px] font-semibold">

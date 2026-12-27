@@ -25,9 +25,9 @@
                 <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs font-semibold text-slate-400">
                     <a href="{{ route('local-cricket.landing') }}" wire:navigate class="text-[#22C55E] hover:underline underline-offset-4">Local Cricket</a>
                     <span>/</span>
-                    <a href="{{ route('local-cricket.players.index') }}" wire:navigate class="text-slate-300 hover:text-white hover:underline underline-offset-4">Players</a>
+                    <a href="{{ route('local-cricket.players.index') }}" wire:navigate class="text-slate-300 hover:text-slate-900 hover:underline underline-offset-4">Players</a>
                     <span>/</span>
-                    <span class="text-white truncate">{{ $player->name }}</span>
+                    <span class="text-slate-900 truncate">{{ $player->name }}</span>
                 </nav>
 
                 <div class="rounded-2xl bg-[#071626] border border-white/10 overflow-hidden">
@@ -38,7 +38,7 @@
 
                             <div class="space-y-1">
                                 <div class="flex flex-wrap items-center gap-2">
-                                    <h1 class="text-2xl sm:text-3xl font-extrabold text-white">{{ $player->name }}</h1>
+                                    <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900">{{ $player->name }}</h1>
                                     @if($player->is_verified)
                                         <span class="inline-flex items-center gap-1 text-xs font-bold text-[#22C55E]" title="Verified Player">
                                             <x-cw-icon name="shield-check" class="w-4 h-4" />
@@ -95,13 +95,13 @@
                             @endif
 
                             @if($player->instagram_url)
-                                <a href="{{ $player->instagram_url }}" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-slate-300 hover:text-white hover:underline underline-offset-4">Instagram</a>
+                                <a href="{{ $player->instagram_url }}" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-slate-300 hover:text-slate-900 hover:underline underline-offset-4">Instagram</a>
                             @endif
                             @if($player->youtube_url)
-                                <a href="{{ $player->youtube_url }}" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-slate-300 hover:text-white hover:underline underline-offset-4">YouTube</a>
+                                <a href="{{ $player->youtube_url }}" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-slate-300 hover:text-slate-900 hover:underline underline-offset-4">YouTube</a>
                             @endif
                             @if($player->facebook_url)
-                                <a href="{{ $player->facebook_url }}" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-slate-300 hover:text-white hover:underline underline-offset-4">Facebook</a>
+                                <a href="{{ $player->facebook_url }}" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-slate-300 hover:text-slate-900 hover:underline underline-offset-4">Facebook</a>
                             @endif
                         </div>
                     </div>

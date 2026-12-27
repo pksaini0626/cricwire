@@ -23,7 +23,7 @@
                     100% Free of Cost &bull; Anyone Can Organise
                 </span>
 
-                <h1 class="text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white leading-tight drop-shadow-md">
+                <h1 class="text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-slate-900 leading-tight drop-shadow-md">
                     Your local matches also deserves live scorecard,
                     <span class="text-amber-400">because every cricket player is special for us</span>
                 </h1>
@@ -42,7 +42,7 @@
                         Organise a Series / Tournament
                     </a>
                     <a href="{{ route('local-cricket.teams.create') }}"
-                       class="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white/90 backdrop-blur-sm px-5 py-3.5 text-sm font-bold text-white hover:border-slate-500 transition">
+                       class="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white/90 backdrop-blur-sm px-5 py-3.5 text-sm font-bold text-slate-900 hover:border-slate-500 transition">
                         Create Your Team
                     </a>
                 </div>
@@ -54,7 +54,7 @@
             <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
                 <div>
                     <span class="text-xs font-bold uppercase tracking-wider text-amber-400">Step-by-Step Guide</span>
-                    <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">How You Can Play &amp; Organise Local Cricket</h2>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">How You Can Play &amp; Organise Local Cricket</h2>
                 </div>
                 <p class="text-sm text-slate-400 max-w-md">
                     From building your squad to sharing live ball-by-ball scorecards with everyone — 7 simple steps.
@@ -124,7 +124,7 @@
                                     {{ $step['num'] }}
                                 </span>
                             </div>
-                            <h3 class="text-base font-bold text-white">{{ $step['title'] }}</h3>
+                            <h3 class="text-base font-bold text-slate-900">{{ $step['title'] }}</h3>
                             <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">{{ $step['desc'] }}</p>
                         </div>
 
