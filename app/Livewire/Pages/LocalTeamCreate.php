@@ -140,6 +140,64 @@ class LocalTeamCreate extends Component
 
     public function render()
     {
-        return view('livewire.pages.local-team-create');
+        $user = Auth::user();
+        $myTeams = collect();
+
+        if ($user) {
+            $userId = (int) $user->id;
+            $memberTeamIds = LocalTeamMember::where('user_id', $userId)
+                ->pluck('local_team_id')
+                ->all();
+
+            $memberDates = LocalTeamMember::where('user_id', $userId)
+                ->pluck('created_at', 'local_team_id');
+
+            $myTeams = LocalTeam::query()
+                ->where(function ($q) use ($userId, $memberTeamIds) {
+                    $q->where('created_by_user_id', $userId)
+                        ->orWhere('created_by', $userId)
+                        ->orWhere('admin_user_id', $userId)
+                        ->orWhere('captain_user_id', $userId)
+                        ->orWhere('vice_captain_user_id', $userId);
+                    if (!empty($memberTeamIds)) {
+                        $q->orWhereIn('id', $memberTeamIds);
+                    }
+                })
+                ->latest()
+                ->get()
+                ->map(function (LocalTeam $team) use ($userId, $memberDates) {
+                    $isCreator = (int) ($team->created_by_user_id ?? $team->created_by ?? 0) === $userId
+                        || (int) ($team->admin_user_id ?? 0) === $userId;
+                    $isCaptain = (int) ($team->captain_user_id ?? 0) === $userId;
+                    $isViceCaptain = (int) ($team->vice_captain_user_id ?? 0) === $userId;
+
+                    $role = match (true) {
+                        $isCreator && $isCaptain => 'Admin & Captain',
+                        $isCreator => 'Admin',
+                        $isCaptain => 'Captain',
+                        $isViceCaptain => 'Vice Captain',
+                        default => 'Player',
+                    };
+
+                    $joinedAt = $isCreator ? $team->created_at : ($memberDates[$team->id] ?? $team->created_at);
+
+                    return (object) [
+                        'id' => $team->id,
+                        'name' => $team->name,
+                        'slug' => $team->slug,
+                        'logo_url' => $team->logo_path ? asset('storage/' . $team->logo_path) : null,
+                        'initials' => strtoupper(mb_substr(trim($team->name), 0, 2)),
+                        'role' => $role,
+                        'date_label' => ($isCreator ? 'Created ' : 'Joined ') . ($joinedAt ? $joinedAt->format('d M Y') : ''),
+                        'played' => (int) ($team->matches_played ?? 0),
+                        'won' => (int) ($team->matches_won ?? 0),
+                        'lost' => (int) ($team->matches_lost ?? 0),
+                    ];
+                });
+        }
+
+        return view('livewire.pages.local-team-create', [
+            'myTeams' => $myTeams,
+        ]);
     }
 }

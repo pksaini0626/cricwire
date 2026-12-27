@@ -425,34 +425,31 @@
 
                             @foreach($liveGroups as $seriesTitle => $groupMatches)
                                 @if($groupMatches->count() > 2)
-                                    <div x-data="{ viewAll: false }" class="rounded-2xl border border-[#253248] bg-[#0D1422]/80 p-3.5 space-y-3">
-                                        <div class="flex items-center justify-between gap-2">
+                                    <div x-data="{ viewAll: false }" class="rounded-2xl p-3.5 space-y-3 shadow">
+                                        <div class="flex items-center justify-between g ap-2">
                                             <div class="flex items-center gap-2 min-w-0">
-                                                <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse shrink-0"></span>
-                                                <h3 class="text-xs sm:text-sm font-bold text-white truncate">{{ $seriesTitle }}</h3>
-                                                <span class="px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-400 text-[10px] font-semibold shrink-0">
-                                                    {{ $groupMatches->count() }} Live
-                                                </span>
+                                                <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse shrink-0"></span>
+                                                <h3 class="text-xs sm:text-sm font-semibold text-slate-900 truncate">{{ $seriesTitle }}</h3>
                                             </div>
                                             <div class="flex items-center gap-1.5 shrink-0">
                                                 <button
                                                     type="button"
                                                     x-show="!viewAll"
                                                     @click="$refs.carousel.scrollBy({ left: -340, behavior: 'smooth' })"
-                                                    class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-700 text-xs font-semibold flex items-center justify-center transition"
+                                                    class="w-7 h-7 text-slate-700 font-bold flex items-center justify-center transition"
                                                     aria-label="Previous"
                                                 >‹</button>
                                                 <button
                                                     type="button"
                                                     x-show="!viewAll"
                                                     @click="$refs.carousel.scrollBy({ left: 340, behavior: 'smooth' })"
-                                                    class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-700 text-xs font-semibold flex items-center justify-center transition"
+                                                    class="w-7 h-7 text-slate-700 font-bold flex items-center justify-center transition"
                                                     aria-label="Next"
                                                 >›</button>
                                                 <button
                                                     type="button"
                                                     @click="viewAll = !viewAll"
-                                                    class="px-2.5 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 text-[11px] font-semibold transition"
+                                                    class="px-2.5 py-1  text-slate-700 font-bold transition"
                                                     x-text="viewAll ? 'Carousel View' : 'View All ({{ $groupMatches->count() }})'"
                                                 ></button>
                                             </div>
