@@ -34,13 +34,7 @@
                     <div class="h-28 sm:h-36 bg-gradient-to-r from-[#0B3B24] via-[#071626] to-[#050E1A]"></div>
                     <div class="px-5 sm:px-8 pb-6 -mt-12 relative flex flex-col md:flex-row md:items-end justify-between gap-6">
                         <div class="flex flex-col sm:flex-row sm:items-end gap-4">
-                            @if($player->avatar)
-                                <img src="{{ $player->avatar }}" alt="{{ $player->name }}" width="96" height="96" class="w-24 h-24 rounded-2xl object-cover border-4 border-[#071626] bg-[#050E1A]">
-                            @else
-                                <div class="w-24 h-24 rounded-2xl bg-gradient-to-br from-[#22C55E] to-emerald-800 border-4 border-[#071626] text-white text-2xl font-extrabold flex items-center justify-center">
-                                    {{ $initials($player->name) }}
-                                </div>
-                            @endif
+                            <x-user-avatar :user="$player" size="xl" class="rounded-2xl border-4 border-[#071626] bg-[#050E1A]" />
 
                             <div class="space-y-1">
                                 <div class="flex flex-wrap items-center gap-2">

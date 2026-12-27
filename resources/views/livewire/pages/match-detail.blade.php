@@ -25,7 +25,7 @@
     $isEventFinished = $eventLiveFlag === '0' && $isFinished;
 
     $matchDesc = trim((string) ($match['match_desc'] ?? $match['matchs'] ?? $match['format'] ?? ''));
-    $statusNote = trim((string) ($match['event_status_info'] ?? $match['result'] ?? $match['need_run_ball'] ?? $match['status'] ?? ''));
+    $statusNote = \App\Helpers\CricketMatchFormatter::sanitizeStatusText((string) ($match['event_status_info'] ?? $match['result'] ?? $match['need_run_ball'] ?? $match['status'] ?? ''));
     $eventStatusInfo = trim((string) ($match['event_status_info'] ?? ''));
     $homeRr = trim((string) ($match['event_home_rr'] ?? $match['home_rr'] ?? ''));
     $awayRr = trim((string) ($match['event_away_rr'] ?? $match['away_rr'] ?? ''));
@@ -41,7 +41,7 @@
     $refereeText = trim((string) ($match['referee'] ?? $matchFacts['referee'] ?? ''));
     $scheduledText = trim((string) ($match['start_time_ist'] ?? $match['match_date'] ?? $match['date_wise'] ?? ''));
     $momText = trim((string) ($match['event_man_of_match'] ?? $match['man_of_match'] ?? $match['man_of_the_match'] ?? $match['mom'] ?? $matchFacts['man_of_the_match'] ?? $matchFacts['mom'] ?? ''));
-    $resultText = trim((string) ($match['event_status_info'] ?? $match['result'] ?? ($isFinished ? ($match['status'] ?? '') : '')));
+    $resultText = \App\Helpers\CricketMatchFormatter::sanitizeStatusText((string) ($match['event_status_info'] ?? $match['result'] ?? ($isFinished ? ($match['status'] ?? '') : '')));
 
     $lastUpper = strtoupper($lastBallLabel);
     $centerBallClass = match (true) {

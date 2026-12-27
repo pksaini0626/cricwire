@@ -43,11 +43,22 @@
             ->limit(10)
             ->get()
         : collect();
+
+    $profileCompletion = $walletUser ? $walletUser->profileCompletion() : null;
+    $playingRoleLabel = ($walletUser && !empty($walletUser->playing_role))
+        ? (\App\Livewire\Components\UserCricketProfile::PLAYING_ROLES[$walletUser->playing_role] ?? ucwords(str_replace('_', ' ', (string) $walletUser->playing_role)))
+        : null;
+    $isPolicyPage = in_array($currentRoute, ['terms', 'privacy.policy', 'privacy'], true);
+    $notificationsUrl = auth()->check()
+        ? route('local-cricket.landing') . '#personal-hub'
+        : route('google.redirect', ['intended' => route('local-cricket.landing', [], false) . '#personal-hub']);
 @endphp
 
 <header
     x-data="{
         mobileMenuOpen: false,
+        quickCreateOpen: false,
+        policiesOpen: @js($isPolicyPage),
         searchOpen: false,
         cityOpen: false,
         cityQuery: '',
@@ -58,6 +69,22 @@
         selectedDistrictId: @js($resolvedDistrictId ? (string) $resolvedDistrictId : ''),
         stateCities: @js($headerCitiesForState->map(fn ($c) => ['id' => (string) $c->id, 'name' => $c->name])->values()),
         loadingCities: false,
+        init() {
+            this.$watch('mobileMenuOpen', (open) => {
+                document.body.classList.toggle('overflow-hidden', open);
+            });
+            document.addEventListener('livewire:navigated', () => {
+                this.mobileMenuOpen = false;
+                this.quickCreateOpen = false;
+                this.cityOpen = false;
+                this.searchOpen = false;
+                document.body.classList.remove('overflow-hidden');
+            });
+        },
+        closeDrawer() {
+            this.mobileMenuOpen = false;
+            document.body.classList.remove('overflow-hidden');
+        },
         async loadCitiesForState() {
             this.selectedDistrictId = '';
             if (!this.selectedStateId) {
@@ -98,9 +125,122 @@
             this.cityOpen = !this.cityOpen;
         }
     }"
-    @keydown.escape.window="searchOpen = false; cityOpen = false; mobileMenuOpen = false"
+    @keydown.escape.window="searchOpen = false; cityOpen = false; quickCreateOpen = false; closeDrawer()"
     class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 text-slate-900 shadow-xs"
 >
+    {{-- Mobile Top Bar (below md): Burger | Centered Logo | + Dropdown | Bell --}}
+    <div class="md:hidden relative h-14 px-2 flex items-center justify-between bg-white/95 border-b border-slate-200">
+        <button
+            type="button"
+            @click="mobileMenuOpen = true; quickCreateOpen = false"
+            class="w-10 h-10 inline-flex items-center justify-center rounded-xl text-slate-700 hover:text-slate-900 hover:bg-slate-100 transition cursor-pointer shrink-0"
+            aria-label="Open menu"
+            :aria-expanded="mobileMenuOpen.toString()"
+        >
+            <x-cw-icon name="menu" class="w-5 h-5" />
+        </button>
+
+        <a
+            href="{{ url('/') }}"
+            wire:navigate
+            class="absolute left-1/2 -translate-x-1/2 flex items-center justify-center shrink-0"
+            aria-label="Cricwire Home"
+        >
+            <x-cricwire-logo size="small" class="max-h-7 w-auto" />
+        </a>
+
+        <div class="flex items-center gap-0.5 shrink-0">
+            {{-- + Quick Create Dropdown --}}
+            <div class="relative" @click.outside="quickCreateOpen = false">
+                <button
+                    type="button"
+                    @click="quickCreateOpen = !quickCreateOpen"
+                    class="w-10 h-10 inline-flex items-center justify-center rounded-xl text-slate-700 hover:text-slate-900 hover:bg-slate-100 transition cursor-pointer"
+                    aria-label="Quick create"
+                    aria-haspopup="menu"
+                    :aria-expanded="quickCreateOpen.toString()"
+                >
+                    <x-cw-icon name="plus" class="w-5 h-5" />
+                </button>
+
+                <div
+                    x-show="quickCreateOpen"
+                    x-cloak
+                    x-transition:enter="transition ease-out duration-150"
+                    x-transition:enter-start="opacity-0 scale-95 translate-y-1"
+                    x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+                    x-transition:leave="transition ease-in duration-100"
+                    x-transition:leave-start="opacity-100 scale-100 translate-y-0"
+                    x-transition:leave-end="opacity-0 scale-95 translate-y-1"
+                    style="display: none;"
+                    role="menu"
+                    class="absolute right-0 mt-1.5 w-60 rounded-2xl bg-white border border-slate-200 shadow-xl z-50 overflow-hidden py-1.5"
+                >
+                    <a
+                        href="{{ route('local-cricket.quick-create', ['type' => 'match']) }}"
+                        @click="quickCreateOpen = false"
+                        role="menuitem"
+                        class="flex items-center gap-3 px-3.5 py-2.5 hover:bg-slate-50 transition"
+                    >
+                        <span class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
+                            <x-cw-icon name="bolt" class="w-4 h-4" />
+                        </span>
+                        <span class="min-w-0">
+                            <span class="block text-sm font-semibold text-slate-900 leading-tight">Match</span>
+                            <span class="block text-[11px] text-slate-500 truncate">Start or score a local match</span>
+                        </span>
+                    </a>
+
+                    <a
+                        href="{{ route('local-cricket.quick-create', ['type' => 'team']) }}"
+                        @click="quickCreateOpen = false"
+                        role="menuitem"
+                        class="flex items-center gap-3 px-3.5 py-2.5 hover:bg-slate-50 transition"
+                    >
+                        <span class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
+                            <x-cw-icon name="users" class="w-4 h-4" />
+                        </span>
+                        <span class="min-w-0">
+                            <span class="block text-sm font-semibold text-slate-900 leading-tight">Team</span>
+                            <span class="block text-[11px] text-slate-500 truncate">Create and manage your squad</span>
+                        </span>
+                    </a>
+
+                    <a
+                        href="{{ route('local-cricket.quick-create', ['type' => 'tournament']) }}"
+                        @click="quickCreateOpen = false"
+                        role="menuitem"
+                        class="flex items-center gap-3 px-3.5 py-2.5 hover:bg-slate-50 transition"
+                    >
+                        <span class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
+                            <x-cw-icon name="trophy" class="w-4 h-4" />
+                        </span>
+                        <span class="min-w-0">
+                            <span class="block text-sm font-semibold text-slate-900 leading-tight">Tournament</span>
+                            <span class="block text-[11px] text-slate-500 truncate">Organise a league or knockout</span>
+                        </span>
+                    </a>
+                </div>
+            </div>
+
+            {{-- Notification Bell --}}
+            <a
+                href="{{ $notificationsUrl }}"
+                class="relative w-10 h-10 inline-flex items-center justify-center rounded-xl text-slate-700 hover:text-slate-900 hover:bg-slate-100 transition"
+                aria-label="Notifications"
+            >
+                <x-cw-icon name="bell" class="w-5 h-5" />
+                @if(auth()->check() && $lcPendingNotificationsCount > 0)
+                    <span class="absolute top-1.5 right-1.5 min-w-[16px] h-4 px-1 rounded-full bg-red-600 text-white text-[10px] font-bold flex items-center justify-center leading-none tabular-nums">
+                        {{ $lcPendingNotificationsCount > 9 ? '9+' : $lcPendingNotificationsCount }}
+                    </span>
+                @endif
+            </a>
+        </div>
+    </div>
+
+    {{-- Desktop Header (md+) --}}
+    <div class="hidden md:block">
     @if($isLocalCricketContext)
         <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-[56px] lg:h-[64px] flex items-center justify-between gap-2">
             <!-- Brand / Logo -->
@@ -715,4 +855,305 @@
             </div>
         </div>
     @endif
+    </div>
+
+    {{-- Left Slide-Over Drawer (Mobile) --}}
+    <div
+        x-show="mobileMenuOpen"
+        x-cloak
+        style="display: none;"
+        class="fixed inset-0 z-[60] md:hidden"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Navigation Menu"
+    >
+        {{-- Backdrop --}}
+        <div
+            x-show="mobileMenuOpen"
+            x-transition:enter="transition-opacity ease-out duration-200"
+            x-transition:enter-start="opacity-0"
+            x-transition:enter-end="opacity-100"
+            x-transition:leave="transition-opacity ease-in duration-150"
+            x-transition:leave-start="opacity-100"
+            x-transition:leave-end="opacity-0"
+            @click="closeDrawer()"
+            class="fixed inset-0 bg-slate-900/50 backdrop-blur-[1px]"
+        ></div>
+
+        {{-- Drawer Panel --}}
+        <aside
+            x-show="mobileMenuOpen"
+            x-transition:enter="transition ease-out duration-250 transform"
+            x-transition:enter-start="-translate-x-full"
+            x-transition:enter-end="translate-x-0"
+            x-transition:leave="transition ease-in duration-200 transform"
+            x-transition:leave-start="translate-x-0"
+            x-transition:leave-end="-translate-x-full"
+            class="fixed inset-y-0 left-0 w-[85vw] max-w-[320px] h-[100dvh] bg-white shadow-2xl flex flex-col overflow-hidden"
+        >
+            {{-- Sticky Top: Profile Card + Close Button --}}
+            <div class="shrink-0 bg-white border-b border-slate-200">
+                <div class="flex items-start justify-between gap-2 p-4 pb-3">
+                    @auth
+                        <a
+                            href="{{ route('more', ['tab' => 'cricket-profile']) }}"
+                            wire:navigate
+                            @click="closeDrawer()"
+                            class="flex items-start gap-3 min-w-0 flex-1 group"
+                        >
+                            <x-user-avatar :user="$walletUser" size="lg" class="border-emerald-200 bg-emerald-50" />
+                            <div class="min-w-0 flex-1 space-y-0.5">
+                                <p class="text-sm font-bold text-slate-900 truncate group-hover:text-emerald-700 transition">
+                                    {{ $walletUser->name }}
+                                </p>
+
+                                <div class="flex flex-wrap items-center gap-1.5 min-w-0">
+                                    @if(!empty($walletUser->captain_username))
+                                        <span class="text-xs text-slate-600 truncate max-w-full">{{ '@' . $walletUser->captain_username }}</span>
+                                    @else
+                                        <span class="text-xs font-semibold text-amber-600">Set your username</span>
+                                    @endif
+
+                                    @if($playingRoleLabel)
+                                        <span class="inline-flex items-center px-1.5 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-[10px] font-bold text-emerald-700 whitespace-nowrap">
+                                            {{ $playingRoleLabel }}
+                                        </span>
+                                    @endif
+                                </div>
+
+                                @if(!empty($walletUser->whatsapp_number))
+                                    <p class="text-[11px] text-slate-600 truncate">{{ $walletUser->whatsapp_number }}</p>
+                                @endif
+
+                                @if(!empty($walletUser->email))
+                                    <p class="text-[11px] text-slate-500 truncate">{{ $walletUser->email }}</p>
+                                @endif
+                            </div>
+                        </a>
+                    @else
+                        <a
+                            href="{{ route('google.redirect') }}"
+                            class="flex items-center gap-3 min-w-0 flex-1 group"
+                        >
+                            <x-user-avatar :user="null" size="lg" />
+                            <div class="min-w-0 flex-1">
+                                <p class="text-sm font-bold text-slate-900 group-hover:text-emerald-700 transition">Sign In</p>
+                                <p class="text-xs text-slate-500 truncate">Sync teams, matches &amp; CricGems</p>
+                            </div>
+                        </a>
+                    @endauth
+
+                    <button
+                        type="button"
+                        @click="closeDrawer()"
+                        class="w-9 h-9 -mr-1 -mt-1 inline-flex items-center justify-center rounded-xl text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition cursor-pointer shrink-0"
+                        aria-label="Close menu"
+                    >
+                        <x-cw-icon name="x" class="w-5 h-5" />
+                    </button>
+                </div>
+
+                {{-- Profile Completion Banner (logged in & incomplete only) --}}
+                @if(auth()->check() && $profileCompletion && !$profileCompletion['is_complete'])
+                    <a
+                        href="{{ route('more', ['tab' => 'cricket-profile']) }}"
+                        wire:navigate
+                        @click="closeDrawer()"
+                        class="block mx-4 mb-3 p-2.5 rounded-xl bg-amber-50 hover:bg-amber-100/80 border border-amber-200 transition"
+                    >
+                        <div class="flex items-center justify-between gap-2 mb-1">
+                            <span class="text-[11px] font-bold text-amber-900">Complete your profile for better reach.</span>
+                            <span class="text-[11px] font-extrabold text-amber-700 tabular-nums shrink-0">{{ $profileCompletion['percentage'] }}%</span>
+                        </div>
+                        <div class="w-full h-1.5 rounded-full bg-amber-200/80 overflow-hidden mb-1">
+                            <div class="h-full rounded-full bg-emerald-600 transition-all" style="width: {{ $profileCompletion['percentage'] }}%;"></div>
+                        </div>
+                        @if(!empty($profileCompletion['next_missing']))
+                            <p class="text-[10px] font-medium text-amber-800 truncate">Next: {{ $profileCompletion['next_missing'] }}</p>
+                        @endif
+                    </a>
+                @endif
+            </div>
+
+            {{-- Scrollable Middle Menu --}}
+            <nav class="flex-1 overflow-y-auto px-3 py-3 space-y-4" aria-label="Drawer Navigation">
+                {{-- MY CRICKET --}}
+                <div>
+                    <p class="px-3 mb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">MY CRICKET</p>
+                    <div class="space-y-0.5">
+                        @php
+                            $myCricketItems = [
+                                ['label' => 'Home', 'icon' => 'home', 'url' => url('/'), 'active' => request()->is('/') || $currentRoute === 'home'],
+                                ['label' => 'Profile', 'icon' => 'user', 'url' => auth()->check() ? route('more', ['tab' => 'cricket-profile']) : route('google.redirect', ['intended' => route('more', ['tab' => 'cricket-profile'], false)]), 'active' => $currentRoute === 'more' && request()->query('tab') === 'cricket-profile'],
+                                ['label' => 'Teams', 'icon' => 'users', 'url' => auth()->check() ? route('local-cricket.teams.index') : route('google.redirect', ['intended' => route('local-cricket.teams.index', [], false)]), 'active' => str_starts_with((string) $currentRoute, 'local-cricket.teams.')],
+                                ['label' => 'Tournaments', 'icon' => 'trophy', 'url' => route('local-cricket.tournaments.index'), 'active' => str_starts_with((string) $currentRoute, 'local-cricket.tournaments.') || $currentRoute === 'local-cricket.my-tournaments'],
+                                ['label' => 'Friends', 'icon' => 'user-plus', 'url' => auth()->check() ? route('local-cricket.players.index') : route('google.redirect', ['intended' => route('local-cricket.players.index', [], false)]), 'active' => str_starts_with((string) $currentRoute, 'local-cricket.players.')],
+                                ['label' => 'Leaderboard', 'icon' => 'award', 'url' => route('rankings'), 'active' => $currentRoute === 'rankings'],
+                            ];
+                        @endphp
+                        @foreach($myCricketItems as $item)
+                            <a
+                                href="{{ $item['url'] }}"
+                                wire:navigate
+                                @click="closeDrawer()"
+                                class="h-11 px-3 rounded-xl flex items-center gap-3 text-sm transition {{ $item['active'] ? 'bg-emerald-50 text-emerald-700 font-bold' : 'text-slate-700 hover:bg-slate-100 font-medium' }}"
+                            >
+                                <x-cw-icon :name="$item['icon']" class="w-5 h-5 shrink-0" />
+                                <span class="truncate">{{ $item['label'] }}</span>
+                            </a>
+                        @endforeach
+                    </div>
+                </div>
+
+                {{-- MONEY --}}
+                <div>
+                    <p class="px-3 mb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">MONEY</p>
+                    <div class="space-y-0.5">
+                        <a
+                            href="{{ auth()->check() ? route('more') : route('google.redirect', ['intended' => route('more', [], false)]) }}"
+                            wire:navigate
+                            @click="closeDrawer()"
+                            class="h-11 px-3 rounded-xl flex items-center gap-3 text-sm transition text-slate-700 hover:bg-slate-100 font-medium"
+                        >
+                            <x-cw-icon name="credit-card" class="w-5 h-5 shrink-0" />
+                            <div class="min-w-0 flex-1 leading-tight">
+                                <span class="block truncate">Payments</span>
+                                <span class="block text-[10px] text-slate-500 font-normal truncate">Billing &amp; payment history</span>
+                            </div>
+                        </a>
+
+                        <a
+                            href="{{ auth()->check() ? route('more') : route('google.redirect', ['intended' => route('more', [], false)]) }}"
+                            wire:navigate
+                            @click="closeDrawer()"
+                            class="h-11 px-3 rounded-xl flex items-center gap-3 text-sm transition text-slate-700 hover:bg-slate-100 font-medium"
+                        >
+                            <x-cw-icon name="wallet" class="w-5 h-5 shrink-0" />
+                            <div class="min-w-0 flex-1 leading-tight">
+                                <span class="block truncate">Wallet</span>
+                                <span class="block text-[10px] text-slate-500 font-normal truncate">CricGems passbook &amp; rewards</span>
+                            </div>
+                            @auth
+                                <span class="px-2 py-0.5 rounded-full bg-amber-50 border border-amber-300 text-[11px] font-bold text-amber-900 tabular-nums shrink-0">
+                                    {{ number_format($walletBalance) }}
+                                </span>
+                            @endauth
+                        </a>
+                    </div>
+                </div>
+
+                {{-- MORE --}}
+                <div>
+                    <p class="px-3 mb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">MORE</p>
+                    <div class="space-y-0.5">
+                        <a
+                            href="{{ route('organise-tournaments-free') }}"
+                            wire:navigate
+                            @click="closeDrawer()"
+                            class="h-11 px-3 rounded-xl flex items-center gap-3 text-sm transition {{ $currentRoute === 'organise-tournaments-free' ? 'bg-emerald-50 text-emerald-700 font-bold' : 'text-slate-700 hover:bg-slate-100 font-medium' }}"
+                        >
+                            <x-cw-icon name="help-circle" class="w-5 h-5 shrink-0" />
+                            <span class="truncate">How to use</span>
+                        </a>
+
+                        <a
+                            href="{{ route('news.index') }}"
+                            wire:navigate
+                            @click="closeDrawer()"
+                            class="h-11 px-3 rounded-xl flex items-center gap-3 text-sm transition {{ str_starts_with((string) $currentRoute, 'news.') ? 'bg-emerald-50 text-emerald-700 font-bold' : 'text-slate-700 hover:bg-slate-100 font-medium' }}"
+                        >
+                            <x-cw-icon name="newspaper" class="w-5 h-5 shrink-0" />
+                            <span class="truncate">News</span>
+                        </a>
+
+                        {{-- Policies Accordion --}}
+                        <div>
+                            <button
+                                type="button"
+                                @click="policiesOpen = !policiesOpen"
+                                :aria-expanded="policiesOpen.toString()"
+                                class="w-full h-11 px-3 rounded-xl flex items-center justify-between gap-3 text-sm transition cursor-pointer {{ $isPolicyPage ? 'text-emerald-700 font-bold bg-emerald-50/60' : 'text-slate-700 hover:bg-slate-100 font-medium' }}"
+                            >
+                                <span class="flex items-center gap-3 min-w-0">
+                                    <x-cw-icon name="shield" class="w-5 h-5 shrink-0" />
+                                    <span class="truncate">Policies</span>
+                                </span>
+                                <x-cw-icon name="chevron-down" class="w-4 h-4 shrink-0 transition-transform duration-200" ::class="policiesOpen ? 'rotate-180' : ''" />
+                            </button>
+
+                            <div
+                                x-show="policiesOpen"
+                                x-cloak
+                                style="{{ $isPolicyPage ? '' : 'display: none;' }}"
+                                class="mt-0.5 ml-5 pl-3 border-l-2 border-slate-200 space-y-0.5"
+                            >
+                                <a
+                                    href="{{ route('terms') }}"
+                                    wire:navigate
+                                    @click="closeDrawer()"
+                                    class="h-9 px-2.5 rounded-lg flex items-center text-xs transition {{ $currentRoute === 'terms' ? 'bg-emerald-50 text-emerald-700 font-bold' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 font-medium' }}"
+                                >
+                                    Terms &amp; Conditions
+                                </a>
+                                <a
+                                    href="{{ route('privacy.policy') }}"
+                                    wire:navigate
+                                    @click="closeDrawer()"
+                                    class="h-9 px-2.5 rounded-lg flex items-center text-xs transition {{ in_array($currentRoute, ['privacy.policy', 'privacy'], true) ? 'bg-emerald-50 text-emerald-700 font-bold' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 font-medium' }}"
+                                >
+                                    Privacy Policy
+                                </a>
+                            </div>
+                        </div>
+
+                        <a
+                            href="{{ route('contact') }}"
+                            wire:navigate
+                            @click="closeDrawer()"
+                            class="h-11 px-3 rounded-xl flex items-center gap-3 text-sm transition {{ $currentRoute === 'contact' ? 'bg-emerald-50 text-emerald-700 font-bold' : 'text-slate-700 hover:bg-slate-100 font-medium' }}"
+                        >
+                            <x-cw-icon name="mail" class="w-5 h-5 shrink-0" />
+                            <span class="truncate">Support (Contact Us)</span>
+                        </a>
+
+                        <a
+                            href="{{ route('about') }}"
+                            wire:navigate
+                            @click="closeDrawer()"
+                            class="h-11 px-3 rounded-xl flex items-center gap-3 text-sm transition {{ $currentRoute === 'about' ? 'bg-emerald-50 text-emerald-700 font-bold' : 'text-slate-700 hover:bg-slate-100 font-medium' }}"
+                        >
+                            <x-cw-icon name="info" class="w-5 h-5 shrink-0" />
+                            <span class="truncate">About Cricwire</span>
+                        </a>
+
+                        <a
+                            href="{{ route('more') }}"
+                            wire:navigate
+                            @click="closeDrawer()"
+                            class="h-11 px-3 rounded-xl flex items-center gap-3 text-sm transition {{ $currentRoute === 'more' && request()->query('tab') !== 'cricket-profile' ? 'bg-emerald-50 text-emerald-700 font-bold' : 'text-slate-700 hover:bg-slate-100 font-medium' }}"
+                        >
+                            <x-cw-icon name="settings" class="w-5 h-5 shrink-0" />
+                            <span class="truncate">Settings</span>
+                        </a>
+                    </div>
+                </div>
+            </nav>
+
+            {{-- Sticky Bottom: Logout (Logged-in users only) --}}
+            @auth
+                <div class="shrink-0 p-3 border-t border-slate-200 bg-white">
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <button
+                            type="submit"
+                            class="w-full h-11 px-3 rounded-xl flex items-center gap-3 text-sm font-semibold text-rose-700 hover:bg-rose-50 transition cursor-pointer"
+                        >
+                            <x-cw-icon name="log-out" class="w-5 h-5 shrink-0" />
+                            <span>Logout</span>
+                        </button>
+                    </form>
+                </div>
+            @endauth
+        </aside>
+    </div>
 </header>

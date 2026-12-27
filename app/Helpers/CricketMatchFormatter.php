@@ -56,6 +56,22 @@ class CricketMatchFormatter
     }
 
     /**
+     * Strip upstream API strings containing unreplaced template tokens like
+     * "Match starts in {{MATCH_START_HOURS}} {{MATCH_START_MINS}}".
+     */
+    public static function sanitizeStatusText(?string $text): string
+    {
+        if ($text === null) {
+            return '';
+        }
+        $trimmed = trim($text);
+        if ($trimmed === '' || preg_match('/\{\{[^}]+\}\}/', $trimmed)) {
+            return '';
+        }
+        return $trimmed;
+    }
+
+    /**
      * Normalize every match item so that ALL score, over, team, status, and date keys
      * are guaranteed to exist on every match array passed to views and components.
      */
@@ -107,10 +123,10 @@ class CricketMatchFormatter
         $rawScoreB = self::normalizeScoreString((string) ($m['team_b_scores'] ?? $m['score_b'] ?? $m['team_b_score'] ?? $m['raw']['second_team']['score'] ?? ''));
 
         // State / Status / Result
-        $state = (string) ($m['state'] ?? $m['raw']['state'] ?? '');
-        $statusNote = (string) ($m['status_note'] ?? $m['raw']['status_detail'] ?? '');
-        $result = (string) ($m['result'] ?? (str_contains(strtolower($statusNote), 'won') ? $statusNote : ''));
-        $status = (string) ($m['status'] ?? $m['raw']['status'] ?? $m['raw']['short_status'] ?? $m['match_status'] ?? $state);
+        $state = self::sanitizeStatusText((string) ($m['state'] ?? $m['raw']['state'] ?? ''));
+        $statusNote = self::sanitizeStatusText((string) ($m['status_note'] ?? $m['raw']['status_detail'] ?? ''));
+        $result = self::sanitizeStatusText((string) ($m['result'] ?? (str_contains(strtolower($statusNote), 'won') ? $statusNote : '')));
+        $status = self::sanitizeStatusText((string) ($m['status'] ?? $m['raw']['status'] ?? $m['raw']['short_status'] ?? $m['match_status'] ?? $state));
 
         // Date and Time
         $startTime = (string) ($m['start_time'] ?? $m['match_date'] ?? $m['raw']['date'] ?? '');

@@ -11,8 +11,8 @@
     $normalizedRawStatus = is_string($rawStatus) ? strtolower(trim($rawStatus)) : '';
     $liveStatusAliases = ['live', 'in progress', 'in_progress', 'inprogress', 'playing', 'innings break', 'innings_break', 'stumps', 'lunch', 'tea', 'drinks'];
 
-    $statusNote = (string) ($match['status_note'] ?? '');
-    $resultText = (string) ($match['result'] ?? (str_contains(strtolower($statusNote), 'won') ? $statusNote : ''));
+    $statusNote = \App\Helpers\CricketMatchFormatter::sanitizeStatusText((string) ($match['status_note'] ?? ''));
+    $resultText = \App\Helpers\CricketMatchFormatter::sanitizeStatusText((string) ($match['result'] ?? (str_contains(strtolower($statusNote), 'won') ? $statusNote : '')));
     $normalizedResultText = strtolower(trim($resultText));
     $hasFinishedResult = $normalizedResultText !== '' && !in_array($normalizedResultText, $liveStatusAliases, true);
     $stateStr = strtolower((string) ($match['state'] ?? ''));

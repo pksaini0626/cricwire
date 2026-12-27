@@ -90,9 +90,9 @@
         </div>
 
         <!-- Mobile Top Sticky Header (Hidden on md and up) -->
-        <header class="md:hidden sticky top-0 z-40 bg-white/95 backdrop-blur-xl border-b border-white/10 px-4 py-3 flex items-center justify-between shadow-lg">
+        <header class="md:hidden sticky top-0 z-40 bg-white/95 backdrop-blur-xl border-b border-slate-200 px-4 py-3 flex items-center justify-between shadow-lg">
             <div class="flex items-center space-x-2.5">
-                <a href="{{ url('/') }}" wire:navigate class="p-1.5 -ml-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-800 text-slate-300 hover:text-white transition active:scale-95" aria-label="Go back">
+                <a href="{{ url('/') }}" wire:navigate class="p-1.5 -ml-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 hover:text-slate-900 transition active:scale-95" aria-label="Go back">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7" />
                     </svg>
@@ -103,12 +103,12 @@
             </div>
 
             @if($user)
-                <span class="px-2.5 py-1 rounded-full text-[11px] font-mono font-black bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 flex items-center gap-1">
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-mono font-black bg-emerald-500/15 text-emerald-700 border border-emerald-500/30 flex items-center gap-1">
                     <span>💎</span>
                     <span>{{ number_format($user->cric_gems) }}</span>
                 </span>
             @else
-                <span class="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-slate-800 text-amber-400 border border-amber-500/20">
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-amber-50 text-amber-700 border border-amber-200">
                     PRO
                 </span>
             @endif
@@ -133,32 +133,32 @@
                         @if($user->avatar)
                             <img src="{{ Str::startsWith($user->avatar, ['http://', 'https://']) ? $user->avatar : Storage::url($user->avatar) }}" alt="{{ $user->name }}" class="w-12 h-12 rounded-full object-cover border-2 border-amber-500/40 shrink-0" />
                         @else
-                            <div class="w-12 h-12 rounded-full bg-slate-800 border-2 border-amber-500/40 flex items-center justify-center text-base font-black text-amber-400 shrink-0">
+                            <div class="w-12 h-12 rounded-full bg-slate-100 border-2 border-amber-500/40 flex items-center justify-center text-base font-black text-amber-600 shrink-0">
                                 {{ strtoupper(substr($user->name ?? 'P', 0, 1)) }}
                             </div>
                         @endif
 
                         <div class="min-w-0 flex-1">
-                            <div class="text-[15px] font-bold text-white truncate">{{ $user->name }}</div>
-                            <div class="text-xs text-slate-400 truncate">{{ '@' . ($user->captain_username ?: Str::slug($user->name ?? 'player', '_')) }}</div>
+                            <div class="text-[15px] font-bold text-slate-900 truncate">{{ $user->name }}</div>
+                            <div class="text-xs text-slate-500 truncate">{{ '@' . ($user->captain_username ?: Str::slug($user->name ?? 'player', '_')) }}</div>
                         </div>
 
-                        <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
                         </svg>
                     </div>
                     @if($moreCity !== '')
-                        <div class="pt-2 border-t border-slate-200/80 flex items-center justify-between text-xs text-slate-400">
-                            <span>Showing cricket near <span class="text-emerald-400 font-medium">{{ $moreCity }}</span></span>
-                            <a href="{{ route('local-cricket.landing') }}" wire:navigate @click.stop class="underline hover:text-white">Change</a>
+                        <div class="pt-2 border-t border-slate-200/80 flex items-center justify-between text-xs text-slate-600">
+                            <span>Showing cricket near <span class="text-emerald-600 font-medium">{{ $moreCity }}</span></span>
+                            <a href="{{ route('local-cricket.landing') }}" wire:navigate @click.stop class="underline hover:text-slate-900">Change</a>
                         </div>
                     @endif
                 </div>
             @else
                 <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3">
                     <div>
-                        <div class="text-[15px] font-bold text-white">Welcome to CricWire</div>
-                        <div class="text-xs text-slate-400 mt-0.5">Sign in or create your local cricket team.</div>
+                        <div class="text-[15px] font-bold text-slate-900">Welcome to CricWire</div>
+                        <div class="text-xs text-slate-600 mt-0.5">Sign in or create your local cricket team.</div>
                     </div>
                     <div class="flex gap-2.5">
                         <a href="{{ route('google.redirect') }}" class="flex-1 inline-flex items-center justify-center min-h-[48px] px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-sm font-bold transition">Login</a>
@@ -169,20 +169,20 @@
 
             <!-- Group: LOCAL CRICKET -->
             <div>
-                <div class="px-1 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">Local Cricket</div>
-                <div class="bg-white border border-slate-200 rounded-xl divide-y divide-slate-800/80 overflow-hidden">
+                <div class="px-1 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-600">Local Cricket</div>
+                <div class="bg-white border border-slate-200 rounded-xl divide-y divide-slate-200 overflow-hidden">
                     @auth
-                        <a href="{{ route('local-cricket.teams.create') }}" wire:navigate class="flex items-center justify-between px-4 min-h-[52px] hover:bg-slate-800/50 transition">
-                            <span class="text-[15px] font-medium text-slate-200">Create Your Team</span>
-                            <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+                        <a href="{{ route('local-cricket.teams.create') }}" wire:navigate class="flex items-center justify-between px-4 min-h-[52px] hover:bg-slate-50 transition">
+                            <span class="text-[15px] font-medium text-slate-800">Create Your Team</span>
+                            <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
                         </a>
                     @endauth
-                    <a href="{{ route('local-cricket.matches.create') }}" wire:navigate class="flex items-center justify-between px-4 min-h-[52px] hover:bg-slate-800/50 transition">
-                        <span class="text-[15px] font-medium text-slate-200">Start a Match</span>
-                        <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+                    <a href="{{ route('local-cricket.matches.create') }}" wire:navigate class="flex items-center justify-between px-4 min-h-[52px] hover:bg-slate-50 transition">
+                        <span class="text-[15px] font-medium text-slate-800">Start a Match</span>
+                        <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
                     </a>
-                    <a href="{{ route('local-cricket.my-tournaments') }}" wire:navigate class="flex items-center justify-between px-4 min-h-[52px] hover:bg-slate-800/50 transition">
-                        <span class="text-[15px] font-medium text-slate-200 flex items-center gap-2">
+                    <a href="{{ route('local-cricket.my-tournaments') }}" wire:navigate class="flex items-center justify-between px-4 min-h-[52px] hover:bg-slate-50 transition">
+                        <span class="text-[15px] font-medium text-slate-800 flex items-center gap-2">
                             My Tournaments
                             @auth
                                 @php $tInboxCount = \App\Services\LocalTournamentJoinService::inboxActionCountForUser(auth()->user()); @endphp
@@ -191,98 +191,98 @@
                                 @endif
                             @endauth
                         </span>
-                        <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+                        <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
                     </a>
-                    <a href="{{ route('local-cricket.tournaments.index') }}" wire:navigate class="flex items-center justify-between px-4 min-h-[52px] hover:bg-slate-800/50 transition">
-                        <span class="text-[15px] font-medium text-slate-200">Discover Tournaments</span>
-                        <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+                    <a href="{{ route('local-cricket.tournaments.index') }}" wire:navigate class="flex items-center justify-between px-4 min-h-[52px] hover:bg-slate-50 transition">
+                        <span class="text-[15px] font-medium text-slate-800">Discover Tournaments</span>
+                        <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
                     </a>
-                    <a href="{{ route('local-cricket.tournaments.create') }}" wire:navigate class="flex items-center justify-between px-4 min-h-[52px] hover:bg-slate-800/50 transition">
-                        <span class="text-[15px] font-medium text-slate-200">Create Tournament</span>
-                        <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+                    <a href="{{ route('local-cricket.tournaments.create') }}" wire:navigate class="flex items-center justify-between px-4 min-h-[52px] hover:bg-slate-50 transition">
+                        <span class="text-[15px] font-medium text-slate-800">Create Tournament</span>
+                        <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
                     </a>
-                    <a href="{{ route('local-cricket.challenges.open') }}" wire:navigate class="flex items-center justify-between px-4 min-h-[52px] hover:bg-slate-800/50 transition">
-                        <span class="text-[15px] font-medium text-slate-200">Open Challenges</span>
-                        <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+                    <a href="{{ route('local-cricket.challenges.open') }}" wire:navigate class="flex items-center justify-between px-4 min-h-[52px] hover:bg-slate-50 transition">
+                        <span class="text-[15px] font-medium text-slate-800">Open Challenges</span>
+                        <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
                     </a>
                 </div>
             </div>
 
             <!-- Group: LIVE AND SCHEDULE -->
             <div>
-                <div class="px-1 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">Live and Schedule</div>
-                <div class="bg-white border border-slate-200 rounded-xl divide-y divide-slate-800/80 overflow-hidden">
-                    <a href="{{ route('schedule') }}" wire:navigate class="flex items-center justify-between px-4 min-h-[52px] hover:bg-slate-800/50 transition">
-                        <span class="text-[15px] font-medium text-slate-200">Cricket Schedule</span>
-                        <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+                <div class="px-1 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-600">Live and Schedule</div>
+                <div class="bg-white border border-slate-200 rounded-xl divide-y divide-slate-200 overflow-hidden">
+                    <a href="{{ route('schedule') }}" wire:navigate class="flex items-center justify-between px-4 min-h-[52px] hover:bg-slate-50 transition">
+                        <span class="text-[15px] font-medium text-slate-800">Cricket Schedule</span>
+                        <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
                     </a>
-                    <a href="{{ route('schedule') }}" wire:navigate class="flex items-center justify-between px-4 min-h-[52px] hover:bg-slate-800/50 transition">
-                        <span class="text-[15px] font-medium text-slate-200">Recent Results</span>
-                        <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+                    <a href="{{ route('schedule') }}" wire:navigate class="flex items-center justify-between px-4 min-h-[52px] hover:bg-slate-50 transition">
+                        <span class="text-[15px] font-medium text-slate-800">Recent Results</span>
+                        <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
                     </a>
-                    <a href="{{ route('series.index') }}" wire:navigate class="flex items-center justify-between px-4 min-h-[52px] hover:bg-slate-800/50 transition">
-                        <span class="text-[15px] font-medium text-slate-200">Series</span>
-                        <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+                    <a href="{{ route('series.index') }}" wire:navigate class="flex items-center justify-between px-4 min-h-[52px] hover:bg-slate-50 transition">
+                        <span class="text-[15px] font-medium text-slate-800">Series</span>
+                        <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
                     </a>
-                    <a href="{{ route('series.index') }}" wire:navigate class="flex items-center justify-between px-4 min-h-[52px] hover:bg-slate-800/50 transition">
-                        <span class="text-[15px] font-medium text-slate-200">Points Table</span>
-                        <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+                    <a href="{{ route('series.index') }}" wire:navigate class="flex items-center justify-between px-4 min-h-[52px] hover:bg-slate-50 transition">
+                        <span class="text-[15px] font-medium text-slate-800">Points Table</span>
+                        <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
                     </a>
-                    <a href="{{ route('rankings') }}" wire:navigate class="flex items-center justify-between px-4 min-h-[52px] hover:bg-slate-800/50 transition">
-                        <span class="text-[15px] font-medium text-slate-200">Rankings</span>
-                        <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+                    <a href="{{ route('rankings') }}" wire:navigate class="flex items-center justify-between px-4 min-h-[52px] hover:bg-slate-50 transition">
+                        <span class="text-[15px] font-medium text-slate-800">Rankings</span>
+                        <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
                     </a>
                 </div>
             </div>
 
             <!-- Group: EXPLORE -->
             <div>
-                <div class="px-1 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">Explore</div>
-                <div class="bg-white border border-slate-200 rounded-xl divide-y divide-slate-800/80 overflow-hidden">
-                    <a href="{{ route('guest-post.create') }}" wire:navigate class="flex items-center justify-between px-4 min-h-[52px] hover:bg-slate-800/50 transition">
-                        <span class="text-[15px] font-medium text-slate-200">Write for CricWire</span>
-                        <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+                <div class="px-1 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-600">Explore</div>
+                <div class="bg-white border border-slate-200 rounded-xl divide-y divide-slate-200 overflow-hidden">
+                    <a href="{{ route('guest-post.create') }}" wire:navigate class="flex items-center justify-between px-4 min-h-[52px] hover:bg-slate-50 transition">
+                        <span class="text-[15px] font-medium text-slate-800">Write for CricWire</span>
+                        <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
                     </a>
-                    <a href="{{ route('games.index') }}" wire:navigate class="flex items-center justify-between px-4 min-h-[52px] hover:bg-slate-800/50 transition">
-                        <span class="text-[15px] font-medium text-slate-200">Games</span>
-                        <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+                    <a href="{{ route('games.index') }}" wire:navigate class="flex items-center justify-between px-4 min-h-[52px] hover:bg-slate-50 transition">
+                        <span class="text-[15px] font-medium text-slate-800">Games</span>
+                        <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
                     </a>
-                    <a href="{{ url('/about-us') }}" wire:navigate class="flex items-center justify-between px-4 min-h-[52px] hover:bg-slate-800/50 transition">
-                        <span class="text-[15px] font-medium text-slate-200">About Us</span>
-                        <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+                    <a href="{{ url('/about-us') }}" wire:navigate class="flex items-center justify-between px-4 min-h-[52px] hover:bg-slate-50 transition">
+                        <span class="text-[15px] font-medium text-slate-800">About Us</span>
+                        <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
                     </a>
-                    <a href="{{ route('contact') }}" wire:navigate class="flex items-center justify-between px-4 min-h-[52px] hover:bg-slate-800/50 transition">
-                        <span class="text-[15px] font-medium text-slate-200">Contact Us</span>
-                        <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+                    <a href="{{ route('contact') }}" wire:navigate class="flex items-center justify-between px-4 min-h-[52px] hover:bg-slate-50 transition">
+                        <span class="text-[15px] font-medium text-slate-800">Contact Us</span>
+                        <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
                     </a>
                 </div>
             </div>
 
             <!-- Group: ACCOUNT & SETTINGS -->
             <div>
-                <div class="px-1 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">Account &amp; Settings</div>
-                <div class="bg-white border border-slate-200 rounded-xl divide-y divide-slate-800/80 overflow-hidden">
+                <div class="px-1 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-600">Account &amp; Settings</div>
+                <div class="bg-white border border-slate-200 rounded-xl divide-y divide-slate-200 overflow-hidden">
                     @if($user)
-                        <button type="button" @click="showProfilePage = true" class="w-full flex items-center justify-between px-4 min-h-[52px] hover:bg-slate-800/50 transition text-left">
-                            <span class="text-[15px] font-medium text-slate-200">Edit Profile</span>
-                            <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+                        <button type="button" @click="showProfilePage = true" class="w-full flex items-center justify-between px-4 min-h-[52px] hover:bg-slate-50 transition text-left">
+                            <span class="text-[15px] font-medium text-slate-800">Edit Profile</span>
+                            <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
                         </button>
                     @endif
-                    <button type="button" @click="togglePush()" class="w-full flex items-center justify-between px-4 min-h-[52px] hover:bg-slate-800/50 transition text-left">
-                        <span class="text-[15px] font-medium text-slate-200">Notifications</span>
-                        <span class="text-xs font-bold" :class="pushAlerts ? 'text-emerald-400' : 'text-slate-500'" x-text="pushAlerts ? 'On' : 'Off'"></span>
+                    <button type="button" @click="togglePush()" class="w-full flex items-center justify-between px-4 min-h-[52px] hover:bg-slate-50 transition text-left">
+                        <span class="text-[15px] font-medium text-slate-800">Notifications</span>
+                        <span class="text-xs font-bold" :class="pushAlerts ? 'text-emerald-600' : 'text-slate-500'" x-text="pushAlerts ? 'On' : 'Off'"></span>
                     </button>
                     @if($user)
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
-                            <button type="submit" class="w-full flex items-center justify-between px-4 min-h-[52px] hover:bg-slate-800/50 transition text-left">
-                                <span class="text-[15px] font-medium text-slate-200">Sign Out</span>
-                                <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+                            <button type="submit" class="w-full flex items-center justify-between px-4 min-h-[52px] hover:bg-slate-50 transition text-left">
+                                <span class="text-[15px] font-medium text-slate-800">Sign Out</span>
+                                <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
                             </button>
                         </form>
-                        <button type="button" @click="showDeleteModal = true" class="w-full flex items-center justify-between px-4 min-h-[52px] hover:bg-rose-950/30 transition text-left">
-                            <span class="text-[15px] font-medium text-rose-400">Delete Account</span>
-                            <svg class="w-4 h-4 text-rose-500/70 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+                        <button type="button" @click="showDeleteModal = true" class="w-full flex items-center justify-between px-4 min-h-[52px] hover:bg-rose-50 transition text-left">
+                            <span class="text-[15px] font-medium text-rose-600">Delete Account</span>
+                            <svg class="w-4 h-4 text-rose-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
                         </button>
                     @endif
                 </div>
@@ -290,47 +290,47 @@
 
             <!-- Group: FOLLOW CRICWIRE -->
             <div>
-                <div class="px-1 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">Follow CricWire</div>
-                <div class="bg-white border border-slate-200 rounded-xl divide-y divide-slate-800/80 overflow-hidden">
-                    <a href="https://t.me/cricwireofficial" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between px-4 min-h-[52px] hover:bg-slate-800/50 transition">
+                <div class="px-1 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-600">Follow CricWire</div>
+                <div class="bg-white border border-slate-200 rounded-xl divide-y divide-slate-200 overflow-hidden">
+                    <a href="https://t.me/cricwireofficial" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between px-4 min-h-[52px] hover:bg-slate-50 transition">
                         <div class="flex items-center gap-3">
                             <svg class="w-5 h-5 text-sky-400 shrink-0" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.894 8.221l-1.97 9.28c-.145.658-.537.818-1.084.508l-3-2.21-1.446 1.394c-.14.18-.357.295-.6.295-.002 0-.003 0-.005 0l.213-3.054 5.56-5.022c.24-.213-.054-.334-.373-.121l-6.869 4.326-2.96-.924c-.64-.203-.658-.64.135-.954l11.566-4.458c.538-.196 1.006.128.832.941z"/></svg>
-                            <span class="text-[15px] font-medium text-slate-200">Join Telegram Channel</span>
+                            <span class="text-[15px] font-medium text-slate-800">Join Telegram Channel</span>
                         </div>
-                        <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+                        <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
                     </a>
-                    <a href="https://www.youtube.com/@cricwire.official" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between px-4 min-h-[52px] hover:bg-slate-800/50 transition">
+                    <a href="https://www.youtube.com/@cricwire.official" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between px-4 min-h-[52px] hover:bg-slate-50 transition">
                         <div class="flex items-center gap-3">
                             <svg class="w-5 h-5 text-red-400 shrink-0" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
-                            <span class="text-[15px] font-medium text-slate-200">YouTube</span>
+                            <span class="text-[15px] font-medium text-slate-800">YouTube</span>
                         </div>
-                        <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+                        <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
                     </a>
-                    <a href="https://instagram.com/cricwire.in" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between px-4 min-h-[52px] hover:bg-slate-800/50 transition">
+                    <a href="https://instagram.com/cricwire.in" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between px-4 min-h-[52px] hover:bg-slate-50 transition">
                         <div class="flex items-center gap-3">
                             <svg class="w-5 h-5 text-pink-400 shrink-0" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
-                            <span class="text-[15px] font-medium text-slate-200">Instagram</span>
+                            <span class="text-[15px] font-medium text-slate-800">Instagram</span>
                         </div>
-                        <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+                        <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
                     </a>
                 </div>
             </div>
 
             <!-- Group: COMPANY AND LEGAL -->
             <div class="pt-1 border-t border-slate-200/70">
-                <div class="px-1 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">Company and Legal</div>
-                <div class="bg-white border border-slate-200 rounded-xl divide-y divide-slate-800/80 overflow-hidden">
-                    <a href="{{ url('/privacy-policy') }}" wire:navigate class="flex items-center justify-between px-4 min-h-[52px] hover:bg-slate-800/50 transition">
-                        <span class="text-[15px] font-medium text-slate-300">Privacy Policy</span>
-                        <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+                <div class="px-1 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-600">Company and Legal</div>
+                <div class="bg-white border border-slate-200 rounded-xl divide-y divide-slate-200 overflow-hidden">
+                    <a href="{{ url('/privacy-policy') }}" wire:navigate class="flex items-center justify-between px-4 min-h-[52px] hover:bg-slate-50 transition">
+                        <span class="text-[15px] font-medium text-slate-800">Privacy Policy</span>
+                        <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
                     </a>
-                    <a href="{{ url('/terms-and-conditions') }}" wire:navigate class="flex items-center justify-between px-4 min-h-[52px] hover:bg-slate-800/50 transition">
-                        <span class="text-[15px] font-medium text-slate-300">Terms of Use</span>
-                        <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+                    <a href="{{ url('/terms-and-conditions') }}" wire:navigate class="flex items-center justify-between px-4 min-h-[52px] hover:bg-slate-50 transition">
+                        <span class="text-[15px] font-medium text-slate-800">Terms of Use</span>
+                        <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
                     </a>
-                    <a href="{{ url('/privacy-policy#grievance') }}" wire:navigate class="flex items-center justify-between px-4 min-h-[52px] hover:bg-slate-800/50 transition">
-                        <span class="text-[15px] font-medium text-slate-300">Grievance</span>
-                        <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+                    <a href="{{ url('/privacy-policy#grievance') }}" wire:navigate class="flex items-center justify-between px-4 min-h-[52px] hover:bg-slate-50 transition">
+                        <span class="text-[15px] font-medium text-slate-800">Grievance</span>
+                        <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
                     </a>
                 </div>
             </div>
@@ -348,13 +348,13 @@
                     class="fixed inset-0 z-50 bg-slate-50 overflow-y-auto pb-24"
                     @keydown.escape.window="showProfilePage = false"
                 >
-                    <div class="sticky top-0 z-10 bg-white/95 backdrop-blur-xl border-b border-white/10 px-4 py-3 flex items-center gap-3">
-                        <button type="button" @click="showProfilePage = false" class="p-1.5 -ml-1.5 rounded-lg bg-slate-800 text-slate-300 hover:text-white">
+                    <div class="sticky top-0 z-10 bg-white/95 backdrop-blur-xl border-b border-slate-200 px-4 py-3 flex items-center gap-3">
+                        <button type="button" @click="showProfilePage = false" class="p-1.5 -ml-1.5 rounded-lg bg-slate-100 text-slate-700 hover:text-slate-900">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7" />
                             </svg>
                         </button>
-                        <h2 class="text-sm font-black text-white">Profile</h2>
+                        <h2 class="text-sm font-black text-slate-900">Profile</h2>
                     </div>
                     <div class="p-3">
                         <livewire:components.user-cricket-profile />

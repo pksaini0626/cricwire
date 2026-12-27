@@ -94,13 +94,17 @@ class SocialiteController extends Controller
                 session()->flash('cricgems_streak_toast', $streakResult);
             }
 
-            if ($localIntended = session('local_cricket_intended_url')) {
-                if (empty($user->state) || empty($user->city) || empty($user->playing_role)) {
-                    return redirect()->route('more', ['tab' => 'cricket-profile', 'next' => $localIntended])
-                        ->with('success', 'Logged in! Complete your cricket profile to continue.');
+            $localIntended = session()->pull('local_cricket_intended_url');
+            if (is_string($localIntended) && $localIntended !== '') {
+                $isInternalPath = str_starts_with($localIntended, '/') && !str_starts_with($localIntended, '//');
+                if ($isInternalPath) {
+                    if (method_exists($user, 'isLocalBlocked') && $user->isLocalBlocked()) {
+                        return redirect()->route('local-cricket.landing')
+                            ->with('error', $user->localBlockedMessage());
+                    }
+
+                    return redirect()->to($localIntended)->with('success', 'Logged in successfully!');
                 }
-                session()->forget('local_cricket_intended_url');
-                return redirect()->to($localIntended)->with('success', 'Logged in successfully!');
             }
 
             $intendedUrl = session()->pull('url.intended', route('home'));

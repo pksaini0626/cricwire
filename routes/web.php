@@ -102,6 +102,33 @@ Route::get('/local-cricket', App\Livewire\Pages\LocalCricketLanding::class)
     ->name('local-cricket.landing');
 Route::view('/organise-tournaments-free', 'pages.organise-tournaments-free')
     ->name('organise-tournaments-free');
+Route::get('/local-cricket/quick-create/{type}', function (string $type) {
+    $map = [
+        'match' => route('local-cricket.matches.create', [], false),
+        'team' => route('local-cricket.teams.create', [], false),
+        'tournament' => route('local-cricket.tournaments.create', [], false),
+    ];
+
+    abort_unless(array_key_exists($type, $map), 404);
+
+    $targetPath = $map[$type];
+
+    if (auth()->check()) {
+        $user = auth()->user();
+        if (method_exists($user, 'isLocalBlocked') && $user->isLocalBlocked()) {
+            session()->forget('local_cricket_intended_url');
+            return redirect()->route('local-cricket.landing')
+                ->with('error', $user->localBlockedMessage());
+        }
+
+        return redirect()->to($targetPath);
+    }
+
+    session(['local_cricket_intended_url' => $targetPath]);
+
+    return redirect()->route('google.redirect');
+})->name('local-cricket.quick-create');
+
 Route::get('/local-cricket/intent/{intent}', function (string $intent) {
     $map = [
         'join_team' => route('local-cricket.teams.index'),

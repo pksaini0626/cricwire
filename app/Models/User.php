@@ -275,4 +275,22 @@ class User extends Authenticatable implements FilamentUser
     {
         return $this->hasMany(ContactRequest::class, 'receiver_id');
     }
+
+    public function avatarUrl(): string
+    {
+        return \App\Services\ProfileCompletionService::avatarUrl($this);
+    }
+
+    public function hasUploadedAvatar(): bool
+    {
+        return \App\Services\ProfileCompletionService::hasUploadedPhoto($this);
+    }
+
+    /**
+     * @return array{percentage: int, completed: int, total: int, is_complete: bool, missing: array<int, string>, next_missing: ?string}
+     */
+    public function profileCompletion(): array
+    {
+        return app(\App\Services\ProfileCompletionService::class)->calculate($this);
+    }
 }
