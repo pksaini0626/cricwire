@@ -58,7 +58,7 @@
                         </p>
                     </div>
                     <div class="rounded-2xl bg-white border border-slate-200 shadow-xs p-5 space-y-2">
-                        <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-slate-900 text-white font-bold text-sm tabular-nums">4</span>
+                        <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-white text-white font-bold text-sm tabular-nums">4</span>
                         <h3 class="font-bold text-slate-900">Auto Points Table &amp; NRR</h3>
                         <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
                             Standings and Net Run Rate calculate automatically with the ICC All-Out rule whenever a match ends.

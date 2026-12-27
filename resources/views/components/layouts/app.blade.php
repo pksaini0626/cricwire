@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="dark bg-slate-950">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="bg-slate-50" data-theme="light">
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -146,14 +146,14 @@
         box-shadow: 0 0 10px #f59e0b, 0 0 5px #10b981;
     }
 </style>
-    <body class="min-h-screen bg-slate-950 text-slate-100 font-sans antialiased selection:bg-amber-500 selection:text-black">
+    <body class="min-h-screen bg-slate-50 text-slate-900 font-sans antialiased selection:bg-amber-200 selection:text-slate-900">
         <!-- Mobile-Only App Welcome / Splash Screen -->
         <x-mobile-welcome-splash />
 
         <!-- Global SPA Navigation & Request Loader -->
         <x-cricket-loader />
 
-        <div class="min-h-screen bg-slate-950 text-slate-100 font-sans antialiased selection:bg-amber-500 selection:text-black flex flex-col">
+        <div class="min-h-screen bg-slate-50 text-slate-900 font-sans antialiased selection:bg-amber-200 selection:text-slate-900 flex flex-col">
             @if(session('cricgems_streak_toast'))
                 @php
                     $toast = session('cricgems_streak_toast');

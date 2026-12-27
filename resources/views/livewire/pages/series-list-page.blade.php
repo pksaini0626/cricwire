@@ -1,16 +1,16 @@
-<div class="min-h-screen bg-slate-950 text-slate-100 font-sans antialiased pb-24 selection:bg-amber-500 selection:text-black">
+<div class="min-h-screen bg-slate-50 text-slate-900 font-sans antialiased pb-24 selection:bg-amber-500 selection:text-black">
     <!-- Top Global Header -->
     <x-header />
 
     <!-- Sub-Navbar / Breadcrumb Strip -->
-    <nav class="border-b border-slate-800/80 bg-slate-900/40 backdrop-blur py-2.5 px-4 sm:px-6 lg:px-8">
+    <nav class="border-b border-slate-200/80 bg-white/40 backdrop-blur py-2.5 px-4 sm:px-6 lg:px-8">
         <div class="max-w-7xl mx-auto flex items-center justify-between text-xs text-slate-400">
             <div class="flex items-center space-x-2">
                 <a href="/" wire:navigate class="hover:text-amber-400 transition">Home</a>
                 <span>/</span>
                 <span class="text-amber-400 font-semibold">Cricket Series &amp; Tournaments</span>
             </div>
-            <div class="flex items-center space-x-1.5 text-[11px] text-slate-400 bg-slate-900 px-2.5 py-1 rounded-lg border border-slate-800">
+            <div class="flex items-center space-x-1.5 text-[11px] text-slate-400 bg-white px-2.5 py-1 rounded-lg border border-slate-200">
                 <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
                 <span>Active Tournaments: {{ $totalCount }}</span>
             </div>
@@ -25,7 +25,7 @@
             <section class="lg:col-span-8 space-y-6">
 
                 <!-- Header Title & Stats Strip -->
-                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-2 border-b border-slate-800/80">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-2 border-b border-slate-200/80">
                     <div>
                         <h1 class="text-xl sm:text-2xl font-black tracking-tight text-white flex items-center gap-2">
                             <span>🏆</span>
@@ -41,7 +41,7 @@
                 </div>
 
                 <!-- Controls: Filter Pills & Search Input -->
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-900/80 p-2 sm:p-2.5 rounded-2xl border border-slate-800">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white/90 p-2 sm:p-2.5 rounded-2xl border border-slate-200">
                     <!-- Filter Pills -->
                     <div class="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 scrollbar-none">
                         <button 
@@ -73,7 +73,7 @@
                             type="text" 
                             wire:model.live.debounce.300ms="search" 
                             placeholder="Filter series..." 
-                            class="w-full bg-slate-950/80 border border-slate-700/80 focus:border-amber-400 rounded-xl px-3 py-1.5 pl-8 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-amber-400 transition"
+                            class="w-full bg-white/90 border border-slate-300/80 focus:border-amber-400 rounded-xl px-3 py-1.5 pl-8 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-amber-400 transition"
                         />
                         <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35m1.35-5.65a7 7 0 11-14 0 7 7 0 0114 0z"/>
@@ -92,7 +92,7 @@
                 <!-- Series List Cards -->
                 <div class="space-y-3.5">
                     @forelse($seriesList as $series)
-                        <div class="bg-slate-900/90 border border-slate-800/80 hover:border-amber-500/40 rounded-2xl p-4 sm:p-5 transition-all duration-200 group shadow-lg hover:shadow-amber-500/5 relative overflow-hidden">
+                        <div class="bg-white/95 border border-slate-200/80 hover:border-amber-500/40 rounded-2xl p-4 sm:p-5 transition-all duration-200 group shadow-lg hover:shadow-amber-500/5 relative overflow-hidden">
                             <!-- Left Accent Strip for Live Series -->
                             @if(!empty($series['is_live']))
                                 <div class="absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b from-rose-500 to-amber-500"></div>
@@ -168,7 +168,7 @@
                                     <a 
                                         href="{{ route('series.detail', ['seriesSlug' => $series['series_slug'], 'tab' => 'news']) }}" 
                                         wire:navigate 
-                                        class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition border border-slate-700/60"
+                                        class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition border border-slate-300/60"
                                     >
                                         News
                                     </a>
@@ -176,7 +176,7 @@
                             </div>
                         </div>
                     @empty
-                        <div class="text-center py-16 bg-slate-900/40 rounded-2xl border border-slate-800/80">
+                        <div class="text-center py-16 bg-white/40 rounded-2xl border border-slate-200/80">
                             <span class="text-4xl">🏏</span>
                             <h3 class="text-base font-bold text-slate-200 mt-3">No Series Found</h3>
                             <p class="text-xs text-slate-400 mt-1 max-w-sm mx-auto">
@@ -189,7 +189,7 @@
                             @if($search)
                                 <button 
                                     wire:click="$set('search', '')" 
-                                    class="mt-4 px-4 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-amber-400 border border-slate-700 hover:bg-slate-700 transition"
+                                    class="mt-4 px-4 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-amber-400 border border-slate-300 hover:bg-slate-700 transition"
                                 >
                                     Clear Search
                                 </button>
@@ -229,7 +229,7 @@
                 </div>
 
                 <!-- Cricwire Social Card (YouTube & Instagram) -->
-                <div class="rounded-2xl p-4 bg-slate-900/90 border border-slate-800 shadow-xl space-y-3">
+                <div class="rounded-2xl p-4 bg-white/95 border border-slate-200 shadow-xl space-y-3">
                     <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
                         <span>🌐</span>
                         <span>Official Social Handles</span>
@@ -239,7 +239,7 @@
                             href="https://youtube.com/@cricwire" 
                             target="_blank" 
                             rel="noopener noreferrer" 
-                            class="p-2.5 rounded-xl bg-slate-950/80 border border-slate-800 hover:border-red-500/40 text-center transition group"
+                            class="p-2.5 rounded-xl bg-white/90 border border-slate-200 hover:border-red-500/40 text-center transition group"
                         >
                             <span class="text-lg">📺</span>
                             <div class="text-[11px] font-bold text-white group-hover:text-red-400 transition-colors mt-0.5">YouTube</div>
@@ -249,7 +249,7 @@
                             href="https://instagram.com/cricwire" 
                             target="_blank" 
                             rel="noopener noreferrer" 
-                            class="p-2.5 rounded-xl bg-slate-950/80 border border-slate-800 hover:border-pink-500/40 text-center transition group"
+                            class="p-2.5 rounded-xl bg-white/90 border border-slate-200 hover:border-pink-500/40 text-center transition group"
                         >
                             <span class="text-lg">📸</span>
                             <div class="text-[11px] font-bold text-white group-hover:text-pink-400 transition-colors mt-0.5">Instagram</div>
@@ -260,7 +260,7 @@
 
                 <!-- Sidebar Ad Slot (Zero Whitespace if null) -->
                 @if($sidebarAd)
-                    <div class="rounded-2xl overflow-hidden border border-slate-800/80 shadow-xl">
+                    <div class="rounded-2xl overflow-hidden border border-slate-200/80 shadow-xl">
                         <a href="{{ route('ad.redirect', $sidebarAd) }}" target="_blank" rel="noopener sponsored" class="block">
                             <img src="{{ asset('storage/' . $sidebarAd->image_path) }}" alt="{{ $sidebarAd->title ?? 'Sponsor' }}" class="w-full object-cover rounded-2xl" />
                         </a>

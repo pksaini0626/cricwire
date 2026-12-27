@@ -2,7 +2,7 @@
     <x-header />
 
     <main class="flex-1 max-w-[1100px] w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 pb-24 sm:pb-12 space-y-6">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800/80 pb-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200/80 pb-4">
             <div>
                 <span class="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-amber-400 bg-amber-500/10 border border-amber-500/25 px-2.5 py-0.5 rounded-full">
                     🗳️ Community Sentiment
@@ -10,13 +10,13 @@
                 <h1 class="text-xl sm:text-2xl font-extrabold text-white mt-2">Cricket Fan Polls</h1>
                 <p class="text-xs sm:text-sm text-slate-400 mt-1">Vote on upcoming &amp; live cricket clashes and see what fans think.</p>
             </div>
-            <a href="{{ route('home') }}" wire:navigate class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/70 text-xs font-bold text-slate-200 transition self-start sm:self-auto">
+            <a href="{{ route('home') }}" wire:navigate class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-800 border border-slate-300/70 text-xs font-bold text-slate-200 transition self-start sm:self-auto">
                 ← Back to Live Scores
             </a>
         </div>
 
         @if($polls->isEmpty())
-            <div class="rounded-2xl bg-slate-900/70 border border-slate-800 p-8 sm:p-12 text-center space-y-3">
+            <div class="rounded-2xl bg-slate-50 border border-slate-200 p-8 sm:p-12 text-center space-y-3">
                 <div class="text-4xl">🗳️</div>
                 <h2 class="text-base sm:text-lg font-bold text-white">No active polls right now</h2>
                 <p class="text-xs sm:text-sm text-slate-400 max-w-md mx-auto">
@@ -50,7 +50,7 @@
                             <h2 class="text-sm sm:text-base font-bold text-white leading-snug">{{ $poll->question }}</h2>
                             @if($poll->image_url)
                                 <div class="pt-1.5">
-                                    <img src="{{ $poll->image_url }}" alt="{{ $poll->question }}" class="w-full h-40 object-cover rounded-xl border border-slate-800" loading="lazy">
+                                    <img src="{{ $poll->image_url }}" alt="{{ $poll->question }}" class="w-full h-40 object-cover rounded-xl border border-slate-200" loading="lazy">
                                 </div>
                             @endif
                         </div>
@@ -75,12 +75,12 @@
                                         type="button"
                                         wire:click="vote({{ $poll->id }}, '{{ $optKey }}')"
                                         @if($userChoice !== null) disabled @endif
-                                        class="relative w-full text-left px-3.5 py-2.5 rounded-xl border transition overflow-hidden flex items-center justify-between gap-2 {{ $isSelected ? 'border-amber-400 bg-slate-900' : 'border-[#253248] bg-[#0D1422] hover:bg-[#172337]' }} disabled:cursor-default"
+                                        class="relative w-full text-left px-3.5 py-2.5 rounded-xl border transition overflow-hidden flex items-center justify-between gap-2 {{ $isSelected ? 'border-amber-400 bg-white' : 'border-[#253248] bg-[#0D1422] hover:bg-[#172337]' }} disabled:cursor-default"
                                     >
                                         @if($total > 0)
                                             <span class="absolute inset-y-0 left-0 {{ $barColor }} transition-all duration-300" style="width: {{ $optMeta[1] }}%;"></span>
                                         @endif
-                                        <span class="relative text-xs sm:text-sm font-semibold text-slate-100 truncate">
+                                        <span class="relative text-xs sm:text-sm font-semibold text-slate-900 truncate">
                                             {{ $optMeta[0] }}
                                             @if($isSelected)
                                                 <span class="ml-1 text-[10px] text-amber-400 font-bold">✓ Your vote</span>

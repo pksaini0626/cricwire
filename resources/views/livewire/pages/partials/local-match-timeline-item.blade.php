@@ -22,7 +22,7 @@
     </div>
 @else
     @php $ball = $entry['item']; @endphp
-    <div class="rounded-xl border border-slate-800 bg-slate-950/70 px-4 py-3 space-y-1.5">
+    <div class="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 space-y-1.5">
         <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-2 text-xs">
                 <span class="font-mono font-bold text-emerald-400">{{ $ball->over_number }}.{{ $ball->ball_in_over }}</span>
@@ -34,16 +34,16 @@
             </div>
             @if($canManageNotes)
                 <button type="button" wire:click="openBallNoteModal({{ $ball->id }})"
-                        class="rounded-full border border-slate-700 px-2.5 py-0.5 text-[11px] font-semibold text-slate-300 hover:border-amber-400/60 hover:text-amber-300">
+                        class="rounded-full border border-slate-300 px-2.5 py-0.5 text-[11px] font-semibold text-slate-300 hover:border-amber-400/60 hover:text-amber-300">
                     {{ filled($ball->scorer_note) ? 'Edit Note' : '+ Note' }}
                 </button>
             @endif
         </div>
 
-        <p class="text-sm text-slate-100">{{ \App\Services\LocalCricketNoteService::cleanDisplayText($ball->commentary) }}</p>
+        <p class="text-sm text-slate-900">{{ \App\Services\LocalCricketNoteService::cleanDisplayText($ball->commentary) }}</p>
 
         @if(filled($ball->scorer_note))
-            <div class="flex items-start gap-2 rounded-lg border border-slate-800 bg-slate-900/80 px-2.5 py-1.5 text-xs text-slate-200">
+            <div class="flex items-start gap-2 rounded-lg border border-slate-200 bg-white/90 px-2.5 py-1.5 text-xs text-slate-200">
                 <span class="shrink-0 inline-flex items-center gap-1 rounded bg-amber-500/15 border border-amber-500/30 px-1.5 py-0.5 text-[10px] font-bold text-amber-300">
                     📌 Note
                 </span>

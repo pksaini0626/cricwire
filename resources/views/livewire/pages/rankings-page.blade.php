@@ -1,16 +1,16 @@
-<div class="min-h-screen bg-slate-950 text-slate-100 font-sans antialiased pb-24 selection:bg-amber-500 selection:text-black">
+<div class="min-h-screen bg-slate-50 text-slate-900 font-sans antialiased pb-24 selection:bg-amber-500 selection:text-black">
     <!-- Top Global Header -->
     <x-header />
 
     <!-- Sub-Navbar / Breadcrumb Strip -->
-    <nav class="border-b border-slate-800/80 bg-slate-900/40 backdrop-blur py-2.5 px-4 sm:px-6 lg:px-8">
+    <nav class="border-b border-slate-200/80 bg-white/40 backdrop-blur py-2.5 px-4 sm:px-6 lg:px-8">
         <div class="max-w-7xl mx-auto flex items-center justify-between text-xs text-slate-400 gap-3">
             <div class="flex items-center space-x-2 truncate">
                 <a href="/" wire:navigate class="hover:text-amber-400 transition shrink-0">Home</a>
                 <span>/</span>
                 <span class="text-amber-400 font-semibold truncate">ICC Cricket Rankings</span>
             </div>
-            <div class="flex items-center space-x-1.5 text-[11px] text-slate-400 bg-slate-900 px-2.5 py-1 rounded-lg border border-slate-800 shrink-0">
+            <div class="flex items-center space-x-1.5 text-[11px] text-slate-400 bg-white px-2.5 py-1 rounded-lg border border-slate-200 shrink-0">
                 <span class="w-2 h-2 rounded-full {{ $syncedAtFormatted ? 'bg-emerald-400' : 'bg-amber-400 animate-pulse' }}"></span>
                 <span>{{ $syncedAtFormatted ? 'Updated: ' . $syncedAtFormatted : 'Official ICC Standings' }}</span>
             </div>
@@ -25,7 +25,7 @@
             <section class="lg:col-span-8 space-y-5">
 
                 <!-- Page Header -->
-                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 border-b border-slate-800/80">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 border-b border-slate-200/80">
                     <div>
                         <h1 class="text-xl sm:text-2xl font-black tracking-tight text-white flex items-center gap-2">
                             <span>🏆</span>
@@ -54,7 +54,7 @@
                         <button
                             type="button"
                             wire:click="setCategory('{{ $catKey }}')"
-                            class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition whitespace-nowrap flex items-center gap-2 {{ $category === $catKey ? 'bg-amber-500 text-slate-950 shadow-lg shadow-amber-500/20' : 'bg-slate-900/90 text-slate-300 hover:text-white border border-slate-800 hover:border-slate-700' }}"
+                            class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition whitespace-nowrap flex items-center gap-2 {{ $category === $catKey ? 'bg-amber-500 text-slate-950 shadow-lg shadow-amber-500/20' : 'bg-white/95 text-slate-300 hover:text-white border border-slate-200 hover:border-slate-300' }}"
                         >
                             <span>{{ $catMeta['icon'] }}</span>
                             <span>{{ $catMeta['label'] }}</span>
@@ -63,7 +63,7 @@
                 </div>
 
                 <!-- Format Pills + Search Filter Bar -->
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-900/80 p-2.5 rounded-2xl border border-slate-800">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white/90 p-2.5 rounded-2xl border border-slate-200">
                     <!-- Format Pills -->
                     <div class="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 scrollbar-none">
                         @foreach($formatLabels as $fmtKey => $fmtLabel)
@@ -87,7 +87,7 @@
                             type="text"
                             wire:model.live.debounce.250ms="search"
                             placeholder="{{ $category === 'teams' ? 'Filter team...' : 'Search player or country...' }}"
-                            class="w-full bg-slate-950/80 border border-slate-700/80 focus:border-amber-400 rounded-xl px-3 py-1.5 pl-8 pr-7 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-amber-400 transition"
+                            class="w-full bg-white/90 border border-slate-300/80 focus:border-amber-400 rounded-xl px-3 py-1.5 pl-8 pr-7 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-amber-400 transition"
                         />
                         <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35m1.35-5.65a7 7 0 11-14 0 7 7 0 0114 0z"/>
@@ -114,7 +114,7 @@
                         <div class="flex items-center justify-between gap-4">
                             <div class="flex items-center gap-3.5 min-w-0">
                                 <div class="relative shrink-0">
-                                    <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-slate-950 border-2 border-amber-400 overflow-hidden flex items-center justify-center shadow-lg shadow-amber-500/15">
+                                    <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-slate-50 border-2 border-amber-400 overflow-hidden flex items-center justify-center shadow-lg shadow-amber-500/15">
                                         @if(!empty($topLeader['image_url']))
                                             <img
                                                 src="{{ $topLeader['image_url'] }}"
@@ -165,12 +165,12 @@
                 @endif
 
                 <!-- Rankings Leaderboard Table -->
-                <div class="bg-slate-900/90 border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
+                <div class="bg-white/95 border border-slate-200 rounded-2xl overflow-hidden shadow-xl">
                     @if(!empty($rankings))
                         <div class="overflow-x-auto">
                             <table class="w-full text-left border-collapse">
                                 <thead>
-                                    <tr class="border-b border-slate-800 bg-slate-950/60 text-[10px] sm:text-[11px] font-black uppercase tracking-wider text-slate-400">
+                                    <tr class="border-b border-slate-200 bg-slate-100/80 text-[10px] sm:text-[11px] font-black uppercase tracking-wider text-slate-400">
                                         <th class="py-3 px-3 sm:px-4 w-16 text-center">Pos</th>
                                         <th class="py-3 px-3 sm:px-4">{{ $category === 'teams' ? 'Team' : 'Player' }}</th>
                                         @if($category !== 'teams')
@@ -190,7 +190,7 @@
                                                 1 => 'bg-amber-400/20 text-amber-300 border-amber-400/40',
                                                 2 => 'bg-slate-300/15 text-slate-200 border-slate-400/30',
                                                 3 => 'bg-orange-500/20 text-orange-300 border-orange-500/30',
-                                                default => 'bg-slate-800/80 text-slate-400 border-slate-700/60',
+                                                default => 'bg-slate-800/80 text-slate-400 border-slate-300/60',
                                             };
                                             $trendDir = $row['trend_direction'] ?? 'flat';
                                             $trendLabel = $row['trend'] ?? 'Flat';
@@ -206,7 +206,7 @@
                                             <!-- Player / Team -->
                                             <td class="py-3 px-3 sm:px-4">
                                                 <div class="flex items-center gap-3 min-w-0">
-                                                    <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-slate-950 border border-slate-700/80 overflow-hidden flex items-center justify-center shrink-0">
+                                                    <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-slate-50 border border-slate-300/80 overflow-hidden flex items-center justify-center shrink-0">
                                                         @if(!empty($row['image_url']))
                                                             <img
                                                                 src="{{ $row['image_url'] }}"
@@ -241,7 +241,7 @@
                                             <!-- Country (Desktop) -->
                                             @if($category !== 'teams')
                                                 <td class="py-3 px-3 sm:px-4 hidden sm:table-cell">
-                                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-950/70 border border-slate-800 text-xs font-medium text-slate-300">
+                                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 text-xs font-medium text-slate-300">
                                                         {{ $row['country'] ?: ($row['country_short'] ?: '—') }}
                                                     </span>
                                                 </td>
@@ -270,7 +270,7 @@
                                                         <span>{{ $trendLabel }}</span>
                                                     </span>
                                                 @else
-                                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-800 text-slate-400 border border-slate-700/60">
+                                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-800 text-slate-400 border border-slate-300/60">
                                                         <span>•</span>
                                                         <span>{{ $trendLabel }}</span>
                                                     </span>
@@ -302,7 +302,7 @@
                                 <button
                                     type="button"
                                     wire:click="$set('search', '')"
-                                    class="mt-4 px-4 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-amber-400 border border-slate-700 hover:bg-slate-700 transition"
+                                    class="mt-4 px-4 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-amber-400 border border-slate-300 hover:bg-slate-700 transition"
                                 >
                                     Clear Search
                                 </button>
@@ -318,9 +318,9 @@
 
                 <!-- Admin Managed Ad Banner Slot (Zero Whitespace Rule) -->
                 @if(!empty($sidebarBanner) && $sidebarBanner->image_path)
-                    <div class="bg-slate-900/40 p-2 rounded-2xl border border-slate-800 shadow-lg">
+                    <div class="bg-white/40 p-2 rounded-2xl border border-slate-200 shadow-lg">
                         <span class="text-[10px] uppercase font-bold text-slate-500 tracking-wider block mb-1.5 text-center">Sponsored</span>
-                        <a href="{{ $sidebarBanner->target_url ?? '#' }}" target="_blank" rel="noopener noreferrer" class="block overflow-hidden rounded-xl border border-slate-800/60">
+                        <a href="{{ $sidebarBanner->target_url ?? '#' }}" target="_blank" rel="noopener noreferrer" class="block overflow-hidden rounded-xl border border-slate-200/60">
                             <img
                                 src="{{ asset('storage/' . $sidebarBanner->image_path) }}"
                                 alt="Advertisement"
@@ -334,8 +334,8 @@
                 @endif
 
                 <!-- Quick Format & Category Directory -->
-                <div class="rounded-2xl p-4 bg-slate-900/90 border border-slate-800 shadow-xl space-y-3">
-                    <h3 class="text-xs font-black uppercase tracking-wider text-amber-400 flex items-center gap-1.5 pb-2 border-b border-slate-800">
+                <div class="rounded-2xl p-4 bg-white/95 border border-slate-200 shadow-xl space-y-3">
+                    <h3 class="text-xs font-black uppercase tracking-wider text-amber-400 flex items-center gap-1.5 pb-2 border-b border-slate-200">
                         <span>🧭</span>
                         <span>Quick Rankings Matrix</span>
                     </h3>
@@ -345,7 +345,7 @@
                                 <a
                                     href="{{ route('rankings', ['category' => $catKey, 'format' => $fmtKey]) }}"
                                     wire:navigate
-                                    class="px-2.5 py-2 rounded-xl border text-center font-semibold transition truncate {{ ($category === $catKey && $format === $fmtKey) ? 'bg-amber-500/20 text-amber-400 border-amber-500/40 font-bold' : 'bg-slate-950/70 text-slate-300 border-slate-800 hover:border-slate-700 hover:text-white' }}"
+                                    class="px-2.5 py-2 rounded-xl border text-center font-semibold transition truncate {{ ($category === $catKey && $format === $fmtKey) ? 'bg-amber-500/20 text-amber-400 border-amber-500/40 font-bold' : 'bg-slate-50 text-slate-300 border-slate-200 hover:border-slate-300 hover:text-white' }}"
                                 >
                                     {{ $fmtLabel }} {{ $catKey === 'allrounder' ? 'AR' : $catLabel }}
                                 </a>
@@ -356,8 +356,8 @@
 
                 <!-- Latest Cricket News Widget -->
                 @if($latestNews->isNotEmpty())
-                    <div class="rounded-2xl p-4 bg-slate-900/90 border border-slate-800 shadow-xl space-y-3">
-                        <div class="flex items-center justify-between pb-2 border-b border-slate-800">
+                    <div class="rounded-2xl p-4 bg-white/95 border border-slate-200 shadow-xl space-y-3">
+                        <div class="flex items-center justify-between pb-2 border-b border-slate-200">
                             <h3 class="text-xs font-black uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
                                 <span>📰</span>
                                 <span>Latest Cricket News</span>

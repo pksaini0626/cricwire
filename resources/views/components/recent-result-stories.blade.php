@@ -262,7 +262,7 @@
             <h2 class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
                 Recent Results
             </h2>
-            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] bg-slate-800/80 text-slate-300 border border-slate-700/70">
+            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] bg-slate-800/80 text-slate-300 border border-slate-300/70">
                 {{ count($stories) }} {{ count($stories) === 1 ? 'Result' : 'Results' }}
             </span>
         </div>
@@ -284,10 +284,10 @@
                             : 'bg-gradient-to-tr from-amber-500 to-rose-500 shadow-md shadow-amber-500/20'"
                     >
                         <!-- Inner Dark Avatar Circle -->
-                        <div class="w-full h-full rounded-full bg-slate-950 border-2 border-slate-950 flex items-center justify-center relative overflow-hidden">
+                        <div class="w-full h-full rounded-full bg-slate-50 border-2 border-slate-200 flex items-center justify-center relative overflow-hidden">
                             <div class="flex items-center justify-center">
                                 <!-- Team A Mini Flag / Monogram -->
-                                <div class="w-7 h-7 rounded-full border border-slate-700/90 bg-slate-900 overflow-hidden flex items-center justify-center shrink-0 shadow-sm">
+                                <div class="w-7 h-7 rounded-full border border-slate-300/90 bg-white overflow-hidden flex items-center justify-center shrink-0 shadow-sm">
                                     <template x-if="story.team_a_flag && !failedFlags['b_a_' + story.match_id]">
                                         <img
                                             :src="story.team_a_flag"
@@ -303,7 +303,7 @@
                                 </div>
 
                                 <!-- Team B Mini Flag / Monogram -->
-                                <div class="w-7 h-7 rounded-full border border-slate-700/90 bg-slate-900 -ml-2 overflow-hidden flex items-center justify-center shrink-0 shadow-sm">
+                                <div class="w-7 h-7 rounded-full border border-slate-300/90 bg-white -ml-2 overflow-hidden flex items-center justify-center shrink-0 shadow-sm">
                                     <template x-if="story.team_b_flag && !failedFlags['b_b_' + story.match_id]">
                                         <img
                                             :src="story.team_b_flag"
@@ -344,7 +344,7 @@
             <!-- Story Card Container -->
             <div
                 x-show="activeStory"
-                class="w-full max-w-[380px] aspect-[9/16] max-h-[86vh] rounded-3xl bg-gradient-to-b from-slate-900 via-[#070d1f] to-slate-950 border border-slate-800/90 shadow-2xl shadow-amber-500/10 relative overflow-hidden flex flex-col justify-between p-4 select-none"
+                class="w-full max-w-[380px] aspect-[9/16] max-h-[86vh] rounded-3xl bg-gradient-to-b from-slate-900 via-[#070d1f] to-slate-950 border border-slate-200/90 shadow-2xl shadow-amber-500/10 relative overflow-hidden flex flex-col justify-between p-4 select-none"
             >
                 <!-- Ambient Background Animations (GPU-Accelerated) -->
                 <div class="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
@@ -420,11 +420,11 @@
                     </template>
 
                     <!-- B. Teams & Scores Comparison Card -->
-                    <div class="bg-slate-900/80 border border-slate-800/80 rounded-2xl p-3 space-y-2.5 backdrop-blur-sm">
+                    <div class="bg-white/90 border border-slate-200/80 rounded-2xl p-3 space-y-2.5 backdrop-blur-sm">
                         <!-- Team 1 Row -->
                         <div class="flex items-center justify-between gap-2">
                             <div class="flex items-center gap-2 min-w-0">
-                                <div class="w-6 h-6 rounded-full bg-slate-800 border border-slate-700 overflow-hidden flex items-center justify-center shrink-0">
+                                <div class="w-6 h-6 rounded-full bg-slate-800 border border-slate-300 overflow-hidden flex items-center justify-center shrink-0">
                                     <template x-if="activeStory && activeStory.team_a_flag && !failedFlags['m_a_' + activeStory.match_id]">
                                         <img
                                             :src="activeStory.team_a_flag"
@@ -444,15 +444,15 @@
 
                         <!-- Divider with VS Badge -->
                         <div class="flex items-center gap-2 py-0.5">
-                            <div class="flex-1 border-t border-slate-800"></div>
+                            <div class="flex-1 border-t border-slate-200"></div>
                             <span class="text-[9px] font-black text-slate-500 uppercase tracking-wider">VS</span>
-                            <div class="flex-1 border-t border-slate-800"></div>
+                            <div class="flex-1 border-t border-slate-200"></div>
                         </div>
 
                         <!-- Team 2 Row -->
                         <div class="flex items-center justify-between gap-2">
                             <div class="flex items-center gap-2 min-w-0">
-                                <div class="w-6 h-6 rounded-full bg-slate-800 border border-slate-700 overflow-hidden flex items-center justify-center shrink-0">
+                                <div class="w-6 h-6 rounded-full bg-slate-800 border border-slate-300 overflow-hidden flex items-center justify-center shrink-0">
                                     <template x-if="activeStory && activeStory.team_b_flag && !failedFlags['m_b_' + activeStory.match_id]">
                                         <img
                                             :src="activeStory.team_b_flag"
@@ -502,7 +502,7 @@
                         x-cloak
                         x-transition.opacity.duration.150ms
                         @click.outside="shareMenuOpen = false"
-                        class="absolute bottom-full left-0 right-0 mb-2 p-2 rounded-2xl bg-slate-900/95 border border-slate-700/90 shadow-xl backdrop-blur-md flex items-center gap-2"
+                        class="absolute bottom-full left-0 right-0 mb-2 p-2 rounded-2xl bg-white/95 border border-slate-300/90 shadow-xl backdrop-blur-md flex items-center gap-2"
                     >
                         <a
                             :href="whatsappShareUrl()"
@@ -516,7 +516,7 @@
                         <button
                             type="button"
                             @click.stop="copyShareLink()"
-                            class="flex-1 py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 text-xs text-center transition"
+                            class="flex-1 py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-300 text-slate-900 text-xs text-center transition"
                         >
                             <span x-text="copiedToast ? 'Copied!' : 'Copy Result Link'"></span>
                         </button>
@@ -534,7 +534,7 @@
                         <a
                             :href="activeStory ? activeStory.detail_url : '#'"
                             @click="closeStory()"
-                            class="py-2.5 px-3 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-100 border border-slate-700 font-semibold text-xs shrink-0 transition inline-flex items-center gap-1"
+                            class="py-2.5 px-3 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-900 border border-slate-300 font-semibold text-xs shrink-0 transition inline-flex items-center gap-1"
                         >
                             <span aria-hidden="true">📊</span>
                             <span>Scorecard →</span>

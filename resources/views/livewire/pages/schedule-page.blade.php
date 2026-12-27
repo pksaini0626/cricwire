@@ -1,9 +1,9 @@
-<div class="min-h-screen bg-slate-950 text-slate-100 font-sans antialiased pb-24 selection:bg-amber-500 selection:text-black">
+<div class="min-h-screen bg-slate-50 text-slate-900 font-sans antialiased pb-24 selection:bg-amber-500 selection:text-black">
     <!-- Top Global Header -->
     <x-header />
 
     <!-- Sub-Navbar / Breadcrumb Strip -->
-    <nav class="border-b border-slate-800/80 bg-slate-900/40 backdrop-blur py-2.5 px-4 sm:px-6 lg:px-8">
+    <nav class="border-b border-slate-200/80 bg-white/40 backdrop-blur py-2.5 px-4 sm:px-6 lg:px-8">
         <div class="max-w-7xl mx-auto flex items-center justify-between text-xs text-slate-400">
             <div class="flex items-center space-x-2">
                 <a href="/" wire:navigate class="hover:text-amber-400 transition">Home</a>
@@ -14,7 +14,7 @@
                     <span class="text-slate-300 uppercase">{{ $category }}</span>
                 @endif
             </div>
-            <div class="flex items-center space-x-1.5 text-[11px] text-slate-400 bg-slate-900 px-2.5 py-1 rounded-lg border border-slate-800">
+            <div class="flex items-center space-x-1.5 text-[11px] text-slate-400 bg-white px-2.5 py-1 rounded-lg border border-slate-200">
                 <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
                 <span>All Match Timings: IST (UTC+5:30)</span>
             </div>
@@ -29,7 +29,7 @@
             <section class="lg:col-span-8 space-y-6">
 
                 <!-- Header Title & Counter -->
-                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-2 border-b border-slate-800/80">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-2 border-b border-slate-200/80">
                     <div>
                         <h1 class="text-xl sm:text-2xl font-black tracking-tight text-white flex items-center gap-2">
                             <span>📅</span>
@@ -48,7 +48,7 @@
                 <x-recent-result-stories :stories="$recentResultStories ?? []" />
 
                 <!-- Primary Tabs (Upcoming vs Recent) -->
-                <div class="grid grid-cols-2 gap-2 bg-slate-900/80 p-1.5 rounded-2xl border border-slate-800 shadow-inner">
+                <div class="grid grid-cols-2 gap-2 bg-white/90 p-1.5 rounded-2xl border border-slate-200 shadow-inner">
                     <button wire:click="setTab('upcoming')" 
                             class="flex items-center justify-center space-x-2 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold transition-all duration-200 {{ $tab === 'upcoming' ? 'bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 shadow-lg shadow-amber-500/20' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/50' }}">
                         <span>⚡</span>
@@ -74,7 +74,7 @@
                 <div class="flex items-center space-x-2 overflow-x-auto no-scrollbar py-1 text-xs">
                     @foreach(['all' => 'ALL', 't20' => 'T20', 'odi' => 'ODI', 'test' => 'TEST', 'leagues' => 'T20 LEAGUES'] as $catKey => $catLabel)
                         <button wire:click="setCategory('{{ $catKey }}')" 
-                                class="shrink-0 px-4 py-1.5 rounded-xl font-bold uppercase transition border {{ ($category === $catKey || ($catKey === 'leagues' && $category === 't20-leagues')) ? 'bg-slate-800 text-amber-400 border-amber-500/50 shadow-md shadow-amber-500/10' : 'bg-slate-900/60 text-slate-400 hover:text-slate-200 border-slate-800 hover:border-slate-700' }}">
+                                class="shrink-0 px-4 py-1.5 rounded-xl font-bold uppercase transition border {{ ($category === $catKey || ($catKey === 'leagues' && $category === 't20-leagues')) ? 'bg-slate-800 text-amber-400 border-amber-500/50 shadow-md shadow-amber-500/10' : 'bg-slate-100 text-slate-400 hover:text-slate-200 border-slate-200 hover:border-slate-300' }}">
                             {{ $catLabel }}
                         </button>
                     @endforeach
@@ -109,10 +109,10 @@
                                         $matchTime = $match['match_time'] ?? $match['time'] ?? $match['match_date'] ?? 'TBD';
                                     @endphp
 
-                                    <div class="bg-gradient-to-b from-slate-900/90 to-slate-900/50 hover:from-slate-900 hover:to-slate-800/80 border border-slate-800/80 hover:border-slate-700 rounded-2xl p-4 sm:p-5 shadow-xl transition-all duration-200 relative group">
+                                    <div class="bg-gradient-to-b from-slate-900/90 to-slate-900/50 hover:from-slate-900 hover:to-slate-800/80 border border-slate-200/80 hover:border-slate-300 rounded-2xl p-4 sm:p-5 shadow-xl transition-all duration-200 relative group">
                                         
                                         <!-- Top Row: Series Info & Timing Badge -->
-                                        <div class="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-800/60 text-xs">
+                                        <div class="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-200/60 text-xs">
                                             <div class="flex items-center space-x-2 truncate">
                                                 <span class="px-2.5 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider bg-amber-500/10 text-amber-400 border border-amber-500/20">
                                                     {{ $match['match_type'] ?? $match['match_stage'] ?? $match['round'] ?? 'MATCH' }}
@@ -123,7 +123,7 @@
                                             </div>
 
                                             <div class="flex items-center space-x-2 shrink-0">
-                                                <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-800/90 text-amber-300 border border-slate-700/60 flex items-center gap-1.5 font-mono">
+                                                <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-800/90 text-amber-300 border border-slate-300/60 flex items-center gap-1.5 font-mono">
                                                     <span>🕒</span>
                                                     <span>{{ $matchTime }}</span>
                                                 </span>
@@ -140,7 +140,7 @@
                                                 
                                                 <!-- Team A -->
                                                 <div class="col-span-5 flex items-center space-x-3">
-                                                    <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-full overflow-hidden bg-slate-950 border border-slate-700/80 flex items-center justify-center shrink-0 shadow">
+                                                    <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-full overflow-hidden bg-slate-50 border border-slate-300/80 flex items-center justify-center shrink-0 shadow">
                                                         @if(!empty($teamAFlag) && !str_contains($teamAFlag, 'default-team.png'))
                                                             <img src="{{ $teamAFlag }}" 
                                                                  alt="{{ $teamA }}" 
@@ -168,7 +168,7 @@
 
                                                 <!-- VS Badge -->
                                                 <div class="col-span-1 flex justify-center">
-                                                    <span class="w-7 h-7 rounded-full bg-slate-800/90 border border-slate-700 text-[10px] font-black text-amber-400 flex items-center justify-center shadow-inner">
+                                                    <span class="w-7 h-7 rounded-full bg-slate-800/90 border border-slate-300 text-[10px] font-black text-amber-400 flex items-center justify-center shadow-inner">
                                                         VS
                                                     </span>
                                                 </div>
@@ -188,7 +188,7 @@
                                                             </span>
                                                         @endif
                                                     </div>
-                                                    <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-full overflow-hidden bg-slate-950 border border-slate-700/80 flex items-center justify-center shrink-0 shadow">
+                                                    <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-full overflow-hidden bg-slate-50 border border-slate-300/80 flex items-center justify-center shrink-0 shadow">
                                                         @if(!empty($teamBFlag) && !str_contains($teamBFlag, 'default-team.png'))
                                                             <img src="{{ $teamBFlag }}" 
                                                                  alt="{{ $teamB }}" 
@@ -217,7 +217,7 @@
                                         @endif
 
                                         <!-- Bottom Row: Stadium & Venue -->
-                                        <div class="pt-3 mt-2 border-t border-slate-800/40 flex items-center justify-between text-xs text-slate-500">
+                                        <div class="pt-3 mt-2 border-t border-slate-200/40 flex items-center justify-between text-xs text-slate-500">
                                             <div class="flex items-center space-x-1.5 truncate max-w-[70%] sm:max-w-[80%]">
                                                 <span class="text-slate-400 shrink-0">📍</span>
                                                 <span class="truncate">{{ $match['venue'] ?? $match['ground'] ?? $match['location'] ?? 'Venue to be confirmed' }}</span>
@@ -232,7 +232,7 @@
                             </div>
                         </div>
                     @empty
-                        <div class="text-center py-16 bg-slate-900/50 rounded-2xl border border-slate-800/80 p-6">
+                        <div class="text-center py-16 bg-white/50 rounded-2xl border border-slate-200/80 p-6">
                             <span class="text-4xl block mb-2">🗓️</span>
                             <h4 class="text-slate-300 font-bold text-sm">No Fixtures Available</h4>
                             <p class="text-slate-500 text-xs mt-1">There are no matches scheduled for the selected category.</p>
@@ -247,9 +247,9 @@
 
                 <!-- Admin Managed Ad Banner Slot (Strict Zero Whitespace Rule) -->
                 @if(!empty($sidebarBanner) && $sidebarBanner->image_path)
-                    <div class="bg-slate-900/40 p-2 rounded-2xl border border-slate-800 shadow-lg">
+                    <div class="bg-white/40 p-2 rounded-2xl border border-slate-200 shadow-lg">
                         <span class="text-[10px] uppercase font-bold text-slate-500 tracking-wider block mb-1.5 text-center">Sponsored</span>
-                        <a href="{{ $sidebarBanner->target_url ?? '#' }}" target="_blank" rel="noopener noreferrer" class="block overflow-hidden rounded-xl border border-slate-800/60">
+                        <a href="{{ $sidebarBanner->target_url ?? '#' }}" target="_blank" rel="noopener noreferrer" class="block overflow-hidden rounded-xl border border-slate-200/60">
                             <img src="{{ asset('storage/' . $sidebarBanner->image_path) }}" 
                                  alt="Advertisement" 
                                  loading="lazy" 
@@ -261,8 +261,8 @@
                 @endif
 
                 <!-- Featured / Top Series Box -->
-                <div class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-5 backdrop-blur shadow-md">
-                    <h3 class="text-xs font-bold text-slate-200 uppercase tracking-wider pb-3 border-b border-slate-800 mb-3 flex items-center space-x-2">
+                <div class="bg-slate-100 border border-slate-200/80 rounded-2xl p-5 backdrop-blur shadow-md">
+                    <h3 class="text-xs font-bold text-slate-200 uppercase tracking-wider pb-3 border-b border-slate-200 mb-3 flex items-center space-x-2">
                         <span>🏆</span>
                         <span>Popular Tournaments</span>
                     </h3>
@@ -273,7 +273,7 @@
                             ['name' => 'India Tour of New Zealand 2026', 'cat' => 'odi'],
                             ['name' => 'ILT20 League 2026', 'cat' => 'leagues']
                         ] as $tourn)
-                            <button wire:click="setCategory('{{ $tourn['cat'] }}')" class="w-full flex items-center justify-between p-2.5 rounded-xl bg-slate-950/60 hover:bg-slate-800 border border-slate-800 hover:border-amber-400/30 text-slate-300 hover:text-amber-400 transition text-left">
+                            <button wire:click="setCategory('{{ $tourn['cat'] }}')" class="w-full flex items-center justify-between p-2.5 rounded-xl bg-slate-100/80 hover:bg-slate-800 border border-slate-200 hover:border-amber-400/30 text-slate-300 hover:text-amber-400 transition text-left">
                                 <span class="font-medium truncate">{{ $tourn['name'] }}</span>
                                 <span class="text-slate-600 text-[10px]">→</span>
                             </button>
@@ -282,8 +282,8 @@
                 </div>
 
                 <!-- Latest 3 Cricket News Widget -->
-                <div class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-5 backdrop-blur shadow-md">
-                    <div class="flex items-center justify-between pb-3 border-b border-slate-800 mb-4">
+                <div class="bg-slate-100 border border-slate-200/80 rounded-2xl p-5 backdrop-blur shadow-md">
+                    <div class="flex items-center justify-between pb-3 border-b border-slate-200 mb-4">
                         <div class="flex items-center space-x-2">
                             <span class="w-2 h-2 rounded-full bg-amber-400"></span>
                             <h3 class="text-xs font-bold text-slate-200 uppercase tracking-wider">Latest News</h3>
@@ -298,7 +298,7 @@
                                     $newsImg = $item->resolved_image_url;
                                 @endphp
                                 @if(!empty($newsImg))
-                                    <div class="w-16 h-16 shrink-0 overflow-hidden rounded-xl border border-slate-800 bg-slate-950">
+                                    <div class="w-16 h-16 shrink-0 overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
                                         <img src="{{ $newsImg }}" 
                                              alt="{{ $item->title }}" 
                                              class="w-full h-full object-cover group-hover:scale-105 transition duration-300" 

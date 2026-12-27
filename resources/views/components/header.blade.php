@@ -591,7 +591,7 @@
                                 x-transition:leave-start="opacity-100"
                                 x-transition:leave-end="opacity-0"
                                 @click.self="walletOpen = false"
-                                class="fixed inset-0 z-50 flex items-start justify-center sm:justify-end pt-16 px-3 sm:px-6 bg-slate-900/40 backdrop-blur-[2px]"
+                                class="fixed inset-0 z-50 flex items-start justify-center sm:justify-end pt-16 px-3 sm:px-6 bg-white/40 backdrop-blur-[2px]"
                                 style="display: none;"
                             >
                                 <div class="w-full max-w-sm rounded-2xl bg-white border border-slate-200 shadow-2xl overflow-hidden text-slate-900">
@@ -691,7 +691,7 @@
                         <!-- Guest State: Clean sign-in trigger without 0 Gems clutter -->
                         <a
                             href="{{ route('google.redirect') }}"
-                            class="lg:hidden inline-flex items-center justify-center h-8 px-3 rounded-full bg-slate-900 hover:bg-slate-800 text-xs font-bold text-white transition whitespace-nowrap shrink-0"
+                            class="lg:hidden inline-flex items-center justify-center h-8 px-3 rounded-full bg-white hover:bg-slate-800 text-xs font-bold text-white transition whitespace-nowrap shrink-0"
                         >
                             Sign in
                         </a>

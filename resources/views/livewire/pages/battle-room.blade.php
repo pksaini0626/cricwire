@@ -6,7 +6,7 @@
 @endphp
 
 <div
-    class="min-h-screen bg-slate-950 text-slate-100 pb-24 md:pb-8 flex flex-col justify-between"
+    class="min-h-screen bg-slate-50 text-slate-900 pb-24 md:pb-8 flex flex-col justify-between"
     @if($shouldPollRoom) wire:poll.4s.visible="pollRoom" @elseif($shouldPollLive) wire:poll.15s.visible="pollLiveScores" @endif
     x-data="{
         locksAt: {{ $locksAtTimestamp }},
@@ -44,7 +44,7 @@
                     <span class="text-amber-400 font-bold truncate max-w-[220px] sm:max-w-none">{{ $battle->match_title }}</span>
                 </div>
                 <div class="flex items-center gap-2">
-                    <span class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 text-[11px] font-mono font-bold text-amber-300">
+                    <span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-mono font-bold text-amber-300">
                         {{ $battle->modeLabel() }} • {{ $battle->match_format }}
                     </span>
                     @if($isBeforeLock)
@@ -83,12 +83,12 @@
                     </div>
 
                     <div class="flex items-center gap-3 shrink-0">
-                        <div class="px-4 py-2.5 rounded-xl bg-slate-950/90 border border-amber-500/30 text-center">
+                        <div class="px-4 py-2.5 rounded-xl bg-white/95 border border-amber-500/30 text-center">
                             <div class="text-[10px] text-slate-400 uppercase font-bold truncate max-w-[110px]">Team 1</div>
                             <div class="text-xl font-black font-mono text-amber-300">{{ $battle->challenger_runs }}</div>
                         </div>
                         <span class="text-xs font-black text-slate-500">VS</span>
-                        <div class="px-4 py-2.5 rounded-xl bg-slate-950/90 border border-cyan-500/30 text-center">
+                        <div class="px-4 py-2.5 rounded-xl bg-white/95 border border-cyan-500/30 text-center">
                             <div class="text-[10px] text-slate-400 uppercase font-bold truncate max-w-[110px]">Team 2</div>
                             <div class="text-xl font-black font-mono text-cyan-300">{{ $battle->opponent_runs }}</div>
                         </div>
@@ -112,7 +112,7 @@
             {{-- STATE 1: PENDING ACCEPTANCE                                           --}}
             {{-- ===================================================================== --}}
             @if($battle->status === 'pending_accept')
-                <section class="rounded-2xl bg-slate-900/90 border border-amber-500/30 p-6 text-center space-y-4 shadow-xl">
+                <section class="rounded-2xl bg-white/95 border border-amber-500/30 p-6 text-center space-y-4 shadow-xl">
                     <div class="text-4xl">⚔️</div>
                     <h2 class="text-lg sm:text-xl font-black text-white">
                         {{ $challengerTitle }} Challenged {{ $opponentTitle }}!
@@ -139,7 +139,7 @@
                             </button>
                         </div>
                     @elseif($currentUser && (int) $currentUser->id === (int) $battle->challenger_id)
-                        <div class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-amber-300 font-bold">
+                        <div class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-amber-300 font-bold">
                             <span class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
                             <span>Waiting for {{ $opponentTitle }} to accept &amp; join the Draft Room (auto-refreshing every 3s)...</span>
                         </div>
@@ -193,9 +193,9 @@
 
             {{-- Trade / Swap Benched Player Modal --}}
             @if($swappingPick && $isBeforeLock)
-                <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-sm">
-                    <div class="w-full max-w-2xl rounded-2xl bg-slate-900 border border-amber-400/60 shadow-2xl overflow-hidden">
-                        <div class="px-4 py-3.5 border-b border-slate-800 flex items-center justify-between bg-slate-950/80">
+                <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-white/40 backdrop-blur-sm">
+                    <div class="w-full max-w-2xl rounded-2xl bg-white border border-amber-400/60 shadow-2xl overflow-hidden">
+                        <div class="px-4 py-3.5 border-b border-slate-200 flex items-center justify-between bg-white/90">
                             <div>
                                 <h3 class="text-sm font-black text-white flex items-center gap-2">
                                     <span>🔄</span> Trade / Swap Benched Player
@@ -219,13 +219,13 @@
                                     });
                                 @endphp
                                 <div class="space-y-2">
-                                    <div class="text-xs font-black uppercase tracking-wider text-amber-400 pb-1.5 border-b border-slate-800">
+                                    <div class="text-xs font-black uppercase tracking-wider text-amber-400 pb-1.5 border-b border-slate-200">
                                         {{ $tb['name'] }} (Available ● Playing XI)
                                     </div>
                                     @forelse($tb['players'] as $idx => $pl)
                                         @php $pk = $pl['norm_name'] . '|' . mb_strtolower(trim($pl['team'])); @endphp
                                         @if(!empty($pl['is_playing_xi']) && !isset($pickedMap[$pk]))
-                                            <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 hover:border-emerald-400 flex items-center justify-between gap-2 transition">
+                                            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 hover:border-emerald-400 flex items-center justify-between gap-2 transition">
                                                 <div class="min-w-0">
                                                     <div class="text-xs font-bold text-white truncate">{{ $pl['name'] }}</div>
                                                     <div class="text-[10px] text-slate-400">{{ $pl['role'] }} • <span class="text-emerald-400 font-bold">● Playing XI</span></div>
@@ -261,7 +261,7 @@
                     $myPicksCount = $currentUser ? $battle->picks->where('user_id', $currentUser->id)->count() : 0;
                 @endphp
                 <!-- Top Turn Status Strip + Toss Info -->
-                <section class="rounded-2xl border p-4 sm:p-5 space-y-3 shadow-xl {{ $isMyTurn ? 'bg-gradient-to-r from-emerald-950/70 via-slate-900 to-emerald-950/50 border-emerald-400/70' : 'bg-slate-900/90 border-slate-700' }}">
+                <section class="rounded-2xl border p-4 sm:p-5 space-y-3 shadow-xl {{ $isMyTurn ? 'bg-gradient-to-r from-emerald-950/70 via-slate-900 to-emerald-950/50 border-emerald-400/70' : 'bg-white/95 border-slate-300' }}">
                     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                         <div class="flex items-center gap-3">
                             <div class="w-10 h-10 rounded-full {{ $isMyTurn ? 'bg-emerald-500/20 border-emerald-400 animate-pulse' : 'bg-amber-500/20 border-amber-400/50' }} border flex items-center justify-center text-xl shrink-0">
@@ -284,7 +284,7 @@
                         </div>
 
                         <div class="flex items-center gap-2 text-xs font-mono shrink-0">
-                            <span class="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-slate-300">
+                            <span class="px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-300">
                                 Total Picks: <strong class="text-amber-300">{{ $battle->picks->count() }}</strong> / {{ $battle->team_size * 2 }}
                             </span>
                         </div>
@@ -305,8 +305,8 @@
                         ['title' => "Team 1 — {$challengerTitle}", 'picks' => $challengerPicks, 'userId' => $battle->challenger_id, 'accent' => 'amber'],
                         ['title' => "Team 2 — {$opponentTitle}", 'picks' => $opponentPicks, 'userId' => $battle->opponent_id, 'accent' => 'cyan'],
                     ] as $side)
-                        <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 space-y-3">
-                            <div class="flex items-center justify-between pb-2 border-b border-slate-800">
+                        <div class="rounded-2xl bg-white/95 border border-slate-200 p-4 space-y-3">
+                            <div class="flex items-center justify-between pb-2 border-b border-slate-200">
                                 <h3 class="text-xs font-black uppercase tracking-wider {{ $side['accent'] === 'amber' ? 'text-amber-400' : 'text-cyan-400' }}">{{ $side['title'] }}</h3>
                                 <span class="text-xs font-mono font-bold text-slate-300">{{ $side['picks']->count() }} / {{ $battle->team_size }} Picked</span>
                             </div>
@@ -316,7 +316,7 @@
                                         $isOwner = $currentUser && (int) $currentUser->id === (int) $side['userId'];
                                         $isBenchedAfterXi = $playingXiAnnounced && !$p->is_playing_xi;
                                     @endphp
-                                    <div class="p-2.5 rounded-xl bg-slate-950 border {{ $isBenchedAfterXi ? 'border-rose-500/50' : 'border-slate-800' }} flex items-center justify-between gap-2">
+                                    <div class="p-2.5 rounded-xl bg-slate-50 border {{ $isBenchedAfterXi ? 'border-rose-500/50' : 'border-slate-200' }} flex items-center justify-between gap-2">
                                         <div class="min-w-0">
                                             <div class="flex items-center gap-1.5 flex-wrap">
                                                 <span class="text-xs font-bold text-white truncate">{{ $p->player_name }}</span>
@@ -349,7 +349,7 @@
                 </div>
 
                 <!-- Two-Column Full Squad Picker (Team A & Team B) -->
-                <section class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-6 space-y-4">
+                <section class="rounded-2xl bg-white/95 border border-slate-200 p-4 sm:p-6 space-y-4">
                     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                         <div>
                             <h2 class="text-sm sm:text-base font-black text-white">🏏 Full Match Squads</h2>
@@ -369,7 +369,7 @@
                                 $teamBlock = $squadsData[$teamKey] ?? ['name' => 'Team', 'players' => []];
                             @endphp
                             <div class="space-y-2.5">
-                                <div class="pb-2 border-b border-slate-800 flex items-center justify-between">
+                                <div class="pb-2 border-b border-slate-200 flex items-center justify-between">
                                     <h3 class="text-xs sm:text-sm font-black uppercase tracking-wider {{ $accent === 'amber' ? 'text-amber-400' : 'text-cyan-400' }}">{{ $teamBlock['name'] }}</h3>
                                     <span class="text-[11px] text-slate-500">{{ count($teamBlock['players']) }} Players</span>
                                 </div>
@@ -383,7 +383,7 @@
 
                                     @if($pickedInfo)
                                         <!-- Already Picked (Locked) Card -->
-                                        <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 opacity-60 cursor-not-allowed flex items-center justify-between gap-2.5">
+                                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 opacity-60 cursor-not-allowed flex items-center justify-between gap-2.5">
                                             <div class="min-w-0">
                                                 <div class="flex items-center gap-1.5 flex-wrap">
                                                     <span class="text-xs font-bold text-slate-300 truncate">{{ $player['name'] }}</span>
@@ -397,13 +397,13 @@
                                                     @endif
                                                 </div>
                                             </div>
-                                            <span class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-[10px] font-bold text-slate-400 shrink-0">
+                                            <span class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-[10px] font-bold text-slate-400 shrink-0">
                                                 🔒 Picked by {{ $pickedInfo['captain_title'] }}
                                             </span>
                                         </div>
                                     @elseif($canSwapThis)
                                         <!-- Available for Bench Swap -->
-                                        <div class="p-3 rounded-xl bg-slate-900 border border-emerald-500/60 hover:border-emerald-400 flex items-center justify-between gap-2.5 transition">
+                                        <div class="p-3 rounded-xl bg-white border border-emerald-500/60 hover:border-emerald-400 flex items-center justify-between gap-2.5 transition">
                                             <div class="min-w-0">
                                                 <div class="flex items-center gap-1.5 flex-wrap">
                                                     <span class="text-xs font-bold text-white truncate">{{ $player['name'] }}</span>
@@ -422,7 +422,7 @@
                                         </div>
                                     @elseif($isMyTurn)
                                         <!-- Available Player (Your Turn) -->
-                                        <div class="p-3 rounded-xl bg-slate-900 border border-slate-700 hover:border-emerald-400 cursor-pointer flex items-center justify-between gap-2.5 transition shadow-sm">
+                                        <div class="p-3 rounded-xl bg-white border border-slate-300 hover:border-emerald-400 cursor-pointer flex items-center justify-between gap-2.5 transition shadow-sm">
                                             <div class="min-w-0">
                                                 <div class="flex items-center gap-1.5 flex-wrap">
                                                     <span class="text-xs sm:text-sm font-bold text-white truncate">{{ $player['name'] }}</span>
@@ -447,7 +447,7 @@
                                         </div>
                                     @else
                                         <!-- Available Player (Opponent's Turn / Paused) -->
-                                        <div class="p-3 rounded-xl bg-slate-950/90 border border-slate-800 flex items-center justify-between gap-2.5">
+                                        <div class="p-3 rounded-xl bg-white/95 border border-slate-200 flex items-center justify-between gap-2.5">
                                             <div class="min-w-0">
                                                 <div class="flex items-center gap-1.5 flex-wrap">
                                                     <span class="text-xs font-bold text-slate-200 truncate">{{ $player['name'] }}</span>
@@ -461,13 +461,13 @@
                                                     @endif
                                                 </div>
                                             </div>
-                                            <span class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 text-slate-400 text-[10px] font-semibold shrink-0">
+                                            <span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-400 text-[10px] font-semibold shrink-0">
                                                 {{ $isDraftPaused ? 'Paused' : 'Waiting Turn' }}
                                             </span>
                                         </div>
                                     @endif
                                 @empty
-                                    <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-500 text-center">
+                                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-500 text-center">
                                         Squad data not cached yet for {{ $teamBlock['name'] }}.
                                     </div>
                                 @endforelse
@@ -627,7 +627,7 @@
                                 <div class="text-xs font-black uppercase tracking-wider text-emerald-300">Congratulations Captain!</div>
                                 <div class="text-lg font-black text-white">{{ $winnerCaptainName ?: 'Match Tied' }}</div>
                                 <div class="text-[11px] text-slate-300">{{ $battle->match_title }} • {{ $battle->modeLabel() }} {{ $battle->match_format }}</div>
-                                <div class="py-2.5 px-4 rounded-xl bg-slate-950/90 border border-slate-800 flex items-center justify-around font-mono">
+                                <div class="py-2.5 px-4 rounded-xl bg-white/95 border border-slate-200 flex items-center justify-around font-mono">
                                     <div>
                                         <div class="text-[10px] text-slate-400">{{ $challengerTitle }}</div>
                                         <div class="text-xl font-black text-amber-300">{{ $battle->challenger_runs }}</div>
@@ -657,7 +657,7 @@
                                 <button
                                     type="button"
                                     @click="downloadCard()"
-                                    class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white text-xs font-bold transition"
+                                    class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-300 text-white text-xs font-bold transition"
                                 >
                                     ⬇️ Download PNG
                                 </button>
@@ -673,7 +673,7 @@
                                     href="https://twitter.com/intent/tweet?text={{ urlencode("🏆 {$winnerBannerText} in {$battle->match_title} on @cricwire!") }}&url={{ urlencode($battleUrl) }}"
                                     target="_blank"
                                     rel="noopener"
-                                    class="px-3.5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 text-xs font-bold transition"
+                                    class="px-3.5 py-2.5 rounded-xl bg-white hover:bg-slate-800 border border-slate-300 text-slate-200 text-xs font-bold transition"
                                 >
                                     𝕏 Share
                                 </a>
@@ -691,8 +691,8 @@
                         @php
                             $isCardWinner = $battle->status === 'settled' && (int) $battle->winner_id === (int) $card['userId'];
                         @endphp
-                        <section class="rounded-2xl bg-slate-900/90 border {{ $isCardWinner ? 'border-emerald-400 ring-1 ring-emerald-400/40' : 'border-slate-800' }} p-4 sm:p-5 space-y-3 shadow-xl">
-                            <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+                        <section class="rounded-2xl bg-white/95 border {{ $isCardWinner ? 'border-emerald-400 ring-1 ring-emerald-400/40' : 'border-slate-200' }} p-4 sm:p-5 space-y-3 shadow-xl">
+                            <div class="flex items-center justify-between pb-3 border-b border-slate-200">
                                 <div>
                                     <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
                                         <span>{{ $card['label'] }}</span>
@@ -714,7 +714,7 @@
                                         $isOwner = $currentUser && (int) $currentUser->id === (int) $card['userId'];
                                         $canBenchSwap = $battle->status === 'locked_live' && $isBeforeLock && $playingXiAnnounced && $isOwner && !$p->is_playing_xi;
                                     @endphp
-                                    <div class="p-3 rounded-xl bg-slate-950 border {{ $canBenchSwap ? 'border-rose-500/50' : 'border-slate-800' }} flex items-center justify-between gap-3">
+                                    <div class="p-3 rounded-xl bg-slate-50 border {{ $canBenchSwap ? 'border-rose-500/50' : 'border-slate-200' }} flex items-center justify-between gap-3">
                                         <div class="min-w-0">
                                             <div class="flex items-center gap-1.5 flex-wrap">
                                                 <span class="text-xs sm:text-sm font-bold text-white truncate">{{ $p->player_name }}</span>
@@ -741,7 +741,7 @@
                                             @endif
 
                                             @if($p->did_not_bat)
-                                                <span class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-[10px] font-mono font-bold text-slate-400">
+                                                <span class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-300 text-[10px] font-mono font-bold text-slate-400">
                                                     DNB - Did Not Bat (0)
                                                 </span>
                                             @else
@@ -762,7 +762,7 @@
             {{-- STATE 5: DECLINED / EXPIRED INCOMPLETE                                --}}
             {{-- ===================================================================== --}}
             @if(in_array($battle->status, ['declined', 'expired_incomplete'], true))
-                <section class="rounded-2xl bg-slate-900/90 border border-slate-800 p-6 text-center space-y-3">
+                <section class="rounded-2xl bg-white/95 border border-slate-200 p-6 text-center space-y-3">
                     <div class="text-4xl">{{ $battle->status === 'declined' ? '🚫' : '⏱️' }}</div>
                     <h2 class="text-lg font-black text-white">
                         {{ $battle->status === 'declined' ? 'Challenge Declined' : 'Draft Expired Incomplete' }}

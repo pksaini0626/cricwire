@@ -1,4 +1,4 @@
-<div class="min-h-screen bg-slate-950 text-slate-100 pb-24 md:pb-8 flex flex-col justify-between">
+<div class="min-h-screen bg-slate-50 text-slate-900 pb-24 md:pb-8 flex flex-col justify-between">
     <div>
         <x-header />
 
@@ -8,7 +8,7 @@
                 <a
                     href="{{ route('games.index') }}"
                     wire:navigate
-                    class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs font-bold text-slate-200 transition"
+                    class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-800 border border-slate-200 text-xs font-bold text-slate-200 transition"
                 >
                     <span>← Back to Games</span>
                 </a>
@@ -29,7 +29,7 @@
             </div>
 
             <!-- Main Toss Prediction Card -->
-            <section class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-6 shadow-2xl space-y-6">
+            <section class="rounded-2xl bg-white/95 border border-slate-200 p-4 sm:p-6 shadow-2xl space-y-6">
                 <div class="space-y-1">
                     <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-[10px] font-black uppercase tracking-wider">
                         🪙 Solo • 2x Virtual CricGems
@@ -59,7 +59,7 @@
                         <label for="toss-match-select" class="text-xs font-black uppercase tracking-wider text-slate-300">
                             Step 1 — Select Match
                         </label>
-                        <div class="inline-flex items-center gap-1.5 bg-slate-950 border border-slate-800 rounded-xl p-1 self-start">
+                        <div class="inline-flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl p-1 self-start">
                             <button
                                 type="button"
                                 wire:click="setTossMatchFilter('today')"
@@ -78,14 +78,14 @@
                     </div>
 
                     @if(empty($tossMatches))
-                        <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-400 text-center">
+                        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-400 text-center">
                             No open upcoming matches found for this filter. Try switching to <strong class="text-amber-300">Top 10 Upcoming</strong>.
                         </div>
                     @else
                         <select
                             id="toss-match-select"
                             wire:model.live="selectedMatchId"
-                            class="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 focus:ring-1 focus:ring-amber-400 rounded-xl px-3.5 py-3 text-xs sm:text-sm text-white font-semibold focus:outline-none"
+                            class="w-full bg-slate-50 border border-slate-300 focus:border-amber-400 focus:ring-1 focus:ring-amber-400 rounded-xl px-3.5 py-3 text-xs sm:text-sm text-white font-semibold focus:outline-none"
                         >
                             @foreach($tossMatches as $m)
                                 @php
@@ -117,7 +117,7 @@
                                     }
                                 }"
                                 x-init="tick(); setInterval(() => tick(), 1000)"
-                                class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs"
+                                class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs"
                             >
                                 <span class="text-slate-300">
                                     Closes at <strong class="text-amber-300">{{ $selectedMatch['locks_at_label'] ?? '' }}</strong>
@@ -146,7 +146,7 @@
                             <button
                                 type="button"
                                 wire:click="selectTossTeam('{{ addslashes($selectedMatch['team_a']) }}')"
-                                class="p-4 rounded-xl border text-left transition flex items-center justify-between gap-3 {{ $tossPredictedTeam === $selectedMatch['team_a'] ? 'bg-amber-400/15 border-amber-400 text-white shadow-lg shadow-amber-500/10' : 'bg-slate-950 border-slate-800 hover:border-slate-600 text-slate-200' }}"
+                                class="p-4 rounded-xl border text-left transition flex items-center justify-between gap-3 {{ $tossPredictedTeam === $selectedMatch['team_a'] ? 'bg-amber-400/15 border-amber-400 text-white shadow-lg shadow-amber-500/10' : 'bg-slate-50 border-slate-200 hover:border-slate-600 text-slate-200' }}"
                             >
                                 <span class="text-sm sm:text-base font-black">🏏 {{ $selectedMatch['team_a'] }}</span>
                                 @if($tossPredictedTeam === $selectedMatch['team_a'])
@@ -157,7 +157,7 @@
                             <button
                                 type="button"
                                 wire:click="selectTossTeam('{{ addslashes($selectedMatch['team_b']) }}')"
-                                class="p-4 rounded-xl border text-left transition flex items-center justify-between gap-3 {{ $tossPredictedTeam === $selectedMatch['team_b'] ? 'bg-amber-400/15 border-amber-400 text-white shadow-lg shadow-amber-500/10' : 'bg-slate-950 border-slate-800 hover:border-slate-600 text-slate-200' }}"
+                                class="p-4 rounded-xl border text-left transition flex items-center justify-between gap-3 {{ $tossPredictedTeam === $selectedMatch['team_b'] ? 'bg-amber-400/15 border-amber-400 text-white shadow-lg shadow-amber-500/10' : 'bg-slate-50 border-slate-200 hover:border-slate-600 text-slate-200' }}"
                             >
                                 <span class="text-sm sm:text-base font-black">🏏 {{ $selectedMatch['team_b'] }}</span>
                                 @if($tossPredictedTeam === $selectedMatch['team_b'])
@@ -182,7 +182,7 @@
                                 <button
                                     type="button"
                                     wire:click="$set('selectedGems', {{ $tier }})"
-                                    class="py-2.5 px-2 rounded-xl border text-xs font-mono font-black transition text-center {{ (int) $selectedGems === (int) $tier ? 'bg-amber-400 text-slate-950 border-amber-400 shadow-md shadow-amber-500/20' : 'bg-slate-950 border-slate-800 text-slate-200 hover:border-slate-600' }}"
+                                    class="py-2.5 px-2 rounded-xl border text-xs font-mono font-black transition text-center {{ (int) $selectedGems === (int) $tier ? 'bg-amber-400 text-slate-950 border-amber-400 shadow-md shadow-amber-500/20' : 'bg-slate-50 border-slate-200 text-slate-200 hover:border-slate-600' }}"
                                 >
                                     {{ $tier }} 💎
                                 </button>
@@ -207,7 +207,7 @@
 
             <!-- My Toss Predictions History -->
             @if($user)
-                <section class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-6 shadow-xl space-y-4">
+                <section class="rounded-2xl bg-white/95 border border-slate-200 p-4 sm:p-6 shadow-xl space-y-4">
                     <h2 class="text-base sm:text-lg font-black text-white">
                         My Toss Predictions
                     </h2>
@@ -227,7 +227,7 @@
                                         default => ['label' => 'Pending Toss', 'class' => 'bg-amber-500/15 text-amber-300 border-amber-500/30'],
                                     };
                                 @endphp
-                                <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                                     <div class="space-y-0.5">
                                         <div class="text-xs sm:text-sm font-bold text-white">
                                             {{ $pred->team_a }} vs {{ $pred->team_b }}

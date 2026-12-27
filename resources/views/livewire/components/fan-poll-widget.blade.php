@@ -32,7 +32,7 @@
                     @endphp
                     <div x-show="active === {{ $idx }}" x-cloak class="space-y-2.5">
                         @if($poll->image_url)
-                            <img src="{{ $poll->image_url }}" alt="{{ $poll->question }}" class="w-full h-28 object-cover rounded-xl border border-slate-800" loading="lazy">
+                            <img src="{{ $poll->image_url }}" alt="{{ $poll->question }}" class="w-full h-28 object-cover rounded-xl border border-slate-200" loading="lazy">
                         @endif
                         <p class="text-xs font-bold text-white leading-snug">{{ $poll->question }}</p>
                         <div class="space-y-1.5">
@@ -54,11 +54,11 @@
                                     <button type="button"
                                         wire:click="vote({{ $poll->id }}, '{{ $optKey }}')"
                                         @if($userChoice !== null) disabled @endif
-                                        class="relative w-full text-left px-3 py-2 rounded-xl border transition overflow-hidden flex items-center justify-between gap-2 {{ $isSelected ? 'border-amber-400 bg-slate-900' : 'border-[#253248] bg-[#0D1422] hover:bg-[#172337]' }} disabled:cursor-default">
+                                        class="relative w-full text-left px-3 py-2 rounded-xl border transition overflow-hidden flex items-center justify-between gap-2 {{ $isSelected ? 'border-amber-400 bg-white' : 'border-[#253248] bg-[#0D1422] hover:bg-[#172337]' }} disabled:cursor-default">
                                         @if($totalVotes > 0)
                                             <span class="absolute inset-y-0 left-0 {{ $barColor }} transition-all duration-300" style="width: {{ $optMeta[1] }}%;"></span>
                                         @endif
-                                        <span class="relative text-xs font-semibold text-slate-100 truncate">
+                                        <span class="relative text-xs font-semibold text-slate-900 truncate">
                                             {{ $optMeta[0] }}
                                             @if($isSelected)
                                                 <span class="ml-1 text-[10px] text-amber-400 font-bold">✓</span>
@@ -112,7 +112,7 @@
                         @endphp
                         <div x-show="active === {{ $idx }}" x-cloak class="space-y-3">
                             @if($poll->image_url)
-                                <img src="{{ $poll->image_url }}" alt="{{ $poll->question }}" class="w-full h-40 sm:h-48 object-cover rounded-xl border border-slate-800" loading="lazy">
+                                <img src="{{ $poll->image_url }}" alt="{{ $poll->question }}" class="w-full h-40 sm:h-48 object-cover rounded-xl border border-slate-200" loading="lazy">
                             @endif
                             <div class="flex items-center justify-between gap-2">
                                 <h3 class="text-sm sm:text-base font-bold text-white leading-snug">{{ $poll->question }}</h3>
@@ -138,11 +138,11 @@
                                         <button type="button"
                                             wire:click="vote({{ $poll->id }}, '{{ $optKey }}')"
                                             @if($userChoice !== null) disabled @endif
-                                            class="relative w-full text-left px-3.5 py-2.5 rounded-xl border transition overflow-hidden flex items-center justify-between gap-2 {{ $isSelected ? 'border-amber-400 bg-slate-900' : 'border-[#253248] bg-[#0D1422] hover:bg-[#172337]' }} disabled:cursor-default">
+                                            class="relative w-full text-left px-3.5 py-2.5 rounded-xl border transition overflow-hidden flex items-center justify-between gap-2 {{ $isSelected ? 'border-amber-400 bg-white' : 'border-[#253248] bg-[#0D1422] hover:bg-[#172337]' }} disabled:cursor-default">
                                             @if($totalVotes > 0)
                                                 <span class="absolute inset-y-0 left-0 {{ $barColor }} transition-all duration-300" style="width: {{ $optMeta[1] }}%;"></span>
                                             @endif
-                                            <span class="relative text-xs sm:text-sm font-semibold text-slate-100 truncate">
+                                            <span class="relative text-xs sm:text-sm font-semibold text-slate-900 truncate">
                                                 {{ $optMeta[0] }}
                                                 @if($isSelected)
                                                     <span class="ml-1 text-[10px] text-amber-400 font-bold">✓ Your vote</span>

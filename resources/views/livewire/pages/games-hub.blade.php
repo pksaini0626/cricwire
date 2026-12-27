@@ -1,4 +1,4 @@
-<div class="min-h-screen bg-slate-950 text-slate-100 pb-24 md:pb-8 flex flex-col justify-between">
+<div class="min-h-screen bg-slate-50 text-slate-900 pb-24 md:pb-8 flex flex-col justify-between">
     <div>
         <x-header />
 
@@ -20,7 +20,7 @@
                     </div>
 
                     @if($user)
-                        <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3.5 sm:p-4 min-w-[260px] space-y-2.5">
+                        <div class="bg-white/90 border border-slate-200 rounded-2xl p-3.5 sm:p-4 min-w-[260px] space-y-2.5">
                             <div class="flex items-center justify-between gap-3">
                                 <div class="min-w-0">
                                     <div class="text-[10px] uppercase font-bold tracking-wider text-slate-400">Your Captain Tag</div>
@@ -37,7 +37,7 @@
                                 <button
                                     type="button"
                                     wire:click="toggleUsernameEditor"
-                                    class="w-full py-1.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-bold text-slate-200 transition flex items-center justify-center gap-1.5"
+                                    class="w-full py-1.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-300 text-[11px] font-bold text-slate-200 transition flex items-center justify-center gap-1.5"
                                 >
                                     <span>✏️</span>
                                     <span>{{ $user->captain_username ? 'Update Captain Username' : 'Set Custom Captain Username' }}</span>
@@ -49,7 +49,7 @@
                                         wire:model="captainUsernameInput"
                                         placeholder="e.g. KingKohli_99"
                                         maxlength="24"
-                                        class="w-full bg-slate-900 border border-amber-500/40 rounded-xl px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-amber-400"
+                                        class="w-full bg-white border border-amber-500/40 rounded-xl px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-amber-400"
                                     >
                                     <div class="flex items-center gap-2">
                                         <button type="submit" class="flex-1 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black transition">
@@ -84,7 +84,7 @@
             <!-- Flagship Game Cards -->
             <section class="grid grid-cols-1 md:grid-cols-2 gap-5">
                 <!-- Card 1: Toss Prediction -->
-                <div class="group relative rounded-2xl bg-gradient-to-br from-slate-900 via-slate-900 to-amber-950/20 border border-slate-800 hover:border-amber-500/50 p-5 sm:p-6 shadow-xl transition-all flex flex-col justify-between gap-4">
+                <div class="group relative rounded-2xl bg-gradient-to-br from-slate-900 via-slate-900 to-amber-950/20 border border-slate-200 hover:border-amber-500/50 p-5 sm:p-6 shadow-xl transition-all flex flex-col justify-between gap-4">
                     <div class="space-y-2.5">
                         <div class="flex items-center justify-between gap-2 flex-wrap">
                             <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-[10px] font-black uppercase tracking-wider">
@@ -116,7 +116,7 @@
                 </div>
 
                 <!-- Card 2: Captain Squad Battle -->
-                <div class="group relative rounded-2xl bg-gradient-to-br from-slate-900 via-slate-900 to-emerald-950/20 border border-slate-800 hover:border-emerald-500/50 p-5 sm:p-6 shadow-xl transition-all flex flex-col justify-between gap-4">
+                <div class="group relative rounded-2xl bg-gradient-to-br from-slate-900 via-slate-900 to-emerald-950/20 border border-slate-200 hover:border-emerald-500/50 p-5 sm:p-6 shadow-xl transition-all flex flex-col justify-between gap-4">
                     <div class="space-y-2.5">
                         <div class="flex items-center justify-between gap-2 flex-wrap">
                             <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[10px] font-black uppercase tracking-wider">
@@ -155,20 +155,20 @@
             </section>
 
             <!-- How CricGems Work (Clean Mobile Guide + SEO Context) -->
-            <section class="rounded-2xl bg-slate-900/70 border border-slate-800 p-4 sm:p-5 space-y-3">
+            <section class="rounded-2xl bg-slate-50 border border-slate-200 p-4 sm:p-5 space-y-3">
                 <h2 class="text-sm font-black text-white uppercase tracking-wider">
                     How Free Cricket Games &amp; CricGems Work
                 </h2>
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs text-slate-300">
-                    <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800/80 space-y-1">
+                    <div class="p-3 rounded-xl bg-white/90 border border-slate-200/80 space-y-1">
                         <div class="font-bold text-amber-300">1. Earn Free CricGems</div>
                         <p class="text-slate-400 leading-relaxed">Get +500 CricGems on sign-in plus daily streak rewards and guest article bonuses.</p>
                     </div>
-                    <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800/80 space-y-1">
+                    <div class="p-3 rounded-xl bg-white/90 border border-slate-200/80 space-y-1">
                         <div class="font-bold text-emerald-300">2. Predict Toss or Draft XI</div>
                         <p class="text-slate-400 leading-relaxed">Enter Solo Toss Predictions before the 5-minute cutoff or draft 3v3 / 5v5 T20 &amp; ODI squads with friends.</p>
                     </div>
-                    <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800/80 space-y-1">
+                    <div class="p-3 rounded-xl bg-white/90 border border-slate-200/80 space-y-1">
                         <div class="font-bold text-cyan-300">3. Instant Auto-Settlement</div>
                         <p class="text-slate-400 leading-relaxed">Winnings settle automatically after the toss or match ends. Virtual loyalty points only — zero real-money betting.</p>
                     </div>

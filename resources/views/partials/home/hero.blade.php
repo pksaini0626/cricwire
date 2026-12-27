@@ -45,7 +45,7 @@
 
     {{-- Mobile Overlay: dark gradient from bottom to top --}}
     <div
-        class="absolute inset-0 md:hidden bg-gradient-to-t from-[#020617]/95 via-[#050E1A]/75 to-[#050E1A]/20"
+        class="absolute inset-0 md:hidden bg-gradient-to-t from-slate-50/95 via-[#050E1A]/75 to-[#050E1A]/20"
         aria-hidden="true"
     ></div>
 
@@ -57,7 +57,7 @@
 
     {{-- Bottom fade into page background --}}
     <div
-        class="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#020617] via-[#020617]/70 to-transparent"
+        class="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-slate-50 via-[#020617]/70 to-transparent"
         aria-hidden="true"
     ></div>
 
@@ -65,7 +65,7 @@
     <div class="relative z-10 max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 min-h-[480px] max-h-[540px] md:min-h-[500px] md:max-h-none lg:min-h-[540px] lg:max-h-[600px] flex items-end md:items-center py-9 md:py-12">
         <div class="w-full md:max-w-[620px] lg:max-w-[660px] text-left space-y-4 md:space-y-5">
             {{-- Badge --}}
-            <div class="inline-flex items-center gap-2 max-w-full rounded-full bg-white/10 border border-white/20 px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-slate-100">
+            <div class="inline-flex items-center gap-2 max-w-full rounded-full bg-white/10 border border-white/20 px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-slate-900">
                 <span class="relative flex h-2 w-2 shrink-0" aria-hidden="true">
                     <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                     <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-400"></span>

@@ -14,7 +14,7 @@
         : (collect([$player->city, $player->state])->filter()->implode(', ') ?: 'India');
 @endphp
 
-<div class="min-h-screen flex flex-col bg-[#050E1A] text-slate-100">
+<div class="min-h-screen flex flex-col bg-[#050E1A] text-slate-900">
     <x-header />
 
     <main class="flex-1">

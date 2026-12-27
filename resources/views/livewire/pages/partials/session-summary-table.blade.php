@@ -16,15 +16,15 @@
 
         <!-- 1st Innings Accordion Card -->
         @if(!empty($inng1['rows']))
-            <div class="bg-slate-900/95 border border-slate-800 rounded-2xl overflow-hidden shadow-md transition-all">
+            <div class="bg-white/95 border border-slate-200 rounded-2xl overflow-hidden shadow-md transition-all">
                 <!-- Header / Toggle -->
                 <button 
                     type="button"
                     @click="openInning = (openInning === 1 ? null : 1)"
-                    class="w-full flex items-center justify-between p-3.5 bg-slate-900 hover:bg-slate-850 transition text-left"
+                    class="w-full flex items-center justify-between p-3.5 bg-white hover:bg-slate-850 transition text-left"
                 >
                     <div class="flex items-center space-x-2.5">
-                        <div class="w-6 h-6 rounded-full overflow-hidden bg-slate-950 border border-slate-750 flex items-center justify-center shrink-0">
+                        <div class="w-6 h-6 rounded-full overflow-hidden bg-slate-50 border border-slate-750 flex items-center justify-center shrink-0">
                             @if(!empty($inng1['team_logo']))
                                 <img src="{{ $inng1['team_logo'] }}" alt="{{ $inng1['team_name'] }}" class="w-full h-full object-cover" onerror="this.style.display='none'">
                             @else
@@ -47,10 +47,10 @@
 
                 <!-- Accordion Body -->
                 <div x-show="openInning === 1" x-collapse>
-                    <div class="overflow-x-auto border-t border-slate-800/80">
+                    <div class="overflow-x-auto border-t border-slate-200/80">
                         <table class="w-full text-left text-xs">
                             <thead>
-                                <tr class="bg-slate-950/60 text-slate-400 text-[10px] uppercase font-bold border-b border-slate-800/80">
+                                <tr class="bg-slate-100/80 text-slate-400 text-[10px] uppercase font-bold border-b border-slate-200/80">
                                     <th class="py-2.5 px-3">Over</th>
                                     <th class="py-2.5 px-3 text-center">Session Rate</th>
                                     <th class="py-2.5 px-3 text-center">Score</th>
@@ -75,7 +75,7 @@
                                                     {{ $r['rate_display'] ?? '-' }}
                                                 </span>
                                                 @if(!empty($r['lowest']) || !empty($r['highest']))
-                                                    <span class="inline-block mt-0.5 px-1.5 py-0.5 rounded text-[9px] font-sans font-medium bg-slate-950 text-slate-400 border border-slate-800">
+                                                    <span class="inline-block mt-0.5 px-1.5 py-0.5 rounded text-[9px] font-sans font-medium bg-slate-50 text-slate-400 border border-slate-200">
                                                         L: <strong class="text-rose-400">{{ $r['lowest'] ?? '-' }}</strong> | H: <strong class="text-emerald-400">{{ $r['highest'] ?? '-' }}</strong>
                                                     </span>
                                                 @endif
@@ -125,15 +125,15 @@
 
         <!-- 2nd Innings Accordion Card (if active or 2nd innings has rows) -->
         @if(!empty($inng2['rows']) && ($activeInning >= 2 || !empty($match['team_b_scores']) || ($inng2['is_completed'] ?? false)))
-            <div class="bg-slate-900/95 border border-slate-800 rounded-2xl overflow-hidden shadow-md transition-all">
+            <div class="bg-white/95 border border-slate-200 rounded-2xl overflow-hidden shadow-md transition-all">
                 <!-- Header / Toggle -->
                 <button 
                     type="button"
                     @click="openInning = (openInning === 2 ? null : 2)"
-                    class="w-full flex items-center justify-between p-3.5 bg-slate-900 hover:bg-slate-850 transition text-left"
+                    class="w-full flex items-center justify-between p-3.5 bg-white hover:bg-slate-850 transition text-left"
                 >
                     <div class="flex items-center space-x-2.5">
-                        <div class="w-6 h-6 rounded-full overflow-hidden bg-slate-950 border border-slate-750 flex items-center justify-center shrink-0">
+                        <div class="w-6 h-6 rounded-full overflow-hidden bg-slate-50 border border-slate-750 flex items-center justify-center shrink-0">
                             @if(!empty($inng2['team_logo']))
                                 <img src="{{ $inng2['team_logo'] }}" alt="{{ $inng2['team_name'] }}" class="w-full h-full object-cover" onerror="this.style.display='none'">
                             @else
@@ -156,10 +156,10 @@
 
                 <!-- Accordion Body -->
                 <div x-show="openInning === 2" x-collapse>
-                    <div class="overflow-x-auto border-t border-slate-800/80">
+                    <div class="overflow-x-auto border-t border-slate-200/80">
                         <table class="w-full text-left text-xs">
                             <thead>
-                                <tr class="bg-slate-950/60 text-slate-400 text-[10px] uppercase font-bold border-b border-slate-800/80">
+                                <tr class="bg-slate-100/80 text-slate-400 text-[10px] uppercase font-bold border-b border-slate-200/80">
                                     <th class="py-2.5 px-3">Over</th>
                                     <th class="py-2.5 px-3 text-center">Session Rate</th>
                                     <th class="py-2.5 px-3 text-center">Score</th>
@@ -184,7 +184,7 @@
                                                     {{ $r['rate_display'] ?? '-' }}
                                                 </span>
                                                 @if(!empty($r['lowest']) || !empty($r['highest']))
-                                                    <span class="inline-block mt-0.5 px-1.5 py-0.5 rounded text-[9px] font-sans font-medium bg-slate-950 text-slate-400 border border-slate-800">
+                                                    <span class="inline-block mt-0.5 px-1.5 py-0.5 rounded text-[9px] font-sans font-medium bg-slate-50 text-slate-400 border border-slate-200">
                                                         L: <strong class="text-rose-400">{{ $r['lowest'] ?? '-' }}</strong> | H: <strong class="text-emerald-400">{{ $r['highest'] ?? '-' }}</strong>
                                                     </span>
                                                 @endif

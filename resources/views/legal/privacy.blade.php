@@ -1,13 +1,13 @@
 @extends('components.layouts.app')
 
 @section('content')
-<div class="min-h-screen bg-slate-950 text-slate-100 font-sans antialiased pb-24 selection:bg-amber-500 selection:text-black flex flex-col justify-between">
+<div class="min-h-screen bg-slate-50 text-slate-900 font-sans antialiased pb-24 selection:bg-amber-500 selection:text-black flex flex-col justify-between">
     <div>
         <x-header />
 
         <main class="max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
             <!-- Breadcrumbs / Top Indicator -->
-            <div class="border-b border-slate-800 pb-5 mb-8">
+            <div class="border-b border-slate-200 pb-5 mb-8">
                 <div class="flex items-center gap-2 text-xs font-black uppercase tracking-widest text-amber-400">
                     <a href="{{ route('home') }}" wire:navigate class="hover:underline text-slate-400">Home</a>
                     <span>/</span>
@@ -57,7 +57,7 @@
                 </div>
 
                 <!-- SECTION 1: NATURE OF SERVICE -->
-                <section class="space-y-3 bg-slate-900/40 border border-slate-800/80 rounded-2xl p-5">
+                <section class="space-y-3 bg-white/40 border border-slate-200/80 rounded-2xl p-5">
                     <h2 class="text-lg font-bold text-white uppercase tracking-wider flex items-center gap-2">
                         <span class="text-amber-400">1.</span> Nature of Service
                     </h2>
@@ -67,7 +67,7 @@
                 </section>
 
                 <!-- SECTION 2: INFORMATION WE COLLECT -->
-                <section class="space-y-3 bg-slate-900/40 border border-slate-800/80 rounded-2xl p-5">
+                <section class="space-y-3 bg-white/40 border border-slate-200/80 rounded-2xl p-5">
                     <h2 class="text-lg font-bold text-white uppercase tracking-wider flex items-center gap-2">
                         <span class="text-amber-400">2.</span> Information We Collect
                     </h2>
@@ -91,7 +91,7 @@
                 </section>
 
                 <!-- SECTION 3: THIRD-PARTY DATA FEEDS & APIS -->
-                <section class="space-y-3 bg-slate-900/40 border border-slate-800/80 rounded-2xl p-5">
+                <section class="space-y-3 bg-white/40 border border-slate-200/80 rounded-2xl p-5">
                     <h2 class="text-lg font-bold text-white uppercase tracking-wider flex items-center gap-2">
                         <span class="text-amber-400">3.</span> Third-Party Sports APIs & Feeds
                     </h2>
@@ -101,7 +101,7 @@
                 </section>
 
                 <!-- SECTION 4: AD NETWORKS & EXTERNAL LINKS -->
-                <section class="space-y-3 bg-slate-900/40 border border-slate-800/80 rounded-2xl p-5">
+                <section class="space-y-3 bg-white/40 border border-slate-200/80 rounded-2xl p-5">
                     <h2 class="text-lg font-bold text-white uppercase tracking-wider flex items-center gap-2">
                         <span class="text-amber-400">4.</span> Third-Party Ad Networks & Cookies
                     </h2>
@@ -116,7 +116,7 @@
                 </section>
 
                 <!-- SECTION 5: DATA RETENTION & USER ACCOUNT DELETION RIGHTS -->
-                <section class="space-y-3 bg-slate-900/40 border border-slate-800/80 rounded-2xl p-5">
+                <section class="space-y-3 bg-white/40 border border-slate-200/80 rounded-2xl p-5">
                     <h2 class="text-lg font-bold text-white uppercase tracking-wider flex items-center gap-2">
                         <span class="text-amber-400">5.</span> User Data Deletion & Privacy Rights (GDPR & Play Store Compliance)
                     </h2>
@@ -134,7 +134,7 @@
                 </section>
 
                 <!-- SECTION 6: CHILDREN'S PRIVACY -->
-                <section class="space-y-3 bg-slate-900/40 border border-slate-800/80 rounded-2xl p-5">
+                <section class="space-y-3 bg-white/40 border border-slate-200/80 rounded-2xl p-5">
                     <h2 class="text-lg font-bold text-white uppercase tracking-wider flex items-center gap-2">
                         <span class="text-amber-400">6.</span> Children's Online Privacy Protection
                     </h2>
@@ -144,14 +144,14 @@
                 </section>
 
                 <!-- SECTION 7: GRIEVANCE & CONTACT -->
-                <section id="grievance" class="space-y-3 pt-6 border-t border-slate-800">
+                <section id="grievance" class="space-y-3 pt-6 border-t border-slate-200">
                     <h2 class="text-lg font-bold text-white uppercase tracking-wider flex items-center gap-2">
                         <span class="text-amber-400">7.</span> Grievance Officer & Contact
                     </h2>
                     <p class="text-xs sm:text-sm text-slate-400">
                         For any legal inquiries, copyright concerns, privacy questions, or data deletion queries, please contact our Compliance Officer:
                     </p>
-                    <div class="inline-flex items-center gap-2 bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 text-xs sm:text-sm font-mono text-amber-400">
+                    <div class="inline-flex items-center gap-2 bg-white border border-slate-200 rounded-xl px-4 py-3 text-xs sm:text-sm font-mono text-amber-400">
                         <span>✉️</span>
                         <span>team@cricwire.in</span>
                     </div>

@@ -1,4 +1,4 @@
-<div class="min-h-screen bg-slate-950 text-slate-100 pb-24">
+<div class="min-h-screen bg-slate-50 text-slate-900 pb-24">
     <x-header />
 
     <main class="max-w-6xl mx-auto px-4 py-8 space-y-14">
@@ -8,7 +8,7 @@
             </a>
         </div>
         {{-- 1. Gully Cricket Banner Section --}}
-        <section class="relative overflow-hidden rounded-3xl border border-slate-800 shadow-2xl min-h-[380px] flex items-center">
+        <section class="relative overflow-hidden rounded-3xl border border-slate-200 shadow-2xl min-h-[380px] flex items-center">
             {{-- Background Gully Cricket Image --}}
             <img src="{{ asset('images/local-cricket/gully-cricket-banner.jpg') }}"
                  alt="Gully Cricket"
@@ -38,11 +38,11 @@
                         Organise a Single Match
                     </a>
                     <a href="{{ route('local-cricket.tournaments.create') }}"
-                       class="inline-flex items-center justify-center gap-2 rounded-xl border border-amber-400/50 bg-slate-900/80 backdrop-blur-sm px-6 py-3.5 text-sm font-bold text-amber-300 hover:bg-slate-800 transition">
+                       class="inline-flex items-center justify-center gap-2 rounded-xl border border-amber-400/50 bg-white/90 backdrop-blur-sm px-6 py-3.5 text-sm font-bold text-amber-300 hover:bg-slate-800 transition">
                         Organise a Series / Tournament
                     </a>
                     <a href="{{ route('local-cricket.teams.create') }}"
-                       class="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-900/80 backdrop-blur-sm px-5 py-3.5 text-sm font-bold text-white hover:border-slate-500 transition">
+                       class="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white/90 backdrop-blur-sm px-5 py-3.5 text-sm font-bold text-white hover:border-slate-500 transition">
                         Create Your Team
                     </a>
                 </div>
@@ -117,7 +117,7 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 @foreach($steps as $step)
-                    <div class="rounded-2xl border border-slate-800 bg-slate-900/70 p-5 flex flex-col justify-between space-y-4 hover:border-amber-500/40 transition">
+                    <div class="rounded-2xl border border-slate-200 bg-slate-50 p-5 flex flex-col justify-between space-y-4 hover:border-amber-500/40 transition">
                         <div class="space-y-2.5">
                             <div class="flex items-center justify-between">
                                 <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-amber-500/15 border border-amber-500/30 text-xs font-black text-amber-400">

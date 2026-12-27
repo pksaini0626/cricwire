@@ -48,7 +48,7 @@
         <div class="flex gap-2 overflow-x-auto pb-1">
             @foreach(['inbox' => 'Inbox', 'created' => 'Created by Me', 'joined' => 'Joined', 'history' => 'History'] as $key => $label)
                 <button wire:click="switchTab('{{ $key }}')"
-                    class="px-3.5 py-2 rounded-lg text-sm font-medium whitespace-nowrap {{ $tab === $key ? 'bg-slate-900 text-white' : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50' }}">
+                    class="px-3.5 py-2 rounded-lg text-sm font-medium whitespace-nowrap {{ $tab === $key ? 'bg-white text-white' : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50' }}">
                     {{ $label }}
                     @if($key === 'inbox' && $inboxCount > 0)
                         <span class="ml-1 inline-flex items-center px-1.5 py-0.5 rounded-full text-xs bg-amber-400 text-slate-900 font-bold">{{ $inboxCount }}</span>

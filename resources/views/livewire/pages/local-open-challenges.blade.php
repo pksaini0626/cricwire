@@ -1,4 +1,4 @@
-<div class="min-h-screen bg-slate-950 text-slate-100 pb-24">
+<div class="min-h-screen bg-slate-50 text-slate-900 pb-24">
     <main class="max-w-4xl mx-auto px-4 py-6 space-y-6">
         <div>
             <a href="{{ route('local-cricket.landing') }}" wire:navigate class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-400 hover:text-amber-400 transition">
@@ -13,7 +13,7 @@
             <div class="flex flex-wrap gap-2">
                 @auth
                     <a href="{{ route('local-cricket.challenges.my') }}"
-                       class="px-4 py-2 rounded-xl border border-slate-700 bg-slate-900 hover:bg-slate-800 text-slate-200 text-xs font-bold transition text-center">
+                       class="px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-800 text-slate-200 text-xs font-bold transition text-center">
                         My Challenges
                     </a>
                 @endauth
@@ -24,12 +24,12 @@
             </div>
         </div>
 
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+        <div class="bg-white border border-slate-200 rounded-2xl p-4">
             <livewire:components.state-city-selector :stateId="$stateId" :cityId="$cityId" :required="false" />
         </div>
 
         @if($challenges->isEmpty())
-            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-8 text-center space-y-3">
+            <div class="bg-white border border-slate-200 rounded-2xl p-8 text-center space-y-3">
                 <p class="text-sm text-slate-300 font-medium">No open challenges found for this area.</p>
                 <a href="{{ route('local-cricket.challenges.create') }}"
                    class="inline-block px-4 py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-bold">
@@ -39,7 +39,7 @@
         @else
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 @foreach($challenges as $ch)
-                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+                    <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3">
                         <div class="flex items-start justify-between gap-2">
                             <div>
                                 <h3 class="text-sm font-bold text-white">{{ $ch->challengerTeam?->name }}</h3>

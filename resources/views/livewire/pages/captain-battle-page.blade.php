@@ -1,4 +1,4 @@
-<div class="min-h-screen bg-slate-950 text-slate-100 pb-24 md:pb-8 flex flex-col justify-between">
+<div class="min-h-screen bg-slate-50 text-slate-900 pb-24 md:pb-8 flex flex-col justify-between">
     <div>
         <x-header />
 
@@ -8,7 +8,7 @@
                 <a
                     href="{{ route('games.index') }}"
                     wire:navigate
-                    class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs font-bold text-slate-200 transition"
+                    class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-800 border border-slate-200 text-xs font-bold text-slate-200 transition"
                 >
                     <span>← Back to Games</span>
                 </a>
@@ -48,15 +48,15 @@
 
                 <!-- Simple How It Works -->
                 <div class="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                    <div class="p-3 rounded-xl bg-slate-950/70 border border-white/5">
+                    <div class="p-3 rounded-xl bg-slate-50 border border-white/5">
                         <div class="text-xs font-black text-emerald-300">1. Challenge a Friend</div>
                         <p class="text-[11px] text-slate-400 mt-0.5">Pick a friend, an upcoming T20/ODI match, and 5v5 or 3v3 mode.</p>
                     </div>
-                    <div class="p-3 rounded-xl bg-slate-950/70 border border-white/5">
+                    <div class="p-3 rounded-xl bg-slate-50 border border-white/5">
                         <div class="text-xs font-black text-amber-300">2. Draft Players Live</div>
                         <p class="text-[11px] text-slate-400 mt-0.5">Take turns picking real players before the match locks (5 mins before start).</p>
                     </div>
-                    <div class="p-3 rounded-xl bg-slate-950/70 border border-white/5">
+                    <div class="p-3 rounded-xl bg-slate-50 border border-white/5">
                         <div class="text-xs font-black text-sky-300">3. Win CricGems</div>
                         <p class="text-[11px] text-slate-400 mt-0.5">Your squad scores from real match runs. Higher total wins 1 💎 per run!</p>
                     </div>
@@ -65,13 +65,13 @@
 
             <!-- Incoming Challenges -->
             @if($user && $incomingChallenges->isNotEmpty())
-                <section class="rounded-2xl bg-slate-900/90 border border-amber-500/30 p-4 sm:p-6 shadow-xl space-y-3">
+                <section class="rounded-2xl bg-white/95 border border-amber-500/30 p-4 sm:p-6 shadow-xl space-y-3">
                     <h2 class="text-base sm:text-lg font-black text-amber-300">
                         🔔 Incoming Challenges ({{ $incomingChallenges->count() }})
                     </h2>
                     <div class="space-y-2.5">
                         @foreach($incomingChallenges as $challenge)
-                            <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                                 <div class="space-y-0.5">
                                     <div class="text-sm font-bold text-white">
                                         {{ $challenge->challenger?->captainTitle() ?? 'Captain' }} challenged you!
@@ -103,7 +103,7 @@
             @endif
 
             <!-- Create 1v1 Challenge -->
-            <section class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-6 shadow-xl space-y-5">
+            <section class="rounded-2xl bg-white/95 border border-slate-200 p-4 sm:p-6 shadow-xl space-y-5">
                 <h2 class="text-base sm:text-lg font-black text-white">
                     Create 1v1 Challenge
                 </h2>
@@ -120,7 +120,7 @@
                 @endif
 
                 @if(!$user)
-                    <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-300 flex items-center justify-between gap-3">
+                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-300 flex items-center justify-between gap-3">
                         <span>Sign in with Google to challenge friends and draft your squad.</span>
                         <a href="{{ route('google.redirect', ['intended' => '/games/captain-battle']) }}" class="px-4 py-2 rounded-xl bg-amber-400 text-slate-950 font-black">
                             Sign In →
@@ -134,7 +134,7 @@
                                 1. Select Friend
                             </div>
                             @if($friends->isEmpty())
-                                <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-400">
+                                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-400">
                                     No friends added yet. Add friends in <a href="{{ route('more') }}" wire:navigate class="text-amber-300 underline font-bold">More → Friends</a> to send a challenge.
                                 </div>
                             @else
@@ -143,7 +143,7 @@
                                         <button
                                             type="button"
                                             wire:click="selectOpponent({{ $friend->id }})"
-                                            class="w-full p-2.5 rounded-xl border text-left transition flex items-center justify-between gap-2 {{ (int) $selectedOpponentId === (int) $friend->id ? 'bg-emerald-500/15 border-emerald-400 text-white' : 'bg-slate-950 border-slate-800 hover:border-slate-700 text-slate-300' }}"
+                                            class="w-full p-2.5 rounded-xl border text-left transition flex items-center justify-between gap-2 {{ (int) $selectedOpponentId === (int) $friend->id ? 'bg-emerald-500/15 border-emerald-400 text-white' : 'bg-slate-50 border-slate-200 hover:border-slate-300 text-slate-300' }}"
                                         >
                                             <span class="text-xs font-bold truncate">{{ $friend->captainTitle() }}</span>
                                             <span class="text-[11px] font-black {{ (int) $selectedOpponentId === (int) $friend->id ? 'text-emerald-300' : 'text-slate-500' }}">
@@ -161,7 +161,7 @@
                                 <div class="text-xs font-black uppercase tracking-wider text-slate-300">
                                     2. Select Match
                                 </div>
-                                <div class="inline-flex items-center gap-1 bg-slate-950 border border-slate-800 rounded-lg p-0.5">
+                                <div class="inline-flex items-center gap-1 bg-slate-50 border border-slate-200 rounded-lg p-0.5">
                                     <button
                                         type="button"
                                         wire:click="setMatchFilter('today')"
@@ -181,7 +181,7 @@
 
                             <select
                                 wire:model.live="selectedMatchId"
-                                class="w-full bg-slate-950 border border-slate-700 focus:border-emerald-400 rounded-xl px-3 py-2.5 text-xs text-white font-semibold focus:outline-none"
+                                class="w-full bg-slate-50 border border-slate-300 focus:border-emerald-400 rounded-xl px-3 py-2.5 text-xs text-white font-semibold focus:outline-none"
                             >
                                 <option value="">-- Choose an upcoming match --</option>
                                 @foreach($eligibleMatches as $em)
@@ -209,14 +209,14 @@
                                 <button
                                     type="button"
                                     wire:click="selectTeamSize(5)"
-                                    class="py-2.5 px-3 rounded-xl border text-xs font-black transition {{ $selectedTeamSize === 5 ? 'bg-emerald-400 text-slate-950 border-emerald-400' : 'bg-slate-950 border-slate-800 text-slate-300 hover:border-slate-700' }}"
+                                    class="py-2.5 px-3 rounded-xl border text-xs font-black transition {{ $selectedTeamSize === 5 ? 'bg-emerald-400 text-slate-950 border-emerald-400' : 'bg-slate-50 border-slate-200 text-slate-300 hover:border-slate-300' }}"
                                 >
                                     5v5 Squad
                                 </button>
                                 <button
                                     type="button"
                                     wire:click="selectTeamSize(3)"
-                                    class="py-2.5 px-3 rounded-xl border text-xs font-black transition {{ $selectedTeamSize === 3 ? 'bg-emerald-400 text-slate-950 border-emerald-400' : 'bg-slate-950 border-slate-800 text-slate-300 hover:border-slate-700' }}"
+                                    class="py-2.5 px-3 rounded-xl border text-xs font-black transition {{ $selectedTeamSize === 3 ? 'bg-emerald-400 text-slate-950 border-emerald-400' : 'bg-slate-50 border-slate-200 text-slate-300 hover:border-slate-300' }}"
                                 >
                                     3v3 Quick
                                 </button>
@@ -239,7 +239,7 @@
             <!-- My Active & Past Battles -->
             @if($user)
                 <section class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-                    <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 space-y-3">
+                    <div class="rounded-2xl bg-white/95 border border-slate-200 p-4 sm:p-5 space-y-3">
                         <h3 class="text-sm sm:text-base font-black text-white">My Active Battles</h3>
                         @if($myActiveBattles->isEmpty())
                             <p class="text-xs text-slate-400">No active battles right now.</p>
@@ -249,7 +249,7 @@
                                     <a
                                         href="{{ route('games.battle.show', $b->slug) }}"
                                         wire:navigate
-                                        class="block p-3 rounded-xl bg-slate-950 border border-slate-800 hover:border-emerald-500/40 transition"
+                                        class="block p-3 rounded-xl bg-slate-50 border border-slate-200 hover:border-emerald-500/40 transition"
                                     >
                                         <div class="flex items-center justify-between gap-2">
                                             <span class="text-xs font-bold text-white">
@@ -268,7 +268,7 @@
                         @endif
                     </div>
 
-                    <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 space-y-3">
+                    <div class="rounded-2xl bg-white/95 border border-slate-200 p-4 sm:p-5 space-y-3">
                         <h3 class="text-sm sm:text-base font-black text-white">Public &amp; Recent Battles</h3>
                         @if($publicBattles->isEmpty())
                             <p class="text-xs text-slate-400">No public battles yet.</p>
@@ -278,7 +278,7 @@
                                     <a
                                         href="{{ route('games.battle.show', $pb->slug) }}"
                                         wire:navigate
-                                        class="block p-3 rounded-xl bg-slate-950 border border-slate-800 hover:border-slate-700 transition"
+                                        class="block p-3 rounded-xl bg-slate-50 border border-slate-200 hover:border-slate-300 transition"
                                     >
                                         <div class="flex items-center justify-between gap-2">
                                             <span class="text-xs font-bold text-white">

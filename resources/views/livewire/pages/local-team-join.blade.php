@@ -1,4 +1,4 @@
-<div class="min-h-screen bg-slate-950 text-slate-100 pb-24">
+<div class="min-h-screen bg-slate-50 text-slate-900 pb-24">
     <x-header />
     <main class="max-w-6xl mx-auto px-4 py-6 sm:py-8 space-y-6 sm:space-y-8">
     <div class="max-w-3xl mx-auto">
@@ -25,7 +25,7 @@
                 </div>
             @endif
 
-            <div class="p-6 rounded-xl border border-slate-800 bg-slate-900 space-y-4">
+            <div class="p-6 rounded-xl border border-slate-200 bg-white space-y-4">
                 @if ($joinStatus === 'active')
                     <p class="text-sm text-emerald-300 font-medium">You are already an active member of this team.</p>
                     <a href="{{ route('local-cricket.teams.show', $team->slug) }}" class="inline-block px-4 py-2 rounded-lg bg-emerald-600 text-white text-sm font-semibold">View Team</a>
@@ -41,7 +41,7 @@
                             View Team
                         </a>
                         <a href="{{ route('local-cricket.teams.index') }}" wire:navigate
-                           class="inline-flex items-center justify-center rounded-lg border border-slate-700 bg-slate-950 px-4 py-2 text-sm font-bold text-white hover:border-amber-400/50 transition">
+                           class="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-slate-50 px-4 py-2 text-sm font-bold text-white hover:border-amber-400/50 transition">
                             Browse More Teams
                         </a>
                     </div>
@@ -74,7 +74,7 @@
         @enderror
 
         @if ($invite->status === 'pending')
-            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 text-center space-y-4">
+            <div class="bg-white border border-slate-200 rounded-2xl p-6 text-center space-y-4">
                 <p class="text-slate-300 text-sm">You have been invited to manage the team slot <strong class="text-white">{{ $invite->team_slot_name }}</strong>.</p>
                 <button wire:click="acceptInvite" class="px-6 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-sm">
                     Accept Team Slot
@@ -97,12 +97,12 @@
                 @endif
 
                 @if (in_array($invite->status, ['accepted', 'rejected']))
-                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+                    <div class="bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
                         <h2 class="text-lg font-semibold text-white">Add Players</h2>
-                        <input type="text" wire:model.live.debounce.300ms="playerSearch" placeholder="Search by captain_username or name..." class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3.5 py-2.5 text-sm text-white">
+                        <input type="text" wire:model.live.debounce.300ms="playerSearch" placeholder="Search by captain_username or name..." class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-sm text-white">
 
                         @if ($searchResults->isNotEmpty())
-                            <div class="divide-y divide-slate-800 border border-slate-800 rounded-xl bg-slate-950">
+                            <div class="divide-y divide-slate-800 border border-slate-200 rounded-xl bg-slate-50">
                                 @foreach ($searchResults as $user)
                                     <div class="flex items-center justify-between px-4 py-2.5 text-sm">
                                         <div>
@@ -122,7 +122,7 @@
                         <div class="space-y-2 pt-2">
                             <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Squad ({{ $members->count() }})</h3>
                             @forelse ($members as $member)
-                                <div class="flex items-center justify-between px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-800 text-sm">
+                                <div class="flex items-center justify-between px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm">
                                     <span class="text-slate-200">{{ $member->user->name ?? 'Player' }}</span>
                                     <button wire:click="removePlayer({{ $member->id }})" class="text-xs text-rose-400 hover:underline">Remove</button>
                                 </div>
@@ -132,12 +132,12 @@
                         </div>
                     </div>
 
-                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+                    <div class="bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
                         <h2 class="text-lg font-semibold text-white">Team Roles &amp; Submit</h2>
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div>
                                 <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Captain *</label>
-                                <select wire:model="captainUserId" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3.5 py-2.5 text-sm text-white">
+                                <select wire:model="captainUserId" class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-sm text-white">
                                     <option value="">Select Captain</option>
                                     @foreach ($members as $member)
                                         <option value="{{ $member->user_id }}">{{ $member->user->name }}</option>
@@ -147,7 +147,7 @@
                             </div>
                             <div>
                                 <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Vice Captain (Optional)</label>
-                                <select wire:model="viceCaptainUserId" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3.5 py-2.5 text-sm text-white">
+                                <select wire:model="viceCaptainUserId" class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-sm text-white">
                                     <option value="">None</option>
                                     @foreach ($members as $member)
                                         <option value="{{ $member->user_id }}">{{ $member->user->name }}</option>
@@ -158,7 +158,7 @@
 
                         <div>
                             <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Coach Name (Optional)</label>
-                            <input type="text" wire:model="coachName" placeholder="e.g. Coach Sharma" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3.5 py-2.5 text-sm text-white">
+                            <input type="text" wire:model="coachName" placeholder="e.g. Coach Sharma" class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-sm text-white">
                         </div>
 
                         <button wire:click="submitToOrganizer" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm">
@@ -168,7 +168,7 @@
                 @endif
             </div>
         @else
-            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 text-center text-sm text-slate-400">
+            <div class="bg-white border border-slate-200 rounded-2xl p-6 text-center text-sm text-slate-400">
                 This team slot is currently managed by another creator.
             </div>
         @endif

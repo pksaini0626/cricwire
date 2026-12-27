@@ -1,4 +1,4 @@
-<div class="min-h-screen bg-slate-950 text-slate-100 font-sans antialiased selection:bg-amber-500 selection:text-black flex flex-col">
+<div class="min-h-screen bg-slate-50 text-slate-900 font-sans antialiased selection:bg-amber-500 selection:text-black flex flex-col">
     <!-- Top Global Header -->
     <x-header />
 
@@ -25,7 +25,7 @@
 
                 <!-- 3-Point Editorial Guidelines -->
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
-                    <div class="p-3.5 rounded-2xl bg-slate-950/70 border border-slate-800/90 space-y-1">
+                    <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/90 space-y-1">
                         <div class="flex items-center gap-2 text-xs font-extrabold text-amber-400">
                             <span>🏏</span>
                             <span>100% Cricket Topics</span>
@@ -35,7 +35,7 @@
                         </p>
                     </div>
 
-                    <div class="p-3.5 rounded-2xl bg-slate-950/70 border border-slate-800/90 space-y-1">
+                    <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/90 space-y-1">
                         <div class="flex items-center gap-2 text-xs font-extrabold text-emerald-400">
                             <span>✨</span>
                             <span>Original Writing</span>
@@ -45,7 +45,7 @@
                         </p>
                     </div>
 
-                    <div class="p-3.5 rounded-2xl bg-slate-950/70 border border-slate-800/90 space-y-1">
+                    <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/90 space-y-1">
                         <div class="flex items-center gap-2 text-xs font-extrabold text-rose-400">
                             <span>🛡️</span>
                             <span>Zero Betting/Casino Links</span>
@@ -60,7 +60,7 @@
 
         @guest
             <!-- Auth Gate -->
-            <section class="rounded-3xl bg-slate-900/90 border border-slate-800 p-6 sm:p-10 text-center shadow-xl space-y-5">
+            <section class="rounded-3xl bg-white/95 border border-slate-200 p-6 sm:p-10 text-center shadow-xl space-y-5">
                 <div class="w-14 h-14 mx-auto rounded-2xl bg-amber-500/15 border border-amber-400/30 flex items-center justify-center text-2xl shadow-inner">
                     🔐
                 </div>
@@ -111,7 +111,7 @@
 
             <!-- Guest Submission Form -->
             <section
-                class="rounded-3xl bg-slate-900/90 border border-slate-800 p-5 sm:p-8 shadow-2xl space-y-6"
+                class="rounded-3xl bg-white/95 border border-slate-200 p-5 sm:p-8 shadow-2xl space-y-6"
                 x-data="{
                     content: $wire.entangle('content'),
                     title: $wire.entangle('title'),
@@ -149,7 +149,7 @@
                     }
                 }"
             >
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-800">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-200">
                     <div>
                         <h2 class="text-lg font-black text-white flex items-center gap-2">
                             <span>📝</span>
@@ -160,7 +160,7 @@
                         </p>
                     </div>
 
-                    <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono">
+                    <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-mono">
                         <span class="w-2 h-2 rounded-full {{ $remainingToday > 0 ? 'bg-emerald-400' : 'bg-rose-400' }}"></span>
                         <span class="text-slate-300">
                             <strong class="{{ $remainingToday > 0 ? 'text-emerald-400' : 'text-rose-400' }}">{{ $remainingToday }}/3</strong> submissions left today
@@ -183,7 +183,7 @@
                             wire:model="title"
                             maxlength="140"
                             placeholder="e.g. Why India's Middle-Over Spin Strategy Could Decide the Champions Trophy Final"
-                            class="w-full rounded-xl bg-slate-950 border border-slate-800 focus:border-amber-400 focus:ring-1 focus:ring-amber-400/50 px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none transition"
+                            class="w-full rounded-xl bg-slate-50 border border-slate-200 focus:border-amber-400 focus:ring-1 focus:ring-amber-400/50 px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none transition"
                         >
                         @error('title') <p class="text-xs text-rose-400 font-medium">{{ $message }}</p> @enderror
                     </div>
@@ -197,7 +197,7 @@
                             <select
                                 id="guest-category"
                                 wire:model="category"
-                                class="w-full rounded-xl bg-slate-950 border border-slate-800 focus:border-amber-400 focus:ring-1 focus:ring-amber-400/50 px-4 py-3 text-sm text-white focus:outline-none transition"
+                                class="w-full rounded-xl bg-slate-50 border border-slate-200 focus:border-amber-400 focus:ring-1 focus:ring-amber-400/50 px-4 py-3 text-sm text-white focus:outline-none transition"
                             >
                                 <option value="news">Cricket News &amp; Analysis</option>
                                 <option value="pitch_report">Pitch Report</option>
@@ -214,7 +214,7 @@
                             <select
                                 id="guest-series"
                                 wire:model="series_name"
-                                class="w-full rounded-xl bg-slate-950 border border-slate-800 focus:border-amber-400 focus:ring-1 focus:ring-amber-400/50 px-4 py-3 text-sm text-white focus:outline-none transition"
+                                class="w-full rounded-xl bg-slate-50 border border-slate-200 focus:border-amber-400 focus:ring-1 focus:ring-amber-400/50 px-4 py-3 text-sm text-white focus:outline-none transition"
                             >
                                 <option value="">General Cricket / No Specific Series</option>
                                 @foreach($activeSeries as $seriesOption)
@@ -239,7 +239,7 @@
                             wire:model="summary"
                             maxlength="300"
                             placeholder="Write a crisp 2-sentence takeaway summarizing your cricket analysis (40–300 characters)..."
-                            class="w-full rounded-xl bg-slate-950 border border-slate-800 focus:border-amber-400 focus:ring-1 focus:ring-amber-400/50 px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none transition"
+                            class="w-full rounded-xl bg-slate-50 border border-slate-200 focus:border-amber-400 focus:ring-1 focus:ring-amber-400/50 px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none transition"
                         ></textarea>
                         @error('summary') <p class="text-xs text-rose-400 font-medium">{{ $message }}</p> @enderror
                     </div>
@@ -251,7 +251,7 @@
                             <span class="text-[11px] text-slate-500 font-normal normal-case ml-1">(JPG, PNG, WEBP • Max 500 KB)</span>
                         </label>
 
-                        <div class="rounded-2xl bg-slate-950 border border-dashed border-slate-700 hover:border-amber-400/60 p-4 transition">
+                        <div class="rounded-2xl bg-slate-50 border border-dashed border-slate-300 hover:border-amber-400/60 p-4 transition">
                             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                                 <div class="space-y-1">
                                     <input
@@ -309,8 +309,8 @@
                         </div>
 
                         <!-- Toolbar + Write/Preview Switch -->
-                        <div class="rounded-2xl bg-slate-950 border border-slate-800 overflow-hidden focus-within:border-amber-400 transition">
-                            <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 bg-slate-900/80 border-b border-slate-800">
+                        <div class="rounded-2xl bg-slate-50 border border-slate-200 overflow-hidden focus-within:border-amber-400 transition">
+                            <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 bg-white/90 border-b border-slate-200">
                                 <div class="flex flex-wrap items-center gap-1">
                                     <button type="button" @click="wrapSelection('<h2>', '</h2>')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition" title="Heading 2">H2</button>
                                     <button type="button" @click="wrapSelection('<h3>', '</h3>')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition" title="Heading 3">H3</button>
@@ -321,7 +321,7 @@
                                     <button type="button" @click="insertLink()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-semibold transition" title="Insert Link">🔗 Link</button>
                                 </div>
 
-                                <div class="flex items-center rounded-lg bg-slate-950 border border-slate-800 p-0.5 text-[11px] font-bold">
+                                <div class="flex items-center rounded-lg bg-slate-50 border border-slate-200 p-0.5 text-[11px] font-bold">
                                     <button type="button" @click="tab = 'write'" :class="tab === 'write' ? 'bg-amber-400 text-slate-950' : 'text-slate-400 hover:text-white'" class="px-2.5 py-1 rounded-md transition">Write</button>
                                     <button type="button" @click="tab = 'preview'" :class="tab === 'preview' ? 'bg-amber-400 text-slate-950' : 'text-slate-400 hover:text-white'" class="px-2.5 py-1 rounded-md transition">Preview</button>
                                 </div>
@@ -334,7 +334,7 @@
                                     rows="14"
                                     wire:model="content"
                                     placeholder="Write your in-depth cricket match analysis, pitch breakdown, key player matchups, or tactical preview here (minimum 1,200 characters). Plain text paragraphs or clean HTML tags (&lt;h2&gt;, &lt;p&gt;, &lt;strong&gt;, &lt;ul&gt;) are supported."
-                                    class="w-full bg-transparent px-4 py-3 text-sm text-slate-100 placeholder-slate-500 focus:outline-none leading-relaxed font-sans"
+                                    class="w-full bg-transparent px-4 py-3 text-sm text-slate-900 placeholder-slate-500 focus:outline-none leading-relaxed font-sans"
                                 ></textarea>
                             </div>
 
@@ -346,7 +346,7 @@
                     </div>
 
                     <!-- Author Credit Details -->
-                    <div class="pt-4 border-t border-slate-800 space-y-4">
+                    <div class="pt-4 border-t border-slate-200 space-y-4">
                         <h3 class="text-xs font-black uppercase tracking-wider text-amber-400 flex items-center gap-2">
                             <span>👤</span>
                             <span>Author Credit Details</span>
@@ -362,7 +362,7 @@
                                     type="text"
                                     wire:model="author_name"
                                     maxlength="80"
-                                    class="w-full rounded-xl bg-slate-950 border border-slate-800 focus:border-amber-400 focus:ring-1 focus:ring-amber-400/50 px-4 py-2.5 text-sm text-white focus:outline-none transition"
+                                    class="w-full rounded-xl bg-slate-50 border border-slate-200 focus:border-amber-400 focus:ring-1 focus:ring-amber-400/50 px-4 py-2.5 text-sm text-white focus:outline-none transition"
                                 >
                                 @error('author_name') <p class="text-xs text-rose-400 font-medium">{{ $message }}</p> @enderror
                             </div>
@@ -377,7 +377,7 @@
                                     wire:model="author_social_url"
                                     maxlength="200"
                                     placeholder="https://x.com/yourhandle"
-                                    class="w-full rounded-xl bg-slate-950 border border-slate-800 focus:border-amber-400 focus:ring-1 focus:ring-amber-400/50 px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none transition"
+                                    class="w-full rounded-xl bg-slate-50 border border-slate-200 focus:border-amber-400 focus:ring-1 focus:ring-amber-400/50 px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none transition"
                                 >
                                 @error('author_social_url') <p class="text-xs text-rose-400 font-medium">{{ $message }}</p> @enderror
                             </div>
@@ -393,19 +393,19 @@
                                 wire:model="author_bio"
                                 maxlength="220"
                                 placeholder="e.g. Cricket analyst & fantasy stats writer covering IPL and ICC tournaments"
-                                class="w-full rounded-xl bg-slate-950 border border-slate-800 focus:border-amber-400 focus:ring-1 focus:ring-amber-400/50 px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none transition"
+                                class="w-full rounded-xl bg-slate-50 border border-slate-200 focus:border-amber-400 focus:ring-1 focus:ring-amber-400/50 px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none transition"
                             >
                             @error('author_bio') <p class="text-xs text-rose-400 font-medium">{{ $message }}</p> @enderror
                         </div>
                     </div>
 
                     <!-- Cricket-Only Confirmation Checkbox -->
-                    <div class="p-4 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-1.5">
+                    <div class="p-4 rounded-2xl bg-white/90 border border-slate-200 space-y-1.5">
                         <label class="flex items-start gap-3 cursor-pointer">
                             <input
                                 type="checkbox"
                                 wire:model="cricket_only_confirmed"
-                                class="mt-0.5 w-4 h-4 rounded border-slate-700 bg-slate-900 text-amber-400 focus:ring-amber-400/50"
+                                class="mt-0.5 w-4 h-4 rounded border-slate-300 bg-white text-amber-400 focus:ring-amber-400/50"
                             >
                             <span class="text-xs sm:text-sm text-slate-300 leading-relaxed">
                                 I confirm this submission is <strong class="text-white">100% original</strong>, strictly <strong class="text-white">cricket-related</strong>, and contains <strong class="text-white">no gambling, betting, casino, or promotional spam links</strong>.
@@ -434,8 +434,8 @@
             </section>
 
             <!-- My Submissions Tracker -->
-            <section class="rounded-3xl bg-slate-900/80 border border-slate-800 p-5 sm:p-7 shadow-xl space-y-4">
-                <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+            <section class="rounded-3xl bg-white/90 border border-slate-200 p-5 sm:p-7 shadow-xl space-y-4">
+                <div class="flex items-center justify-between border-b border-slate-200 pb-3">
                     <h2 class="text-base sm:text-lg font-black text-white flex items-center gap-2">
                         <span>📋</span>
                         <span>My Submissions</span>
@@ -451,11 +451,11 @@
                             'published' => ['label' => 'Published', 'class' => 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'],
                             'rejected' => ['label' => 'Rejected', 'class' => 'bg-rose-500/15 text-rose-400 border-rose-500/30'],
                             'pending_review' => ['label' => 'Pending Review', 'class' => 'bg-amber-500/15 text-amber-300 border-amber-500/30'],
-                            default => ['label' => ucfirst((string) $submission->status), 'class' => 'bg-slate-800 text-slate-300 border-slate-700'],
+                            default => ['label' => ucfirst((string) $submission->status), 'class' => 'bg-slate-800 text-slate-300 border-slate-300'],
                         };
                     @endphp
 
-                    <div class="p-4 rounded-2xl bg-slate-950/80 border border-slate-800/90 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="p-4 rounded-2xl bg-white/90 border border-slate-200/90 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div class="space-y-1 min-w-0">
                             <div class="flex flex-wrap items-center gap-2">
                                 <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider border {{ $statusBadge['class'] }}">

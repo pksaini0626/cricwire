@@ -10,12 +10,12 @@
     $isVerified = (bool) ($member->is_verified ?? ($u !== null));
     $age = $u ? (($u->show_age_publicly ?? $u->is_age_public ?? false) ? $u->age : null) : $member->age;
 @endphp
-<div class="flex items-center justify-between gap-3 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2">
+<div class="flex items-center justify-between gap-3 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
     <div class="flex items-center gap-3 min-w-0">
         @if(!empty($u?->avatar_url) || !empty($u?->profile_photo_path))
             <img src="{{ $u->avatar_url ?? asset('storage/' . $u->profile_photo_path) }}" alt="{{ $name }}" class="w-9 h-9 rounded-full object-cover shrink-0">
         @else
-            <div class="w-9 h-9 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center text-xs font-bold text-amber-400 shrink-0">
+            <div class="w-9 h-9 rounded-full bg-slate-800 border border-slate-300 flex items-center justify-center text-xs font-bold text-amber-400 shrink-0">
                 {{ $initials }}
             </div>
         @endif

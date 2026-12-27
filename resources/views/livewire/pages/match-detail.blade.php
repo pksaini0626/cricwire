@@ -300,7 +300,7 @@
             <section
                 x-show="winProb && winProb.available === true"
                 x-cloak
-                class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 sm:p-4 shadow-lg space-y-2.5"
+                class="bg-white/95 border border-slate-200 rounded-2xl p-3.5 sm:p-4 shadow-lg space-y-2.5"
             >
                 <div class="flex items-center justify-between gap-2">
                     <span class="text-[11px] font-semibold tracking-wider uppercase text-slate-300">📊 REAL-TIME WIN PROBABILITY</span>
@@ -346,7 +346,7 @@
                 </div>
 
                 @if(!empty($winModalRow))
-                    <div class="flex items-center justify-between pt-2 border-t border-slate-800/80">
+                    <div class="flex items-center justify-between pt-2 border-t border-slate-200/80">
                         <div class="flex items-center gap-2">
                             <span class="text-xs font-semibold text-slate-200">{{ $winModalRow['team'] }}</span>
                             <span x-show="winProb.fetched_at_ist" class="text-[10px] text-slate-400 font-mono" x-text="'Updated ' + winProb.fetched_at_ist"></span>

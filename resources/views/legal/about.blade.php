@@ -1,13 +1,13 @@
 @extends('components.layouts.app')
 
 @section('content')
-<div class="min-h-screen bg-slate-950 text-slate-100 font-sans antialiased pb-24 selection:bg-amber-500 selection:text-black flex flex-col justify-between">
+<div class="min-h-screen bg-slate-50 text-slate-900 font-sans antialiased pb-24 selection:bg-amber-500 selection:text-black flex flex-col justify-between">
     <div>
         <x-header />
 
         <main class="max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
             <!-- Breadcrumbs / Top Indicator -->
-            <div class="border-b border-slate-800 pb-5 mb-8">
+            <div class="border-b border-slate-200 pb-5 mb-8">
                 <div class="flex items-center gap-2 text-xs font-black uppercase tracking-widest text-amber-400">
                     <a href="{{ route('home') }}" wire:navigate class="hover:underline text-slate-400">Home</a>
                     <span>/</span>
@@ -20,7 +20,7 @@
             <div class="space-y-8 text-slate-300 text-sm leading-relaxed">
                 
                 <!-- BRAND HERO / STORY -->
-                <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-slate-900/90 to-amber-950/20 border border-slate-800 p-6 sm:p-8">
+                <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-slate-900/90 to-amber-950/20 border border-slate-200 p-6 sm:p-8">
                     <div class="relative z-10 max-w-2xl space-y-4">
                         <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-amber-500/10 border border-amber-500/30 text-amber-400">
                             🏏 Your Cricket Companion
@@ -37,7 +37,7 @@
                 <!-- KEY PILLARS -->
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
                     <!-- Pillar 1 -->
-                    <div class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-5 hover:border-amber-500/40 transition">
+                    <div class="bg-slate-100 border border-slate-200/80 rounded-2xl p-5 hover:border-amber-500/40 transition">
                         <div class="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-xl mb-3">
                             ⚡
                         </div>
@@ -48,7 +48,7 @@
                     </div>
 
                     <!-- Pillar 2 -->
-                    <div class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-5 hover:border-amber-500/40 transition">
+                    <div class="bg-slate-100 border border-slate-200/80 rounded-2xl p-5 hover:border-amber-500/40 transition">
                         <div class="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-xl mb-3">
                             📊
                         </div>
@@ -59,7 +59,7 @@
                     </div>
 
                     <!-- Pillar 3 -->
-                    <div class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-5 hover:border-amber-500/40 transition">
+                    <div class="bg-slate-100 border border-slate-200/80 rounded-2xl p-5 hover:border-amber-500/40 transition">
                         <div class="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-xl mb-3">
                             📰
                         </div>
@@ -71,7 +71,7 @@
                 </div>
 
                 <!-- OUR MISSION -->
-                <section class="space-y-3 bg-slate-900/40 border border-slate-800/80 rounded-2xl p-5 sm:p-6">
+                <section class="space-y-3 bg-white/40 border border-slate-200/80 rounded-2xl p-5 sm:p-6">
                     <h2 class="text-lg font-bold text-white uppercase tracking-wider flex items-center gap-2">
                         <span class="text-amber-400">🎯</span> Our Mission
                     </h2>
@@ -81,7 +81,7 @@
                 </section>
 
                 <!-- EDITORIAL INDEPENDENCE & ETHICS -->
-                <section class="space-y-3 bg-slate-900/40 border border-slate-800/80 rounded-2xl p-5 sm:p-6">
+                <section class="space-y-3 bg-white/40 border border-slate-200/80 rounded-2xl p-5 sm:p-6">
                     <h2 class="text-lg font-bold text-white uppercase tracking-wider flex items-center gap-2">
                         <span class="text-amber-400">🛡️</span> Editorial Independence &amp; Fair Play
                     </h2>
@@ -91,14 +91,14 @@
                 </section>
 
                 <!-- DISCLAIMER -->
-                <section class="space-y-3 bg-slate-900/40 border border-slate-800/80 rounded-2xl p-5 sm:p-6">
+                <section class="space-y-3 bg-white/40 border border-slate-200/80 rounded-2xl p-5 sm:p-6">
                     <p class="text-xs sm:text-sm text-slate-400">
                         <strong class="text-slate-200">Disclaimer:</strong> Cricwire is an independent cricket information platform. We are not affiliated with any cricket board, league, or broadcaster. All match data is sourced from third-party providers and is presented for informational purposes only.
                     </p>
                 </section>
 
                 <!-- CONTACT / CONNECT -->
-                <section class="space-y-3 pt-6 border-t border-slate-800">
+                <section class="space-y-3 pt-6 border-t border-slate-200">
                     <h2 class="text-lg font-bold text-white uppercase tracking-wider flex items-center gap-2">
                         <span class="text-amber-400">📬</span> Connect With Our Team
                     </h2>
@@ -106,11 +106,11 @@
                         Have editorial tips, feature requests, partnership inquiries, or general feedback? We'd love to hear from you:
                     </p>
                     <div class="flex flex-wrap gap-3 pt-1">
-                        <a href="mailto:team@cricwire.in" class="inline-flex items-center gap-2 bg-slate-900 border border-slate-800 hover:border-amber-500/50 rounded-xl px-4 py-3 text-xs sm:text-sm font-mono text-amber-400 transition">
+                        <a href="mailto:team@cricwire.in" class="inline-flex items-center gap-2 bg-white border border-slate-200 hover:border-amber-500/50 rounded-xl px-4 py-3 text-xs sm:text-sm font-mono text-amber-400 transition">
                             <span>✉️</span>
                             <span>team@cricwire.in</span>
                         </a>
-                        <a href="{{ route('home') }}" wire:navigate class="inline-flex items-center gap-2 bg-slate-900 border border-slate-800 hover:border-amber-500/50 rounded-xl px-4 py-3 text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition">
+                        <a href="{{ route('home') }}" wire:navigate class="inline-flex items-center gap-2 bg-white border border-slate-200 hover:border-amber-500/50 rounded-xl px-4 py-3 text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition">
                             <span>🏏</span>
                             <span>Explore Live Matches</span>
                         </a>

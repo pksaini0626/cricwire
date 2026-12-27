@@ -9,13 +9,29 @@
     --cw-lime-soft: #F2FDE0;
 
     /* Outdoor, Sunlight-Readable Daylight Design Tokens */
+    --bg-canvas: #F8FAFC;
+    --bg-surface: #FFFFFF;
+    --bg-subtle: #F1F5F9;
+    --border-subtle: #E2E8F0;
+
+    --ink-primary: #0F172A;
+    --ink-secondary: #475569;
+    --ink-muted: #64748B;
+
+    --accent-amber: #D97706;
+    --accent-amber-hover: #B45309;
+    --accent-emerald: #059669;
+    --accent-emerald-hover: #047857;
+    --accent-crimson: #DC2626;
+
+    /* Legacy CW aliases (mapped to daylight tokens) */
     --cw-bg: #F8FAFC;
     --cw-surface: #FFFFFF;
     --cw-surface-muted: #F1F5F9;
     --cw-border: #E2E8F0;
     --cw-border-strong: #CBD5E1;
 
-    --cw-text: #0B1F4A;
+    --cw-text: #0F172A;
     --cw-text-secondary: #475569;
     --cw-text-muted: #64748B;
 
@@ -38,15 +54,110 @@
     .text-brand-lime-ink { color: var(--cw-lime-ink); }
     .border-brand-lime { border-color: var(--cw-lime); }
 
+    /* Daylight Elevation Classes */
+    .surface-card {
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-subtle);
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 4px 12px -2px rgba(15, 23, 42, 0.06);
+    }
+    .surface-card:hover {
+        border-color: var(--cw-border-strong);
+        box-shadow: 0 4px 16px -2px rgba(15, 23, 42, 0.08), 0 2px 4px -1px rgba(15, 23, 42, 0.04);
+    }
+    .surface-elevated {
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-subtle);
+        box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.12), 0 4px 10px -2px rgba(15, 23, 42, 0.05);
+    }
+
+    /* Daylight Button Utilities */
+    .btn-primary-light {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        background-color: var(--accent-amber);
+        color: #FFFFFF;
+        font-weight: 700;
+        border-radius: 0.75rem;
+        padding: 0.625rem 1rem;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+        transition: background-color 150ms ease, box-shadow 150ms ease, opacity 150ms ease;
+    }
+    .btn-primary-light:hover:not(:disabled) {
+        background-color: var(--accent-amber-hover);
+        box-shadow: 0 4px 10px -2px rgba(217, 119, 6, 0.35);
+    }
+    .btn-primary-light:focus-visible {
+        outline: 2px solid var(--accent-amber);
+        outline-offset: 2px;
+    }
+    .btn-primary-light:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+    }
+
+    .btn-secondary-light {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        background-color: var(--bg-surface);
+        color: var(--ink-primary);
+        border: 1px solid var(--border-subtle);
+        font-weight: 600;
+        border-radius: 0.75rem;
+        padding: 0.625rem 1rem;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+        transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+    }
+    .btn-secondary-light:hover:not(:disabled) {
+        background-color: var(--bg-subtle);
+        border-color: var(--cw-border-strong);
+    }
+    .btn-secondary-light:focus-visible {
+        outline: 2px solid var(--accent-emerald);
+        outline-offset: 2px;
+    }
+    .btn-secondary-light:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+    }
+
+    .btn-ghost-light {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        background-color: transparent;
+        color: var(--ink-secondary);
+        font-weight: 600;
+        border-radius: 0.75rem;
+        padding: 0.5rem 0.75rem;
+        transition: background-color 150ms ease, color 150ms ease;
+    }
+    .btn-ghost-light:hover:not(:disabled) {
+        background-color: var(--bg-subtle);
+        color: var(--ink-primary);
+    }
+    .btn-ghost-light:focus-visible {
+        outline: 2px solid var(--accent-emerald);
+        outline-offset: 2px;
+    }
+    .btn-ghost-light:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
     /* Crisp Light-Surface Elevation & Accent Utilities */
     .glow-gold {
-        box-shadow: 0 1px 2px 0 rgba(11, 31, 74, 0.06), 0 0 0 1px rgba(217, 119, 6, 0.25);
+        box-shadow: 0 1px 2px 0 rgba(15, 23, 42, 0.06), 0 0 0 1px rgba(217, 119, 6, 0.28);
     }
     .glow-emerald {
-        box-shadow: 0 1px 2px 0 rgba(11, 31, 74, 0.06), 0 0 0 1px rgba(5, 150, 105, 0.25);
+        box-shadow: 0 1px 2px 0 rgba(15, 23, 42, 0.06), 0 0 0 1px rgba(5, 150, 105, 0.28);
     }
     .glow-red {
-        box-shadow: 0 1px 2px 0 rgba(11, 31, 74, 0.06), 0 0 0 1px rgba(220, 38, 38, 0.25);
+        box-shadow: 0 1px 2px 0 rgba(15, 23, 42, 0.06), 0 0 0 1px rgba(220, 38, 38, 0.28);
     }
 
     /* High-Contrast Daylight Accent Text */
@@ -57,20 +168,20 @@
         color: #059669;
     }
 
-    /* Daylight Elevated Card Surface */
+    /* Daylight Elevated Card Surface (legacy alias for .surface-card) */
     .gaming-card {
         background: #FFFFFF;
         border: 1px solid #E2E8F0;
-        box-shadow: 0 1px 3px 0 rgba(11, 31, 74, 0.06), 0 1px 2px -1px rgba(11, 31, 74, 0.04);
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 4px 12px -2px rgba(15, 23, 42, 0.06);
     }
     .gaming-card:hover {
         border-color: #CBD5E1;
-        box-shadow: 0 4px 12px -2px rgba(11, 31, 74, 0.08), 0 2px 4px -2px rgba(11, 31, 74, 0.04);
+        box-shadow: 0 4px 16px -2px rgba(15, 23, 42, 0.08), 0 2px 4px -1px rgba(15, 23, 42, 0.04);
     }
     .gaming-card-active {
         background: #FFFFFF;
-        border: 1px solid var(--cw-navy);
-        box-shadow: 0 0 0 1px rgba(11, 31, 74, 0.16), 0 4px 12px -2px rgba(11, 31, 74, 0.08);
+        border: 1px solid var(--accent-amber);
+        box-shadow: 0 0 0 1px rgba(217, 119, 6, 0.22), 0 4px 12px -2px rgba(15, 23, 42, 0.08);
     }
 
     /* Custom Subtle Scrollbar */

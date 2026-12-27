@@ -1,4 +1,4 @@
-<div class="min-h-screen bg-slate-950 text-slate-100 font-sans antialiased relative selection:bg-amber-500 selection:text-black flex flex-col">
+<div class="min-h-screen bg-slate-50 text-slate-900 font-sans antialiased relative selection:bg-amber-500 selection:text-black flex flex-col">
     <!-- Sticky Header Topbar -->
     <x-header />
 
@@ -38,7 +38,7 @@
                 <button
                     type="button"
                     wire:click="setCategory('{{ $catKey }}')"
-                    class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider transition-all duration-150 {{ $category === $catKey ? 'bg-amber-400 text-slate-950 shadow-sm shadow-amber-400/40 ring-1 ring-amber-300' : 'bg-slate-900/80 text-slate-400 hover:text-slate-200 border border-slate-800/80 hover:border-slate-700' }}"
+                    class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider transition-all duration-150 {{ $category === $catKey ? 'bg-amber-400 text-slate-950 shadow-sm shadow-amber-400/40 ring-1 ring-amber-300' : 'bg-white/90 text-slate-400 hover:text-slate-200 border border-slate-200/80 hover:border-slate-300' }}"
                 >
                     {{ $catLabel }}
                 </button>
@@ -77,7 +77,7 @@
                         <article class="rounded-2xl gaming-card p-3 border border-white/10 hover:border-amber-500/40 transition-all duration-200 group shadow-md hover:shadow-amber-500/10 flex flex-col justify-between">
                             <a href="{{ route('news.show', ['article' => $article->slug]) }}" wire:navigate class="block flex-1 flex flex-col">
                                 <!-- Card Thumbnail Image -->
-                                <div class="relative w-full h-44 sm:h-48 rounded-xl overflow-hidden mb-3 bg-slate-900 border border-white/5 shrink-0">
+                                <div class="relative w-full h-44 sm:h-48 rounded-xl overflow-hidden mb-3 bg-white border border-white/5 shrink-0">
                                     @if($imageUrl)
                                         <img 
                                             src="{{ $imageUrl }}" 
@@ -134,7 +134,7 @@
 
                     @empty
                         <!-- Dark Gaming Glass Empty State -->
-                        <div class="col-span-1 sm:col-span-2 text-center py-16 bg-slate-900/50 rounded-2xl border border-slate-800/80 mx-2">
+                        <div class="col-span-1 sm:col-span-2 text-center py-16 bg-white/50 rounded-2xl border border-slate-200/80 mx-2">
                             <span class="text-4xl block mb-2">📰</span>
                             <p class="text-slate-300 font-bold text-sm">No articles found in this category</p>
                             <p class="text-slate-500 text-xs mt-1">Try selecting another category or check back shortly.</p>
@@ -149,7 +149,7 @@
                             type="button"
                             wire:click="loadMore"
                             wire:loading.attr="disabled"
-                            class="w-full py-2.5 px-4 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-white/10 hover:border-amber-500/40 text-xs font-bold text-slate-200 hover:text-white transition-all shadow-md active:scale-[0.99] flex items-center justify-center gap-2"
+                            class="w-full py-2.5 px-4 rounded-xl bg-white/95 hover:bg-slate-800 border border-white/10 hover:border-amber-500/40 text-xs font-bold text-slate-200 hover:text-white transition-all shadow-md active:scale-[0.99] flex items-center justify-center gap-2"
                         >
                             <span wire:loading.remove wire:target="loadMore">Load More Stories ⚡</span>
                             <span wire:loading wire:target="loadMore" class="flex items-center gap-2">
@@ -167,7 +167,7 @@
             <!-- Right Sidebar: Recent Headlines, Categories & Ad Slots (4 cols on lg, sticky) -->
             <aside class="col-span-1 lg:col-span-4 space-y-5 lg:sticky lg:top-20">
                 <!-- 1. Recent Headlines Widget -->
-                <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-4 backdrop-blur shadow-sm space-y-3">
+                <div class="bg-slate-100 border border-slate-200 rounded-2xl p-4 backdrop-blur shadow-sm space-y-3">
                     <div class="flex items-center justify-between pb-2 border-b border-white/5">
                         <h3 class="text-xs font-bold text-amber-400 uppercase tracking-wider flex items-center gap-1.5">
                             <span>🔥</span> Recent Headlines
@@ -177,12 +177,12 @@
 
                     <div class="space-y-3">
                         @forelse($recentHeadlines as $recent)
-                            <a href="{{ route('news.show', ['article' => $recent->slug]) }}" wire:navigate class="flex items-center gap-3 p-2 rounded-xl bg-slate-950/70 hover:bg-slate-800/60 border border-slate-800/80 hover:border-amber-500/30 transition group">
+                            <a href="{{ route('news.show', ['article' => $recent->slug]) }}" wire:navigate class="flex items-center gap-3 p-2 rounded-xl bg-slate-50 hover:bg-slate-800/60 border border-slate-200/80 hover:border-amber-500/30 transition group">
                                 @php
                                     $recImg = $recent->resolved_image_url;
                                 @endphp
 
-                                <div class="w-16 h-14 rounded-lg overflow-hidden bg-slate-900 shrink-0 border border-white/5">
+                                <div class="w-16 h-14 rounded-lg overflow-hidden bg-white shrink-0 border border-white/5">
                                     @if($recImg)
                                         <img 
                                             src="{{ $recImg }}" 
@@ -214,7 +214,7 @@
                 </div>
 
                 <!-- 2. Explore Topics / Categories Widget -->
-                <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-4 backdrop-blur shadow-sm space-y-3">
+                <div class="bg-slate-100 border border-slate-200 rounded-2xl p-4 backdrop-blur shadow-sm space-y-3">
                     <h3 class="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-1.5 pb-2 border-b border-white/5">
                         <span>🏷️</span> Explore Topics
                     </h3>
@@ -234,7 +234,7 @@
                             <button
                                 type="button"
                                 wire:click="setCategory('{{ $cat['key'] }}')"
-                                class="w-full flex items-center justify-between p-2 rounded-xl text-xs font-semibold transition group {{ $category === $cat['key'] ? 'bg-amber-400 text-slate-950 font-bold shadow-sm' : 'text-slate-300 hover:text-white bg-slate-950/50 hover:bg-slate-800/70 border border-slate-800/80 hover:border-amber-500/40' }}"
+                                class="w-full flex items-center justify-between p-2 rounded-xl text-xs font-semibold transition group {{ $category === $cat['key'] ? 'bg-amber-400 text-slate-950 font-bold shadow-sm' : 'text-slate-300 hover:text-white bg-slate-50/50 hover:bg-slate-800/70 border border-slate-200/80 hover:border-amber-500/40' }}"
                             >
                                 <span class="flex items-center gap-2">
                                     <span>{{ $cat['icon'] }}</span>

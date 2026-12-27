@@ -1,6 +1,6 @@
 <section
     id="fan-discussion"
-    class="p-5 sm:p-6 rounded-2xl bg-slate-900/90 border border-slate-800 shadow-xl space-y-5"
+    class="p-5 sm:p-6 rounded-2xl bg-white/95 border border-slate-200 shadow-xl space-y-5"
     x-data="{
         toastVisible: false,
         toastMessage: '',
@@ -26,7 +26,7 @@
     </div>
 
     <!-- Header Bar -->
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-slate-800">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-slate-200">
         <div class="flex items-center flex-wrap gap-2.5">
             <h2 class="text-base sm:text-lg font-black text-white flex items-center gap-2">
                 <span>💬</span>
@@ -37,7 +37,7 @@
             </span>
         </div>
 
-        <div class="inline-flex rounded-xl bg-slate-950 p-1 border border-slate-800 self-start sm:self-auto">
+        <div class="inline-flex rounded-xl bg-slate-50 p-1 border border-slate-200 self-start sm:self-auto">
             <button
                 type="button"
                 wire:click="setSortBy('newest')"
@@ -69,7 +69,7 @@
 
     <!-- Comment Composer Box -->
     @auth
-        <form wire:submit="postComment" class="rounded-2xl bg-slate-950/90 border border-slate-800 p-4 space-y-3">
+        <form wire:submit="postComment" class="rounded-2xl bg-white/95 border border-slate-200 p-4 space-y-3">
             <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2.5 min-w-0">
                     <x-user-avatar :user="$currentUser" size="sm" />
@@ -92,7 +92,7 @@
                 rows="3"
                 maxlength="1000"
                 placeholder="Share your cricket take & earn +10 CricGems..."
-                class="w-full bg-slate-900 border border-slate-700 focus:border-amber-400 rounded-xl p-3 text-xs sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-amber-400/40 transition"
+                class="w-full bg-white border border-slate-300 focus:border-amber-400 rounded-xl p-3 text-xs sm:text-sm text-slate-900 placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-amber-400/40 transition"
             ></textarea>
 
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
@@ -120,7 +120,7 @@
             </div>
         </form>
     @else
-        <div class="rounded-2xl bg-slate-950/90 border border-amber-500/30 p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div class="rounded-2xl bg-white/95 border border-amber-500/30 p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div class="space-y-1">
                 <div class="text-xs sm:text-sm font-black text-white">
                     💬 Join the Cricwire Fan Discussion
@@ -151,7 +151,7 @@
                 $isOwner = $currentUser && (int) $currentUser->id === (int) $comment->user_id;
             @endphp
 
-            <div class="rounded-2xl bg-slate-950/80 border border-slate-800 p-4 space-y-3" wire:key="comment-{{ $comment->id }}">
+            <div class="rounded-2xl bg-white/90 border border-slate-200 p-4 space-y-3" wire:key="comment-{{ $comment->id }}">
                 <!-- Top-Level Comment Header -->
                 <div class="flex items-start justify-between gap-3">
                     <div class="flex items-center gap-2.5 min-w-0">
@@ -194,7 +194,7 @@
                     <button
                         type="button"
                         wire:click="toggleLike({{ $comment->id }})"
-                        class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-xs font-bold transition {{ $isLiked ? 'bg-rose-500/15 border-rose-500/40 text-rose-400' : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-rose-300 hover:border-slate-700' }}"
+                        class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-xs font-bold transition {{ $isLiked ? 'bg-rose-500/15 border-rose-500/40 text-rose-400' : 'bg-white border-slate-200 text-slate-400 hover:text-rose-300 hover:border-slate-300' }}"
                     >
                         <span>{{ $isLiked ? '❤️' : '🤍' }}</span>
                         <span class="font-mono">{{ (int) $comment->likes_count }}</span>
@@ -203,7 +203,7 @@
                     <button
                         type="button"
                         wire:click="startReply({{ $comment->id }})"
-                        class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 hover:border-amber-400/40 text-slate-400 hover:text-amber-300 text-xs font-bold transition"
+                        class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-amber-400/40 text-slate-400 hover:text-amber-300 text-xs font-bold transition"
                     >
                         <span>↩️</span>
                         <span>Reply</span>
@@ -212,7 +212,7 @@
 
                 <!-- Inline Reply Composer -->
                 @if($replyingToId === $comment->id)
-                    <form wire:submit="postReply" class="mt-2 ml-4 sm:ml-8 p-3 rounded-xl bg-slate-900 border border-amber-500/30 space-y-2.5">
+                    <form wire:submit="postReply" class="mt-2 ml-4 sm:ml-8 p-3 rounded-xl bg-white border border-amber-500/30 space-y-2.5">
                         <div class="flex items-center justify-between text-[11px] text-amber-300 font-bold">
                             <span>Replying to {{ $replyingToName ?? $authorLabel }}</span>
                             <button type="button" wire:click="cancelReply" class="text-slate-400 hover:text-white">✕ Cancel</button>
@@ -222,7 +222,7 @@
                             rows="2"
                             maxlength="1000"
                             placeholder="Write your reply (min 10 chars) & earn +10 CricGems..."
-                            class="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl p-2.5 text-xs text-slate-100 placeholder-slate-500 focus:outline-none"
+                            class="w-full bg-slate-50 border border-slate-300 focus:border-amber-400 rounded-xl p-2.5 text-xs text-slate-900 placeholder-slate-500 focus:outline-none"
                         ></textarea>
                         <div class="flex items-center justify-between gap-2">
                             <span class="text-[10px] font-mono text-slate-400">{{ mb_strlen(trim($replyBody)) }} / 1000</span>
@@ -240,7 +240,7 @@
 
                 <!-- Indented Replies Thread -->
                 @if($comment->replies->isNotEmpty())
-                    <div class="ml-6 sm:ml-10 border-l-2 border-slate-800 pl-4 space-y-3 pt-1">
+                    <div class="ml-6 sm:ml-10 border-l-2 border-slate-200 pl-4 space-y-3 pt-1">
                         @foreach($comment->replies as $reply)
                             @php
                                 $replyAuthor = $reply->user;
@@ -251,7 +251,7 @@
                                 $replyContributor = $replyAuthor && isset($contributorUserIds[$replyAuthor->id]);
                                 $replyOwner = $currentUser && (int) $currentUser->id === (int) $reply->user_id;
                             @endphp
-                            <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800/80 space-y-2" wire:key="reply-{{ $reply->id }}">
+                            <div class="p-3 rounded-xl bg-white/90 border border-slate-200/80 space-y-2" wire:key="reply-{{ $reply->id }}">
                                 <div class="flex items-start justify-between gap-2">
                                     <div class="flex items-center gap-2 min-w-0">
                                         <x-user-avatar :user="$replyAuthor" size="sm" />
@@ -288,7 +288,7 @@
                                     <button
                                         type="button"
                                         wire:click="toggleLike({{ $reply->id }})"
-                                        class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border text-[11px] font-bold transition {{ $replyLiked ? 'bg-rose-500/15 border-rose-500/40 text-rose-400' : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-rose-300' }}"
+                                        class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border text-[11px] font-bold transition {{ $replyLiked ? 'bg-rose-500/15 border-rose-500/40 text-rose-400' : 'bg-slate-50 border-slate-200 text-slate-400 hover:text-rose-300' }}"
                                     >
                                         <span>{{ $replyLiked ? '❤️' : '🤍' }}</span>
                                         <span class="font-mono">{{ (int) $reply->likes_count }}</span>
@@ -297,7 +297,7 @@
                                     <button
                                         type="button"
                                         wire:click="startReply({{ $reply->id }})"
-                                        class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-slate-950 border border-slate-800 hover:border-amber-400/40 text-slate-400 hover:text-amber-300 text-[11px] font-bold transition"
+                                        class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-slate-50 border border-slate-200 hover:border-amber-400/40 text-slate-400 hover:text-amber-300 text-[11px] font-bold transition"
                                     >
                                         <span>↩️</span>
                                         <span>Reply</span>
@@ -309,7 +309,7 @@
                 @endif
             </div>
         @empty
-            <div class="p-6 rounded-2xl bg-slate-950/70 border border-slate-800 text-center space-y-1">
+            <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200 text-center space-y-1">
                 <div class="text-2xl">💬</div>
                 <p class="text-xs sm:text-sm font-bold text-slate-300">No comments yet — start the discussion!</p>
                 <p class="text-[11px] text-slate-500">Be the first Captain to share your cricket take and earn +10 CricGems.</p>

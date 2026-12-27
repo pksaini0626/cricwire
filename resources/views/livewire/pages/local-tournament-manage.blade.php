@@ -72,7 +72,7 @@
                             <option value="{{ $mt->id }}">{{ $mt->name }}</option>
                         @endforeach
                     </select>
-                    <button wire:click="addMyTeam" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold">Add</button>
+                    <button wire:click="addMyTeam" class="px-3 py-1.5 rounded-lg bg-white text-white text-xs font-semibold">Add</button>
                 </div>
             @endif
         </div>
@@ -105,7 +105,7 @@
                 <button wire:click="revokeInvite" class="px-3 py-2 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-xs font-medium">Revoke</button>
             </div>
         @else
-            <button wire:click="regenerateInvite" class="px-4 py-2 rounded-lg bg-slate-900 text-white text-sm font-semibold">Generate Invite Link</button>
+            <button wire:click="regenerateInvite" class="px-4 py-2 rounded-lg bg-white text-white text-sm font-semibold">Generate Invite Link</button>
         @endif
     </div>
 

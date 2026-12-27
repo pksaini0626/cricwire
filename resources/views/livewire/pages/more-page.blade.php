@@ -1,5 +1,5 @@
 <div 
-    class="min-h-screen bg-slate-950 text-slate-100 pb-24 md:pb-0 font-sans antialiased relative selection:bg-amber-500 selection:text-black flex flex-col justify-between"
+    class="min-h-screen bg-slate-50 text-slate-900 pb-24 md:pb-0 font-sans antialiased relative selection:bg-amber-500 selection:text-black flex flex-col justify-between"
     x-data="{
         pushAlerts: false,
         loadingPush: false,
@@ -90,7 +90,7 @@
         </div>
 
         <!-- Mobile Top Sticky Header (Hidden on md and up) -->
-        <header class="md:hidden sticky top-0 z-40 bg-slate-900/90 backdrop-blur-xl border-b border-white/10 px-4 py-3 flex items-center justify-between shadow-lg">
+        <header class="md:hidden sticky top-0 z-40 bg-white/95 backdrop-blur-xl border-b border-white/10 px-4 py-3 flex items-center justify-between shadow-lg">
             <div class="flex items-center space-x-2.5">
                 <a href="{{ url('/') }}" wire:navigate class="p-1.5 -ml-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-800 text-slate-300 hover:text-white transition active:scale-95" aria-label="Go back">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -127,7 +127,7 @@
                     role="button"
                     tabindex="0"
                     @keydown.enter="showProfilePage = true"
-                    class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-lg active:scale-[0.99] transition cursor-pointer space-y-2.5"
+                    class="bg-white border border-slate-200 rounded-2xl p-4 shadow-lg active:scale-[0.99] transition cursor-pointer space-y-2.5"
                 >
                     <div class="flex items-center gap-3">
                         @if($user->avatar)
@@ -148,14 +148,14 @@
                         </svg>
                     </div>
                     @if($moreCity !== '')
-                        <div class="pt-2 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-400">
+                        <div class="pt-2 border-t border-slate-200/80 flex items-center justify-between text-xs text-slate-400">
                             <span>Showing cricket near <span class="text-emerald-400 font-medium">{{ $moreCity }}</span></span>
                             <a href="{{ route('local-cricket.landing') }}" wire:navigate @click.stop class="underline hover:text-white">Change</a>
                         </div>
                     @endif
                 </div>
             @else
-                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+                <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3">
                     <div>
                         <div class="text-[15px] font-bold text-white">Welcome to CricWire</div>
                         <div class="text-xs text-slate-400 mt-0.5">Sign in or create your local cricket team.</div>
@@ -170,7 +170,7 @@
             <!-- Group: LOCAL CRICKET -->
             <div>
                 <div class="px-1 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">Local Cricket</div>
-                <div class="bg-slate-900 border border-slate-800 rounded-xl divide-y divide-slate-800/80 overflow-hidden">
+                <div class="bg-white border border-slate-200 rounded-xl divide-y divide-slate-800/80 overflow-hidden">
                     @auth
                         <a href="{{ route('local-cricket.teams.create') }}" wire:navigate class="flex items-center justify-between px-4 min-h-[52px] hover:bg-slate-800/50 transition">
                             <span class="text-[15px] font-medium text-slate-200">Create Your Team</span>
@@ -211,7 +211,7 @@
             <!-- Group: LIVE AND SCHEDULE -->
             <div>
                 <div class="px-1 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">Live and Schedule</div>
-                <div class="bg-slate-900 border border-slate-800 rounded-xl divide-y divide-slate-800/80 overflow-hidden">
+                <div class="bg-white border border-slate-200 rounded-xl divide-y divide-slate-800/80 overflow-hidden">
                     <a href="{{ route('schedule') }}" wire:navigate class="flex items-center justify-between px-4 min-h-[52px] hover:bg-slate-800/50 transition">
                         <span class="text-[15px] font-medium text-slate-200">Cricket Schedule</span>
                         <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
@@ -238,7 +238,7 @@
             <!-- Group: EXPLORE -->
             <div>
                 <div class="px-1 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">Explore</div>
-                <div class="bg-slate-900 border border-slate-800 rounded-xl divide-y divide-slate-800/80 overflow-hidden">
+                <div class="bg-white border border-slate-200 rounded-xl divide-y divide-slate-800/80 overflow-hidden">
                     <a href="{{ route('guest-post.create') }}" wire:navigate class="flex items-center justify-between px-4 min-h-[52px] hover:bg-slate-800/50 transition">
                         <span class="text-[15px] font-medium text-slate-200">Write for CricWire</span>
                         <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
@@ -261,7 +261,7 @@
             <!-- Group: ACCOUNT & SETTINGS -->
             <div>
                 <div class="px-1 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">Account &amp; Settings</div>
-                <div class="bg-slate-900 border border-slate-800 rounded-xl divide-y divide-slate-800/80 overflow-hidden">
+                <div class="bg-white border border-slate-200 rounded-xl divide-y divide-slate-800/80 overflow-hidden">
                     @if($user)
                         <button type="button" @click="showProfilePage = true" class="w-full flex items-center justify-between px-4 min-h-[52px] hover:bg-slate-800/50 transition text-left">
                             <span class="text-[15px] font-medium text-slate-200">Edit Profile</span>
@@ -291,7 +291,7 @@
             <!-- Group: FOLLOW CRICWIRE -->
             <div>
                 <div class="px-1 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">Follow CricWire</div>
-                <div class="bg-slate-900 border border-slate-800 rounded-xl divide-y divide-slate-800/80 overflow-hidden">
+                <div class="bg-white border border-slate-200 rounded-xl divide-y divide-slate-800/80 overflow-hidden">
                     <a href="https://t.me/cricwireofficial" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between px-4 min-h-[52px] hover:bg-slate-800/50 transition">
                         <div class="flex items-center gap-3">
                             <svg class="w-5 h-5 text-sky-400 shrink-0" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.894 8.221l-1.97 9.28c-.145.658-.537.818-1.084.508l-3-2.21-1.446 1.394c-.14.18-.357.295-.6.295-.002 0-.003 0-.005 0l.213-3.054 5.56-5.022c.24-.213-.054-.334-.373-.121l-6.869 4.326-2.96-.924c-.64-.203-.658-.64.135-.954l11.566-4.458c.538-.196 1.006.128.832.941z"/></svg>
@@ -317,9 +317,9 @@
             </div>
 
             <!-- Group: COMPANY AND LEGAL -->
-            <div class="pt-1 border-t border-slate-800/70">
+            <div class="pt-1 border-t border-slate-200/70">
                 <div class="px-1 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">Company and Legal</div>
-                <div class="bg-slate-900 border border-slate-800 rounded-xl divide-y divide-slate-800/80 overflow-hidden">
+                <div class="bg-white border border-slate-200 rounded-xl divide-y divide-slate-800/80 overflow-hidden">
                     <a href="{{ url('/privacy-policy') }}" wire:navigate class="flex items-center justify-between px-4 min-h-[52px] hover:bg-slate-800/50 transition">
                         <span class="text-[15px] font-medium text-slate-300">Privacy Policy</span>
                         <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
@@ -345,10 +345,10 @@
                 <div
                     x-show="showProfilePage"
                     x-cloak
-                    class="fixed inset-0 z-50 bg-slate-950 overflow-y-auto pb-24"
+                    class="fixed inset-0 z-50 bg-slate-50 overflow-y-auto pb-24"
                     @keydown.escape.window="showProfilePage = false"
                 >
-                    <div class="sticky top-0 z-10 bg-slate-900/95 backdrop-blur-xl border-b border-white/10 px-4 py-3 flex items-center gap-3">
+                    <div class="sticky top-0 z-10 bg-white/95 backdrop-blur-xl border-b border-white/10 px-4 py-3 flex items-center gap-3">
                         <button type="button" @click="showProfilePage = false" class="p-1.5 -ml-1.5 rounded-lg bg-slate-800 text-slate-300 hover:text-white">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7" />
@@ -368,7 +368,7 @@
         <main class="max-w-7xl mx-auto w-full px-3 sm:px-6 lg:px-8 py-4 sm:py-8 space-y-6">
             
             <!-- Desktop Breadcrumbs / Title Strip -->
-            <div class="hidden md:flex items-center justify-between pb-6 border-b border-slate-800/80">
+            <div class="hidden md:flex items-center justify-between pb-6 border-b border-slate-200/80">
                 <div>
                     <div class="flex items-center space-x-2 text-xs text-slate-400 mb-1">
                         <a href="/" wire:navigate class="hover:text-amber-400 transition">Home</a>
@@ -416,14 +416,14 @@
 
                                     <!-- Unique Player ID Badge + 1-Tap Copy + Captain Username Editor -->
                                     <div class="flex flex-wrap items-center gap-2 mt-2.5">
-                                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-slate-950/90 border border-amber-500/40 shadow-inner">
+                                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-white/95 border border-amber-500/40 shadow-inner">
                                             <span class="text-[10px] uppercase font-bold tracking-wider text-slate-400">Player ID:</span>
                                             <span class="font-mono text-xs sm:text-sm font-black text-amber-300 tracking-wide">{{ $user->player_code }}</span>
                                         </div>
                                         <button
                                             type="button"
                                             @click="copyPlayerId('{{ $user->player_code }}')"
-                                            class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 transition active:scale-95"
+                                            class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-300 text-xs font-bold text-slate-200 transition active:scale-95"
                                         >
                                             <span x-show="!copiedId">📋 Copy ID</span>
                                             <span x-show="copiedId" x-cloak class="text-emerald-400">✓ Copied!</span>
@@ -445,7 +445,7 @@
                                                 wire:model="captainUsername"
                                                 placeholder="e.g. KingKohli_99 (3-24 chars)"
                                                 maxlength="24"
-                                                class="flex-1 min-w-[180px] bg-slate-950 border border-amber-500/40 rounded-xl px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-amber-400"
+                                                class="flex-1 min-w-[180px] bg-slate-50 border border-amber-500/40 rounded-xl px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-amber-400"
                                             >
                                             <button type="submit" class="px-3.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black transition">
                                                 Save
@@ -532,7 +532,7 @@
                                         $isMaxActive = $dayNum === 5 && $streakVal >= 5;
                                     @endphp
                                     <div
-                                        class="rounded-lg py-1 px-1 text-center border transition {{ $isDone ? 'bg-amber-500/20 border-amber-400/60 text-amber-200' : 'bg-slate-950/80 border-slate-800 text-slate-500' }}"
+                                        class="rounded-lg py-1 px-1 text-center border transition {{ $isDone ? 'bg-amber-500/20 border-amber-400/60 text-amber-200' : 'bg-white/90 border-slate-200 text-slate-500' }}"
                                         title="Day {{ $dayNum }}{{ $dayNum === 5 ? '+' : '' }}: +{{ $gemsReward }} CricGems"
                                     >
                                         <div class="text-[9px] font-bold uppercase">D{{ $dayNum }}{{ $dayNum === 5 ? '+' : '' }}</div>
@@ -543,7 +543,7 @@
                         </div>
 
                         <!-- Total Winnings Card -->
-                        <div class="rounded-2xl bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950/30 border border-slate-700/70 p-4 shadow-xl flex flex-col justify-between">
+                        <div class="rounded-2xl bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950/30 border border-slate-300/70 p-4 shadow-xl flex flex-col justify-between">
                             <div class="flex items-center justify-between">
                                 <span class="text-[11px] font-bold uppercase tracking-wider text-slate-300">Total Winnings</span>
                                 <span class="text-xl">🏆</span>
@@ -556,7 +556,7 @@
                                     {{ $winRate }}% Win Rate • {{ (int) $user->battles_played }} Played
                                 </p>
                             </div>
-                            <div class="text-[11px] text-slate-400 bg-slate-950/70 border border-slate-800 rounded-xl px-3 py-1.5 flex items-center justify-between">
+                            <div class="text-[11px] text-slate-400 bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 flex items-center justify-between">
                                 <span>Fan Challenges</span>
                                 <span class="text-amber-400 font-bold">Free Play</span>
                             </div>
@@ -565,8 +565,8 @@
 
                     <!-- 3. Expandable Passbook / CricGems Ledger Drawer -->
                     @if($showPassbook)
-                        <div class="rounded-2xl bg-slate-900/95 border border-emerald-500/30 p-4 sm:p-5 shadow-2xl space-y-3">
-                            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-3 border-b border-slate-800">
+                        <div class="rounded-2xl bg-white/95 border border-emerald-500/30 p-4 sm:p-5 shadow-2xl space-y-3">
+                            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-3 border-b border-slate-200">
                                 <div>
                                     <h3 class="text-sm font-black text-white flex items-center gap-2">
                                         <span>📒</span> CricGems Passbook (Latest 15 Entries)
@@ -596,7 +596,7 @@
                                         @endphp
                                         <div class="py-2.5 flex items-center justify-between gap-3">
                                             <div class="min-w-0">
-                                                <div class="text-xs font-bold text-slate-100 truncate">{{ $tx->description }}</div>
+                                                <div class="text-xs font-bold text-slate-900 truncate">{{ $tx->description }}</div>
                                                 <div class="text-[10px] text-slate-400 font-mono mt-0.5">
                                                     {{ $tx->created_at?->timezone('Asia/Kolkata')->format('d M Y, h:i A') }} IST • Bal: {{ number_format($tx->balance_after) }} 💎
                                                 </div>
@@ -644,8 +644,8 @@
 
                     @auth
                         <!-- Friends & Friend Request Manager -->
-                        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl space-y-4">
-                            <div class="flex items-center justify-between pb-2 border-b border-slate-800/80">
+                        <div class="bg-white/95 border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-xl space-y-4">
+                            <div class="flex items-center justify-between pb-2 border-b border-slate-200/80">
                                 <div class="text-[11px] font-bold text-amber-400 uppercase tracking-wider flex items-center gap-1.5">
                                     <span>🤝</span>
                                     <span>Friends Network ({{ $friendsList->count() }})</span>
@@ -680,7 +680,7 @@
                                         type="text"
                                         wire:model.live.debounce.300ms="friendSearch"
                                         placeholder="e.g. CW-104829 or player name..."
-                                        class="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl px-3.5 py-2.5 pl-9 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-amber-400/50 transition"
+                                        class="w-full bg-slate-50 border border-slate-300 focus:border-amber-400 rounded-xl px-3.5 py-2.5 pl-9 text-xs text-slate-900 placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-amber-400/50 transition"
                                     >
                                     <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-xs">🔍</span>
                                 </div>
@@ -692,7 +692,7 @@
                                                 $candidate = $result['user'];
                                                 $rel = $result['relation'];
                                             @endphp
-                                            <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between gap-2.5">
+                                            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2.5">
                                                 <div class="flex items-center gap-2.5 min-w-0">
                                                     <x-user-avatar :user="$candidate" size="sm" />
                                                     <div class="min-w-0">
@@ -734,7 +734,7 @@
 
                             <!-- Incoming Friend Requests -->
                             @if($incomingRequests->isNotEmpty())
-                                <div class="space-y-2 pt-2 border-t border-slate-800/80">
+                                <div class="space-y-2 pt-2 border-t border-slate-200/80">
                                     <div class="flex items-center justify-between">
                                         <span class="text-[11px] font-bold text-emerald-300 uppercase tracking-wider">Incoming Requests</span>
                                         <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/20 text-emerald-300">{{ $incomingRequests->count() }}</span>
@@ -742,7 +742,7 @@
                                     <div class="space-y-2">
                                         @foreach($incomingRequests as $req)
                                             @if($req->sender)
-                                                <div class="p-2.5 rounded-xl bg-slate-950 border border-emerald-500/30 flex items-center justify-between gap-2">
+                                                <div class="p-2.5 rounded-xl bg-slate-50 border border-emerald-500/30 flex items-center justify-between gap-2">
                                                     <div class="flex items-center gap-2.5 min-w-0">
                                                         <x-user-avatar :user="$req->sender" size="sm" />
                                                         <div class="min-w-0">
@@ -774,12 +774,12 @@
                             @endif
 
                             <!-- All Friends List -->
-                            <div class="space-y-2 pt-2 border-t border-slate-800/80">
+                            <div class="space-y-2 pt-2 border-t border-slate-200/80">
                                 <div class="text-[11px] font-bold text-slate-300 uppercase tracking-wider">
                                     All Friends
                                 </div>
                                 @if($friendsList->isEmpty())
-                                    <div class="p-4 rounded-xl bg-slate-950/70 border border-slate-800/80 text-center">
+                                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 text-center">
                                         <p class="text-xs text-slate-400 font-semibold">No friends connected yet</p>
                                         <p class="text-[10px] text-slate-500 mt-1">Share your QR code or search by CW Player ID above!</p>
                                     </div>
@@ -789,7 +789,7 @@
                                             @php
                                                 $friend = $item['user'];
                                             @endphp
-                                            <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between gap-2">
+                                            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
                                                 <div class="flex items-center gap-2.5 min-w-0">
                                                     <x-user-avatar :user="$friend" size="sm" />
                                                     <div class="min-w-0">
@@ -825,7 +825,7 @@
                                                     <button
                                                         type="button"
                                                         wire:click="confirmRemoveFriend({{ $friend->id }})"
-                                                        class="px-2.5 py-1 rounded-lg bg-slate-800/80 hover:bg-rose-600/20 border border-slate-700 hover:border-rose-500/40 text-slate-400 hover:text-rose-300 text-[10px] font-bold shrink-0 transition"
+                                                        class="px-2.5 py-1 rounded-lg bg-slate-800/80 hover:bg-rose-600/20 border border-slate-300 hover:border-rose-500/40 text-slate-400 hover:text-rose-300 text-[10px] font-bold shrink-0 transition"
                                                     >
                                                         Remove
                                                     </button>
@@ -840,8 +840,8 @@
 
                     <!-- Follow Us & Social Media Card -->
                     @if(!empty($socialLinks))
-                        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 shadow-md space-y-3">
-                            <div class="text-[11px] font-bold text-amber-400 uppercase tracking-wider pb-1 border-b border-slate-800/80 flex items-center justify-between">
+                        <div class="bg-white/95 border border-slate-200 rounded-2xl p-4 shadow-md space-y-3">
+                            <div class="text-[11px] font-bold text-amber-400 uppercase tracking-wider pb-1 border-b border-slate-200/80 flex items-center justify-between">
                                 <span>Official Community Channels</span>
                                 <span class="text-xs">📢</span>
                             </div>
@@ -852,7 +852,7 @@
                                         href="{{ $social['url'] }}" 
                                         target="_blank" 
                                         rel="noopener noreferrer" 
-                                        class="flex items-center space-x-2.5 p-2.5 rounded-xl bg-slate-950 border border-slate-800 hover:border-amber-500/40 transition group"
+                                        class="flex items-center space-x-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-200 hover:border-amber-500/40 transition group"
                                     >
                                         <span class="text-base">
                                             @if($key === 'telegram') ✈️
@@ -876,7 +876,7 @@
                                 <button 
                                     type="button" 
                                     @click="rateApp()" 
-                                    class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 hover:border-slate-700 flex items-center justify-center gap-2 text-xs font-bold text-slate-300 hover:text-white transition active:scale-95"
+                                    class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 hover:border-slate-300 flex items-center justify-center gap-2 text-xs font-bold text-slate-300 hover:text-white transition active:scale-95"
                                 >
                                     <span>⭐</span>
                                     <span>Rate App</span>
@@ -885,7 +885,7 @@
                                 <button 
                                     type="button" 
                                     @click="shareApp()" 
-                                    class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 hover:border-amber-500/40 flex items-center justify-center gap-2 text-xs font-bold text-amber-400 hover:text-amber-300 transition active:scale-95"
+                                    class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 hover:border-amber-500/40 flex items-center justify-center gap-2 text-xs font-bold text-amber-400 hover:text-amber-300 transition active:scale-95"
                                 >
                                     <span>🚀</span>
                                     <span>Share Cricwire</span>
@@ -900,8 +900,8 @@
                 <div class="md:col-span-7 lg:col-span-8 space-y-4">
                     
                     <!-- App Preferences & Navigation Settings -->
-                    <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-md space-y-3">
-                        <div class="text-[11px] font-bold text-amber-400 uppercase tracking-wider pb-2 border-b border-slate-800/80 flex items-center justify-between">
+                    <div class="bg-white/95 border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-md space-y-3">
+                        <div class="text-[11px] font-bold text-amber-400 uppercase tracking-wider pb-2 border-b border-slate-200/80 flex items-center justify-between">
                             <span>App Features &amp; Push Alerts</span>
                             <span class="text-xs">⚙️</span>
                         </div>
@@ -982,8 +982,8 @@
                     </div>
 
                     <!-- Support, Feedback & Legal Transparency -->
-                    <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-md space-y-3">
-                        <div class="text-[11px] font-bold text-amber-400 uppercase tracking-wider pb-2 border-b border-slate-800/80 flex items-center justify-between">
+                    <div class="bg-white/95 border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-md space-y-3">
+                        <div class="text-[11px] font-bold text-amber-400 uppercase tracking-wider pb-2 border-b border-slate-200/80 flex items-center justify-between">
                             <span>Compliance, Support &amp; Policies</span>
                             <span class="text-xs">📜</span>
                         </div>
@@ -1029,8 +1029,8 @@
 
                     <!-- Account & Session (Safe Primary Action) -->
                     @auth
-                        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-md space-y-3">
-                            <div class="text-[11px] font-bold text-amber-400 uppercase tracking-wider pb-2 border-b border-slate-800/80 flex items-center justify-between">
+                        <div class="bg-white/95 border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-md space-y-3">
+                            <div class="text-[11px] font-bold text-amber-400 uppercase tracking-wider pb-2 border-b border-slate-200/80 flex items-center justify-between">
                                 <span>Account &amp; Security</span>
                                 <span class="text-xs">🔐</span>
                             </div>
@@ -1039,14 +1039,14 @@
                                 type="button" 
                                 wire:click="logout" 
                                 wire:loading.attr="disabled"
-                                class="w-full bg-slate-800/90 hover:bg-slate-700 hover:border-amber-500/40 text-slate-100 border border-slate-700 rounded-xl px-4 py-3 font-bold text-sm flex items-center justify-between transition active:scale-[0.99] disabled:opacity-60 disabled:cursor-not-allowed group"
+                                class="w-full bg-slate-800/90 hover:bg-slate-700 hover:border-amber-500/40 text-slate-900 border border-slate-300 rounded-xl px-4 py-3 font-bold text-sm flex items-center justify-between transition active:scale-[0.99] disabled:opacity-60 disabled:cursor-not-allowed group"
                             >
                                 <div class="flex items-center space-x-3 text-left">
                                     <svg class="w-5 h-5 text-amber-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" />
                                     </svg>
                                     <div>
-                                        <div class="text-sm font-bold text-slate-100 group-hover:text-amber-300 transition">Logout</div>
+                                        <div class="text-sm font-bold text-slate-900 group-hover:text-amber-300 transition">Logout</div>
                                         <div class="text-[11px] font-normal text-slate-400">Sign out of this device</div>
                                     </div>
                                 </div>
@@ -1093,9 +1093,9 @@
     <!-- Auto-Handle ?add_friend=CW-XXXXXX Modal -->
     @if($user && $promptedPlayer)
         <div
-            class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
+            class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-sm"
         >
-            <div class="bg-slate-900 border border-emerald-500/40 rounded-2xl max-w-sm w-full p-5 text-center shadow-2xl relative space-y-4">
+            <div class="bg-white border border-emerald-500/40 rounded-2xl max-w-sm w-full p-5 text-center shadow-2xl relative space-y-4">
                 <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
                     🤝 QR Friend Invite
                 </div>
@@ -1129,7 +1129,7 @@
                         <button
                             type="button"
                             wire:click="dismissAddFriendModal"
-                            class="py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-slate-400 font-black text-xs"
+                            class="py-2.5 rounded-xl bg-slate-800 border border-slate-300 text-slate-400 font-black text-xs"
                         >
                             Request Sent
                         </button>
@@ -1160,10 +1160,10 @@
         <div 
             x-show="showDeleteModal" 
             x-cloak 
-            class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
+            class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-sm"
             @keydown.escape.window="showDeleteModal = false"
         >
-            <div class="bg-slate-900 border border-rose-500/40 rounded-2xl max-w-sm w-full p-5 text-center shadow-2xl relative" @click.away="showDeleteModal = false">
+            <div class="bg-white border border-rose-500/40 rounded-2xl max-w-sm w-full p-5 text-center shadow-2xl relative" @click.away="showDeleteModal = false">
                 <div class="text-3xl mb-2">⚠️</div>
                 <h3 class="text-base font-extrabold text-white mb-1">Permanently Delete Account?</h3>
                 <p class="text-xs text-slate-300 mb-5 leading-relaxed">

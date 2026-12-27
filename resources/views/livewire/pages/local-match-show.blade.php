@@ -3,7 +3,7 @@
     <meta name="description" content="{{ $metaDescription }}">
 @endpush
 
-<div class="min-h-screen bg-slate-950 text-slate-100 pb-24"
+<div class="min-h-screen bg-slate-50 text-slate-900 pb-24"
      @if(in_array($match->status, [\App\Models\LocalMatch::STATUS_LIVE, \App\Models\LocalMatch::STATUS_INNINGS_BREAK, \App\Models\LocalMatch::STATUS_PENDING_CONFIRMATION], true)) wire:poll.10s @endif>
     <x-header />
 
@@ -47,7 +47,7 @@
                 <button
                     type="button"
                     @click="navigator.clipboard.writeText('{{ $canonicalUrl }}'); copied = true; setTimeout(() => copied = false, 2000)"
-                    class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 transition"
+                    class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-300 text-xs font-semibold text-slate-200 transition"
                 >
                     <span x-show="!copied">Copy Link</span>
                     <span x-show="copied" class="text-emerald-400">Copied!</span>
@@ -64,7 +64,7 @@
         </div>
 
         {{-- Black Score Box --}}
-        <section class="bg-black border border-slate-800 rounded-2xl p-5 shadow-xl space-y-3">
+        <section class="bg-black border border-slate-200 rounded-2xl p-5 shadow-xl space-y-3">
             @if($match->status === \App\Models\LocalMatch::STATUS_CANCELLED)
                 <div class="rounded-xl bg-rose-500/15 border border-rose-500/40 p-4">
                     <div class="text-xs font-bold uppercase tracking-wider text-rose-400">Cancelled</div>
@@ -107,7 +107,7 @@
                                 }
                             }"
                             x-init="tick(); setInterval(() => tick(), 30000)"
-                            class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-center"
+                            class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-center"
                         >
                             <div class="text-[10px] uppercase tracking-wider text-slate-400">Starts In</div>
                             <div class="text-sm font-bold text-amber-400" x-text="label"></div>
@@ -123,7 +123,7 @@
                             \App\Models\LocalMatch::STATUS_DISPUTED => 'bg-rose-500/20 text-rose-300 border-rose-500/40',
                             \App\Models\LocalMatch::STATUS_INNINGS_BREAK => 'bg-amber-500/20 text-amber-300 border-amber-500/40',
                             \App\Models\LocalMatch::STATUS_LIVE => 'bg-rose-500/20 text-rose-300 border-rose-500/40',
-                            default => 'bg-slate-800 text-slate-300 border-slate-700',
+                            default => 'bg-slate-800 text-slate-300 border-slate-300',
                         };
                         $statusLabel = match ($match->status) {
                             \App\Models\LocalMatch::STATUS_COMPLETED => 'Completed',
@@ -141,7 +141,7 @@
                     @if(!empty($scorecardInnings))
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
                             @foreach($scorecardInnings as $inn)
-                                <div class="flex items-baseline justify-between rounded-xl bg-slate-900/80 border border-slate-800 px-3 py-2">
+                                <div class="flex items-baseline justify-between rounded-xl bg-white/90 border border-slate-200 px-3 py-2">
                                     <span class="text-xs sm:text-sm font-normal text-slate-200">{{ $inn['batting_team_name'] }}</span>
                                     <span class="text-xs sm:text-sm font-medium text-white tabular-nums">
                                         {{ $inn['total_runs'] }}/{{ $inn['wickets'] }}
@@ -189,8 +189,8 @@
                             </button>
                         </div>
                         @if($showDisputeForm)
-                            <form wire:submit.prevent="disputeResult" class="mt-2 space-y-2 rounded-xl border border-rose-500/30 bg-slate-900 p-3">
-                                <textarea wire:model="dispute_reason" rows="2" placeholder="Explain why you are disputing this result..." class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white"></textarea>
+                            <form wire:submit.prevent="disputeResult" class="mt-2 space-y-2 rounded-xl border border-rose-500/30 bg-white p-3">
+                                <textarea wire:model="dispute_reason" rows="2" placeholder="Explain why you are disputing this result..." class="w-full rounded-lg bg-slate-50 border border-slate-300 px-3 py-2 text-xs text-white"></textarea>
                                 @error('dispute_reason') <span class="block text-xs text-rose-400">{{ $message }}</span> @enderror
                                 <button type="submit" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold">Submit Dispute</button>
                             </form>
@@ -201,7 +201,7 @@
 
             {{-- Authorized Action Buttons --}}
             @if($this->canEditVenue || $this->canDirectCancel || $this->canRequestChange)
-                <div class="pt-3 border-t border-slate-800 flex flex-wrap gap-2">
+                <div class="pt-3 border-t border-slate-200 flex flex-wrap gap-2">
                     @if($this->canEditVenue)
                         <button type="button" wire:click="$toggle('showVenueForm')" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition">
                             {{ $showVenueForm ? 'Close Venue Form' : ($match->status === 'venue_pending' ? 'Setup Venue & Time' : 'Edit Venue / Time') }}
@@ -224,7 +224,7 @@
                         </button>
                     @endif
                     @if($this->canRequestChange)
-                        <button type="button" wire:click="$toggle('showRequestForm')" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold transition">
+                        <button type="button" wire:click="$toggle('showRequestForm')" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-300 text-slate-200 text-xs font-semibold transition">
                             Request Reschedule / Cancel
                         </button>
                     @endif
@@ -234,18 +234,18 @@
 
         {{-- Toss Timing & Result Panel --}}
         @if($showTossForm && $this->canEditVenue)
-            <section class="bg-slate-900 border border-indigo-500/40 rounded-2xl p-5 space-y-5">
+            <section class="bg-white border border-indigo-500/40 rounded-2xl p-5 space-y-5">
                 <h2 class="text-base font-bold text-white">Toss Timing &amp; Result</h2>
 
-                <form wire:submit.prevent="saveTossTiming" class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end border-b border-slate-800 pb-4">
+                <form wire:submit.prevent="saveTossTiming" class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end border-b border-slate-200 pb-4">
                     <div>
                         <label class="block text-xs text-slate-400 mb-1">Toss Date</label>
-                        <input type="date" wire:model="toss_date" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white">
+                        <input type="date" wire:model="toss_date" class="w-full rounded-lg bg-slate-50 border border-slate-300 px-3 py-2 text-sm text-white">
                         @error('toss_date') <span class="text-xs text-rose-400">{{ $message }}</span> @enderror
                     </div>
                     <div>
                         <label class="block text-xs text-slate-400 mb-1">Toss Time</label>
-                        <input type="time" wire:model="toss_time" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white">
+                        <input type="time" wire:model="toss_time" class="w-full rounded-lg bg-slate-50 border border-slate-300 px-3 py-2 text-sm text-white">
                         @error('toss_time') <span class="text-xs text-rose-400">{{ $message }}</span> @enderror
                     </div>
                     <div>
@@ -258,7 +258,7 @@
                 <form wire:submit.prevent="saveTossResult" class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
                     <div>
                         <label class="block text-xs text-slate-400 mb-1">Toss Winner</label>
-                        <select wire:model="toss_winner_team_id" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white">
+                        <select wire:model="toss_winner_team_id" class="w-full rounded-lg bg-slate-50 border border-slate-300 px-3 py-2 text-sm text-white">
                             @if($match->teamA)
                                 <option value="{{ $match->teamA->id }}">{{ $match->teamA->name }}</option>
                             @endif
@@ -270,7 +270,7 @@
                     </div>
                     <div>
                         <label class="block text-xs text-slate-400 mb-1">Elected To</label>
-                        <select wire:model="toss_decision" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white">
+                        <select wire:model="toss_decision" class="w-full rounded-lg bg-slate-50 border border-slate-300 px-3 py-2 text-sm text-white">
                             <option value="bat">Bat First</option>
                             <option value="bowl">Bowl First</option>
                         </select>
@@ -287,7 +287,7 @@
 
         {{-- Scorer Assignment & Invite Panel --}}
         @if($showScorerPanel && $this->canEditVenue)
-            <section class="bg-slate-900 border border-emerald-500/40 rounded-2xl p-5 space-y-4">
+            <section class="bg-white border border-emerald-500/40 rounded-2xl p-5 space-y-4">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <div>
                         <h2 class="text-base font-bold text-white">Assign Match Scorers (Max 2)</h2>
@@ -301,7 +301,7 @@
                 @if($match->scorers->isNotEmpty())
                     <div class="space-y-2">
                         @foreach($match->scorers as $sc)
-                            <div class="flex items-center justify-between rounded-xl bg-slate-950/70 border border-slate-800 px-3 py-2">
+                            <div class="flex items-center justify-between rounded-xl bg-slate-50 border border-slate-200 px-3 py-2">
                                 <div class="text-sm text-white">
                                     <span class="font-semibold">{{ $sc->user?->name ?? 'Scorer #' . $sc->user_id }}</span>
                                     <span class="ml-2 text-xs uppercase px-2 py-0.5 rounded bg-slate-800 text-slate-300">{{ $sc->scorer_role }}</span>
@@ -315,15 +315,15 @@
                 @endif
 
                 <label class="flex items-center gap-2.5 text-sm text-slate-200 cursor-pointer select-none">
-                    <input type="checkbox" wire:model="assignSelfAsScorer" wire:click="toggleSelfAsScorer" class="rounded border-slate-600 bg-slate-950 text-emerald-500 focus:ring-emerald-500">
+                    <input type="checkbox" wire:model="assignSelfAsScorer" wire:click="toggleSelfAsScorer" class="rounded border-slate-600 bg-slate-50 text-emerald-500 focus:ring-emerald-500">
                     <span>Assign yourself as a scorer</span>
                 </label>
 
-                <div class="pt-3 border-t border-slate-800 space-y-3">
+                <div class="pt-3 border-t border-slate-200 space-y-3">
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
                         <div>
                             <label class="block text-xs text-slate-400 mb-1">4-Digit Secret PIN (optional)</label>
-                            <input type="text" maxlength="4" wire:model="scorer_invite_pin" placeholder="e.g. 4829" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white tracking-widest">
+                            <input type="text" maxlength="4" wire:model="scorer_invite_pin" placeholder="e.g. 4829" class="w-full rounded-lg bg-slate-50 border border-slate-300 px-3 py-2 text-sm text-white tracking-widest">
                             @error('scorer_invite_pin') <span class="text-xs text-rose-400">{{ $message }}</span> @enderror
                         </div>
                         <div class="sm:col-span-2">
@@ -338,7 +338,7 @@
                             $inviteUrl = route('local-cricket.scorer-invite', ['token' => $match->scorer_invite_token]);
                             $waText = urlencode("You are invited to be a Scorer for {$match->teamA?->name} vs {$match->teamB?->name} on CricWire.\nOpen Link: {$inviteUrl}\n4-Digit Secret PIN: {$match->scorer_invite_pin}");
                         @endphp
-                        <div class="rounded-xl bg-slate-950 border border-slate-800 p-3 space-y-2" x-data="{ copied: false }">
+                        <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-2" x-data="{ copied: false }">
                             <div class="text-xs text-slate-400">
                                 Invite Link: <span class="text-emerald-300 break-all">{{ $inviteUrl }}</span>
                             </div>
@@ -371,32 +371,32 @@
 
         {{-- Venue Setup Form --}}
         @if($showVenueForm && $this->canEditVenue)
-            <section class="bg-slate-900 border border-amber-500/40 rounded-2xl p-5 space-y-4">
+            <section class="bg-white border border-amber-500/40 rounded-2xl p-5 space-y-4">
                 <h2 class="text-base font-bold text-white">Venue &amp; Match Setup</h2>
                 <form wire:submit.prevent="saveVenue" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label class="block text-xs text-slate-400 mb-1">Match Date (IST) *</label>
-                        <input type="date" wire:model="venue_date" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white">
+                        <input type="date" wire:model="venue_date" class="w-full rounded-lg bg-slate-50 border border-slate-300 px-3 py-2 text-sm text-white">
                         @error('venue_date') <span class="text-xs text-rose-400">{{ $message }}</span> @enderror
                     </div>
                     <div>
                         <label class="block text-xs text-slate-400 mb-1">Start Time (IST) *</label>
-                        <input type="time" wire:model="venue_time" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white">
+                        <input type="time" wire:model="venue_time" class="w-full rounded-lg bg-slate-50 border border-slate-300 px-3 py-2 text-sm text-white">
                         @error('venue_time') <span class="text-xs text-rose-400">{{ $message }}</span> @enderror
                     </div>
                     <div class="sm:col-span-2">
                         <label class="block text-xs text-slate-400 mb-1">Ground Name *</label>
-                        <input type="text" wire:model="ground_name" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white">
+                        <input type="text" wire:model="ground_name" class="w-full rounded-lg bg-slate-50 border border-slate-300 px-3 py-2 text-sm text-white">
                         @error('ground_name') <span class="text-xs text-rose-400">{{ $message }}</span> @enderror
                     </div>
                     <div class="sm:col-span-2">
                         <label class="block text-xs text-slate-400 mb-1">Ground Address *</label>
-                        <textarea wire:model="ground_address" rows="2" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white"></textarea>
+                        <textarea wire:model="ground_address" rows="2" class="w-full rounded-lg bg-slate-50 border border-slate-300 px-3 py-2 text-sm text-white"></textarea>
                         @error('ground_address') <span class="text-xs text-rose-400">{{ $message }}</span> @enderror
                     </div>
                     <div>
                         <label class="block text-xs text-slate-400 mb-1">State *</label>
-                        <select wire:model.live="venue_state" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white">
+                        <select wire:model.live="venue_state" class="w-full rounded-lg bg-slate-50 border border-slate-300 px-3 py-2 text-sm text-white">
                             <option value="">Select State</option>
                             @foreach($states as $st)
                                 <option value="{{ $st }}">{{ $st }}</option>
@@ -407,41 +407,41 @@
                     <div>
                         <label class="block text-xs text-slate-400 mb-1">City / District *</label>
                         @if(!empty($cities))
-                            <select wire:model="venue_city" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white">
+                            <select wire:model="venue_city" class="w-full rounded-lg bg-slate-50 border border-slate-300 px-3 py-2 text-sm text-white">
                                 <option value="">Select City / District</option>
                                 @foreach($cities as $ct)
                                     <option value="{{ $ct }}">{{ $ct }}</option>
                                 @endforeach
                             </select>
                         @else
-                            <input type="text" wire:model="venue_city" placeholder="City / District" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white">
+                            <input type="text" wire:model="venue_city" placeholder="City / District" class="w-full rounded-lg bg-slate-50 border border-slate-300 px-3 py-2 text-sm text-white">
                         @endif
                         @error('venue_city') <span class="text-xs text-rose-400">{{ $message }}</span> @enderror
                     </div>
                     <div>
                         <label class="block text-xs text-slate-400 mb-1">Pitch Type</label>
-                        <input type="text" wire:model="pitch_type" placeholder="e.g. Turf, Matting, Cement" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white">
+                        <input type="text" wire:model="pitch_type" placeholder="e.g. Turf, Matting, Cement" class="w-full rounded-lg bg-slate-50 border border-slate-300 px-3 py-2 text-sm text-white">
                     </div>
                     <div>
                         <label class="block text-xs text-slate-400 mb-1">Ball Type</label>
-                        <input type="text" wire:model="ball_type" placeholder="e.g. Leather, Tennis" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white">
+                        <input type="text" wire:model="ball_type" placeholder="e.g. Leather, Tennis" class="w-full rounded-lg bg-slate-50 border border-slate-300 px-3 py-2 text-sm text-white">
                     </div>
                     <div>
                         <label class="block text-xs text-slate-400 mb-1">Umpire 1</label>
-                        <input type="text" wire:model="umpire_1" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white">
+                        <input type="text" wire:model="umpire_1" class="w-full rounded-lg bg-slate-50 border border-slate-300 px-3 py-2 text-sm text-white">
                     </div>
                     <div>
                         <label class="block text-xs text-slate-400 mb-1">Umpire 2</label>
-                        <input type="text" wire:model="umpire_2" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white">
+                        <input type="text" wire:model="umpire_2" class="w-full rounded-lg bg-slate-50 border border-slate-300 px-3 py-2 text-sm text-white">
                     </div>
                     <div>
                         <label class="block text-xs text-slate-400 mb-1">Reserve Umpire</label>
-                        <input type="text" wire:model="reserve_umpire" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white">
+                        <input type="text" wire:model="reserve_umpire" class="w-full rounded-lg bg-slate-50 border border-slate-300 px-3 py-2 text-sm text-white">
                     </div>
                     @if($match->isChallenge())
                         <div>
                             <label class="block text-xs text-slate-400 mb-1">Sponsor Name (Optional)</label>
-                            <input type="text" wire:model="sponsor_name" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white">
+                            <input type="text" wire:model="sponsor_name" class="w-full rounded-lg bg-slate-50 border border-slate-300 px-3 py-2 text-sm text-white">
                         </div>
                     @endif
                     <div class="sm:col-span-2 flex justify-end gap-2">
@@ -455,10 +455,10 @@
 
         {{-- Direct Cancel Form --}}
         @if($showDirectCancelForm && $this->canDirectCancel)
-            <section class="bg-slate-900 border border-rose-500/40 rounded-2xl p-5 space-y-3">
+            <section class="bg-white border border-rose-500/40 rounded-2xl p-5 space-y-3">
                 <h2 class="text-sm font-bold text-rose-300">Cancel Match</h2>
                 <form wire:submit.prevent="directCancel" class="space-y-3">
-                    <textarea wire:model="direct_cancel_reason" rows="2" placeholder="Reason for cancellation..." class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white"></textarea>
+                    <textarea wire:model="direct_cancel_reason" rows="2" placeholder="Reason for cancellation..." class="w-full rounded-lg bg-slate-50 border border-slate-300 px-3 py-2 text-sm text-white"></textarea>
                     @error('direct_cancel_reason') <span class="text-xs text-rose-400">{{ $message }}</span> @enderror
                     <div class="flex justify-end">
                         <button type="submit" class="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold">Confirm Cancellation</button>
@@ -469,7 +469,7 @@
 
         {{-- Request Reschedule / Cancel Form --}}
         @if($showRequestForm && $this->canRequestChange)
-            <section class="bg-slate-900 border border-slate-700 rounded-2xl p-5 space-y-3">
+            <section class="bg-white border border-slate-300 rounded-2xl p-5 space-y-3">
                 <h2 class="text-sm font-bold text-white">Request Reschedule or Cancellation</h2>
                 <form wire:submit.prevent="submitChangeRequest" class="space-y-3">
                     <div class="flex gap-4 text-sm">
@@ -478,11 +478,11 @@
                     </div>
                     @if($request_type === 'reschedule')
                         <div class="grid grid-cols-2 gap-3">
-                            <input type="date" wire:model="request_proposed_date" class="rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white">
-                            <input type="time" wire:model="request_proposed_time" class="rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white">
+                            <input type="date" wire:model="request_proposed_date" class="rounded-lg bg-slate-50 border border-slate-300 px-3 py-2 text-sm text-white">
+                            <input type="time" wire:model="request_proposed_time" class="rounded-lg bg-slate-50 border border-slate-300 px-3 py-2 text-sm text-white">
                         </div>
                     @endif
-                    <textarea wire:model="request_reason" rows="2" placeholder="Reason..." class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white"></textarea>
+                    <textarea wire:model="request_reason" rows="2" placeholder="Reason..." class="w-full rounded-lg bg-slate-50 border border-slate-300 px-3 py-2 text-sm text-white"></textarea>
                     @error('request_reason') <span class="text-xs text-rose-400">{{ $message }}</span> @enderror
                     <div class="flex justify-end">
                         <button type="submit" class="px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold">Submit Request</button>
@@ -492,7 +492,7 @@
         @endif
 
         {{-- Horizontally Scrollable Tabs --}}
-        <nav class="flex items-center gap-2 overflow-x-auto pb-1 border-b border-slate-800 no-scrollbar">
+        <nav class="flex items-center gap-2 overflow-x-auto pb-1 border-b border-slate-200 no-scrollbar">
             @foreach([
                 'live' => 'Live',
                 'commentary' => 'Commentary',
@@ -505,7 +505,7 @@
                 <button
                     type="button"
                     wire:click="setTab('{{ $key }}')"
-                    class="whitespace-nowrap px-4 py-2 rounded-t-xl text-xs font-bold transition {{ $activeTab === $key ? 'bg-slate-900 text-amber-400 border-b-2 border-amber-400' : 'text-slate-400 hover:text-white' }}"
+                    class="whitespace-nowrap px-4 py-2 rounded-t-xl text-xs font-bold transition {{ $activeTab === $key ? 'bg-white text-amber-400 border-b-2 border-amber-400' : 'text-slate-400 hover:text-white' }}"
                 >
                     {{ $label }}
                 </button>
@@ -514,7 +514,7 @@
                 <button
                     type="button"
                     wire:click="setTab('points')"
-                    class="whitespace-nowrap px-4 py-2 rounded-t-xl text-xs font-bold transition {{ $activeTab === 'points' ? 'bg-slate-900 text-amber-400 border-b-2 border-amber-400' : 'text-slate-400 hover:text-white' }}"
+                    class="whitespace-nowrap px-4 py-2 rounded-t-xl text-xs font-bold transition {{ $activeTab === 'points' ? 'bg-white text-amber-400 border-b-2 border-amber-400' : 'text-slate-400 hover:text-white' }}"
                 >
                     Points Table
                 </button>
@@ -522,7 +522,7 @@
         </nav>
 
         {{-- Tab Contents --}}
-        <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+        <section class="bg-white border border-slate-200 rounded-2xl p-5">
             @if($activeTab === 'live')
                 <div class="space-y-4">
                     <div class="flex flex-wrap items-center justify-between gap-2">
@@ -561,7 +561,7 @@
                             ] as $filterKey => $filterLabel)
                                 <button type="button"
                                         wire:click="setCommentaryFilter('{{ $filterKey }}')"
-                                        class="rounded-full px-3 py-1 text-xs font-bold transition {{ $commentaryFilter === $filterKey ? 'bg-amber-500 text-slate-950' : 'border border-slate-700 bg-slate-950 text-slate-300 hover:text-white' }}">
+                                        class="rounded-full px-3 py-1 text-xs font-bold transition {{ $commentaryFilter === $filterKey ? 'bg-amber-500 text-slate-950' : 'border border-slate-300 bg-slate-50 text-slate-300 hover:text-white' }}">
                                     {{ $filterLabel }}
                                 </button>
                             @endforeach
@@ -632,8 +632,8 @@
                         @endif
 
                         @foreach($scorecardInnings as $inn)
-                            <div class="rounded-xl border border-slate-800 bg-slate-950/60 overflow-hidden">
-                                <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-800/60 px-3.5 py-2.5 border-b border-slate-800">
+                            <div class="rounded-xl border border-slate-200 bg-slate-100/80 overflow-hidden">
+                                <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-800/60 px-3.5 py-2.5 border-b border-slate-200">
                                     <div>
                                         <span class="text-xs sm:text-sm font-medium text-white">{{ $inn['batting_team_name'] }}</span>
                                         <span class="ml-2 text-[11px] font-light text-slate-400">{{ $inn['innings_number'] === 1 ? '1st Innings' : '2nd Innings' }}</span>
@@ -650,7 +650,7 @@
                                 {{-- Batting Card --}}
                                 <div class="overflow-x-auto">
                                     <table class="w-full text-left text-[11px] sm:text-xs font-normal">
-                                        <thead class="text-slate-400 border-b border-slate-800 bg-slate-900/50">
+                                        <thead class="text-slate-400 border-b border-slate-200 bg-white/50">
                                             <tr>
                                                 <th class="py-1.5 px-3 font-medium">Batter</th>
                                                 <th class="py-1.5 px-2 font-medium">Dismissal</th>
@@ -689,7 +689,7 @@
                                 </div>
 
                                 {{-- Extras & Total --}}
-                                <div class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 border-t border-slate-800 bg-slate-900/40 text-[11px] sm:text-xs font-normal">
+                                <div class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 border-t border-slate-200 bg-white/40 text-[11px] sm:text-xs font-normal">
                                     <div class="text-slate-300">
                                         <span class="font-medium text-slate-200">Extras:</span>
                                         {{ $inn['extras']['total'] }}
@@ -702,7 +702,7 @@
 
                                 {{-- Fall of Wickets --}}
                                 @if(!empty($inn['fall_of_wickets']))
-                                    <div class="px-3.5 py-2 border-t border-slate-800 text-[11px] sm:text-xs font-light text-slate-300">
+                                    <div class="px-3.5 py-2 border-t border-slate-200 text-[11px] sm:text-xs font-light text-slate-300">
                                         <span class="font-medium text-slate-200">Fall of Wickets:</span>
                                         <span class="text-slate-400">
                                             @foreach($inn['fall_of_wickets'] as $fow)
@@ -714,16 +714,16 @@
 
                                 {{-- Yet to Bat --}}
                                 @if(!empty($inn['yet_to_bat']))
-                                    <div class="px-3.5 py-2 border-t border-slate-800 text-[11px] sm:text-xs font-light text-slate-300">
+                                    <div class="px-3.5 py-2 border-t border-slate-200 text-[11px] sm:text-xs font-light text-slate-300">
                                         <span class="font-medium text-slate-200">Yet to bat:</span>
                                         <span class="text-slate-400">{{ implode(', ', $inn['yet_to_bat']) }}</span>
                                     </div>
                                 @endif
 
                                 {{-- Bowling Card --}}
-                                <div class="overflow-x-auto border-t border-slate-800">
+                                <div class="overflow-x-auto border-t border-slate-200">
                                     <table class="w-full text-left text-[11px] sm:text-xs font-normal">
-                                        <thead class="text-slate-400 border-b border-slate-800 bg-slate-900/50">
+                                        <thead class="text-slate-400 border-b border-slate-200 bg-white/50">
                                             <tr>
                                                 <th class="py-1.5 px-3 font-medium">Bowler</th>
                                                 <th class="py-1.5 px-2 text-right font-medium">O</th>
@@ -778,7 +778,7 @@
                         ['team' => $match->teamB, 'data' => $teamBSquad],
                     ] as $side)
                         <div class="space-y-4">
-                            <h3 class="text-sm font-bold text-white border-b border-slate-800 pb-2">{{ $side['team']?->name ?? 'Team' }}</h3>
+                            <h3 class="text-sm font-bold text-white border-b border-slate-200 pb-2">{{ $side['team']?->name ?? 'Team' }}</h3>
                             @if($side['data']['has_playing_selection'])
                                 <div>
                                     <div class="text-xs font-semibold uppercase tracking-wider text-emerald-400 mb-2">Playing Squad ({{ $side['data']['playing']->count() }})</div>
@@ -840,10 +840,10 @@
                     @endif
 
                     @if($this->canUpdateManOfMatch)
-                        <form wire:submit.prevent="saveManOfMatch" class="flex flex-wrap items-end gap-2 pt-2 border-t border-slate-800">
+                        <form wire:submit.prevent="saveManOfMatch" class="flex flex-wrap items-end gap-2 pt-2 border-t border-slate-200">
                             <div>
                                 <label class="block text-xs text-slate-400 mb-1">Update Man of the Match</label>
-                                <select wire:model="man_of_match_member_id" class="rounded-lg bg-slate-950 border border-slate-700 px-3 py-1.5 text-sm text-white">
+                                <select wire:model="man_of_match_member_id" class="rounded-lg bg-slate-50 border border-slate-300 px-3 py-1.5 text-sm text-white">
                                     <option value="">Select Player</option>
                                     @foreach($momSquadGroups as $group)
                                         @if(!empty($group['players']))
@@ -878,7 +878,7 @@
                     @endif
 
                     {{-- YouTube Streaming Section --}}
-                    <div class="pt-4 border-t border-slate-800 space-y-3">
+                    <div class="pt-4 border-t border-slate-200 space-y-3">
                         <h3 class="text-sm font-bold text-white">Live Streaming</h3>
                         @if($match->streaming_video_id)
                             @if(!$showStreamPlayer)
@@ -911,7 +911,7 @@
                                 <button type="button" wire:click="$toggle('showReportStreamForm')" class="text-xs text-rose-400 hover:underline">Report Stream</button>
                                 @if($showReportStreamForm)
                                     <form wire:submit.prevent="reportStream" class="mt-2 flex gap-2">
-                                        <input type="text" wire:model="stream_report_reason" placeholder="Reason for reporting..." class="flex-1 rounded-lg bg-slate-950 border border-slate-700 px-3 py-1.5 text-xs text-white">
+                                        <input type="text" wire:model="stream_report_reason" placeholder="Reason for reporting..." class="flex-1 rounded-lg bg-slate-50 border border-slate-300 px-3 py-1.5 text-xs text-white">
                                         <button type="submit" class="px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-bold">Report</button>
                                     </form>
                                 @endif
@@ -921,13 +921,13 @@
                         @endif
 
                         @if($this->canManageStreaming)
-                            <form wire:submit.prevent="saveStreamingLink" class="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-3">
+                            <form wire:submit.prevent="saveStreamingLink" class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
                                 <div class="text-xs font-semibold text-slate-300">
                                     {{ $match->streaming_video_id ? 'Replace YouTube Streaming Link' : 'Add YouTube Streaming Link' }}
                                 </div>
-                                <input type="url" wire:model="streaming_url" placeholder="https://www.youtube.com/watch?v=..." class="w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-xs text-white">
+                                <input type="url" wire:model="streaming_url" placeholder="https://www.youtube.com/watch?v=..." class="w-full rounded-lg bg-white border border-slate-300 px-3 py-2 text-xs text-white">
                                 @error('streaming_url') <span class="block text-xs text-rose-400">{{ $message }}</span> @enderror
-                                <input type="text" wire:model="streaming_channel_name" placeholder="Channel name (optional)" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-xs text-white">
+                                <input type="text" wire:model="streaming_channel_name" placeholder="Channel name (optional)" class="w-full rounded-lg bg-white border border-slate-300 px-3 py-2 text-xs text-white">
                                 <label class="flex items-center gap-2 text-xs text-slate-300">
                                     <input type="checkbox" wire:model="streaming_consent">
                                     I own this stream or I have permission to share this stream.
@@ -983,7 +983,7 @@
             @elseif($activeTab === 'points' && $match->isTournament())
                 <div class="overflow-x-auto">
                     <table class="w-full text-left text-xs">
-                        <thead class="text-slate-400 border-b border-slate-800">
+                        <thead class="text-slate-400 border-b border-slate-200">
                             <tr>
                                 <th class="py-2 pr-3">Team</th>
                                 <th class="py-2 px-2">P</th>
@@ -1017,13 +1017,13 @@
     {{-- Organiser / Scorer Ball Note Modal --}}
     @if($showBallNoteModal)
         <div class="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 p-0 sm:p-4" wire:click.self="$set('showBallNoteModal', false)">
-            <div class="w-full max-w-md max-h-[85dvh] overflow-y-auto rounded-t-2xl sm:rounded-2xl border border-slate-800 bg-slate-900 p-5 space-y-3">
+            <div class="w-full max-w-md max-h-[85dvh] overflow-y-auto rounded-t-2xl sm:rounded-2xl border border-slate-200 bg-white p-5 space-y-3">
                 <div class="flex items-center justify-between">
                     <h3 class="text-base font-bold text-white">{{ $noteHasExisting ? 'Edit Ball Note' : 'Add Ball Note' }}</h3>
                     <button type="button" wire:click="$set('showBallNoteModal', false)" class="text-slate-400 hover:text-white text-sm font-bold">✕</button>
                 </div>
 
-                <div class="rounded-xl border border-slate-800 bg-slate-950 px-3 py-2 text-xs text-slate-300">
+                <div class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-300">
                     {{ $noteBallSummary }}
                 </div>
 
@@ -1031,7 +1031,7 @@
                     <div class="flex flex-wrap gap-1.5">
                         @foreach($noteQuickChips as $chip)
                             <button type="button" wire:click="selectNoteChip(@js($chip))"
-                                    class="rounded-full border border-slate-700 bg-slate-950 px-2.5 py-1 text-[11px] font-semibold text-slate-200 hover:border-amber-400/60 hover:text-amber-300">
+                                    class="rounded-full border border-slate-300 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-200 hover:border-amber-400/60 hover:text-amber-300">
                                 {{ $chip }}
                             </button>
                         @endforeach
@@ -1044,7 +1044,7 @@
                         <span class="text-[11px] font-mono text-slate-400"><span x-text="len"></span>/120</span>
                     </div>
                     <textarea wire:model="noteText" maxlength="120" rows="2" @input="len = $event.target.value.length"
-                              class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"></textarea>
+                              class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-white"></textarea>
                     @error('noteText') <p class="mt-1 text-xs text-rose-400">{{ $message }}</p> @enderror
                 </div>
 
@@ -1055,7 +1055,7 @@
                         @endif
                     </div>
                     <div class="flex items-center gap-2">
-                        <button type="button" wire:click="$set('showBallNoteModal', false)" class="rounded-xl border border-slate-700 px-4 py-2 text-xs font-bold text-slate-300">Cancel</button>
+                        <button type="button" wire:click="$set('showBallNoteModal', false)" class="rounded-xl border border-slate-300 px-4 py-2 text-xs font-bold text-slate-300">Cancel</button>
                         <button type="button" wire:click="saveBallNote" class="rounded-xl bg-emerald-500 px-4 py-2 text-xs font-bold text-slate-950">Save note</button>
                     </div>
                 </div>
@@ -1066,7 +1066,7 @@
     {{-- Organiser / Scorer Match Update Modal --}}
     @if($showMatchUpdateModal)
         <div class="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 p-0 sm:p-4" wire:click.self="$set('showMatchUpdateModal', false)">
-            <div class="w-full max-w-md max-h-[85dvh] overflow-y-auto rounded-t-2xl sm:rounded-2xl border border-slate-800 bg-slate-900 p-5 space-y-3">
+            <div class="w-full max-w-md max-h-[85dvh] overflow-y-auto rounded-t-2xl sm:rounded-2xl border border-slate-200 bg-white p-5 space-y-3">
                 <div class="flex items-center justify-between">
                     <h3 class="text-base font-bold text-white">{{ $editingMatchUpdateId ? 'Edit Match Update' : 'Add Match Update' }}</h3>
                     <button type="button" wire:click="$set('showMatchUpdateModal', false)" class="text-slate-400 hover:text-white text-sm font-bold">✕</button>
@@ -1074,7 +1074,7 @@
 
                 <div>
                     <label class="block text-xs font-bold text-slate-400 mb-1">Update Type</label>
-                    <select wire:model="matchUpdateType" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white">
+                    <select wire:model="matchUpdateType" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-white">
                         @foreach(config('local_cricket.match_update_types', []) as $typeKey => $typeLabel)
                             <option value="{{ $typeKey }}">{{ $typeLabel }}</option>
                         @endforeach
@@ -1088,12 +1088,12 @@
                         <span class="text-[11px] font-mono text-slate-400"><span x-text="len"></span>/160</span>
                     </div>
                     <textarea wire:model="matchUpdateMessage" maxlength="160" rows="2" @input="len = $event.target.value.length"
-                              class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"></textarea>
+                              class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-white"></textarea>
                     @error('matchUpdateMessage') <p class="mt-1 text-xs text-rose-400">{{ $message }}</p> @enderror
                 </div>
 
                 <div class="flex justify-end gap-2 pt-1">
-                    <button type="button" wire:click="$set('showMatchUpdateModal', false)" class="rounded-xl border border-slate-700 px-4 py-2 text-xs font-bold text-slate-300">Cancel</button>
+                    <button type="button" wire:click="$set('showMatchUpdateModal', false)" class="rounded-xl border border-slate-300 px-4 py-2 text-xs font-bold text-slate-300">Cancel</button>
                     <button type="button" wire:click="saveMatchUpdate" class="rounded-xl bg-emerald-500 px-4 py-2 text-xs font-bold text-slate-950">Save Update</button>
                 </div>
             </div>

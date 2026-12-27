@@ -1,4 +1,4 @@
-<div class="min-h-screen bg-slate-950 text-slate-100 pb-24">
+<div class="min-h-screen bg-slate-50 text-slate-900 pb-24">
     <main class="max-w-4xl mx-auto px-4 py-6 space-y-6">
         <div class="flex items-center justify-between">
             <a href="{{ route('local-cricket.landing') }}" class="text-xs text-slate-400 hover:text-white">← Back to Local Cricket</a>
@@ -20,7 +20,7 @@
         @endif
 
         {{-- Main Ticket --}}
-        <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+        <section class="bg-white border border-slate-200 rounded-2xl p-5 space-y-4">
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                 <h1 class="text-lg font-bold text-white">
                     {{ $challenge->challengerTeam?->name }}
@@ -37,7 +37,7 @@
                 @endif
             </div>
 
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs bg-slate-950/60 rounded-xl p-3.5 border border-slate-800">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs bg-slate-100/80 rounded-xl p-3.5 border border-slate-200">
                 <div>
                     <div class="text-slate-500">Date & Time</div>
                     <div class="font-semibold text-white">{{ $challenge->match_date?->format('d M Y') }}</div>
@@ -80,7 +80,7 @@
             @endif
 
             {{-- Contact Numbers (Leadership Only) --}}
-            <div class="pt-3 border-t border-slate-800 text-xs">
+            <div class="pt-3 border-t border-slate-200 text-xs">
                 @if($canViewContacts)
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div class="rounded-xl bg-emerald-500/10 border border-emerald-500/30 p-3">
@@ -127,7 +127,7 @@
         {{-- Direct Challenge Opponent Actions --}}
         @if($challenge->mode === 'direct' && in_array($challenge->status, ['pending', 'countered'], true))
             @if(($challenge->status === 'pending' && $isOpponentLeader) || ($challenge->status === 'countered' && ($isChallengerLeader || $isOpponentLeader)))
-                <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+                <section class="bg-white border border-slate-200 rounded-2xl p-5 space-y-4">
                     <h2 class="text-sm font-bold text-white">Respond to Challenge</h2>
                     @if($errors->any())
                         <div class="rounded-xl bg-rose-500/10 border border-rose-500/30 p-3 text-xs text-rose-300 space-y-1">
@@ -137,8 +137,8 @@
                         </div>
                     @endif
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <input type="text" wire:model="actionContactName" placeholder="Your Contact Name *" class="rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-xs text-white">
-                        <input type="text" wire:model="actionContactNumber" placeholder="Your Mobile / WhatsApp *" class="rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-xs text-white">
+                        <input type="text" wire:model="actionContactName" placeholder="Your Contact Name *" class="rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-xs text-white">
+                        <input type="text" wire:model="actionContactNumber" placeholder="Your Mobile / WhatsApp *" class="rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-xs text-white">
                     </div>
 
                     <div class="flex flex-wrap gap-2">
@@ -154,14 +154,14 @@
                     </div>
 
                     @if($showCounterForm)
-                        <div class="pt-3 border-t border-slate-800 space-y-3">
+                        <div class="pt-3 border-t border-slate-200 space-y-3">
                             <p class="text-[11px] text-amber-300">Sending a counter will share your number with the other team's captain, creator, or vice-captain so you can settle quickly.</p>
                             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                                <input type="date" wire:model="counterDate" class="rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-xs text-white">
-                                <input type="time" wire:model="counterTime" class="rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-xs text-white">
-                                <input type="number" wire:model="counterOvers" placeholder="Overs" class="rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-xs text-white">
+                                <input type="date" wire:model="counterDate" class="rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-xs text-white">
+                                <input type="time" wire:model="counterTime" class="rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-xs text-white">
+                                <input type="number" wire:model="counterOvers" placeholder="Overs" class="rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-xs text-white">
                             </div>
-                            <textarea wire:model="actionMessage" rows="2" placeholder="Message (optional)" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-xs text-white"></textarea>
+                            <textarea wire:model="actionMessage" rows="2" placeholder="Message (optional)" class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-xs text-white"></textarea>
                             <button type="button" wire:click="sendCounter" class="px-5 py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-bold">Submit Counter</button>
                         </div>
                     @endif
@@ -171,10 +171,10 @@
 
         {{-- Counter History --}}
         @if($challenge->mode === 'direct' && $challenge->responses->where('response_type', 'counter')->isNotEmpty())
-            <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+            <section class="bg-white border border-slate-200 rounded-2xl p-5 space-y-3">
                 <h2 class="text-sm font-bold text-white">Counter History</h2>
                 @foreach($challenge->responses->where('response_type', 'counter') as $resp)
-                    <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-3 text-xs space-y-1.5">
+                    <div class="rounded-xl bg-slate-100/80 border border-slate-200 p-3 text-xs space-y-1.5">
                         <div class="flex items-center justify-between">
                             <span class="font-bold text-white">{{ $resp->respondingTeam?->name }}</span>
                             <span class="px-2 py-0.5 rounded bg-slate-800 text-[10px] text-amber-300">{{ ucfirst($resp->status) }}</span>
@@ -202,18 +202,18 @@
         {{-- Open Challenge: Submit Interest or Manage Interests --}}
         @if($challenge->mode === 'open' && $challenge->status === 'open')
             @if(!$isChallengerLeader && $myLedTeams->isNotEmpty())
-                <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+                <section class="bg-white border border-slate-200 rounded-2xl p-5 space-y-3">
                     <h2 class="text-sm font-bold text-white">Show Interest in This Open Challenge</h2>
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                        <select wire:model="interestTeamId" class="rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-xs text-white">
+                        <select wire:model="interestTeamId" class="rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-xs text-white">
                             @foreach($myLedTeams as $lt)
                                 <option value="{{ $lt->id }}">{{ $lt->name }}</option>
                             @endforeach
                         </select>
-                        <input type="text" wire:model="actionContactName" placeholder="Contact Name *" class="rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-xs text-white">
-                        <input type="text" wire:model="actionContactNumber" placeholder="Mobile / WhatsApp *" class="rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-xs text-white">
+                        <input type="text" wire:model="actionContactName" placeholder="Contact Name *" class="rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-xs text-white">
+                        <input type="text" wire:model="actionContactNumber" placeholder="Mobile / WhatsApp *" class="rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-xs text-white">
                     </div>
-                    <textarea wire:model="actionMessage" rows="2" placeholder="Optional message or proposed changes..." class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-xs text-white"></textarea>
+                    <textarea wire:model="actionMessage" rows="2" placeholder="Optional message or proposed changes..." class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-xs text-white"></textarea>
                     <button type="button" wire:click="submitInterest" class="px-5 py-2.5 rounded-xl bg-emerald-500 text-slate-950 text-xs font-bold">
                         Submit Interest
                     </button>
@@ -221,14 +221,14 @@
             @endif
 
             @if($isChallengerLeader)
-                <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+                <section class="bg-white border border-slate-200 rounded-2xl p-5 space-y-3">
                     <h2 class="text-sm font-bold text-white">Interested Teams</h2>
                     @php $interests = $challenge->responses->where('response_type', 'interest'); @endphp
                     @if($interests->isEmpty())
                         <p class="text-xs text-slate-400">No teams have shown interest yet.</p>
                     @else
                         @foreach($interests as $int)
-                            <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-3.5 text-xs space-y-2">
+                            <div class="rounded-xl bg-slate-100/80 border border-slate-200 p-3.5 text-xs space-y-2">
                                 <div class="flex items-center justify-between">
                                     <span class="font-bold text-white">{{ $int->respondingTeam?->name }} ({{ $int->respondingTeam?->city }})</span>
                                     <span class="px-2 py-0.5 rounded bg-slate-800 text-[10px] text-amber-300">{{ ucfirst($int->status) }}</span>
@@ -299,7 +299,7 @@
                 $isChallengerTeam = (int)$myTeam->id === (int)$challenge->challenger_team_id;
                 $isLocked = $isChallengerTeam ? (bool)$challenge->challenger_squad_locked_at : (bool)$challenge->opponent_squad_locked_at;
             @endphp
-            <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+            <section class="bg-white border border-slate-200 rounded-2xl p-5 space-y-3">
                 <div class="flex items-center justify-between">
                     <h2 class="text-sm font-bold text-white">Select Playing {{ $challenge->players_per_side }} ({{ $myTeam->name }})</h2>
                     <span class="text-xs {{ $isLocked ? 'text-emerald-400' : 'text-amber-400' }}">
@@ -371,7 +371,7 @@
                             <div class="rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">{{ $message }}</div>
                         @enderror
 
-                        <div class="divide-y divide-slate-800/80 rounded-xl border border-slate-800 bg-slate-950/60 overflow-hidden">
+                        <div class="divide-y divide-slate-800/80 rounded-xl border border-slate-200 bg-slate-100/80 overflow-hidden">
                             @foreach($activeMembers as $member)
                                 @php
                                     $isCaptain = $myTeam->captain_user_id && (int) $member->user_id === (int) $myTeam->captain_user_id;
@@ -442,7 +442,7 @@
 
         {{-- Cancel Challenge --}}
         @can('cancel', $challenge)
-            <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+            <section class="bg-white border border-slate-200 rounded-2xl p-4">
                 @if(!$showCancelForm)
                     <button type="button" wire:click="$set('showCancelForm', true)" class="text-xs text-rose-400 hover:underline">
                         Cancel Challenge
@@ -451,7 +451,7 @@
                     <div class="space-y-2.5">
                         @if($challenge->status === 'accepted')
                             <input type="text" wire:model="cancelReason" placeholder="Reason for cancellation (required) *"
-                                   class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-xs text-white">
+                                   class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-xs text-white">
                         @endif
                         <div class="flex gap-2">
                             <button type="button" wire:click="cancelChallenge" class="px-4 py-2 rounded-xl bg-rose-500 text-white text-xs font-bold">Confirm Cancel</button>

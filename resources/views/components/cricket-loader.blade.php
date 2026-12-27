@@ -66,7 +66,9 @@
             inset: 0;
             width: 100vw;
             height: 100dvh;
-            background: rgba(2, 6, 23, 0.45);
+            background: rgba(248, 250, 252, 0.65);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -86,9 +88,9 @@
             width: 64px;
             height: 64px;
             border-radius: 16px;
-            background: rgba(15, 23, 42, 0.92);
-            border: 1px solid rgba(245, 158, 11, 0.35);
-            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.55);
+            background: #FFFFFF;
+            border: 1px solid #E2E8F0;
+            box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.12), 0 4px 10px -2px rgba(15, 23, 42, 0.05);
             display: flex;
             align-items: center;
             justify-content: center;

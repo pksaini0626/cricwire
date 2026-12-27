@@ -1,5 +1,5 @@
-<div class="min-h-screen bg-slate-950 text-slate-100 flex items-center justify-center px-4 py-12">
-    <div class="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-5 shadow-xl">
+<div class="min-h-screen bg-slate-50 text-slate-900 flex items-center justify-center px-4 py-12">
+    <div class="w-full max-w-md bg-white border border-slate-200 rounded-2xl p-6 space-y-5 shadow-xl">
         <div class="flex items-center justify-between">
             <a href="{{ route('local-cricket.landing') }}" wire:navigate class="text-xs font-semibold text-slate-400 hover:text-amber-400 transition">
                 ← Back to Local Cricket
@@ -27,7 +27,7 @@
                     wire:model="pin"
                     placeholder="••••"
                     autofocus
-                    class="w-full text-center text-2xl tracking-[0.6em] rounded-xl bg-slate-950 border border-slate-700 px-4 py-3 text-white focus:border-emerald-500 focus:ring-emerald-500"
+                    class="w-full text-center text-2xl tracking-[0.6em] rounded-xl bg-slate-50 border border-slate-300 px-4 py-3 text-white focus:border-emerald-500 focus:ring-emerald-500"
                 >
                 @error('pin')
                     <p class="mt-1.5 text-xs text-rose-400">{{ $message }}</p>

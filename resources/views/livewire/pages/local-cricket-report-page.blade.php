@@ -1,4 +1,4 @@
-<div class="min-h-screen bg-slate-950 text-slate-100 pb-24">
+<div class="min-h-screen bg-slate-50 text-slate-900 pb-24">
     <x-header />
     <main class="max-w-6xl mx-auto px-4 py-6 sm:py-8 space-y-6 sm:space-y-8">
     <div class="max-w-2xl mx-auto space-y-6">
@@ -16,7 +16,7 @@
             </span>
         </div>
 
-        <div class="rounded-2xl border border-slate-800 bg-slate-900 p-6 space-y-5">
+        <div class="rounded-2xl border border-slate-200 bg-white p-6 space-y-5">
             <div>
                 <h1 class="text-xl sm:text-2xl font-extrabold text-white">Report Organiser / Fraud</h1>
                 <p class="mt-1 text-sm text-slate-400">
@@ -25,7 +25,7 @@
             </div>
 
             @if($tournament || $reportedUser)
-                <div class="rounded-xl border border-slate-800 bg-slate-950/70 p-3.5 text-xs space-y-1">
+                <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-xs space-y-1">
                     @if($tournament)
                         <div><span class="text-slate-400">Tournament:</span> <span class="font-semibold text-white">{{ $tournament->name }}</span></div>
                     @endif
@@ -49,7 +49,7 @@
                 <form wire:submit="submit" class="space-y-4">
                     <div>
                         <label class="block text-xs font-semibold text-slate-300 mb-1.5">Reason *</label>
-                        <select wire:model="reason" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white focus:border-amber-400 focus:outline-none">
+                        <select wire:model="reason" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-white focus:border-amber-400 focus:outline-none">
                             @foreach($reasons as $key => $label)
                                 <option value="{{ $key }}">{{ $label }}</option>
                             @endforeach
@@ -60,14 +60,14 @@
                     <div>
                         <label class="block text-xs font-semibold text-slate-300 mb-1.5">Details *</label>
                         <textarea wire:model="details" rows="4" placeholder="Describe what happened (e.g. organiser asked for â‚¹500 registration fee in CricWire's name)..."
-                                  class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-amber-400 focus:outline-none"></textarea>
+                                  class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-amber-400 focus:outline-none"></textarea>
                         @error('details') <p class="mt-1 text-xs text-rose-400">{{ $message }}</p> @enderror
                     </div>
 
                     <div>
                         <label class="block text-xs font-semibold text-slate-300 mb-1.5">Your Contact Info (Optional — Phone or Email)</label>
                         <input type="text" wire:model="contact_info" placeholder="Optional phone or email if admin needs follow-up"
-                               class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-amber-400 focus:outline-none">
+                               class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-amber-400 focus:outline-none">
                         @error('contact_info') <p class="mt-1 text-xs text-rose-400">{{ $message }}</p> @enderror
                     </div>
 

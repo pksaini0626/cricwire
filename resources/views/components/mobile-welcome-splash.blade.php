@@ -1,6 +1,6 @@
 <!-- Mobile-Only Instant Welcome Splash Screen -->
 <div id="cricwire-mobile-splash"
-     class="fixed inset-0 z-[100000] md:hidden flex flex-col items-center justify-between bg-slate-950 text-slate-100 px-6 py-12 select-none overflow-hidden transition-opacity duration-500 ease-out"
+     class="fixed inset-0 z-[100000] md:hidden flex flex-col items-center justify-between bg-slate-50 text-slate-900 px-6 py-12 select-none overflow-hidden transition-opacity duration-500 ease-out"
      style="display: none; height: 100dvh;"
      onclick="window.dismissCricwireSplash && window.dismissCricwireSplash()">
 
@@ -11,7 +11,7 @@
     </div>
 
     <!-- Top Live Pill -->
-    <div class="relative z-10 flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-slate-900/90 border border-slate-800 shadow-md">
+    <div class="relative z-10 flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-white/95 border border-slate-200 shadow-md">
         <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
         <span class="text-[11px] font-bold uppercase tracking-widest text-slate-300">Fastest Live Cricket Line</span>
     </div>
@@ -24,7 +24,7 @@
         </div>
 
         <!-- Welcome Message -->
-        <p class="mt-2.5 text-base font-bold text-slate-100">
+        <p class="mt-2.5 text-base font-bold text-slate-900">
             Welcome to Cricwire 🏏
         </p>
         <p class="mt-1 text-xs text-slate-400 max-w-[260px] leading-relaxed">
@@ -34,7 +34,7 @@
 
     <!-- Bottom Progress Bar & Tap Hint -->
     <div class="relative z-10 w-full max-w-[220px] flex flex-col items-center space-y-3">
-        <div class="w-full h-1.5 bg-slate-900 rounded-full overflow-hidden border border-slate-800/80">
+        <div class="w-full h-1.5 bg-white rounded-full overflow-hidden border border-slate-200/80">
             <div class="h-full bg-gradient-to-r from-amber-500 via-yellow-400 to-emerald-400 rounded-full animate-splash-progress"></div>
         </div>
         <span class="text-[10px] font-semibold uppercase tracking-widest text-slate-500">

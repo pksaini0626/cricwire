@@ -35,7 +35,7 @@
     }"
     x-show="open"
     x-cloak
-    class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm"
+    class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-white/40 backdrop-blur-sm"
     style="display: none;"
 >
     <div

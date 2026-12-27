@@ -1,9 +1,9 @@
-<div class="min-h-screen bg-slate-950 text-slate-100 font-sans antialiased pb-24 selection:bg-amber-500 selection:text-black">
+<div class="min-h-screen bg-slate-50 text-slate-900 font-sans antialiased pb-24 selection:bg-amber-500 selection:text-black">
     <!-- Top Global Header -->
     <x-header />
 
     <!-- Sub-Navbar / Breadcrumb Strip -->
-    <nav class="border-b border-slate-800/80 bg-slate-900/40 backdrop-blur py-2.5 px-4 sm:px-6 lg:px-8">
+    <nav class="border-b border-slate-200/80 bg-white/40 backdrop-blur py-2.5 px-4 sm:px-6 lg:px-8">
         <div class="max-w-7xl mx-auto flex items-center justify-between text-xs text-slate-400">
             <div class="flex items-center space-x-2 truncate">
                 <a href="/" wire:navigate class="hover:text-amber-400 transition shrink-0">Home</a>
@@ -12,7 +12,7 @@
                 <span>/</span>
                 <span class="text-amber-400 font-semibold truncate">{{ $series['series_name'] }}</span>
             </div>
-            <div class="flex items-center space-x-1.5 text-[11px] text-slate-400 bg-slate-900 px-2.5 py-1 rounded-lg border border-slate-800 shrink-0">
+            <div class="flex items-center space-x-1.5 text-[11px] text-slate-400 bg-white px-2.5 py-1 rounded-lg border border-slate-200 shrink-0">
                 <span class="w-2 h-2 rounded-full {{ $series['is_live'] ? 'bg-rose-500 animate-ping' : 'bg-emerald-400' }}"></span>
                 <span>{{ $series['is_live'] ? 'Live Series' : 'Coverage Active' }}</span>
             </div>
@@ -23,7 +23,7 @@
     <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
 
         <!-- Cricbuzz-Style Series Hero Card Header -->
-        <div class="bg-gradient-to-r from-slate-900 via-slate-900 to-slate-800/80 border border-slate-800 rounded-2xl p-5 sm:p-6 mb-6 shadow-2xl relative overflow-hidden">
+        <div class="bg-gradient-to-r from-slate-900 via-slate-900 to-slate-800/80 border border-slate-200 rounded-2xl p-5 sm:p-6 mb-6 shadow-2xl relative overflow-hidden">
             <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div class="space-y-2">
                     <div class="flex items-center gap-2 flex-wrap">
@@ -39,7 +39,7 @@
                         @endif
 
                         @if(!empty($series['date_range']))
-                            <span class="text-xs text-slate-400 font-mono flex items-center gap-1.5 bg-slate-950/60 px-2.5 py-0.5 rounded-md border border-slate-800">
+                            <span class="text-xs text-slate-400 font-mono flex items-center gap-1.5 bg-slate-100/80 px-2.5 py-0.5 rounded-md border border-slate-200">
                                 <span>📅</span>
                                 <span>{{ $series['date_range'] }}</span>
                             </span>
@@ -61,7 +61,7 @@
                     <button 
                         type="button" 
                         onclick="if(navigator.share){navigator.share({title: '{{ addslashes($series['series_name']) }} - Cricwire', url: window.location.href})}else{navigator.clipboard.writeText(window.location.href);alert('Link copied to clipboard!')}" 
-                        class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700/80 transition flex items-center gap-1.5"
+                        class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-300/80 transition flex items-center gap-1.5"
                     >
                         <span>🔗</span>
                         <span>Share Hub</span>
@@ -71,7 +71,7 @@
         </div>
 
         <!-- Cricbuzz-Style Horizontal Navigation Tabs -->
-        <div class="flex items-center gap-2 border-b border-slate-800/80 pb-3 mb-6 overflow-x-auto scrollbar-none">
+        <div class="flex items-center gap-2 border-b border-slate-200/80 pb-3 mb-6 overflow-x-auto scrollbar-none">
             <!-- Matches Tab -->
             <button 
                 wire:click="setTab('matches')" 
@@ -128,7 +128,7 @@
                     <!-- Section 1: 🔴 Live Matches -->
                     @if(!empty($series['matches']['live']))
                         <div class="space-y-3">
-                            <div class="flex items-center justify-between pb-2 border-b border-slate-800">
+                            <div class="flex items-center justify-between pb-2 border-b border-slate-200">
                                 <h3 class="text-sm font-black uppercase tracking-wider text-rose-400 flex items-center gap-2">
                                     <span class="w-2 h-2 rounded-full bg-rose-500 animate-ping"></span>
                                     <span>🔴 Live Matches ({{ count($series['matches']['live']) }})</span>
@@ -145,7 +145,7 @@
                     <!-- Section 2: 📅 Upcoming Fixtures -->
                     @if(!empty($series['matches']['upcoming']))
                         <div class="space-y-3">
-                            <div class="flex items-center justify-between pb-2 border-b border-slate-800">
+                            <div class="flex items-center justify-between pb-2 border-b border-slate-200">
                                 <h3 class="text-sm font-black uppercase tracking-wider text-amber-400 flex items-center gap-2">
                                     <span>📅</span>
                                     <span>Upcoming Fixtures ({{ count($series['matches']['upcoming']) }})</span>
@@ -162,7 +162,7 @@
                     <!-- Section 3: ✅ Completed Results -->
                     @if(!empty($series['matches']['completed']))
                         <div class="space-y-3">
-                            <div class="flex items-center justify-between pb-2 border-b border-slate-800">
+                            <div class="flex items-center justify-between pb-2 border-b border-slate-200">
                                 <h3 class="text-sm font-black uppercase tracking-wider text-emerald-400 flex items-center gap-2">
                                     <span>✅</span>
                                     <span>Match Results ({{ count($series['matches']['completed']) }})</span>
@@ -177,7 +177,7 @@
                     @endif
 
                     @if(empty($series['matches']['live']) && empty($series['matches']['upcoming']) && empty($series['matches']['completed']))
-                        <div class="text-center py-16 bg-slate-900/40 rounded-2xl border border-slate-800">
+                        <div class="text-center py-16 bg-white/40 rounded-2xl border border-slate-200">
                             <span class="text-4xl">🏏</span>
                             <h3 class="text-base font-bold text-slate-200 mt-3">No Matches Scheduled</h3>
                             <p class="text-xs text-slate-400 mt-1">There are no upcoming or completed fixtures scheduled for this tournament yet.</p>
@@ -188,7 +188,7 @@
                 <!-- TAB 2: POINTS TABLE (when hasPointsTable) -->
                 @if($tab === 'points-table' && $hasPointsTable)
                     <div class="space-y-4">
-                        <div class="flex items-center justify-between pb-2 border-b border-slate-800">
+                        <div class="flex items-center justify-between pb-2 border-b border-slate-200">
                             <h3 class="text-sm font-black uppercase tracking-wider text-amber-400 flex items-center gap-2">
                                 <span>📊</span>
                                 <span>{{ $series['series_name'] }} Standings</span>
@@ -196,10 +196,10 @@
                             <span class="text-[11px] text-slate-400">Top 4 qualify for playoffs</span>
                         </div>
 
-                        <div class="overflow-x-auto rounded-2xl border border-slate-800 bg-slate-900/90 shadow-xl">
+                        <div class="overflow-x-auto rounded-2xl border border-slate-200 bg-white/95 shadow-xl">
                             <table class="w-full text-left text-xs border-collapse">
                                 <thead>
-                                    <tr class="bg-slate-950/80 text-slate-400 border-b border-slate-800 uppercase font-black tracking-wider text-[11px]">
+                                    <tr class="bg-white/90 text-slate-400 border-b border-slate-200 uppercase font-black tracking-wider text-[11px]">
                                         <th class="py-3 px-3 text-center w-10">#</th>
                                         <th class="py-3 px-4">Team</th>
                                         <th class="py-3 px-3 text-center">M</th>
@@ -249,7 +249,7 @@
                 <!-- TAB 3: NEWS -->
                 @if($tab === 'news')
                     <div class="space-y-4">
-                        <div class="flex items-center justify-between pb-2 border-b border-slate-800">
+                        <div class="flex items-center justify-between pb-2 border-b border-slate-200">
                             <h3 class="text-sm font-black uppercase tracking-wider text-amber-400 flex items-center gap-2">
                                 <span>📰</span>
                                 <span>Series News &amp; Match Analysis</span>
@@ -262,10 +262,10 @@
                                 <a 
                                     href="{{ route('news.show', $article->slug) }}" 
                                     wire:navigate 
-                                    class="bg-slate-900/90 border border-slate-800 hover:border-amber-500/40 rounded-2xl overflow-hidden transition-all duration-200 group flex flex-col shadow-lg"
+                                    class="bg-white/95 border border-slate-200 hover:border-amber-500/40 rounded-2xl overflow-hidden transition-all duration-200 group flex flex-col shadow-lg"
                                 >
                                     @if(!empty($article->featured_image_url))
-                                        <div class="aspect-video w-full overflow-hidden bg-slate-950">
+                                        <div class="aspect-video w-full overflow-hidden bg-slate-50">
                                             <img 
                                                 src="{{ $article->featured_image_url }}" 
                                                 alt="{{ $article->title }}" 
@@ -307,7 +307,7 @@
                                     </div>
                                 </a>
                             @empty
-                                <div class="col-span-full text-center py-16 bg-slate-900/40 rounded-2xl border border-slate-800">
+                                <div class="col-span-full text-center py-16 bg-white/40 rounded-2xl border border-slate-200">
                                     <span class="text-4xl">📰</span>
                                     <h3 class="text-base font-bold text-slate-200 mt-3">No News Found</h3>
                                     <p class="text-xs text-slate-400 mt-1">There are no editorial reports published for this tournament yet.</p>
@@ -320,7 +320,7 @@
                 <!-- TAB 4: SQUADS -->
                 @if($tab === 'squads')
                     <div class="space-y-4">
-                        <div class="flex items-center justify-between pb-2 border-b border-slate-800">
+                        <div class="flex items-center justify-between pb-2 border-b border-slate-200">
                             <h3 class="text-sm font-black uppercase tracking-wider text-amber-400 flex items-center gap-2">
                                 <span>👥</span>
                                 <span>Participating Team Squads</span>
@@ -333,7 +333,7 @@
                                 @foreach($squads as $idx => $teamSquad)
                                     <button 
                                         wire:click="selectTeamSquad({{ $idx }})" 
-                                        class="px-4 py-2 rounded-xl text-xs font-bold transition whitespace-nowrap {{ ($selectedTeamSquadIndex ?? 0) === $idx ? 'bg-amber-500 text-slate-950 shadow-md shadow-amber-500/20' : 'bg-slate-900 text-slate-400 hover:text-white border border-slate-800' }}"
+                                        class="px-4 py-2 rounded-xl text-xs font-bold transition whitespace-nowrap {{ ($selectedTeamSquadIndex ?? 0) === $idx ? 'bg-amber-500 text-slate-950 shadow-md shadow-amber-500/20' : 'bg-white text-slate-400 hover:text-white border border-slate-200' }}"
                                     >
                                         {{ $teamSquad['team_name'] }}
                                     </button>
@@ -345,8 +345,8 @@
                             @endphp
 
                             @if($activeSquad)
-                                <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-4">
-                                    <div class="flex items-center justify-between pb-3 border-b border-slate-800/80">
+                                <div class="bg-white/95 border border-slate-200 rounded-2xl p-5 shadow-xl space-y-4">
+                                    <div class="flex items-center justify-between pb-3 border-b border-slate-200/80">
                                         <h4 class="text-base font-bold text-white flex items-center gap-2">
                                             <span>🏏</span>
                                             <span>{{ $activeSquad['team_name'] }} Squad</span>
@@ -356,8 +356,8 @@
 
                                     <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
                                         @forelse($activeSquad['players'] ?? [] as $player)
-                                            <div class="p-3 rounded-xl bg-slate-950/70 border border-slate-800/80 hover:border-slate-700 transition flex items-center space-x-3">
-                                                <div class="w-10 h-10 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center shrink-0 overflow-hidden">
+                                            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 hover:border-slate-300 transition flex items-center space-x-3">
+                                                <div class="w-10 h-10 rounded-full bg-slate-800 border border-slate-300 flex items-center justify-center shrink-0 overflow-hidden">
                                                     @if(!empty($player['image_url']))
                                                         <img src="{{ $player['image_url'] }}" alt="{{ $player['name'] }}" class="w-full h-full object-cover" loading="lazy" onerror="this.onerror=null; this.style.display='none';" />
                                                     @else
@@ -391,7 +391,7 @@
                                 </div>
                             @endif
                         @else
-                            <div class="text-center py-16 bg-slate-900/40 rounded-2xl border border-slate-800">
+                            <div class="text-center py-16 bg-white/40 rounded-2xl border border-slate-200">
                                 <span class="text-4xl">👥</span>
                                 <h3 class="text-base font-bold text-slate-200 mt-3">Squads Unavailable</h3>
                                 <p class="text-xs text-slate-400 mt-1">Full team rosters will be updated as soon as team line-ups are announced.</p>
@@ -407,8 +407,8 @@
 
                 <!-- Mini Points Table Widget (when hasPointsTable) -->
                 @if($hasPointsTable && !empty($pointsTable))
-                    <div class="rounded-2xl p-4 bg-slate-900/90 border border-slate-800 shadow-xl space-y-3">
-                        <div class="flex items-center justify-between pb-2 border-b border-slate-800">
+                    <div class="rounded-2xl p-4 bg-white/95 border border-slate-200 shadow-xl space-y-3">
+                        <div class="flex items-center justify-between pb-2 border-b border-slate-200">
                             <h4 class="text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
                                 <span>📊</span>
                                 <span>Standings</span>
@@ -440,8 +440,8 @@
 
                 <!-- Latest Series News Widget -->
                 @if(count($seriesNews) > 0)
-                    <div class="rounded-2xl p-4 bg-slate-900/90 border border-slate-800 shadow-xl space-y-3">
-                        <div class="flex items-center justify-between pb-2 border-b border-slate-800">
+                    <div class="rounded-2xl p-4 bg-white/95 border border-slate-200 shadow-xl space-y-3">
+                        <div class="flex items-center justify-between pb-2 border-b border-slate-200">
                             <h4 class="text-xs font-bold uppercase tracking-wider text-white flex items-center gap-1.5">
                                 <span>📰</span>
                                 <span>Tournament News</span>
@@ -459,7 +459,7 @@
                                     class="flex gap-3 group items-center"
                                 >
                                     @if(!empty($art->featured_image_url))
-                                        <div class="w-14 h-14 rounded-xl overflow-hidden bg-slate-950 shrink-0">
+                                        <div class="w-14 h-14 rounded-xl overflow-hidden bg-slate-50 shrink-0">
                                             <img src="{{ $art->featured_image_url }}" alt="{{ $art->title }}" class="w-full h-full object-cover group-hover:scale-105 transition" loading="lazy" onerror="this.onerror=null; this.style.display='none';" />
                                         </div>
                                     @endif
@@ -503,7 +503,7 @@
                 </div>
 
                 <!-- Cricwire Social Card (YouTube & Instagram) -->
-                <div class="rounded-2xl p-4 bg-slate-900/90 border border-slate-800 shadow-xl space-y-3">
+                <div class="rounded-2xl p-4 bg-white/95 border border-slate-200 shadow-xl space-y-3">
                     <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
                         <span>🌐</span>
                         <span>Official Social Handles</span>
@@ -513,7 +513,7 @@
                             href="https://youtube.com/@cricwire" 
                             target="_blank" 
                             rel="noopener noreferrer" 
-                            class="p-2.5 rounded-xl bg-slate-950/80 border border-slate-800 hover:border-red-500/40 text-center transition group"
+                            class="p-2.5 rounded-xl bg-white/90 border border-slate-200 hover:border-red-500/40 text-center transition group"
                         >
                             <span class="text-lg">📺</span>
                             <div class="text-[11px] font-bold text-white group-hover:text-red-400 transition-colors mt-0.5">YouTube</div>
@@ -523,7 +523,7 @@
                             href="https://instagram.com/cricwire" 
                             target="_blank" 
                             rel="noopener noreferrer" 
-                            class="p-2.5 rounded-xl bg-slate-950/80 border border-slate-800 hover:border-pink-500/40 text-center transition group"
+                            class="p-2.5 rounded-xl bg-white/90 border border-slate-200 hover:border-pink-500/40 text-center transition group"
                         >
                             <span class="text-lg">📸</span>
                             <div class="text-[11px] font-bold text-white group-hover:text-pink-400 transition-colors mt-0.5">Instagram</div>
@@ -534,7 +534,7 @@
 
                 <!-- Sidebar Ad Slot (Zero Whitespace if null) -->
                 @if($sidebarAd)
-                    <div class="rounded-2xl overflow-hidden border border-slate-800/80 shadow-xl">
+                    <div class="rounded-2xl overflow-hidden border border-slate-200/80 shadow-xl">
                         <a href="{{ route('ad.redirect', $sidebarAd) }}" target="_blank" rel="noopener sponsored" class="block">
                             <img src="{{ asset('storage/' . $sidebarAd->image_path) }}" alt="{{ $sidebarAd->title ?? 'Sponsor' }}" class="w-full object-cover rounded-2xl" />
                         </a>

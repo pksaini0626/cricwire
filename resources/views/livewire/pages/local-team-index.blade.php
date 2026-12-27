@@ -1,4 +1,4 @@
-<div class="min-h-screen bg-slate-950 text-slate-100 pb-24">
+<div class="min-h-screen bg-slate-50 text-slate-900 pb-24">
     <x-header />
 
     <main class="max-w-6xl mx-auto px-4 py-6 sm:py-8 space-y-6 sm:space-y-8">
@@ -30,8 +30,8 @@
         <section class="space-y-4">
             <h2 class="text-xl sm:text-2xl font-extrabold text-white">My Teams</h2>
             @if ($myTeams->isEmpty())
-                <div class="rounded-2xl border border-dashed border-slate-800 bg-slate-900 p-8 text-center space-y-3">
-                    <div class="mx-auto h-12 w-12 rounded-xl bg-slate-950/70 border border-slate-800 flex items-center justify-center text-slate-400">
+                <div class="rounded-2xl border border-dashed border-slate-200 bg-white p-8 text-center space-y-3">
+                    <div class="mx-auto h-12 w-12 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-center text-slate-400">
                         <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M18 18.72a9.094 9.094 0 0 0 3.741-.479 3 3 0 0 0-4.682-2.72m.94 3.198.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0 1 12 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 0 1 6 18.719m12 0a5.971 5.971 0 0 0-.941-3.197m0 0A5.995 5.995 0 0 0 12 12.75a5.995 5.995 0 0 0-5.058 2.772m0 0a3 3 0 0 0-4.681 2.72 8.986 8.986 0 0 0 3.74.477m.94-3.197a5.971 5.971 0 0 0-.94 3.197M15 6.75a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
                         </svg>
@@ -46,9 +46,9 @@
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     @foreach ($myTeams as $team)
                         <a href="{{ route('local-cricket.teams.show', $team->slug) }}" wire:navigate
-                           class="flex items-center gap-4 rounded-2xl border border-slate-800 bg-slate-900 p-5 hover:border-amber-500/40 transition">
+                           class="flex items-center gap-4 rounded-2xl border border-slate-200 bg-white p-5 hover:border-amber-500/40 transition">
                             @if ($team->logo_path)
-                                <img src="{{ Storage::url($team->logo_path) }}" alt="{{ $team->name }}" class="w-12 h-12 rounded-xl object-cover border border-slate-800 shrink-0">
+                                <img src="{{ Storage::url($team->logo_path) }}" alt="{{ $team->name }}" class="w-12 h-12 rounded-xl object-cover border border-slate-200 shrink-0">
                             @else
                                 <div class="w-12 h-12 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-400 flex items-center justify-center font-extrabold text-base shrink-0">
                                     {{ strtoupper(substr($team->name, 0, 2)) }}
@@ -96,7 +96,7 @@
                     <p class="text-xs text-slate-400 mt-0.5">Showing teams registered in your profile city.</p>
                 </div>
                 <input type="text" wire:model.live.debounce.300ms="search" placeholder="Search teams in your city..."
-                       class="w-full sm:w-80 rounded-xl bg-slate-950 border border-slate-800 px-4 py-3 text-sm text-white placeholder:text-slate-500 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 outline-none">
+                       class="w-full sm:w-80 rounded-xl bg-slate-50 border border-slate-200 px-4 py-3 text-sm text-white placeholder:text-slate-500 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 outline-none">
             </div>
 
             @if ($userCity === '')
@@ -108,18 +108,18 @@
                     </a>
                 </div>
             @elseif ($areaTeams->isEmpty())
-                <div class="rounded-2xl border border-dashed border-slate-800 bg-slate-900 p-8 text-center space-y-3">
+                <div class="rounded-2xl border border-dashed border-slate-200 bg-white p-8 text-center space-y-3">
                     <p class="text-sm text-slate-400">No registered teams found in {{ $userCity }} yet.</p>
                 </div>
             @else
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     @foreach ($areaTeams as $team)
                         <a href="{{ route('local-cricket.teams.show', $team->slug) }}" wire:navigate
-                           class="flex items-center gap-4 rounded-2xl border border-slate-800 bg-slate-900 p-5 hover:border-amber-500/40 transition">
+                           class="flex items-center gap-4 rounded-2xl border border-slate-200 bg-white p-5 hover:border-amber-500/40 transition">
                             @if ($team->logo_path)
-                                <img src="{{ Storage::url($team->logo_path) }}" alt="{{ $team->name }}" class="w-12 h-12 rounded-xl object-cover border border-slate-800 shrink-0">
+                                <img src="{{ Storage::url($team->logo_path) }}" alt="{{ $team->name }}" class="w-12 h-12 rounded-xl object-cover border border-slate-200 shrink-0">
                             @else
-                                <div class="w-12 h-12 rounded-xl bg-slate-950 border border-slate-800 text-slate-300 flex items-center justify-center font-extrabold text-base shrink-0">
+                                <div class="w-12 h-12 rounded-xl bg-slate-50 border border-slate-200 text-slate-300 flex items-center justify-center font-extrabold text-base shrink-0">
                                     {{ strtoupper(substr($team->name, 0, 2)) }}
                                 </div>
                             @endif

@@ -1,13 +1,13 @@
 @extends('components.layouts.app')
 
 @section('content')
-<div class="min-h-screen bg-slate-950 text-slate-100 font-sans antialiased pb-24 selection:bg-amber-500 selection:text-black flex flex-col justify-between">
+<div class="min-h-screen bg-slate-50 text-slate-900 font-sans antialiased pb-24 selection:bg-amber-500 selection:text-black flex flex-col justify-between">
     <div>
         <x-header />
 
         <main class="max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
             <!-- Breadcrumbs / Top Indicator -->
-            <div class="border-b border-slate-800 pb-5 mb-8">
+            <div class="border-b border-slate-200 pb-5 mb-8">
                 <div class="flex items-center gap-2 text-xs font-black uppercase tracking-widest text-amber-400">
                     <a href="{{ route('home') }}" wire:navigate class="hover:underline text-slate-400">Home</a>
                     <span>/</span>
@@ -20,7 +20,7 @@
             <div class="space-y-8 text-slate-300 text-sm leading-relaxed">
                 
                 <!-- ACCEPTANCE -->
-                <section class="space-y-3 bg-slate-900/40 border border-slate-800/80 rounded-2xl p-5">
+                <section class="space-y-3 bg-white/40 border border-slate-200/80 rounded-2xl p-5">
                     <h2 class="text-lg font-bold text-white uppercase tracking-wider flex items-center gap-2">
                         <span class="text-amber-400">1.</span> Acceptance of Terms
                     </h2>
@@ -69,7 +69,7 @@
                 </section>
 
                 <!-- ACCEPTABLE USE -->
-                <section class="space-y-3 bg-slate-900/40 border border-slate-800/80 rounded-2xl p-5">
+                <section class="space-y-3 bg-white/40 border border-slate-200/80 rounded-2xl p-5">
                     <h2 class="text-lg font-bold text-white uppercase tracking-wider flex items-center gap-2">
                         <span class="text-amber-400">3.</span> Acceptable Use & Conduct
                     </h2>
@@ -83,7 +83,7 @@
                 </section>
 
                 <!-- INTELLECTUAL PROPERTY -->
-                <section class="space-y-3 bg-slate-900/40 border border-slate-800/80 rounded-2xl p-5">
+                <section class="space-y-3 bg-white/40 border border-slate-200/80 rounded-2xl p-5">
                     <h2 class="text-lg font-bold text-white uppercase tracking-wider flex items-center gap-2">
                         <span class="text-amber-400">4.</span> Intellectual Property & Fair Use
                     </h2>
@@ -96,7 +96,7 @@
                 </section>
 
                 <!-- THIRD-PARTY FEED ACCURACY & DISCLAIMERS -->
-                <section class="space-y-3 bg-slate-900/40 border border-slate-800/80 rounded-2xl p-5">
+                <section class="space-y-3 bg-white/40 border border-slate-200/80 rounded-2xl p-5">
                     <h2 class="text-lg font-bold text-white uppercase tracking-wider flex items-center gap-2">
                         <span class="text-amber-400">5.</span> Third-Party Sports Feeds & Accuracy Disclaimers
                     </h2>
@@ -106,7 +106,7 @@
                 </section>
 
                 <!-- LIMITATION OF LIABILITY -->
-                <section class="space-y-3 bg-slate-900/40 border border-slate-800/80 rounded-2xl p-5">
+                <section class="space-y-3 bg-white/40 border border-slate-200/80 rounded-2xl p-5">
                     <h2 class="text-lg font-bold text-white uppercase tracking-wider flex items-center gap-2">
                         <span class="text-amber-400">6.</span> Limitation of Liability
                     </h2>
@@ -116,7 +116,7 @@
                 </section>
 
                 <!-- TERMINATION & MODIFICATIONS -->
-                <section class="space-y-3 bg-slate-900/40 border border-slate-800/80 rounded-2xl p-5">
+                <section class="space-y-3 bg-white/40 border border-slate-200/80 rounded-2xl p-5">
                     <h2 class="text-lg font-bold text-white uppercase tracking-wider flex items-center gap-2">
                         <span class="text-amber-400">7.</span> Modifications & Governing Law
                     </h2>
@@ -136,14 +136,14 @@
                 </section>
 
                 <!-- CONTACT -->
-                <section class="space-y-3 pt-6 border-t border-slate-800">
+                <section class="space-y-3 pt-6 border-t border-slate-200">
                     <h2 class="text-lg font-bold text-white uppercase tracking-wider flex items-center gap-2">
                         <span class="text-amber-400">9.</span> Contact Us
                     </h2>
                     <p class="text-xs sm:text-sm text-slate-400">
                         If you have questions or concerns regarding our Terms and Conditions, reach out to us at:
                     </p>
-                    <div class="inline-flex items-center gap-2 bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 text-xs sm:text-sm font-mono text-amber-400">
+                    <div class="inline-flex items-center gap-2 bg-white border border-slate-200 rounded-xl px-4 py-3 text-xs sm:text-sm font-mono text-amber-400">
                         <span>✉️</span>
                         <span>team@cricwire.in</span>
                     </div>

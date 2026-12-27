@@ -8,7 +8,7 @@
         </div>
         <div class="flex flex-wrap gap-2">
             <a href="{{ route('local-cricket.challenges.open') }}"
-               class="inline-flex items-center rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
+               class="inline-flex items-center rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-300 dark:bg-slate-800 dark:text-slate-200">
                 Open Challenges
             </a>
             <a href="{{ route('local-cricket.challenges.create') }}"
@@ -38,7 +38,7 @@
     @enderror
 
     {{-- Tabs --}}
-    <div class="mb-6 flex gap-2 overflow-x-auto border-b border-slate-200 pb-2 dark:border-slate-700">
+    <div class="mb-6 flex gap-2 overflow-x-auto border-b border-slate-200 pb-2 dark:border-slate-300">
         @php
             $tabs = [
                 'inbox' => ['label' => 'Inbox', 'count' => $inboxChallenges->count()],
@@ -89,14 +89,14 @@
     @endphp
 
     @if ($items->isEmpty())
-        <div class="rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center dark:border-slate-700 dark:bg-slate-900">
+        <div class="rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center dark:border-slate-300 dark:bg-white">
             <p class="text-sm font-medium text-slate-700 dark:text-slate-300">No challenges in {{ ucfirst($tab) }} yet.</p>
             <p class="mt-1 text-xs text-slate-500">Create a new challenge or browse open challenges near you.</p>
         </div>
     @else
         <div class="space-y-3">
             @foreach ($items as $ch)
-                <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-900">
+                <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-300 dark:bg-white">
                     <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                         <div class="min-w-0">
                             <div class="flex flex-wrap items-center gap-2">

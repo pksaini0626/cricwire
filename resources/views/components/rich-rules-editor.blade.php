@@ -12,9 +12,9 @@
     class="space-y-2">
     <label class="block text-xs font-bold uppercase tracking-wider text-slate-300">{{ $label }}</label>
 
-    <div class="rounded-xl border border-slate-700 bg-slate-900 overflow-hidden">
+    <div class="rounded-xl border border-slate-300 bg-white overflow-hidden">
         {{-- Toolbar --}}
-        <div class="flex flex-wrap items-center gap-1 border-b border-slate-800 bg-slate-950/70 px-3 py-2">
+        <div class="flex flex-wrap items-center gap-1 border-b border-slate-200 bg-slate-50 px-3 py-2">
             <button type="button" @click="exec('bold')" class="rounded px-2 py-1 text-xs font-bold text-slate-300 hover:bg-slate-800 hover:text-white" title="Bold">B</button>
             <button type="button" @click="exec('italic')" class="rounded px-2 py-1 text-xs italic text-slate-300 hover:bg-slate-800 hover:text-white" title="Italic">I</button>
             <button type="button" @click="exec('underline')" class="rounded px-2 py-1 text-xs underline text-slate-300 hover:bg-slate-800 hover:text-white" title="Underline">U</button>
@@ -31,7 +31,7 @@
              contenteditable="true"
              @input="content = $refs.editor.innerHTML"
              data-placeholder="{{ $placeholder }}"
-             class="min-h-[150px] max-h-[320px] overflow-y-auto px-4 py-3 text-sm text-slate-100 focus:outline-none prose prose-invert prose-sm max-w-none">
+             class="min-h-[150px] max-h-[320px] overflow-y-auto px-4 py-3 text-sm text-slate-900 focus:outline-none prose prose-invert prose-sm max-w-none">
         </div>
     </div>
 </div>

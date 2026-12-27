@@ -1,4 +1,4 @@
-<div class="min-h-screen bg-slate-950 text-slate-100 pb-24">
+<div class="min-h-screen bg-slate-50 text-slate-900 pb-24">
     <x-header />
 
     <main class="max-w-6xl mx-auto px-4 py-6 sm:py-8 space-y-6 sm:space-y-8">
@@ -30,15 +30,15 @@
         @endif
 
         {{-- Team Header with Banner --}}
-        <div class="rounded-2xl border border-slate-800 bg-slate-900 overflow-hidden">
-            <div class="relative h-36 sm:h-48 w-full bg-slate-950">
+        <div class="rounded-2xl border border-slate-200 bg-white overflow-hidden">
+            <div class="relative h-36 sm:h-48 w-full bg-slate-50">
                 <img src="{{ $team->banner_path ? Storage::url($team->banner_path) : asset('images/default-team-banner.svg') }}"
                      alt="{{ $team->name }} Banner"
                      class="h-full w-full object-cover">
                 <div class="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/30 to-transparent"></div>
                 @if (auth()->check() && ((int) $team->created_by === (int) auth()->id() || (int) $team->created_by_user_id === (int) auth()->id()))
                     <a href="{{ route('local-cricket.teams.edit', $team->slug) }}" wire:navigate
-                       class="absolute top-3 right-3 inline-flex items-center gap-1.5 rounded-xl border border-slate-700/80 bg-slate-950/80 backdrop-blur px-3.5 py-2 text-xs font-bold text-white hover:border-amber-400/60 hover:text-amber-400 transition">
+                       class="absolute top-3 right-3 inline-flex items-center gap-1.5 rounded-xl border border-slate-300/80 bg-white/90 backdrop-blur px-3.5 py-2 text-xs font-bold text-white hover:border-amber-400/60 hover:text-amber-400 transition">
                         Edit Team
                     </a>
                 @endif
@@ -46,9 +46,9 @@
 
             <div class="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center gap-5 -mt-10 sm:-mt-12 relative">
                 @if ($team->logo_path)
-                    <img src="{{ Storage::url($team->logo_path) }}" alt="{{ $team->name }}" class="w-20 h-20 rounded-2xl object-cover border-2 border-slate-800 bg-slate-950 shrink-0 shadow-lg">
+                    <img src="{{ Storage::url($team->logo_path) }}" alt="{{ $team->name }}" class="w-20 h-20 rounded-2xl object-cover border-2 border-slate-200 bg-slate-50 shrink-0 shadow-lg">
                 @else
-                    <div class="w-20 h-20 rounded-2xl bg-slate-950 border-2 border-amber-500/40 text-amber-400 flex items-center justify-center font-extrabold text-2xl shrink-0 shadow-lg">
+                    <div class="w-20 h-20 rounded-2xl bg-slate-50 border-2 border-amber-500/40 text-amber-400 flex items-center justify-center font-extrabold text-2xl shrink-0 shadow-lg">
                         {{ strtoupper(substr($team->name, 0, 2)) }}
                     </div>
                 @endif
@@ -62,7 +62,7 @@
                     <div class="flex flex-wrap gap-3 text-xs text-slate-300 pt-1">
                         <span class="rounded-full bg-indigo-500/10 border border-indigo-500/30 px-3 py-1 text-indigo-300 font-bold">Admin: {{ $team->admin?->name ?? $team->creator?->name ?? 'N/A' }}</span>
                         <span class="rounded-full bg-amber-500/10 border border-amber-500/30 px-3 py-1 text-amber-400 font-bold">Captain: {{ $team->captain?->name ?? 'Not assigned' }}</span>
-                        <span class="rounded-full bg-slate-950 border border-slate-800 px-3 py-1 text-slate-300 font-semibold">Vice Captain: {{ $team->viceCaptain?->name ?? 'Not assigned' }}</span>
+                        <span class="rounded-full bg-slate-50 border border-slate-200 px-3 py-1 text-slate-300 font-semibold">Vice Captain: {{ $team->viceCaptain?->name ?? 'Not assigned' }}</span>
                     </div>
                     <div class="flex flex-wrap items-center gap-4 text-xs text-slate-300 pt-1">
                         <span>Played: <strong class="text-white">{{ (int) $team->matches_played }}</strong></span>
@@ -91,7 +91,7 @@
         {{-- Team Role Counts --}}
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
             @foreach ($counts as $label => $count)
-                <div class="rounded-2xl border border-slate-800 bg-slate-900 p-4 text-center">
+                <div class="rounded-2xl border border-slate-200 bg-white p-4 text-center">
                     <div class="text-xl font-extrabold text-white">{{ $count }}</div>
                     <div class="text-xs text-slate-400 mt-0.5">{{ $label }}</div>
                 </div>
@@ -100,14 +100,14 @@
 
         {{-- Player Invite Link --}}
         @if ($team->team_token)
-            <div class="rounded-2xl border border-slate-800 bg-slate-900 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div class="text-xs text-slate-400 break-all">
                     <strong class="block text-white font-bold mb-0.5">Player Invite Link</strong>
                     {{ url('/local-cricket/join-team/' . $team->team_token) }}
                 </div>
                 <button type="button"
                         onclick="navigator.clipboard.writeText('{{ url('/local-cricket/join-team/' . $team->team_token) }}')"
-                        class="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-700 bg-slate-950 px-4 py-2.5 text-xs font-bold text-white hover:border-amber-400/50 transition shrink-0">
+                        class="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-slate-50 px-4 py-2.5 text-xs font-bold text-white hover:border-amber-400/50 transition shrink-0">
                     <svg class="h-4 w-4 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15.666 3.888A2.25 2.25 0 0 0 13.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 0 1-.75.75H9a.75.75 0 0 1-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 0 1-2.25 2.25H6.75A2.25 2.25 0 0 1 4.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 0 1 1.927-.184" />
                     </svg>
@@ -116,14 +116,14 @@
             </div>
 
             {{-- Send Team Invite via Email --}}
-            <form wire:submit.prevent="sendEmailInvite" class="rounded-2xl border border-slate-800 bg-slate-900 p-4 sm:p-5 space-y-3">
+            <form wire:submit.prevent="sendEmailInvite" class="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 space-y-3">
                 <div class="flex flex-col sm:flex-row sm:items-center gap-3">
                     <div class="flex-1">
                         <label class="block text-xs font-bold text-white mb-1">Invite Friend via Email</label>
                         <input type="email"
                                wire:model="inviteEmail"
                                placeholder="friend@example.com"
-                               class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-amber-400 focus:outline-none" />
+                               class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-amber-400 focus:outline-none" />
                         @error('inviteEmail')
                             <span class="text-xs text-rose-400 mt-1 block">{{ $message }}</span>
                         @enderror
@@ -146,11 +146,11 @@
         @if ($this->canManageTeam)
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {{-- Add Verified Cricwire Player --}}
-                <div class="rounded-2xl border border-slate-800 bg-slate-900 p-5 space-y-3">
+                <div class="rounded-2xl border border-slate-200 bg-white p-5 space-y-3">
                     <h2 class="text-sm font-extrabold text-white">Add Registered Player (Verified)</h2>
                     <div class="flex gap-2">
                         <input type="text" wire:model="playerSearch" placeholder="@username, User ID, or Email"
-                               class="flex-1 rounded-xl bg-slate-950 border border-slate-800 px-4 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 outline-none">
+                               class="flex-1 rounded-xl bg-slate-50 border border-slate-200 px-4 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 outline-none">
                         <button type="button" wire:click="searchRegisteredPlayer" wire:loading.attr="disabled"
                                 class="cursor-pointer rounded-xl bg-amber-500 px-4 py-2.5 text-xs font-extrabold text-slate-950 hover:bg-amber-400 transition disabled:opacity-50 disabled:cursor-not-allowed">
                             Search
@@ -173,7 +173,7 @@
                             </div>
                             <div class="flex items-center gap-2">
                                 <input type="number" wire:model="registeredAge" min="10" max="80" placeholder="Age*" required
-                                       class="w-20 rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-xs text-white focus:border-amber-500 outline-none">
+                                       class="w-20 rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-xs text-white focus:border-amber-500 outline-none">
                                 <button type="button" wire:click="addRegisteredPlayer" wire:loading.attr="disabled"
                                         class="cursor-pointer rounded-xl bg-amber-500 px-4 py-2 text-xs font-extrabold text-slate-950 hover:bg-amber-400 transition disabled:opacity-50 disabled:cursor-not-allowed">
                                     Add
@@ -185,19 +185,19 @@
                 </div>
 
                 {{-- Add Unverified Player by Name --}}
-                <div class="rounded-2xl border border-slate-800 bg-slate-900 p-5 space-y-3">
+                <div class="rounded-2xl border border-slate-200 bg-white p-5 space-y-3">
                     <h2 class="text-sm font-extrabold text-white">Add Unverified Player (Name Only)</h2>
                     <form wire:submit="addUnverifiedPlayer" class="space-y-3">
                         <div>
                             <input type="text" wire:model="unverifiedName" placeholder="Player full name" required
-                                   class="w-full rounded-xl bg-slate-950 border border-slate-800 px-4 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 outline-none">
+                                   class="w-full rounded-xl bg-slate-50 border border-slate-200 px-4 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 outline-none">
                             @error('unverifiedName') <p class="text-xs text-red-400 mt-1">{{ $message }}</p> @enderror
                         </div>
                         <div class="grid grid-cols-1 sm:grid-cols-[5.5rem_1fr_auto] gap-2">
                             <input type="number" wire:model="unverifiedAge" min="10" max="80" placeholder="Age*" required
-                                   class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-amber-500 outline-none">
+                                   class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-amber-500 outline-none">
                             <select wire:model="unverifiedPlayingRole"
-                                    class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2.5 text-sm text-white focus:border-amber-500 outline-none">
+                                    class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3 py-2.5 text-sm text-white focus:border-amber-500 outline-none">
                                 <option value="Batsman">Batsman</option>
                                 <option value="Bowler">Bowler</option>
                                 <option value="All Rounder">All Rounder</option>
@@ -237,7 +237,7 @@
         @endif
 
         {{-- Squad List --}}
-        <div class="rounded-2xl border border-slate-800 bg-slate-900 p-5 space-y-4">
+        <div class="rounded-2xl border border-slate-200 bg-white p-5 space-y-4">
             <h2 class="text-xl sm:text-2xl font-extrabold text-white">Squad ({{ $activeMembers->count() }} / 15)</h2>
             <div class="divide-y divide-slate-800">
                 @forelse ($activeMembers as $member)
@@ -254,7 +254,7 @@
                     @endphp
                     <div class="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div class="flex items-center gap-3 min-w-0">
-                            <div class="h-10 w-10 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-center text-xs font-extrabold text-amber-400 shrink-0">
+                            <div class="h-10 w-10 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-center text-xs font-extrabold text-amber-400 shrink-0">
                                 {{ strtoupper(substr($displayName, 0, 2)) }}
                             </div>
                             <div class="min-w-0">
@@ -306,7 +306,7 @@
                                     <button type="button" wire:click="makeViceCaptain({{ $member->id }})"
                                             @disabled(! $canLead)
                                             title="{{ $canLead ? 'Assign as Vice Captain' : 'Only verified registered players can be Captain/VC' }}"
-                                            class="rounded-lg border px-3 py-1.5 text-xs font-bold transition {{ $canLead ? 'cursor-pointer border-slate-700 bg-slate-950 text-white hover:border-amber-400/50' : 'cursor-not-allowed border-slate-800 bg-slate-900/50 text-slate-600' }}">
+                                            class="rounded-lg border px-3 py-1.5 text-xs font-bold transition {{ $canLead ? 'cursor-pointer border-slate-300 bg-slate-50 text-white hover:border-amber-400/50' : 'cursor-not-allowed border-slate-200 bg-white/50 text-slate-600' }}">
                                         Make Vice Captain
                                     </button>
                                 @endif
@@ -314,7 +314,7 @@
                                         wire:confirm="Assign {{ $displayName }} as Captain?"
                                         @disabled(! $canLead)
                                         title="{{ $canLead ? 'Assign Captain Role' : 'Only verified registered players can be Captain/VC' }}"
-                                        class="rounded-lg border px-3 py-1.5 text-xs font-bold transition {{ $canLead ? 'cursor-pointer border-amber-500/30 bg-amber-500/10 text-amber-400 hover:bg-amber-500/20' : 'cursor-not-allowed border-slate-800 bg-slate-900/50 text-slate-600' }}">
+                                        class="rounded-lg border px-3 py-1.5 text-xs font-bold transition {{ $canLead ? 'cursor-pointer border-amber-500/30 bg-amber-500/10 text-amber-400 hover:bg-amber-500/20' : 'cursor-not-allowed border-slate-200 bg-white/50 text-slate-600' }}">
                                     Make Captain
                                 </button>
                                 @if (! $isAdminMember)

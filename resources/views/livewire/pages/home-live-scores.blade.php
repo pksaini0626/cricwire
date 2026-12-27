@@ -396,7 +396,7 @@
                                         <div class="h-3.5 w-14 bg-slate-800 rounded"></div>
                                     </div>
                                 </div>
-                                <div class="mt-3 pt-2.5 border-t border-slate-800/70 flex items-center justify-between">
+                                <div class="mt-3 pt-2.5 border-t border-slate-200/70 flex items-center justify-between">
                                     <div class="h-3 w-40 bg-slate-800 rounded"></div>
                                     <div class="h-3 w-16 bg-slate-800 rounded"></div>
                                 </div>
@@ -833,7 +833,7 @@
                                     $latestInning = $liveLocalMatch->innings->sortByDesc('inning_number')->first();
                                 @endphp
                                 <article class="group relative rounded-2xl bg-white border border-emerald-500/30 hover:border-emerald-400/60 p-4 sm:p-5 shadow-[0_8px_24px_-12px_rgba(0,0,0,0.65)] transition-colors focus-within:ring-2 focus-within:ring-emerald-400">
-                                    <div class="flex flex-wrap items-center justify-between gap-2 pb-3.5 border-b border-slate-800/80">
+                                    <div class="flex flex-wrap items-center justify-between gap-2 pb-3.5 border-b border-slate-200/80">
                                         <div class="flex items-center gap-2 min-w-0">
                                             <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">
                                                 {{ $cityLabel }}
@@ -845,7 +845,7 @@
                                         </div>
                                         <div class="flex items-center gap-2">
                                             @if($liveLocalMatch->overs)
-                                                <span class="px-2.5 py-0.5 rounded-full bg-slate-800/90 border border-slate-700 text-slate-800 text-[11px] font-medium">
+                                                <span class="px-2.5 py-0.5 rounded-full bg-slate-800/90 border border-slate-300 text-slate-800 text-[11px] font-medium">
                                                     {{ $liveLocalMatch->overs }} Overs
                                                 </span>
                                             @endif
@@ -877,7 +877,7 @@
 
                                         <div class="flex items-center justify-between gap-3">
                                             <div class="flex items-center gap-2.5 min-w-0">
-                                                <span class="w-9 h-9 rounded-full bg-slate-800 border border-slate-700 text-slate-800 text-xs font-bold flex items-center justify-center shrink-0" aria-hidden="true">
+                                                <span class="w-9 h-9 rounded-full bg-slate-800 border border-slate-300 text-slate-800 text-xs font-bold flex items-center justify-center shrink-0" aria-hidden="true">
                                                     {{ $teamInitials($teamBName) }}
                                                 </span>
                                                 <span class="text-sm sm:text-base font-semibold text-slate-900 truncate">{{ $teamBName }}</span>
@@ -890,7 +890,7 @@
                                         </div>
                                     </div>
 
-                                    <div class="flex items-center justify-between gap-3 pt-3.5 border-t border-slate-800/80">
+                                    <div class="flex items-center justify-between gap-3 pt-3.5 border-t border-slate-200/80">
                                         <div class="flex items-center gap-1.5 text-xs text-slate-700 min-w-0">
                                             <svg class="w-4 h-4 text-slate-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                                 <path d="M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10Z" />
@@ -920,13 +920,13 @@
                                             $teamAName = $lm->teamA?->name ?? 'Team A';
                                             $teamBName = $lm->teamB?->name ?? 'Team B';
                                         @endphp
-                                        <article class="group relative rounded-2xl bg-white border border-slate-800 hover:border-emerald-500/45 p-4 shadow-[0_8px_24px_-12px_rgba(0,0,0,0.6)] transition-colors focus-within:ring-2 focus-within:ring-emerald-400 flex flex-col justify-between gap-3.5">
+                                        <article class="group relative rounded-2xl bg-white border border-slate-200 hover:border-emerald-500/45 p-4 shadow-[0_8px_24px_-12px_rgba(0,0,0,0.6)] transition-colors focus-within:ring-2 focus-within:ring-emerald-400 flex flex-col justify-between gap-3.5">
                                             <div class="flex flex-wrap items-center justify-between gap-2">
                                                 <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">
                                                     {{ $cityLabel }}
                                                 </span>
                                                 <div class="flex items-center gap-1.5">
-                                                    <span class="px-2 py-0.5 rounded-full bg-slate-800/90 border border-slate-700 text-slate-800 text-[11px] font-medium">
+                                                    <span class="px-2 py-0.5 rounded-full bg-slate-800/90 border border-slate-300 text-slate-800 text-[11px] font-medium">
                                                         {{ $lm->overs }} Overs
                                                     </span>
                                                     <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 text-[11px] font-medium">
@@ -944,7 +944,7 @@
                                                 </h3>
                                             </div>
 
-                                            <div class="flex items-center justify-between gap-2 pt-3 border-t border-slate-800/80">
+                                            <div class="flex items-center justify-between gap-2 pt-3 border-t border-slate-200/80">
                                                 <div class="flex items-center gap-1.5 text-xs text-slate-700 min-w-0">
                                                     <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                                         <path d="M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10Z" />
@@ -1014,7 +1014,7 @@
                                 @endphp
                                 <article class="group relative rounded-2xl bg-white border border-emerald-500/25 hover:border-emerald-400/55 p-4 sm:p-5 shadow-[0_8px_24px_-12px_rgba(0,0,0,0.65)] transition-colors focus-within:ring-2 focus-within:ring-emerald-400">
                                     <!-- Top Row -->
-                                    <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-800/80">
+                                    <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-200/80">
                                         <div class="space-y-0.5 min-w-0">
                                             <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">
                                                 {{ $cardCity }}
@@ -1024,7 +1024,7 @@
                                             </div>
                                         </div>
                                         <div class="flex items-center gap-2 shrink-0">
-                                            <span class="px-2.5 py-1 rounded-full bg-slate-800/90 border border-slate-700 text-slate-800 text-[11px] font-medium">
+                                            <span class="px-2.5 py-1 rounded-full bg-slate-800/90 border border-slate-300 text-slate-800 text-[11px] font-medium">
                                                 {{ $cardOvers }} Overs
                                             </span>
                                             <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/12 border border-emerald-500/30 text-emerald-300 text-[11px] font-semibold">
@@ -1050,12 +1050,12 @@
                                                 </span>
                                             </div>
 
-                                            <span class="shrink-0 px-2.5 py-1 rounded-full bg-slate-800/90 border border-slate-700 text-[11px] font-bold uppercase tracking-wider text-slate-700">
+                                            <span class="shrink-0 px-2.5 py-1 rounded-full bg-slate-800/90 border border-slate-300 text-[11px] font-bold uppercase tracking-wider text-slate-700">
                                                 VS
                                             </span>
 
                                             <div class="flex flex-col sm:flex-row-reverse items-center gap-2.5 flex-1 min-w-0 text-center sm:text-right">
-                                                <span class="w-11 h-11 rounded-full bg-slate-800 border border-slate-700 text-slate-800 text-sm font-bold flex items-center justify-center shrink-0" aria-hidden="true">
+                                                <span class="w-11 h-11 rounded-full bg-slate-800 border border-slate-300 text-slate-800 text-sm font-bold flex items-center justify-center shrink-0" aria-hidden="true">
                                                     {{ $teamInitials($cardTeamB) }}
                                                 </span>
                                                 <span class="text-sm sm:text-base font-bold text-slate-900 leading-snug break-words">
@@ -1066,7 +1066,7 @@
                                     </div>
 
                                     <!-- Bottom Row -->
-                                    <div class="flex items-center justify-between gap-3 pt-3.5 border-t border-slate-800/80">
+                                    <div class="flex items-center justify-between gap-3 pt-3.5 border-t border-slate-200/80">
                                         <div class="flex items-center gap-1.5 text-xs text-slate-700 min-w-0">
                                             <svg class="w-4 h-4 text-slate-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                                 <path d="M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10Z" />

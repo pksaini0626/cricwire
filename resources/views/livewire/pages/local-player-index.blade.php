@@ -10,7 +10,7 @@
     $bowlingLabels = \App\Livewire\Components\UserCricketProfile::BOWLING_STYLES;
 @endphp
 
-<div class="min-h-screen flex flex-col bg-[#050E1A] text-slate-100">
+<div class="min-h-screen flex flex-col bg-[#050E1A] text-slate-900">
     <x-header />
 
     <main class="flex-1 bg-white text-slate-900 py-8 sm:py-12">
