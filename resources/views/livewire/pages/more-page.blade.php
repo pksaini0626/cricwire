@@ -373,9 +373,9 @@
                     <div class="flex items-center space-x-2 text-xs text-slate-400 mb-1">
                         <a href="/" wire:navigate class="hover:text-amber-400 transition">Home</a>
                         <span>/</span>
-                        <span class="text-amber-400 font-semibold">Player Hub &amp; Settings</span>
+                        <span class="text-amber-700 font-semibold">Player Hub &amp; Settings</span>
                     </div>
-                    <h1 class="text-2xl lg:text-3xl font-black text-white tracking-tight flex items-center gap-2.5">
+                    <h1 class="text-2xl lg:text-3xl font-black text-slate-900 tracking-tight flex items-center gap-2.5">
                         <span class="text-amber-400">⚡</span> Player Hub, CricGems &amp; Settings
                     </h1>
                 </div>
@@ -445,7 +445,7 @@
                                                 wire:model="captainUsername"
                                                 placeholder="e.g. KingKohli_99 (3-24 chars)"
                                                 maxlength="24"
-                                                class="flex-1 min-w-[180px] bg-slate-50 border border-amber-500/40 rounded-xl px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-amber-400"
+                                                class="flex-1 min-w-[180px] bg-slate-50 border border-amber-500/40 rounded-xl px-3 py-1.5 text-xs text-slate-900 placeholder:text-slate-500 focus:outline-none focus:ring-1 focus:ring-amber-400"
                                             >
                                             <button type="submit" class="px-3.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black transition">
                                                 Save
@@ -568,7 +568,7 @@
                         <div class="rounded-2xl bg-white/95 border border-emerald-500/30 p-4 sm:p-5 shadow-2xl space-y-3">
                             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-3 border-b border-slate-200">
                                 <div>
-                                    <h3 class="text-sm font-black text-white flex items-center gap-2">
+                                    <h3 class="text-sm font-black text-slate-900 flex items-center gap-2">
                                         <span>📒</span> CricGems Passbook (Latest 15 Entries)
                                     </h3>
                                     <p class="text-[11px] text-slate-400 mt-0.5">
@@ -646,12 +646,12 @@
                         <!-- Friends & Friend Request Manager -->
                         <div class="bg-white/95 border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-xl space-y-4">
                             <div class="flex items-center justify-between pb-2 border-b border-slate-200/80">
-                                <div class="text-[11px] font-bold text-amber-400 uppercase tracking-wider flex items-center gap-1.5">
+                                <div class="text-[11px] font-bold text-amber-700 uppercase tracking-wider flex items-center gap-1.5">
                                     <span>🤝</span>
                                     <span>Friends Network ({{ $friendsList->count() }})</span>
                                 </div>
                                 @if($incomingRequests->isNotEmpty())
-                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/20 text-emerald-700 border border-emerald-500/40">
                                         {{ $incomingRequests->count() }} Pending
                                     </span>
                                 @endif
@@ -659,19 +659,19 @@
 
                             <!-- Status Feedback -->
                             @if($friendActionMessage)
-                                <div class="p-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-semibold">
+                                <div class="p-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 text-xs font-semibold">
                                     {{ $friendActionMessage }}
                                 </div>
                             @endif
                             @if($friendActionError)
-                                <div class="p-2.5 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs font-semibold">
+                                <div class="p-2.5 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-700 text-xs font-semibold">
                                     {{ $friendActionError }}
                                 </div>
                             @endif
 
                             <!-- Add New Friend Search Box -->
                             <div class="space-y-2">
-                                <label for="friend-search-input" class="block text-[11px] font-bold text-slate-300">
+                                <label for="friend-search-input" class="block text-[11px] font-bold text-slate-700">
                                     Add New Friend (Player ID, Name or Email)
                                 </label>
                                 <div class="relative">
@@ -680,7 +680,7 @@
                                         type="text"
                                         wire:model.live.debounce.300ms="friendSearch"
                                         placeholder="e.g. CW-104829 or player name..."
-                                        class="w-full bg-slate-50 border border-slate-300 focus:border-amber-400 rounded-xl px-3.5 py-2.5 pl-9 text-xs text-slate-900 placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-amber-400/50 transition"
+                                        class="w-full bg-slate-50 border border-slate-300 focus:border-amber-400 rounded-xl px-3.5 py-2.5 pl-9 text-xs text-slate-900 placeholder:text-slate-500 focus:outline-none focus:ring-1 focus:ring-amber-400/50 transition"
                                     >
                                     <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-xs">🔍</span>
                                 </div>
@@ -696,15 +696,15 @@
                                                 <div class="flex items-center gap-2.5 min-w-0">
                                                     <x-user-avatar :user="$candidate" size="sm" />
                                                     <div class="min-w-0">
-                                                        <div class="text-xs font-bold text-white truncate">{{ $candidate->name }}</div>
-                                                        <div class="text-[10px] font-mono text-amber-300">
+                                                        <div class="text-xs font-bold text-slate-900 truncate">{{ $candidate->name }}</div>
+                                                        <div class="text-[10px] font-mono text-amber-700">
                                                             {{ $candidate->player_code }} • 🏆 {{ (int) $candidate->battles_won }} Wins
                                                         </div>
                                                     </div>
                                                 </div>
 
                                                 @if($rel['status'] === 'accepted')
-                                                    <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 text-[10px] font-bold shrink-0">Friends</span>
+                                                    <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-700 text-[10px] font-bold shrink-0">Friends</span>
                                                 @elseif($rel['status'] === 'outgoing_pending')
                                                     <span class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-400 text-[10px] font-bold shrink-0">Sent</span>
                                                 @elseif($rel['status'] === 'incoming_pending')
@@ -736,8 +736,8 @@
                             @if($incomingRequests->isNotEmpty())
                                 <div class="space-y-2 pt-2 border-t border-slate-200/80">
                                     <div class="flex items-center justify-between">
-                                        <span class="text-[11px] font-bold text-emerald-300 uppercase tracking-wider">Incoming Requests</span>
-                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/20 text-emerald-300">{{ $incomingRequests->count() }}</span>
+                                        <span class="text-[11px] font-bold text-emerald-700 uppercase tracking-wider">Incoming Requests</span>
+                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/20 text-emerald-700">{{ $incomingRequests->count() }}</span>
                                     </div>
                                     <div class="space-y-2">
                                         @foreach($incomingRequests as $req)
@@ -746,8 +746,8 @@
                                                     <div class="flex items-center gap-2.5 min-w-0">
                                                         <x-user-avatar :user="$req->sender" size="sm" />
                                                         <div class="min-w-0">
-                                                            <div class="text-xs font-bold text-white truncate">{{ $req->sender->name }}</div>
-                                                            <div class="text-[10px] font-mono text-amber-300">{{ $req->sender->player_code }}</div>
+                                                            <div class="text-xs font-bold text-slate-900 truncate">{{ $req->sender->name }}</div>
+                                                            <div class="text-[10px] font-mono text-amber-700">{{ $req->sender->player_code }}</div>
                                                         </div>
                                                     </div>
                                                     <div class="flex items-center gap-1.5 shrink-0">
@@ -775,7 +775,7 @@
 
                             <!-- All Friends List -->
                             <div class="space-y-2 pt-2 border-t border-slate-200/80">
-                                <div class="text-[11px] font-bold text-slate-300 uppercase tracking-wider">
+                                <div class="text-[11px] font-bold text-slate-700 uppercase tracking-wider">
                                     All Friends
                                 </div>
                                 @if($friendsList->isEmpty())
@@ -793,9 +793,9 @@
                                                 <div class="flex items-center gap-2.5 min-w-0">
                                                     <x-user-avatar :user="$friend" size="sm" />
                                                     <div class="min-w-0">
-                                                        <div class="text-xs font-bold text-white truncate">{{ $friend->name }}</div>
+                                                        <div class="text-xs font-bold text-slate-900 truncate">{{ $friend->name }}</div>
                                                         <div class="text-[10px] font-mono text-slate-400 flex flex-wrap items-center gap-x-2">
-                                                            <span class="text-amber-300">{{ $friend->player_code }}</span>
+                                                            <span class="text-amber-700">{{ $friend->player_code }}</span>
                                                             <span>• 🏆 {{ (int) $friend->battles_won }} Wins</span>
                                                         </div>
                                                         <div class="text-[10px] font-semibold text-emerald-400 mt-0.5">
@@ -841,7 +841,7 @@
                     <!-- Follow Us & Social Media Card -->
                     @if(!empty($socialLinks))
                         <div class="bg-white/95 border border-slate-200 rounded-2xl p-4 shadow-md space-y-3">
-                            <div class="text-[11px] font-bold text-amber-400 uppercase tracking-wider pb-1 border-b border-slate-200/80 flex items-center justify-between">
+                            <div class="text-[11px] font-bold text-amber-700 uppercase tracking-wider pb-1 border-b border-slate-200/80 flex items-center justify-between">
                                 <span>Official Community Channels</span>
                                 <span class="text-xs">📢</span>
                             </div>
@@ -864,7 +864,7 @@
                                             @endif
                                         </span>
                                         <div class="overflow-hidden">
-                                            <span class="text-xs font-bold text-slate-200 group-hover:text-amber-300 transition block truncate">
+                                            <span class="text-xs font-bold text-slate-700 group-hover:text-amber-700 transition block truncate">
                                                 {{ $social['name'] }}
                                             </span>
                                         </div>
@@ -876,7 +876,7 @@
                                 <button 
                                     type="button" 
                                     @click="rateApp()" 
-                                    class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 hover:border-slate-300 flex items-center justify-center gap-2 text-xs font-bold text-slate-300 hover:text-white transition active:scale-95"
+                                    class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 hover:border-slate-300 flex items-center justify-center gap-2 text-xs font-bold text-slate-700 hover:text-slate-900 transition active:scale-95"
                                 >
                                     <span>⭐</span>
                                     <span>Rate App</span>
@@ -885,7 +885,7 @@
                                 <button 
                                     type="button" 
                                     @click="shareApp()" 
-                                    class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 hover:border-amber-500/40 flex items-center justify-center gap-2 text-xs font-bold text-amber-400 hover:text-amber-300 transition active:scale-95"
+                                    class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 hover:border-amber-500/40 flex items-center justify-center gap-2 text-xs font-bold text-amber-700 hover:text-amber-700 transition active:scale-95"
                                 >
                                     <span>🚀</span>
                                     <span>Share Cricwire</span>
@@ -901,7 +901,7 @@
                     
                     <!-- App Preferences & Navigation Settings -->
                     <div class="bg-white/95 border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-md space-y-3">
-                        <div class="text-[11px] font-bold text-amber-400 uppercase tracking-wider pb-2 border-b border-slate-200/80 flex items-center justify-between">
+                        <div class="text-[11px] font-bold text-amber-700 uppercase tracking-wider pb-2 border-b border-slate-200/80 flex items-center justify-between">
                             <span>App Features &amp; Push Alerts</span>
                             <span class="text-xs">⚙️</span>
                         </div>
@@ -912,7 +912,7 @@
                                 <div class="flex items-center space-x-3">
                                     <span class="text-xl">🔔</span>
                                     <div>
-                                        <div class="text-xs sm:text-sm font-bold text-slate-200">Match Push Alerts</div>
+                                        <div class="text-xs sm:text-sm font-bold text-slate-700">Match Push Alerts</div>
                                         <div class="text-[11px] text-slate-400">Receive instant toss, innings break &amp; wicket alerts</div>
                                     </div>
                                 </div>
@@ -936,7 +936,7 @@
                                 <div class="flex items-center space-x-3">
                                     <span class="text-xl">📅</span>
                                     <div>
-                                        <span class="text-xs sm:text-sm font-bold text-slate-200 group-hover:text-amber-300 transition">Tournament Fixtures &amp; Schedules</span>
+                                        <span class="text-xs sm:text-sm font-bold text-slate-700 group-hover:text-amber-700 transition">Tournament Fixtures &amp; Schedules</span>
                                         <p class="text-[11px] text-slate-400">View upcoming, live, and recently finished series matches</p>
                                     </div>
                                 </div>
@@ -948,7 +948,7 @@
                                 <div class="flex items-center space-x-3">
                                     <span class="text-xl">📰</span>
                                     <div>
-                                        <span class="text-xs sm:text-sm font-bold text-slate-200 group-hover:text-amber-300 transition">Latest News &amp; Cricket Editorials</span>
+                                        <span class="text-xs sm:text-sm font-bold text-slate-700 group-hover:text-amber-700 transition">Latest News &amp; Cricket Editorials</span>
                                         <p class="text-[11px] text-slate-400">Match previews, pitch reports, player analysis &amp; viral cricket stories</p>
                                     </div>
                                 </div>
@@ -960,11 +960,11 @@
                                 <div class="flex items-center space-x-3">
                                     <span class="text-xl">✍️</span>
                                     <div>
-                                        <span class="text-xs sm:text-sm font-bold text-amber-400 group-hover:text-amber-300 transition">Write for Us • Submit Cricket Article</span>
+                                        <span class="text-xs sm:text-sm font-bold text-amber-700 group-hover:text-amber-700 transition">Write for Us • Submit Cricket Article</span>
                                         <p class="text-[11px] text-slate-400">Publish your match previews, pitch reports &amp; tactical insights on Cricwire</p>
                                     </div>
                                 </div>
-                                <span class="text-amber-400 text-sm font-bold group-hover:translate-x-1 transition-transform">→</span>
+                                <span class="text-amber-700 text-sm font-bold group-hover:translate-x-1 transition-transform">→</span>
                             </a>
 
                             <!-- Fan Polls -->
@@ -972,7 +972,7 @@
                                 <div class="flex items-center space-x-3">
                                     <span class="text-xl">🗳️</span>
                                     <div>
-                                        <span class="text-xs sm:text-sm font-bold text-slate-200 group-hover:text-amber-300 transition">Community Fan Polls</span>
+                                        <span class="text-xs sm:text-sm font-bold text-slate-700 group-hover:text-amber-700 transition">Community Fan Polls</span>
                                         <p class="text-[11px] text-slate-400">Cast your prediction votes on ongoing matches &amp; tournaments</p>
                                     </div>
                                 </div>
@@ -983,7 +983,7 @@
 
                     <!-- Support, Feedback & Legal Transparency -->
                     <div class="bg-white/95 border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-md space-y-3">
-                        <div class="text-[11px] font-bold text-amber-400 uppercase tracking-wider pb-2 border-b border-slate-200/80 flex items-center justify-between">
+                        <div class="text-[11px] font-bold text-amber-700 uppercase tracking-wider pb-2 border-b border-slate-200/80 flex items-center justify-between">
                             <span>Compliance, Support &amp; Policies</span>
                             <span class="text-xs">📜</span>
                         </div>
@@ -994,7 +994,7 @@
                                 <div class="flex items-center space-x-3">
                                     <span class="text-lg">💬</span>
                                     <div>
-                                        <div class="text-xs sm:text-sm font-bold text-slate-200 group-hover:text-amber-300 transition">Feedback &amp; Grievance Desk</div>
+                                        <div class="text-xs sm:text-sm font-bold text-slate-700 group-hover:text-amber-700 transition">Feedback &amp; Grievance Desk</div>
                                         <div class="text-[11px] text-slate-400">Directly contact our development &amp; editorial team</div>
                                     </div>
                                 </div>
@@ -1006,7 +1006,7 @@
                                 <div class="flex items-center space-x-3">
                                     <span class="text-lg">🛡️</span>
                                     <div>
-                                        <div class="text-xs sm:text-sm font-bold text-slate-200 group-hover:text-white transition">Privacy Policy &amp; Non-Gambling Disclaimers</div>
+                                        <div class="text-xs sm:text-sm font-bold text-slate-700 group-hover:text-slate-900 transition">Privacy Policy &amp; Non-Gambling Disclaimers</div>
                                         <div class="text-[11px] text-slate-400">Our third-party API data, CricGems virtual policy &amp; privacy rights</div>
                                     </div>
                                 </div>
@@ -1018,7 +1018,7 @@
                                 <div class="flex items-center space-x-3">
                                     <span class="text-lg">⚖️</span>
                                     <div>
-                                        <div class="text-xs sm:text-sm font-bold text-slate-200 group-hover:text-white transition">Terms of Service</div>
+                                        <div class="text-xs sm:text-sm font-bold text-slate-700 group-hover:text-slate-900 transition">Terms of Service</div>
                                         <div class="text-[11px] text-slate-400">User conduct guidelines, CricGems rules, and platform terms</div>
                                     </div>
                                 </div>
@@ -1030,7 +1030,7 @@
                     <!-- Account & Session (Safe Primary Action) -->
                     @auth
                         <div class="bg-white/95 border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-md space-y-3">
-                            <div class="text-[11px] font-bold text-amber-400 uppercase tracking-wider pb-2 border-b border-slate-200/80 flex items-center justify-between">
+                            <div class="text-[11px] font-bold text-amber-700 uppercase tracking-wider pb-2 border-b border-slate-200/80 flex items-center justify-between">
                                 <span>Account &amp; Security</span>
                                 <span class="text-xs">🔐</span>
                             </div>
@@ -1042,16 +1042,16 @@
                                 class="w-full bg-slate-800/90 hover:bg-slate-700 hover:border-amber-500/40 text-slate-900 border border-slate-300 rounded-xl px-4 py-3 font-bold text-sm flex items-center justify-between transition active:scale-[0.99] disabled:opacity-60 disabled:cursor-not-allowed group"
                             >
                                 <div class="flex items-center space-x-3 text-left">
-                                    <svg class="w-5 h-5 text-amber-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                    <svg class="w-5 h-5 text-amber-700 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" />
                                     </svg>
                                     <div>
-                                        <div class="text-sm font-bold text-slate-900 group-hover:text-amber-300 transition">Logout</div>
+                                        <div class="text-sm font-bold text-slate-900 group-hover:text-amber-600 transition">Logout</div>
                                         <div class="text-[11px] font-normal text-slate-400">Sign out of this device</div>
                                     </div>
                                 </div>
                                 <span wire:loading.remove wire:target="logout" class="text-slate-400 group-hover:text-amber-400 group-hover:translate-x-0.5 transition-transform text-sm">→</span>
-                                <span wire:loading wire:target="logout" class="text-xs text-amber-400 font-semibold">Signing out...</span>
+                                <span wire:loading wire:target="logout" class="text-xs text-amber-700 font-semibold">Signing out...</span>
                             </button>
                         </div>
 
@@ -1066,7 +1066,7 @@
                             <button 
                                 type="button" 
                                 @click="showDeleteModal = true" 
-                                class="px-4 py-2 rounded-xl bg-rose-600/20 hover:bg-rose-600 border border-rose-500/40 text-rose-300 hover:text-white text-xs font-bold transition shrink-0"
+                                class="px-4 py-2 rounded-xl bg-rose-600/20 hover:bg-rose-600 border border-rose-500/40 text-rose-700 hover:text-white text-xs font-bold transition shrink-0"
                             >
                                 Delete My Account
                             </button>
@@ -1096,14 +1096,14 @@
             class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-sm"
         >
             <div class="bg-white border border-emerald-500/40 rounded-2xl max-w-sm w-full p-5 text-center shadow-2xl relative space-y-4">
-                <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-500/20 text-emerald-700 border border-emerald-500/30">
                     🤝 QR Friend Invite
                 </div>
 
                 <div class="flex flex-col items-center gap-2">
                     <x-user-avatar :user="$promptedPlayer" size="lg" />
-                    <h3 class="text-base font-black text-white">{{ $promptedPlayer->name }}</h3>
-                    <p class="text-xs font-mono text-amber-300">
+                    <h3 class="text-base font-black text-slate-900">{{ $promptedPlayer->name }}</h3>
+                    <p class="text-xs font-mono text-amber-700">
                         {{ $promptedPlayer->player_code }} • 🏆 {{ (int) $promptedPlayer->battles_won }} Wins
                     </p>
                 </div>
@@ -1121,7 +1121,7 @@
                         <button
                             type="button"
                             wire:click="dismissAddFriendModal"
-                            class="py-2.5 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-black text-xs"
+                            class="py-2.5 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-700 font-black text-xs"
                         >
                             Already Friends ✓
                         </button>
@@ -1165,8 +1165,8 @@
         >
             <div class="bg-white border border-rose-500/40 rounded-2xl max-w-sm w-full p-5 text-center shadow-2xl relative" @click.away="showDeleteModal = false">
                 <div class="text-3xl mb-2">⚠️</div>
-                <h3 class="text-base font-extrabold text-white mb-1">Permanently Delete Account?</h3>
-                <p class="text-xs text-slate-300 mb-5 leading-relaxed">
+                <h3 class="text-base font-extrabold text-slate-900 mb-1">Permanently Delete Account?</h3>
+                <p class="text-xs text-slate-600 mb-5 leading-relaxed">
                     All your CricGems balance, daily streak, battle stats, and friends list will be permanently deleted and cannot be recovered.
                 </p>
 
@@ -1194,5 +1194,4 @@
     <x-footer />
 
     <!-- Mobile Bottom Navigation (Highlighting More tab) -->
-    <x-bottom-nav activeTab="more" />
 </div>

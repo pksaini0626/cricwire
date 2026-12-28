@@ -151,6 +151,14 @@
             @yield('content')
         </div>
 
+        {{-- Mobile bottom navigation: one per page, never on the scorer screen. --}}
+        @php
+            $renderedBody = (string) ($slot ?? '') . $__env->yieldContent('content');
+        @endphp
+        @if(!request()->is('local-cricket/score/*') && !str_contains($renderedBody, 'aria-label="Primary"'))
+            <x-bottom-nav />
+        @endif
+
         <!-- Push Notification Permission Banner -->
         <x-push-permission-banner />
 
