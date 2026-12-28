@@ -75,6 +75,79 @@
     --color-brand-lime-soft: var(--cw-lime-soft);
 }
 
+/* Signal Light — tokens for the /more settings & profile surfaces */
+@theme {
+    --color-sig-bg: #F4F5F7;
+    --color-sig-surface: #FFFFFF;
+    --color-sig-subtle: #ECEFF3;
+    --color-sig-ink: #12161C;
+    --color-sig-heading: #0B1220;
+    --color-sig-muted: #4B5563;
+    --color-sig-faint: #5F6B7A;
+    --color-sig-line: #DFE3E9;
+    --color-sig-line-strong: #C5CCD6;
+    --color-sig-accent: #1D4ED8;
+    --color-sig-accent-hover: #1E40AF;
+    --color-sig-accent-soft: #E8EEFD;
+    --color-sig-danger: #B91C1C;
+    --color-sig-danger-hover: #991B1B;
+    --color-sig-danger-soft: #FEF2F2;
+    --color-sig-danger-line: #FECACA;
+    --color-sig-ok: #047857;
+    --color-sig-ok-soft: #ECFDF5;
+    --color-sig-ok-line: #A7F3D0;
+    --radius-sig: 10px;
+    --radius-sig-lg: 14px;
+    --shadow-sig: 0 1px 2px rgba(11, 18, 32, 0.06), 0 1px 3px rgba(11, 18, 32, 0.05);
+    --shadow-sig-lift: 0 8px 20px -10px rgba(11, 18, 32, 0.22), 0 2px 4px rgba(11, 18, 32, 0.05);
+}
+
+@layer components {
+    .cw-card {
+        @apply bg-sig-surface border border-sig-line rounded-sig-lg shadow-sig;
+    }
+
+    .cw-label {
+        @apply text-[11px] font-semibold uppercase tracking-[0.08em] text-sig-faint;
+    }
+
+    .cw-row {
+        @apply flex items-center justify-between gap-3 w-full min-h-[48px] px-4 py-2.5 text-left transition-colors hover:bg-sig-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sig-accent focus-visible:ring-inset active:bg-sig-subtle;
+    }
+
+    .cw-btn {
+        @apply inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 rounded-sig text-[13px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sig-accent focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed;
+    }
+
+    .cw-btn-primary {
+        @apply inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 rounded-sig text-[13px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sig-accent focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed bg-sig-accent text-white hover:bg-sig-accent-hover active:bg-sig-accent-hover;
+    }
+
+    .cw-btn-secondary {
+        @apply inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 rounded-sig text-[13px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sig-accent focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed bg-sig-surface text-sig-heading border border-sig-line-strong hover:bg-sig-subtle active:bg-sig-subtle;
+    }
+
+    .cw-btn-quiet {
+        @apply inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 rounded-sig text-[13px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sig-accent focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed bg-sig-subtle text-sig-heading border border-sig-line hover:bg-sig-line;
+    }
+
+    .cw-btn-danger {
+        @apply inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 rounded-sig text-[13px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sig-accent focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed bg-sig-danger text-white hover:bg-sig-danger-hover active:bg-sig-danger-hover;
+    }
+
+    .cw-btn-danger-outline {
+        @apply inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 rounded-sig text-[13px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sig-accent focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed bg-sig-danger-soft text-sig-danger border border-sig-danger-line hover:bg-sig-danger hover:text-white;
+    }
+
+    .cw-input {
+        @apply w-full min-h-[44px] rounded-sig border border-sig-line-strong bg-sig-surface px-3 text-[13px] text-sig-ink placeholder:text-sig-faint focus:outline-none focus:border-sig-accent focus:ring-2 focus:ring-sig-accent/25;
+    }
+
+    .cw-chip {
+        @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-medium;
+    }
+}
+
 [x-cloak] {
     display: none !important;
 }

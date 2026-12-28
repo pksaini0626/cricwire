@@ -1,9 +1,9 @@
-<div 
-    class="min-h-screen bg-slate-50 text-slate-900 pb-24 md:pb-0 font-sans antialiased relative selection:bg-amber-500 selection:text-black flex flex-col justify-between"
+<div
+    class="cw-more min-h-screen bg-sig-bg text-sig-ink pb-24 md:pb-0 font-sans antialiased relative selection:bg-sig-accent-soft selection:text-sig-heading"
     x-data="{
         pushAlerts: false,
         loadingPush: false,
-        showDeleteModal: false,
+        deleteConfirmOpen: false,
         showProfilePage: false,
         copiedId: false,
         copiedInvite: false,
@@ -83,765 +83,354 @@
         }
     }"
 >
-    <div>
-        <!-- Desktop Header (Visible on md and up) -->
-        <div class="hidden md:block">
-            <x-header />
+    @php
+        $moreCity = $user ? trim((string) ($user->city ?? '')) : '';
+        $chevron = 'M9 5l7 7-7 7';
+    @endphp
+
+    <div class="hidden md:block">
+        <x-header />
+    </div>
+
+    <!-- Mobile sticky header -->
+    <header class="md:hidden sticky top-0 z-30 bg-sig-bg border-b border-sig-line">
+        <div class="flex items-center justify-between gap-3 px-4 h-12">
+            <a href="{{ url('/') }}" wire:navigate class="inline-flex items-center gap-2 min-w-0">
+                <span class="inline-flex items-center justify-center w-7 h-7 rounded-sig bg-sig-accent text-white text-[12px] font-semibold">CW</span>
+                <span class="text-[14px] font-semibold text-sig-heading truncate">More &amp; Settings</span>
+            </a>
+            @if($user)
+                <a href="{{ route('local-cricket.landing') }}" wire:navigate class="text-[12px] font-medium text-sig-accent shrink-0">
+                    {{ $moreCity !== '' ? $moreCity : 'Home' }}
+                </a>
+            @else
+                <a href="{{ route('google.redirect') }}" class="text-[12px] font-semibold text-sig-accent shrink-0">Sign in</a>
+            @endif
+        </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto w-full px-3 sm:px-6 py-4 sm:py-6">
+        <!-- Desktop title strip -->
+        <div class="hidden md:flex items-end justify-between gap-4 pb-4 mb-5 border-b border-sig-line">
+            <div>
+                <div class="cw-label mb-1">Account settings</div>
+                <h1 class="text-[22px] font-semibold tracking-tight text-sig-heading leading-tight">More &amp; Settings</h1>
+                <p class="text-[13px] text-sig-muted mt-1">Profile, CricGems, player network, alerts and account controls in one short scroll.</p>
+            </div>
+            <span class="cw-chip bg-sig-surface border border-sig-line text-sig-muted tabular-nums">v{{ $appVersion }}</span>
         </div>
 
-        <!-- Mobile Top Sticky Header (Hidden on md and up) -->
-        <header class="md:hidden sticky top-0 z-40 bg-white/95 backdrop-blur-xl border-b border-slate-200 px-4 py-3 flex items-center justify-between shadow-lg">
-            <div class="flex items-center space-x-2.5">
-                <a href="{{ url('/') }}" wire:navigate class="p-1.5 -ml-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 hover:text-slate-900 transition active:scale-95" aria-label="Go back">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7" />
-                    </svg>
-                </a>
-                <a href="{{ url('/') }}" wire:navigate class="inline-flex items-center">
-                    <x-cricwire-logo size="small" />
-                </a>
-            </div>
+        <div class="lg:grid lg:grid-cols-12 lg:gap-6 lg:items-start space-y-5 lg:space-y-0">
+            <!-- LEFT / PRIMARY COLUMN -->
+            <div class="lg:col-span-7 space-y-5">
 
-            @if($user)
-                <span class="px-2.5 py-1 rounded-full text-[11px] font-mono font-black bg-emerald-500/15 text-emerald-700 border border-emerald-500/30 flex items-center gap-1">
-                    <span>💎</span>
-                    <span>{{ number_format($user->cric_gems) }}</span>
-                </span>
-            @else
-                <span class="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-amber-50 text-amber-700 border border-amber-200">
-                    PRO
-                </span>
-            @endif
-        </header>
-
-        <!-- Mobile More Page (360px - 430px, Mobile-only) -->
-        <div class="md:hidden px-3 py-4 space-y-5">
-            @php
-                $moreCity = $user ? trim((string) ($user->city ?? '')) : '';
-            @endphp
-
-            <!-- Account & City Block -->
-            @if($user)
-                <div
-                    @click="showProfilePage = true"
-                    role="button"
-                    tabindex="0"
-                    @keydown.enter="showProfilePage = true"
-                    class="bg-white border border-slate-200 rounded-2xl p-4 shadow-lg active:scale-[0.99] transition cursor-pointer space-y-2.5"
-                >
-                    <div class="flex items-center gap-3">
-                        @if($user->avatar)
-                            <img src="{{ Str::startsWith($user->avatar, ['http://', 'https://']) ? $user->avatar : Storage::url($user->avatar) }}" alt="{{ $user->name }}" class="w-12 h-12 rounded-full object-cover border-2 border-amber-500/40 shrink-0" />
-                        @else
-                            <div class="w-12 h-12 rounded-full bg-slate-100 border-2 border-amber-500/40 flex items-center justify-center text-base font-black text-amber-600 shrink-0">
-                                {{ strtoupper(substr($user->name ?? 'P', 0, 1)) }}
+                @if($user)
+                    <!-- Identity card -->
+                    <section class="cw-card p-4">
+                        <div class="flex items-start gap-3">
+                            <button type="button" @click="showProfilePage = !showProfilePage" class="rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sig-accent focus-visible:ring-offset-2" aria-label="Edit profile">
+                                <x-user-avatar :user="$user" size="lg" class="ring-2 ring-sig-accent/25" />
+                            </button>
+                            <div class="min-w-0 flex-1">
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    <h2 class="text-[16px] font-semibold text-sig-heading truncate max-w-full">{{ $user->name }}</h2>
+                                    <span class="cw-chip bg-sig-ok-soft text-sig-ok border border-sig-ok-line">Active player</span>
+                                </div>
+                                <div class="text-[12px] text-sig-muted truncate mt-0.5">
+                                    {{ '@' . ($user->captain_username ?: Str::slug($user->name ?? 'player', '_')) }}
+                                    @if($user->playing_role)
+                                        · {{ Str::of($user->playing_role)->replace('_', ' ')->title() }}
+                                    @endif
+                                </div>
+                                <div class="text-[12px] text-sig-faint truncate mt-0.5">
+                                    {{ $user->email }}
+                                    @if($user->city || $user->state)
+                                        · {{ collect([$user->city, $user->state])->filter()->implode(', ') }}
+                                    @endif
+                                </div>
                             </div>
+                        </div>
+
+                        <div class="mt-3 grid grid-cols-2 gap-2">
+                            <div class="rounded-sig bg-sig-subtle px-3 py-2 min-w-0">
+                                <div class="text-[11px] text-sig-muted">Player ID</div>
+                                <div class="flex items-center justify-between gap-1">
+                                    <span class="font-mono text-[13px] font-semibold text-sig-heading tracking-wide truncate">{{ $user->player_code }}</span>
+                                    <button
+                                        type="button"
+                                        @click="copyPlayerId('{{ $user->player_code }}')"
+                                        class="shrink-0 min-h-[28px] px-2 rounded-sig text-[11px] font-semibold text-sig-accent hover:bg-sig-accent-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sig-accent transition-colors"
+                                    >
+                                        <span x-show="!copiedId">Copy</span>
+                                        <span x-show="copiedId" x-cloak>Copied</span>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="rounded-sig bg-sig-subtle px-3 py-2 min-w-0">
+                                <div class="text-[11px] text-sig-muted">Matches played</div>
+                                <div class="font-mono text-[13px] font-semibold text-sig-heading tabular-nums">{{ (int) $user->battles_played }}</div>
+                            </div>
+                        </div>
+
+                        <div class="mt-3 flex flex-wrap items-center gap-2">
+                            <button type="button" wire:click="toggleCaptainUsernameEditor" class="cw-btn-quiet min-h-[40px] px-3 text-[12px]">
+                                <span>{{ $user->captain_username ? "Captain {$user->captain_username}" : 'Set captain username' }}</span>
+                            </button>
+                            <span class="cw-chip bg-sig-accent-soft text-sig-accent">Free play</span>
+                        </div>
+
+                        @if($editingCaptainUsername)
+                            <form wire:submit="saveCaptainUsername" class="mt-3 flex flex-wrap items-center gap-2">
+                                <label for="captain-username" class="sr-only">Captain username</label>
+                                <input
+                                    id="captain-username"
+                                    type="text"
+                                    wire:model="captainUsername"
+                                    placeholder="e.g. KingKohli_99 (3–24 chars)"
+                                    maxlength="24"
+                                    class="cw-input flex-1 min-w-[180px]"
+                                >
+                                <button type="submit" class="cw-btn-primary min-h-[40px] px-3">Save</button>
+                                <button type="button" wire:click="toggleCaptainUsernameEditor" class="cw-btn-quiet min-h-[40px] px-3">Cancel</button>
+                            </form>
+                        @endif
+                        @if($captainUsernameMessage)
+                            <div class="mt-2 text-[12px] text-sig-ok font-medium" role="status">{{ $captainUsernameMessage }}</div>
+                        @endif
+                        @if($captainUsernameError)
+                            <div class="mt-2 text-[12px] text-sig-danger font-medium" role="alert">{{ $captainUsernameError }}</div>
                         @endif
 
-                        <div class="min-w-0 flex-1">
-                            <div class="text-[15px] font-bold text-slate-900 truncate">{{ $user->name }}</div>
-                            <div class="text-xs text-slate-500 truncate">{{ '@' . ($user->captain_username ?: Str::slug($user->name ?? 'player', '_')) }}</div>
-                        </div>
-
-                        <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-                        </svg>
-                    </div>
-                    @if($moreCity !== '')
-                        <div class="pt-2 border-t border-slate-200/80 flex items-center justify-between text-xs text-slate-600">
-                            <span>Showing cricket near <span class="text-emerald-600 font-medium">{{ $moreCity }}</span></span>
-                            <a href="{{ route('local-cricket.landing') }}" wire:navigate @click.stop class="underline hover:text-slate-900">Change</a>
-                        </div>
-                    @endif
-                </div>
-            @else
-                <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3">
-                    <div>
-                        <div class="text-[15px] font-bold text-slate-900">Welcome to CricWire</div>
-                        <div class="text-xs text-slate-600 mt-0.5">Sign in or create your local cricket team.</div>
-                    </div>
-                    <div class="flex gap-2.5">
-                        <a href="{{ route('google.redirect') }}" class="flex-1 inline-flex items-center justify-center min-h-[48px] px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-sm font-bold transition">Login</a>
-                        <a href="{{ route('local-cricket.teams.create') }}" wire:navigate class="flex-1 inline-flex items-center justify-center min-h-[48px] px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-bold transition">Create Your Team</a>
-                    </div>
-                </div>
-            @endif
-
-            <!-- Group: LOCAL CRICKET -->
-            <div>
-                <div class="px-1 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-600">Local Cricket</div>
-                <div class="bg-white border border-slate-200 rounded-xl divide-y divide-slate-200 overflow-hidden">
-                    @auth
-                        <a href="{{ route('local-cricket.teams.create') }}" wire:navigate class="flex items-center justify-between px-4 min-h-[52px] hover:bg-slate-50 transition">
-                            <span class="text-[15px] font-medium text-slate-800">Create Your Team</span>
-                            <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
-                        </a>
-                    @endauth
-                    <a href="{{ route('local-cricket.matches.create') }}" wire:navigate class="flex items-center justify-between px-4 min-h-[52px] hover:bg-slate-50 transition">
-                        <span class="text-[15px] font-medium text-slate-800">Start a Match</span>
-                        <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
-                    </a>
-                    <a href="{{ route('local-cricket.my-tournaments') }}" wire:navigate class="flex items-center justify-between px-4 min-h-[52px] hover:bg-slate-50 transition">
-                        <span class="text-[15px] font-medium text-slate-800 flex items-center gap-2">
-                            My Tournaments
-                            @auth
-                                @php $tInboxCount = \App\Services\LocalTournamentJoinService::inboxActionCountForUser(auth()->user()); @endphp
-                                @if($tInboxCount > 0)
-                                    <span class="px-1.5 py-0.5 text-[11px] font-bold rounded-full bg-amber-400 text-slate-900">{{ $tInboxCount }}</span>
-                                @endif
-                            @endauth
-                        </span>
-                        <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
-                    </a>
-                    <a href="{{ route('local-cricket.tournaments.index') }}" wire:navigate class="flex items-center justify-between px-4 min-h-[52px] hover:bg-slate-50 transition">
-                        <span class="text-[15px] font-medium text-slate-800">Discover Tournaments</span>
-                        <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
-                    </a>
-                    <a href="{{ route('local-cricket.tournaments.create') }}" wire:navigate class="flex items-center justify-between px-4 min-h-[52px] hover:bg-slate-50 transition">
-                        <span class="text-[15px] font-medium text-slate-800">Create Tournament</span>
-                        <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
-                    </a>
-                    <a href="{{ route('local-cricket.challenges.open') }}" wire:navigate class="flex items-center justify-between px-4 min-h-[52px] hover:bg-slate-50 transition">
-                        <span class="text-[15px] font-medium text-slate-800">Open Challenges</span>
-                        <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
-                    </a>
-                </div>
-            </div>
-
-            <!-- Group: LIVE AND SCHEDULE -->
-            <div>
-                <div class="px-1 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-600">Live and Schedule</div>
-                <div class="bg-white border border-slate-200 rounded-xl divide-y divide-slate-200 overflow-hidden">
-                    <a href="{{ route('schedule') }}" wire:navigate class="flex items-center justify-between px-4 min-h-[52px] hover:bg-slate-50 transition">
-                        <span class="text-[15px] font-medium text-slate-800">Cricket Schedule</span>
-                        <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
-                    </a>
-                    <a href="{{ route('schedule') }}" wire:navigate class="flex items-center justify-between px-4 min-h-[52px] hover:bg-slate-50 transition">
-                        <span class="text-[15px] font-medium text-slate-800">Recent Results</span>
-                        <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
-                    </a>
-                    <a href="{{ route('series.index') }}" wire:navigate class="flex items-center justify-between px-4 min-h-[52px] hover:bg-slate-50 transition">
-                        <span class="text-[15px] font-medium text-slate-800">Series</span>
-                        <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
-                    </a>
-                    <a href="{{ route('series.index') }}" wire:navigate class="flex items-center justify-between px-4 min-h-[52px] hover:bg-slate-50 transition">
-                        <span class="text-[15px] font-medium text-slate-800">Points Table</span>
-                        <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
-                    </a>
-                    <a href="{{ route('rankings') }}" wire:navigate class="flex items-center justify-between px-4 min-h-[52px] hover:bg-slate-50 transition">
-                        <span class="text-[15px] font-medium text-slate-800">Rankings</span>
-                        <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
-                    </a>
-                </div>
-            </div>
-
-            <!-- Group: EXPLORE -->
-            <div>
-                <div class="px-1 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-600">Explore</div>
-                <div class="bg-white border border-slate-200 rounded-xl divide-y divide-slate-200 overflow-hidden">
-                    <a href="{{ route('guest-post.create') }}" wire:navigate class="flex items-center justify-between px-4 min-h-[52px] hover:bg-slate-50 transition">
-                        <span class="text-[15px] font-medium text-slate-800">Write for CricWire</span>
-                        <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
-                    </a>
-                    <a href="{{ route('games.index') }}" wire:navigate class="flex items-center justify-between px-4 min-h-[52px] hover:bg-slate-50 transition">
-                        <span class="text-[15px] font-medium text-slate-800">Games</span>
-                        <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
-                    </a>
-                    <a href="{{ url('/about-us') }}" wire:navigate class="flex items-center justify-between px-4 min-h-[52px] hover:bg-slate-50 transition">
-                        <span class="text-[15px] font-medium text-slate-800">About Us</span>
-                        <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
-                    </a>
-                    <a href="{{ route('contact') }}" wire:navigate class="flex items-center justify-between px-4 min-h-[52px] hover:bg-slate-50 transition">
-                        <span class="text-[15px] font-medium text-slate-800">Contact Us</span>
-                        <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
-                    </a>
-                </div>
-            </div>
-
-            <!-- Group: ACCOUNT & SETTINGS -->
-            <div>
-                <div class="px-1 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-600">Account &amp; Settings</div>
-                <div class="bg-white border border-slate-200 rounded-xl divide-y divide-slate-200 overflow-hidden">
-                    @if($user)
-                        <button type="button" @click="showProfilePage = true" class="w-full flex items-center justify-between px-4 min-h-[52px] hover:bg-slate-50 transition text-left">
-                            <span class="text-[15px] font-medium text-slate-800">Edit Profile</span>
-                            <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
-                        </button>
-                    @endif
-                    <button type="button" @click="togglePush()" class="w-full flex items-center justify-between px-4 min-h-[52px] hover:bg-slate-50 transition text-left">
-                        <span class="text-[15px] font-medium text-slate-800">Notifications</span>
-                        <span class="text-xs font-bold" :class="pushAlerts ? 'text-emerald-600' : 'text-slate-500'" x-text="pushAlerts ? 'On' : 'Off'"></span>
-                    </button>
-                    @if($user)
-                        <form method="POST" action="{{ route('logout') }}">
-                            @csrf
-                            <button type="submit" class="w-full flex items-center justify-between px-4 min-h-[52px] hover:bg-slate-50 transition text-left">
-                                <span class="text-[15px] font-medium text-slate-800">Sign Out</span>
-                                <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+                        <div class="mt-4 grid grid-cols-2 gap-2">
+                            <button
+                                type="button"
+                                @click="showProfilePage = !showProfilePage"
+                                class="cw-btn-primary"
+                                :aria-expanded="showProfilePage.toString()"
+                            >
+                                <span x-text="showProfilePage ? 'Hide editor' : 'Edit profile'">Edit profile</span>
                             </button>
-                        </form>
-                        <button type="button" @click="showDeleteModal = true" class="w-full flex items-center justify-between px-4 min-h-[52px] hover:bg-rose-50 transition text-left">
-                            <span class="text-[15px] font-medium text-rose-600">Delete Account</span>
-                            <svg class="w-4 h-4 text-rose-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
-                        </button>
-                    @endif
-                </div>
-            </div>
-
-            <!-- Group: FOLLOW CRICWIRE -->
-            <div>
-                <div class="px-1 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-600">Follow CricWire</div>
-                <div class="bg-white border border-slate-200 rounded-xl divide-y divide-slate-200 overflow-hidden">
-                    <a href="https://t.me/cricwireofficial" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between px-4 min-h-[52px] hover:bg-slate-50 transition">
-                        <div class="flex items-center gap-3">
-                            <svg class="w-5 h-5 text-sky-400 shrink-0" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.894 8.221l-1.97 9.28c-.145.658-.537.818-1.084.508l-3-2.21-1.446 1.394c-.14.18-.357.295-.6.295-.002 0-.003 0-.005 0l.213-3.054 5.56-5.022c.24-.213-.054-.334-.373-.121l-6.869 4.326-2.96-.924c-.64-.203-.658-.64.135-.954l11.566-4.458c.538-.196 1.006.128.832.941z"/></svg>
-                            <span class="text-[15px] font-medium text-slate-800">Join Telegram Channel</span>
+                            <button
+                                type="button"
+                                @click="shareInviteLink('{{ $inviteUrl }}', '{{ $user->player_code }}')"
+                                class="cw-btn-secondary"
+                            >
+                                <span x-show="!copiedInvite">Invite friends</span>
+                                <span x-show="copiedInvite" x-cloak>Link copied</span>
+                            </button>
                         </div>
-                        <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
-                    </a>
-                    <a href="https://www.youtube.com/@cricwire.official" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between px-4 min-h-[52px] hover:bg-slate-50 transition">
-                        <div class="flex items-center gap-3">
-                            <svg class="w-5 h-5 text-red-400 shrink-0" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
-                            <span class="text-[15px] font-medium text-slate-800">YouTube</span>
+
+                        <div x-show="showProfilePage" x-cloak x-transition.opacity.duration.200ms class="mt-4">
+                            <livewire:components.user-cricket-profile />
                         </div>
-                        <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
-                    </a>
-                    <a href="https://instagram.com/cricwire.in" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between px-4 min-h-[52px] hover:bg-slate-50 transition">
-                        <div class="flex items-center gap-3">
-                            <svg class="w-5 h-5 text-pink-400 shrink-0" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
-                            <span class="text-[15px] font-medium text-slate-800">Instagram</span>
-                        </div>
-                        <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
-                    </a>
-                </div>
-            </div>
+                    </section>
 
-            <!-- Group: COMPANY AND LEGAL -->
-            <div class="pt-1 border-t border-slate-200/70">
-                <div class="px-1 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-600">Company and Legal</div>
-                <div class="bg-white border border-slate-200 rounded-xl divide-y divide-slate-200 overflow-hidden">
-                    <a href="{{ url('/privacy-policy') }}" wire:navigate class="flex items-center justify-between px-4 min-h-[52px] hover:bg-slate-50 transition">
-                        <span class="text-[15px] font-medium text-slate-800">Privacy Policy</span>
-                        <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
-                    </a>
-                    <a href="{{ url('/terms-and-conditions') }}" wire:navigate class="flex items-center justify-between px-4 min-h-[52px] hover:bg-slate-50 transition">
-                        <span class="text-[15px] font-medium text-slate-800">Terms of Use</span>
-                        <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
-                    </a>
-                    <a href="{{ url('/privacy-policy#grievance') }}" wire:navigate class="flex items-center justify-between px-4 min-h-[52px] hover:bg-slate-50 transition">
-                        <span class="text-[15px] font-medium text-slate-800">Grievance</span>
-                        <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
-                    </a>
-                </div>
-            </div>
-
-            <!-- Small Closing Line -->
-            <p class="text-center text-[11px] text-slate-500 pt-1 pb-2">
-                &copy; {{ date('Y') }} CricWire. All rights reserved. &bull; v{{ $appVersion }}
-            </p>
-
-            <!-- 3. FULL PROFILE PAGE OVERLAY (MOBILE) -->
-            @if($user)
-                <div
-                    x-show="showProfilePage"
-                    x-cloak
-                    class="fixed inset-0 z-50 bg-slate-50 overflow-y-auto pb-24"
-                    @keydown.escape.window="showProfilePage = false"
-                >
-                    <div class="sticky top-0 z-10 bg-white/95 backdrop-blur-xl border-b border-slate-200 px-4 py-3 flex items-center gap-3">
-                        <button type="button" @click="showProfilePage = false" class="p-1.5 -ml-1.5 rounded-lg bg-slate-100 text-slate-700 hover:text-slate-900">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7" />
-                            </svg>
-                        </button>
-                        <h2 class="text-sm font-black text-slate-900">Profile</h2>
-                    </div>
-                    <div class="p-3">
-                        <livewire:components.user-cricket-profile />
-                    </div>
-                </div>
-            @endif
-        </div>
-
-        <!-- Main Responsive Content Container (Desktop Unchanged) -->
-        <div class="hidden md:block">
-        <main class="max-w-7xl mx-auto w-full px-3 sm:px-6 lg:px-8 py-4 sm:py-8 space-y-6">
-            
-            <!-- Desktop Breadcrumbs / Title Strip -->
-            <div class="hidden md:flex items-center justify-between pb-6 border-b border-slate-300">
-                <div>
-                    <div class="flex items-center space-x-2 text-xs text-slate-600 mb-1">
-                        <a href="/" wire:navigate class="hover:text-amber-700 transition font-medium">Home</a>
-                        <span>/</span>
-                        <span class="text-amber-800 font-bold">Player Hub &amp; Settings</span>
-                    </div>
-                    <h1 class="text-2xl lg:text-3xl font-black text-slate-900 tracking-tight flex items-center gap-2.5">
-                        <span class="text-amber-600">⚡</span> Player Hub, CricGems &amp; Settings
-                    </h1>
-                </div>
-
-                <div class="flex items-center space-x-3">
-                    @if($user)
-                        <span class="px-3.5 py-1.5 rounded-full text-xs font-mono font-black bg-emerald-100 text-emerald-900 border border-emerald-300 flex items-center gap-1.5">
-                            <span>💎</span>
-                            <span>{{ number_format($user->cric_gems) }} CricGems</span>
-                        </span>
-                    @endif
-                    <span class="px-3 py-1.5 rounded-full text-xs font-mono font-bold bg-amber-100 text-amber-900 border border-amber-300">
-                        CRICWIRE PRO • v{{ $appVersion }}
-                    </span>
-                </div>
-            </div>
-
-            <!-- PLAYER HUB & GAMING DASHBOARD (Top Section) -->
-            @if($user)
-                <section class="space-y-4 max-w-md mx-auto md:max-w-none">
-                    <!-- 1. Primary Profile Card (Top, Outdoor High-Contrast) -->
-                    <div class="relative rounded-2xl bg-white border border-slate-300 p-4 sm:p-6 shadow-sm overflow-hidden">
-                        <div class="relative flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-                            <div class="flex items-center gap-4 min-w-0">
-                                <x-user-avatar :user="$user" size="lg" class="shadow-sm ring-2 ring-amber-400" />
-                                <div class="min-w-0">
-                                    <div class="flex flex-wrap items-center gap-2">
-                                        <h2 class="text-lg sm:text-xl font-black text-slate-900 truncate">{{ $user->name }}</h2>
-                                        <span class="text-xs font-bold text-slate-700">{{ '@' . ($user->captain_username ?: Str::slug($user->name ?? 'player', '_')) }}</span>
-                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-100 text-emerald-900 border border-emerald-300">
-                                            Active Player
-                                        </span>
-                                    </div>
-                                    <p class="text-xs text-slate-700 truncate mt-0.5">
-                                        {{ $user->email }}
-                                        @if($user->playing_role)
-                                            &bull; <span class="font-bold text-slate-900">{{ Str::of($user->playing_role)->replace('_', ' ')->title() }}</span>
-                                        @endif
-                                        @if($user->city || $user->state)
-                                            &bull; {{ collect([$user->city, $user->state])->filter()->implode(', ') }}
-                                        @endif
-                                    </p>
-
-                                    <!-- Unique Player ID Badge + Matches Played + 1-Tap Copy + Captain Username Editor -->
-                                    <div class="flex flex-wrap items-center gap-2 mt-2.5">
-                                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-slate-100 border border-slate-300">
-                                            <span class="text-[10px] uppercase font-bold tracking-wider text-slate-700">Player ID:</span>
-                                            <span class="font-mono text-xs sm:text-sm font-black text-slate-900 tracking-wide">{{ $user->player_code }}</span>
-                                        </div>
-                                        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-amber-50 border border-amber-300 text-xs font-bold text-slate-900">
-                                            <span>Matches Played:</span>
-                                            <span class="font-mono font-black">{{ (int) $user->battles_played }}</span>
-                                        </div>
-                                        <button
-                                            type="button"
-                                            @click="copyPlayerId('{{ $user->player_code }}')"
-                                            class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-xs font-bold text-slate-900 transition active:scale-95"
-                                        >
-                                            <span x-show="!copiedId">📋 Copy ID</span>
-                                            <span x-show="copiedId" x-cloak class="text-emerald-800">✓ Copied!</span>
-                                        </button>
-                                        <button
-                                            type="button"
-                                            wire:click="toggleCaptainUsernameEditor"
-                                            class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-amber-100 hover:bg-amber-200 border border-amber-400 text-xs font-bold text-amber-900 transition"
-                                        >
-                                            <span>✏️</span>
-                                            <span>{{ $user->captain_username ? "Captain {$user->captain_username}" : 'Set Captain Username' }}</span>
-                                        </button>
-                                    </div>
-
-                                    @if($editingCaptainUsername)
-                                        <form wire:submit="saveCaptainUsername" class="mt-2.5 flex flex-wrap items-center gap-2 max-w-md">
-                                            <input
-                                                type="text"
-                                                wire:model="captainUsername"
-                                                placeholder="e.g. KingKohli_99 (3-24 chars)"
-                                                maxlength="24"
-                                                class="flex-1 min-w-[180px] bg-white border border-slate-400 rounded-xl px-3 py-1.5 text-xs text-slate-900 placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-amber-400"
-                                            >
-                                            <button type="submit" class="px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black transition">
-                                                Save
-                                            </button>
-                                            <button type="button" wire:click="toggleCaptainUsernameEditor" class="px-3 py-1.5 rounded-xl bg-slate-200 text-slate-900 text-xs font-bold">
-                                                Cancel
-                                            </button>
-                                        </form>
-                                    @endif
-
-                                    @if($captainUsernameMessage)
-                                        <div class="mt-1.5 text-[11px] text-emerald-800 font-bold">{{ $captainUsernameMessage }}</div>
-                                    @endif
-                                    @if($captainUsernameError)
-                                        <div class="mt-1.5 text-[11px] text-rose-800 font-bold">{{ $captainUsernameError }}</div>
-                                    @endif
+                    <!-- Stats panel -->
+                    <section class="space-y-2">
+                        <div class="cw-label px-1">Cricket wallet &amp; form</div>
+                        <div class="grid grid-cols-3 gap-2">
+                            <div class="cw-card p-3 flex flex-col justify-between min-w-0">
+                                <div class="text-[11px] font-medium text-sig-muted leading-tight">CricGems Balance</div>
+                                <div class="mt-2">
+                                    <div class="text-[20px] leading-none font-semibold font-mono text-sig-heading tabular-nums truncate">{{ number_format($user->cric_gems) }}</div>
+                                    <div class="text-[10px] text-sig-faint mt-1">Free points</div>
                                 </div>
                             </div>
-
-                            <!-- Edit Profile & Invite Actions -->
-                            <div class="flex flex-wrap sm:flex-nowrap items-center gap-2.5 shrink-0">
-                                <button
-                                    type="button"
-                                    @click="showProfilePage = !showProfilePage"
-                                    class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-400 text-slate-900 text-xs font-black uppercase tracking-wider transition active:scale-95"
-                                >
-                                    <span>✏️</span>
-                                    <span x-text="showProfilePage ? 'Hide Edit Profile' : 'Edit Cricket Profile'">Edit Cricket Profile</span>
-                                </button>
-                                <button
-                                    type="button"
-                                    @click="shareInviteLink('{{ $inviteUrl }}', '{{ $user->player_code }}')"
-                                    class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-black uppercase tracking-wider transition active:scale-95 shadow-sm"
-                                >
-                                    <span x-show="!copiedInvite">🚀 Share Invite &amp; QR Link</span>
-                                    <span x-show="copiedInvite" x-cloak>✓ Invite Link Copied!</span>
-                                </button>
+                            <div class="cw-card p-3 flex flex-col justify-between min-w-0">
+                                <div class="text-[11px] font-medium text-sig-muted leading-tight">Daily Login Streak</div>
+                                <div class="mt-2">
+                                    <div class="text-[20px] leading-none font-semibold font-mono text-sig-heading tabular-nums">Day {{ (int) $user->login_streak }}</div>
+                                    <div class="text-[10px] text-sig-faint mt-1">IST check-in</div>
+                                </div>
+                            </div>
+                            <div class="cw-card p-3 flex flex-col justify-between min-w-0">
+                                <div class="text-[11px] font-medium text-sig-muted leading-tight">Total Winnings</div>
+                                <div class="mt-2">
+                                    <div class="text-[20px] leading-none font-semibold font-mono text-sig-heading tabular-nums truncate">{{ number_format((int) $user->battles_won) }} <span class="text-[12px] font-medium text-sig-muted">Wins</span></div>
+                                    <div class="text-[10px] text-sig-faint mt-1 tabular-nums">{{ $winRate }}% win rate · {{ (int) $user->battles_played }} played</div>
+                                </div>
                             </div>
                         </div>
-                    </div>
 
-                    <div x-show="showProfilePage" x-cloak>
-                        <livewire:components.user-cricket-profile />
-                    </div>
-
-                    <!-- 2. User Gaming Stats Dashboard (3-Column Neon Grid) -->
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
-                        <!-- CricGems Balance Card -->
-                        <div class="rounded-2xl bg-gradient-to-br from-slate-900 via-slate-900 to-emerald-950/30 border border-emerald-500/30 p-4 shadow-xl flex flex-col justify-between">
-                            <div class="flex items-center justify-between">
-                                <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">CricGems Balance</span>
-                                <span class="text-xl">💎</span>
-                            </div>
-                            <div class="my-2">
-                                <div class="text-2xl sm:text-3xl font-black font-mono text-white tracking-tight">
-                                    {{ number_format($user->cric_gems) }}
-                                </div>
-                                <p class="text-[11px] text-slate-400 mt-0.5">Free virtual loyalty points</p>
+                        <!-- Streak progress + passbook toggle -->
+                        <div class="cw-card px-3 py-2.5">
+                            <div class="grid grid-cols-5 gap-1.5">
+                                @php $streakVal = (int) $user->login_streak; @endphp
+                                @foreach([1 => 5, 2 => 10, 3 => 15, 4 => 20, 5 => 25] as $dayNum => $gemsReward)
+                                    @php
+                                        $isDone = $streakVal >= $dayNum;
+                                    @endphp
+                                    <div
+                                        class="rounded-sig px-1 py-1 text-center border transition-colors {{ $isDone ? 'bg-sig-accent-soft border-sig-accent/40 text-sig-accent' : 'bg-sig-subtle border-sig-line text-sig-faint' }}"
+                                        title="Day {{ $dayNum }}{{ $dayNum === 5 ? '+' : '' }}: +{{ $gemsReward }} CricGems"
+                                    >
+                                        <div class="text-[9px] font-semibold uppercase tracking-wide">D{{ $dayNum }}{{ $dayNum === 5 ? '+' : '' }}</div>
+                                        <div class="text-[10px] font-mono font-semibold tabular-nums">+{{ $gemsReward }}</div>
+                                    </div>
+                                @endforeach
                             </div>
                             <button
                                 type="button"
                                 wire:click="togglePassbook"
-                                class="w-full mt-1 py-2 px-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 text-xs font-extrabold transition flex items-center justify-between"
+                                class="mt-2.5 w-full min-h-[40px] rounded-sig bg-sig-subtle hover:bg-sig-line text-sig-heading border border-sig-line text-[12px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sig-accent flex items-center justify-center gap-1.5"
                             >
-                                <span>{{ $showPassbook ? 'Hide Passbook' : 'View Passbook' }}</span>
-                                <span>{{ $showPassbook ? '▲' : '▼' }}</span>
+                                <span>{{ $showPassbook ? 'Hide passbook' : 'View CricGems passbook' }}</span>
+                                <span class="text-[10px] text-sig-muted">{{ $showPassbook ? '▲' : '▼' }}</span>
                             </button>
                         </div>
 
-                        <!-- Daily Login Streak Card -->
-                        <div class="rounded-2xl bg-gradient-to-br from-slate-900 via-slate-900 to-amber-950/30 border border-amber-500/30 p-4 shadow-xl flex flex-col justify-between">
-                            <div class="flex items-center justify-between">
-                                <span class="text-[11px] font-bold uppercase tracking-wider text-amber-300">Daily Login Streak</span>
-                                <span class="text-xl">🔥</span>
-                            </div>
-                            <div class="my-2">
-                                <div class="text-2xl sm:text-3xl font-black font-mono text-amber-400 tracking-tight">
-                                    Day {{ (int) $user->login_streak }}
-                                </div>
-                                <p class="text-[11px] text-slate-400 mt-0.5">IST daily check-in reward</p>
-                            </div>
-                            <!-- 5-Day Visual Progress Pills -->
-                            <div class="grid grid-cols-5 gap-1.5 mt-1">
-                                @foreach([1 => 5, 2 => 10, 3 => 15, 4 => 20, 5 => 25] as $dayNum => $gemsReward)
-                                    @php
-                                        $streakVal = (int) $user->login_streak;
-                                        $isDone = $streakVal >= $dayNum;
-                                        $isMaxActive = $dayNum === 5 && $streakVal >= 5;
-                                    @endphp
-                                    <div
-                                        class="rounded-lg py-1 px-1 text-center border transition {{ $isDone ? 'bg-amber-500/20 border-amber-400/60 text-amber-200' : 'bg-white/90 border-slate-200 text-slate-500' }}"
-                                        title="Day {{ $dayNum }}{{ $dayNum === 5 ? '+' : '' }}: +{{ $gemsReward }} CricGems"
-                                    >
-                                        <div class="text-[9px] font-bold uppercase">D{{ $dayNum }}{{ $dayNum === 5 ? '+' : '' }}</div>
-                                        <div class="text-[10px] font-mono font-black {{ $isMaxActive || $isDone ? 'text-amber-300' : 'text-slate-500' }}">+{{ $gemsReward }}💎</div>
+                        @if($showPassbook)
+                            <div class="cw-card p-4 space-y-3">
+                                <div class="flex items-start justify-between gap-2 pb-2.5 border-b border-sig-line">
+                                    <div>
+                                        <h3 class="text-[13px] font-semibold text-sig-heading">CricGems Passbook (Latest 15 Entries)</h3>
+                                        <p class="text-[11px] text-sig-muted mt-0.5 leading-relaxed">
+                                            CricGems are free virtual loyalty points. Non-redeemable, non-transferable, and hold no cash value.
+                                        </p>
                                     </div>
-                                @endforeach
+                                    <button type="button" wire:click="togglePassbook" class="shrink-0 min-h-[32px] px-2.5 rounded-sig bg-sig-subtle hover:bg-sig-line text-[11px] font-semibold text-sig-heading transition-colors">Close</button>
+                                </div>
+
+                                @if($transactions->isEmpty())
+                                    <div class="py-6 text-center">
+                                        <p class="text-[12px] font-medium text-sig-muted">No CricGems transactions yet.</p>
+                                        <p class="text-[11px] text-sig-faint mt-1">Claim your daily streak to earn your first entries.</p>
+                                    </div>
+                                @else
+                                    <div class="divide-y divide-sig-line max-h-80 overflow-y-auto">
+                                        @foreach($transactions as $tx)
+                                            @php $isCredit = (int) $tx->amount >= 0; @endphp
+                                            <div class="py-2.5 flex items-center justify-between gap-3">
+                                                <div class="min-w-0">
+                                                    <div class="text-[12px] font-medium text-sig-ink truncate">{{ $tx->description }}</div>
+                                                    <div class="text-[10px] text-sig-faint font-mono mt-0.5">
+                                                        {{ $tx->created_at?->timezone('Asia/Kolkata')->format('d M Y, h:i A') }} IST · Bal: {{ number_format($tx->balance_after) }}
+                                                    </div>
+                                                </div>
+                                                <span class="cw-chip shrink-0 font-mono tabular-nums {{ $isCredit ? 'bg-sig-ok-soft text-sig-ok border border-sig-ok-line' : 'bg-sig-danger-soft text-sig-danger border border-sig-danger-line' }}">
+                                                    {{ $isCredit ? '+' : '' }}{{ number_format($tx->amount) }}
+                                                </span>
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                @endif
                             </div>
+                        @endif
+                    </section>
+
+                    <!-- Player network / friends -->
+                    <section class="cw-card overflow-hidden">
+                        <div class="flex items-center justify-between gap-2 px-4 pt-3.5 pb-2">
+                            <h3 class="text-[13px] font-semibold text-sig-heading">Player network</h3>
+                            <span class="cw-chip bg-sig-subtle text-sig-muted tabular-nums">{{ $friendsList->count() }} {{ Str::plural('friend', $friendsList->count()) }}</span>
                         </div>
 
-                        <!-- Total Winnings Card -->
-                        <div class="rounded-2xl bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950/30 border border-slate-300/70 p-4 shadow-xl flex flex-col justify-between">
-                            <div class="flex items-center justify-between">
-                                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-300">Total Winnings</span>
-                                <span class="text-xl">🏆</span>
-                            </div>
-                            <div class="my-2">
-                                <div class="text-2xl sm:text-3xl font-black font-mono text-white tracking-tight">
-                                    {{ number_format((int) $user->battles_won) }} Wins
-                                </div>
-                                <p class="text-[11px] text-emerald-400 font-bold mt-0.5">
-                                    {{ $winRate }}% Win Rate • {{ (int) $user->battles_played }} Played
-                                </p>
-                            </div>
-                            <div class="text-[11px] text-slate-400 bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 flex items-center justify-between">
-                                <span>Fan Challenges</span>
-                                <span class="text-amber-400 font-bold">Free Play</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- 3. Expandable Passbook / CricGems Ledger Drawer -->
-                    @if($showPassbook)
-                        <div class="rounded-2xl bg-white/95 border border-emerald-500/30 p-4 sm:p-5 shadow-2xl space-y-3">
-                            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-3 border-b border-slate-200">
-                                <div>
-                                    <h3 class="text-sm font-black text-white flex items-center gap-2">
-                                        <span>📒</span> CricGems Passbook (Latest 15 Entries)
-                                    </h3>
-                                    <p class="text-[11px] text-slate-400 mt-0.5">
-                                        CricGems are free virtual loyalty points for Cricwire fan battles. Non-redeemable, non-transferable, and hold no cash value.
-                                    </p>
-                                </div>
-                                <button
-                                    type="button"
-                                    wire:click="togglePassbook"
-                                    class="self-start sm:self-auto px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300 transition"
+                        <div class="px-4 pb-3 space-y-3">
+                            <div class="relative">
+                                <label for="friend-search-input" class="sr-only">Search players</label>
+                                <input
+                                    id="friend-search-input"
+                                    type="text"
+                                    wire:model.live.debounce.300ms="friendSearch"
+                                    placeholder="Search by CW Player ID or name"
+                                    class="cw-input pl-9"
                                 >
-                                    Close
-                                </button>
+                                <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-sig-faint pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+                                </svg>
                             </div>
 
-                            @if($transactions->isEmpty())
-                                <div class="py-6 text-center text-xs text-slate-400">
-                                    No CricGems transactions recorded yet.
-                                </div>
-                            @else
-                                <div class="divide-y divide-slate-800/80 max-h-80 overflow-y-auto pr-1">
-                                    @foreach($transactions as $tx)
+                            @if($friendActionMessage)
+                                <div class="rounded-sig bg-sig-ok-soft border border-sig-ok-line px-3 py-2 text-[12px] font-medium text-sig-ok" role="status">{{ $friendActionMessage }}</div>
+                            @endif
+                            @if($friendActionError)
+                                <div class="rounded-sig bg-sig-danger-soft border border-sig-danger-line px-3 py-2 text-[12px] font-medium text-sig-danger" role="alert">{{ $friendActionError }}</div>
+                            @endif
+
+                            @if(mb_strlen(trim($friendSearch)) >= 2)
+                                <div class="space-y-1.5">
+                                    <div class="cw-label">Search results</div>
+                                    @forelse($searchResults as $result)
                                         @php
-                                            $isCredit = (int) $tx->amount >= 0;
+                                            $candidate = $result['user'];
+                                            $rel = $result['relation'];
                                         @endphp
-                                        <div class="py-2.5 flex items-center justify-between gap-3">
-                                            <div class="min-w-0">
-                                                <div class="text-xs font-bold text-slate-900 truncate">{{ $tx->description }}</div>
-                                                <div class="text-[10px] text-slate-400 font-mono mt-0.5">
-                                                    {{ $tx->created_at?->timezone('Asia/Kolkata')->format('d M Y, h:i A') }} IST • Bal: {{ number_format($tx->balance_after) }} 💎
+                                        <div class="p-2.5 rounded-sig bg-sig-subtle border border-sig-line flex items-center justify-between gap-2.5">
+                                            <div class="flex items-center gap-2.5 min-w-0">
+                                                <x-user-avatar :user="$candidate" size="sm" />
+                                                <div class="min-w-0">
+                                                    <div class="text-[12px] font-medium text-sig-heading truncate">{{ $candidate->name }}</div>
+                                                    <div class="text-[11px] font-mono text-sig-muted truncate">{{ $candidate->player_code }} · {{ (int) $candidate->battles_won }} wins</div>
                                                 </div>
                                             </div>
-                                            <span class="px-2.5 py-1 rounded-lg font-mono text-xs font-black shrink-0 {{ $isCredit ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30' : 'bg-rose-500/15 text-rose-300 border border-rose-500/30' }}">
-                                                {{ $isCredit ? '+' : '' }}{{ number_format($tx->amount) }}
-                                            </span>
+                                            @if($rel['status'] === 'accepted')
+                                                <span class="cw-chip bg-sig-ok-soft text-sig-ok border border-sig-ok-line shrink-0">Friends</span>
+                                            @elseif($rel['status'] === 'outgoing_pending')
+                                                <span class="cw-chip bg-sig-surface text-sig-muted border border-sig-line shrink-0">Sent</span>
+                                            @elseif($rel['status'] === 'incoming_pending')
+                                                <button type="button" wire:click="acceptFriendRequest({{ $rel['friendship_id'] }})" class="cw-btn-primary min-h-[36px] px-3 text-[12px] shrink-0">Accept</button>
+                                            @else
+                                                <button type="button" wire:click="sendFriendRequest({{ $candidate->id }})" class="cw-btn-primary min-h-[36px] px-3 text-[12px] shrink-0">Add friend</button>
+                                            @endif
+                                        </div>
+                                    @empty
+                                        <p class="text-[12px] text-sig-muted px-1">No player found for “{{ $friendSearch }}”. Check the CW ID and try again.</p>
+                                    @endforelse
+                                </div>
+                            @endif
+
+                            @if($incomingRequests->isNotEmpty())
+                                <div class="space-y-1.5">
+                                    <div class="cw-label">Requests waiting ({{ $incomingRequests->count() }})</div>
+                                    @foreach($incomingRequests as $req)
+                                        <div class="p-2.5 rounded-sig bg-sig-accent-soft border border-sig-accent/25 flex items-center justify-between gap-2.5">
+                                            <div class="flex items-center gap-2.5 min-w-0">
+                                                <x-user-avatar :user="$req->sender" size="sm" />
+                                                <div class="min-w-0">
+                                                    <div class="text-[12px] font-medium text-sig-heading truncate">{{ $req->sender->name }}</div>
+                                                    <div class="text-[11px] font-mono text-sig-muted">{{ $req->sender->player_code }}</div>
+                                                </div>
+                                            </div>
+                                            <div class="flex items-center gap-1.5 shrink-0">
+                                                <button type="button" wire:click="acceptFriendRequest({{ $req->id }})" class="cw-btn-primary min-h-[36px] px-3 text-[12px]">Accept</button>
+                                                <button type="button" wire:click="declineFriendRequest({{ $req->id }})" class="cw-btn-quiet min-h-[36px] px-3 text-[12px]">Decline</button>
+                                            </div>
                                         </div>
                                     @endforeach
                                 </div>
                             @endif
-                        </div>
-                    @endif
-                </section>
-            @else
-                <!-- Guest Welcome / Sign-In Prompt Card -->
-                <section class="max-w-md mx-auto md:max-w-none rounded-2xl bg-gradient-to-r from-slate-900 via-slate-900 to-amber-950/30 border border-amber-500/30 p-4 sm:p-6 shadow-xl flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                    <div class="flex items-center gap-3.5">
-                        <x-user-avatar :user="null" size="lg" class="shadow-md shrink-0" />
-                        <div>
-                            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 mb-1">
-                                🎁 +500 Free CricGems on Joining
-                            </div>
-                            <h2 class="text-base sm:text-lg font-black text-white">Join Cricwire Player Hub</h2>
-                            <p class="text-xs text-slate-400 mt-0.5">
-                                Sign in with Google to claim your CW Player ID, daily login streaks, QR friend network, and free virtual loyalty points.
-                            </p>
-                        </div>
-                    </div>
-                    <a
-                        href="{{ route('google.redirect', $addFriendCode ? ['intended' => '/more?add_friend=' . $addFriendCode] : []) }}"
-                        class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black uppercase tracking-wider transition shadow-lg shadow-amber-500/20 shrink-0"
-                    >
-                        <span>Continue with Google</span>
-                        <span>→</span>
-                    </a>
-                </section>
-            @endif
 
-            <!-- Responsive Layout: 12-Column Grid on Desktop / Single Column Stack on Mobile -->
-            <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-start max-w-md mx-auto md:max-w-none">
-                
-                <!-- LEFT COLUMN: Friends & QR Network Manager & Socials (md:col-span-5 lg:col-span-4 space-y-4) -->
-                <div class="md:col-span-5 lg:col-span-4 space-y-4">
-
-                    @auth
-                        <!-- Friends & Friend Request Manager -->
-                        <div class="bg-white/95 border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-xl space-y-4">
-                            <div class="flex items-center justify-between pb-2 border-b border-slate-200/80">
-                                <div class="text-[11px] font-bold text-amber-400 uppercase tracking-wider flex items-center gap-1.5">
-                                    <span>🤝</span>
-                                    <span>Friends Network ({{ $friendsList->count() }})</span>
-                                </div>
-                                @if($incomingRequests->isNotEmpty())
-                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
-                                        {{ $incomingRequests->count() }} Pending
-                                    </span>
-                                @endif
-                            </div>
-
-                            <!-- Status Feedback -->
-                            @if($friendActionMessage)
-                                <div class="p-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-semibold">
-                                    {{ $friendActionMessage }}
-                                </div>
-                            @endif
-                            @if($friendActionError)
-                                <div class="p-2.5 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs font-semibold">
-                                    {{ $friendActionError }}
-                                </div>
-                            @endif
-
-                            <!-- Add New Friend Search Box -->
-                            <div class="space-y-2">
-                                <label for="friend-search-input" class="block text-[11px] font-bold text-slate-800">
-                                    Add New Friend (Player ID, Name or Email)
-                                </label>
-                                <div class="relative">
-                                    <input
-                                        id="friend-search-input"
-                                        type="text"
-                                        wire:model.live.debounce.300ms="friendSearch"
-                                        placeholder="e.g. CW-104829 or player name..."
-                                        class="w-full bg-white border border-slate-400 focus:border-amber-500 rounded-xl px-3.5 py-2.5 pl-9 text-xs text-slate-900 placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-amber-400/50 transition"
-                                    >
-                                    <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-600 text-xs">🔍</span>
-                                </div>
-
-                                @if(mb_strlen(trim($friendSearch)) >= 2)
-                                    <div class="space-y-2 pt-1">
-                                        @forelse($searchResults as $result)
-                                            @php
-                                                $candidate = $result['user'];
-                                                $rel = $result['relation'];
-                                            @endphp
-                                            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2.5">
-                                                <div class="flex items-center gap-2.5 min-w-0">
-                                                    <x-user-avatar :user="$candidate" size="sm" />
-                                                    <div class="min-w-0">
-                                                        <div class="text-xs font-bold text-white truncate">{{ $candidate->name }}</div>
-                                                        <div class="text-[10px] font-mono text-amber-300">
-                                                            {{ $candidate->player_code }} • 🏆 {{ (int) $candidate->battles_won }} Wins
-                                                        </div>
-                                                    </div>
-                                                </div>
-
-                                                @if($rel['status'] === 'accepted')
-                                                    <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 text-[10px] font-bold shrink-0">Friends</span>
-                                                @elseif($rel['status'] === 'outgoing_pending')
-                                                    <span class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-400 text-[10px] font-bold shrink-0">Sent</span>
-                                                @elseif($rel['status'] === 'incoming_pending')
-                                                    <button
-                                                        type="button"
-                                                        wire:click="acceptFriendRequest({{ $rel['friendship_id'] }})"
-                                                        class="px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-[10px] font-black shrink-0 transition"
-                                                    >
-                                                        Accept
-                                                    </button>
-                                                @else
-                                                    <button
-                                                        type="button"
-                                                        wire:click="sendFriendRequest({{ $candidate->id }})"
-                                                        class="px-2.5 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-[10px] font-black shrink-0 transition"
-                                                    >
-                                                        ➕ Send Friend Request
-                                                    </button>
-                                                @endif
-                                            </div>
-                                        @empty
-                                            <p class="text-[11px] text-slate-500 px-1">No matching player found for "{{ $friendSearch }}".</p>
-                                        @endforelse
-                                    </div>
-                                @endif
-                            </div>
-
-                            <!-- Incoming Friend Requests -->
-                            @if($incomingRequests->isNotEmpty())
-                                <div class="space-y-2 pt-2 border-t border-slate-200/80">
-                                    <div class="flex items-center justify-between">
-                                        <span class="text-[11px] font-bold text-emerald-300 uppercase tracking-wider">Incoming Requests</span>
-                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/20 text-emerald-300">{{ $incomingRequests->count() }}</span>
-                                    </div>
-                                    <div class="space-y-2">
-                                        @foreach($incomingRequests as $req)
-                                            @if($req->sender)
-                                                <div class="p-2.5 rounded-xl bg-slate-50 border border-emerald-500/30 flex items-center justify-between gap-2">
-                                                    <div class="flex items-center gap-2.5 min-w-0">
-                                                        <x-user-avatar :user="$req->sender" size="sm" />
-                                                        <div class="min-w-0">
-                                                            <div class="text-xs font-bold text-white truncate">{{ $req->sender->name }}</div>
-                                                            <div class="text-[10px] font-mono text-amber-300">{{ $req->sender->player_code }}</div>
-                                                        </div>
-                                                    </div>
-                                                    <div class="flex items-center gap-1.5 shrink-0">
-                                                        <button
-                                                            type="button"
-                                                            wire:click="acceptFriendRequest({{ $req->id }})"
-                                                            class="px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-[10px] font-black transition"
-                                                        >
-                                                            Accept
-                                                        </button>
-                                                        <button
-                                                            type="button"
-                                                            wire:click="declineFriendRequest({{ $req->id }})"
-                                                            class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-rose-600/30 text-slate-300 hover:text-rose-200 text-[10px] font-bold transition"
-                                                        >
-                                                            Decline
-                                                        </button>
-                                                    </div>
-                                                </div>
-                                            @endif
-                                        @endforeach
-                                    </div>
-                                </div>
-                            @endif
-
-                            <!-- All Friends List -->
-                            <div class="space-y-2 pt-2 border-t border-slate-200/80">
-                                <div class="text-[11px] font-bold text-slate-300 uppercase tracking-wider">
-                                    All Friends
-                                </div>
+                            <div class="space-y-1.5 pt-3 border-t border-sig-line">
+                                <div class="cw-label">All friends</div>
                                 @if($friendsList->isEmpty())
-                                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 text-center">
-                                        <p class="text-xs text-slate-400 font-semibold">No friends connected yet</p>
-                                        <p class="text-[10px] text-slate-500 mt-1">Share your QR code or search by CW Player ID above!</p>
+                                    <div class="p-4 rounded-sig bg-sig-subtle border border-dashed border-sig-line-strong text-center">
+                                        <p class="text-[12px] font-medium text-sig-ink">No friends connected yet</p>
+                                        <p class="text-[11px] text-sig-muted mt-1">Search a CW Player ID above or share your invite link to add your first teammate.</p>
                                     </div>
                                 @else
-                                    <div class="space-y-2 max-h-80 overflow-y-auto pr-1">
+                                    <div class="space-y-1.5 max-h-80 overflow-y-auto pr-0.5">
                                         @foreach($friendsList as $item)
-                                            @php
-                                                $friend = $item['user'];
-                                            @endphp
-                                            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+                                            @php $friend = $item['user']; @endphp
+                                            <div class="p-2.5 rounded-sig bg-sig-subtle border border-sig-line flex items-center justify-between gap-2.5">
                                                 <div class="flex items-center gap-2.5 min-w-0">
                                                     <x-user-avatar :user="$friend" size="sm" />
                                                     <div class="min-w-0">
-                                                        <div class="text-xs font-bold text-white truncate">{{ $friend->name }}</div>
-                                                        <div class="text-[10px] font-mono text-slate-400 flex flex-wrap items-center gap-x-2">
-                                                            <span class="text-amber-300">{{ $friend->player_code }}</span>
-                                                            <span>• 🏆 {{ (int) $friend->battles_won }} Wins</span>
+                                                        <div class="text-[12px] font-medium text-sig-heading truncate">{{ $friend->name }}</div>
+                                                        <div class="text-[11px] font-mono text-sig-muted truncate">
+                                                            {{ $friend->player_code }} · {{ (int) $friend->battles_won }} wins
                                                         </div>
-                                                        <div class="text-[10px] font-semibold text-emerald-400 mt-0.5">
-                                                            H2H: You {{ $item['my_wins'] }} - {{ $item['friend_wins'] }} {{ \Illuminate\Support\Str::words($friend->name, 1, '') }}
+                                                        <div class="text-[11px] font-medium text-sig-accent mt-0.5 truncate tabular-nums">
+                                                            Head-to-head: You {{ $item['my_wins'] }} – {{ $item['friend_wins'] }} {{ \Illuminate\Support\Str::words($friend->name, 1, '') }}
                                                         </div>
                                                     </div>
                                                 </div>
-
                                                 @if($confirmRemoveFriendId === $friend->id)
-                                                    <div class="flex items-center gap-1 shrink-0">
-                                                        <button
-                                                            type="button"
-                                                            wire:click="removeFriend({{ $friend->id }})"
-                                                            class="px-2 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-[10px] font-black transition"
-                                                        >
-                                                            Confirm
-                                                        </button>
-                                                        <button
-                                                            type="button"
-                                                            wire:click="cancelRemoveFriend"
-                                                            class="px-2 py-1 rounded-lg bg-slate-800 text-slate-300 text-[10px] font-bold transition"
-                                                        >
-                                                            Cancel
-                                                        </button>
+                                                    <div class="flex items-center gap-1.5 shrink-0">
+                                                        <button type="button" wire:click="removeFriend({{ $friend->id }})" class="cw-btn-danger min-h-[36px] px-2.5 text-[12px]">Confirm</button>
+                                                        <button type="button" wire:click="cancelRemoveFriend" class="cw-btn-quiet min-h-[36px] px-2.5 text-[12px]">Cancel</button>
                                                     </div>
                                                 @else
-                                                    <button
-                                                        type="button"
-                                                        wire:click="confirmRemoveFriend({{ $friend->id }})"
-                                                        class="px-2.5 py-1 rounded-lg bg-slate-800/80 hover:bg-rose-600/20 border border-slate-300 hover:border-rose-500/40 text-slate-400 hover:text-rose-300 text-[10px] font-bold shrink-0 transition"
-                                                    >
-                                                        Remove
-                                                    </button>
+                                                    <button type="button" wire:click="confirmRemoveFriend({{ $friend->id }})" class="cw-btn-danger-outline min-h-[36px] px-2.5 text-[12px] shrink-0">Remove</button>
                                                 @endif
                                             </div>
                                         @endforeach
@@ -849,363 +438,317 @@
                                 @endif
                             </div>
                         </div>
-                    @endauth
+                    </section>
 
-                    <!-- Follow Us & Social Media Card -->
+                    <!-- Community & sharing -->
                     @if(!empty($socialLinks))
-                        <div class="bg-white/95 border border-slate-200 rounded-2xl p-4 shadow-md space-y-3">
-                            <div class="text-[11px] font-bold text-amber-400 uppercase tracking-wider pb-1 border-b border-slate-200/80 flex items-center justify-between">
-                                <span>Official Community Channels</span>
-                                <span class="text-xs">📢</span>
+                        <section class="cw-card overflow-hidden">
+                            <div class="px-4 pt-3.5 pb-2">
+                                <h3 class="text-[13px] font-semibold text-sig-heading">CricWire community</h3>
                             </div>
-
-                            <div class="grid grid-cols-2 gap-2">
+                            <div class="px-4 pb-4 grid grid-cols-2 gap-2">
                                 @foreach($socialLinks as $key => $social)
-                                    <a 
-                                        href="{{ $social['url'] }}" 
-                                        target="_blank" 
-                                        rel="noopener noreferrer" 
-                                        class="flex items-center space-x-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-200 hover:border-amber-500/40 transition group"
+                                    <a
+                                        href="{{ $social['url'] }}"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        class="flex items-center gap-2 min-h-[44px] px-3 rounded-sig bg-sig-subtle border border-sig-line hover:border-sig-accent/40 hover:bg-sig-accent-soft transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sig-accent"
                                     >
-                                        <span class="text-base">
-                                            @if($key === 'telegram') ✈️
-                                            @elseif($key === 'instagram') 📸
+                                        <span class="text-[13px] text-sig-accent">
+                                            @if($key === 'telegram') ✈
+                                            @elseif($key === 'instagram') ◎
                                             @elseif($key === 'twitter') 𝕏
-                                            @elseif($key === 'youtube') 📺
-                                            @elseif($key === 'facebook') 📘
-                                            @else 🔗
+                                            @elseif($key === 'youtube') ▶
+                                            @elseif($key === 'facebook') f
+                                            @else •
                                             @endif
                                         </span>
-                                        <div class="overflow-hidden">
-                                            <span class="text-xs font-bold text-slate-200 group-hover:text-amber-300 transition block truncate">
-                                                {{ $social['name'] }}
-                                            </span>
-                                        </div>
+                                        <span class="text-[12px] font-medium text-sig-ink truncate">{{ $social['name'] }}</span>
                                     </a>
                                 @endforeach
                             </div>
-
-                            <div class="grid grid-cols-2 gap-2 pt-1">
-                                <button 
-                                    type="button" 
-                                    @click="rateApp()" 
-                                    class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 hover:border-slate-300 flex items-center justify-center gap-2 text-xs font-bold text-slate-300 hover:text-white transition active:scale-95"
-                                >
-                                    <span>⭐</span>
-                                    <span>Rate App</span>
-                                </button>
-
-                                <button 
-                                    type="button" 
-                                    @click="shareApp()" 
-                                    class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 hover:border-amber-500/40 flex items-center justify-center gap-2 text-xs font-bold text-amber-400 hover:text-amber-300 transition active:scale-95"
-                                >
-                                    <span>🚀</span>
-                                    <span>Share Cricwire</span>
-                                </button>
+                            <div class="grid grid-cols-2 divide-x divide-sig-line border-t border-sig-line">
+                                <button type="button" @click="rateApp()" class="cw-row justify-center min-h-[46px] text-[12px] font-medium text-sig-ink">Rate the app</button>
+                                <button type="button" @click="shareApp()" class="cw-row justify-center min-h-[46px] text-[12px] font-medium text-sig-accent">Share CricWire</button>
                             </div>
-                        </div>
+                        </section>
                     @endif
+                @else
+                    <!-- Guest sign-in card -->
+                    <section class="cw-card p-4 sm:p-5 space-y-4">
+                        <div class="flex items-center gap-3">
+                            <x-user-avatar :user="null" size="lg" class="ring-2 ring-sig-line" />
+                            <div class="min-w-0">
+                                <span class="cw-chip bg-sig-ok-soft text-sig-ok border border-sig-ok-line">+500 CricGems on joining</span>
+                                <h2 class="text-[16px] font-semibold text-sig-heading mt-1.5">Join CricWire</h2>
+                                <p class="text-[12px] text-sig-muted leading-relaxed mt-0.5">
+                                    Sign in with Google to claim your CW Player ID, daily streaks, player network and free CricGems.
+                                </p>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <a
+                                href="{{ route('google.redirect', $addFriendCode ? ['intended' => '/more?add_friend=' . $addFriendCode] : []) }}"
+                                class="cw-btn-primary w-full"
+                            >
+                                Continue with Google
+                            </a>
+                            <a href="{{ route('local-cricket.teams.create') }}" wire:navigate class="cw-btn-secondary w-full">Create your team</a>
+                        </div>
+                    </section>
+                @endif
+            </div>
 
-                </div>
+            <!-- RIGHT / SECONDARY COLUMN -->
+            <div class="lg:col-span-5 space-y-5">
 
-                <!-- RIGHT COLUMN: Preferences, Quick Navigation, Policies, and Account Deletion (md:col-span-7 lg:col-span-8 space-y-4) -->
-                <div class="md:col-span-7 lg:col-span-8 space-y-4">
-                    
-                    <!-- App Preferences & Navigation Settings -->
-                    <div class="bg-white border border-slate-300 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
-                        <div class="text-[11px] font-bold text-amber-800 uppercase tracking-wider pb-2 border-b border-slate-200 flex items-center justify-between">
-                            <span>App Features &amp; Push Alerts</span>
-                            <span class="text-xs">⚙️</span>
+                @auth
+                    <!-- Preferences -->
+                    <section class="cw-card overflow-hidden">
+                        <div class="px-4 pt-3.5 pb-1">
+                            <h3 class="text-[13px] font-semibold text-sig-heading">Alerts</h3>
+                        </div>
+                        <div class="flex items-center justify-between gap-3 px-4 py-3">
+                            <div class="min-w-0">
+                                <div class="text-[13px] font-medium text-sig-ink">Match push alerts</div>
+                                <div class="text-[11px] text-sig-muted mt-0.5">Toss, innings break and wicket notifications</div>
+                            </div>
+                            <button
+                                type="button"
+                                role="switch"
+                                :aria-checked="pushAlerts.toString()"
+                                :disabled="loadingPush"
+                                @click="togglePush()"
+                                aria-label="Match push alerts"
+                                class="shrink-0 w-12 h-7 rounded-full p-0.5 flex items-center transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sig-accent focus-visible:ring-offset-2 disabled:opacity-50"
+                                :class="pushAlerts ? 'bg-sig-accent' : 'bg-sig-line-strong'"
+                            >
+                                <span
+                                    class="block w-6 h-6 rounded-full bg-white shadow-sig transition-transform duration-200"
+                                    :class="pushAlerts ? 'translate-x-5' : 'translate-x-0'"
+                                ></span>
+                            </button>
+                        </div>
+                    </section>
+                @endauth
+
+                <!-- Quick links -->
+                <section class="space-y-2">
+                    <div class="cw-label px-1">Shortcuts</div>
+
+                    <div class="cw-card overflow-hidden">
+                        <div class="px-4 pt-3 pb-1 text-[12px] font-semibold text-sig-heading">Local cricket</div>
+                        <div class="divide-y divide-sig-line">
+                            @auth
+                                <a href="{{ route('local-cricket.teams.create') }}" wire:navigate class="cw-row">
+                                    <span class="text-[13px] font-medium text-sig-ink">Create your team</span>
+                                    <svg class="w-4 h-4 text-sig-faint shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ $chevron }}"/></svg>
+                                </a>
+                            @endauth
+                            <a href="{{ route('local-cricket.matches.create') }}" wire:navigate class="cw-row">
+                                <span class="text-[13px] font-medium text-sig-ink">Start a match</span>
+                                <svg class="w-4 h-4 text-sig-faint shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ $chevron }}"/></svg>
+                            </a>
+                            <a href="{{ route('local-cricket.my-tournaments') }}" wire:navigate class="cw-row">
+                                <span class="text-[13px] font-medium text-sig-ink flex items-center gap-2">
+                                    My tournaments
+                                    @auth
+                                        @php $tInboxCount = \App\Services\LocalTournamentJoinService::inboxActionCountForUser(auth()->user()); @endphp
+                                        @if($tInboxCount > 0)
+                                            <span class="cw-chip bg-sig-accent text-white tabular-nums">{{ $tInboxCount }}</span>
+                                        @endif
+                                    @endauth
+                                </span>
+                                <svg class="w-4 h-4 text-sig-faint shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ $chevron }}"/></svg>
+                            </a>
+                            <a href="{{ route('local-cricket.tournaments.index') }}" wire:navigate class="cw-row">
+                                <span class="text-[13px] font-medium text-sig-ink">Discover tournaments</span>
+                                <svg class="w-4 h-4 text-sig-faint shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ $chevron }}"/></svg>
+                            </a>
+                            <a href="{{ route('local-cricket.tournaments.create') }}" wire:navigate class="cw-row">
+                                <span class="text-[13px] font-medium text-sig-ink">Create tournament</span>
+                                <svg class="w-4 h-4 text-sig-faint shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ $chevron }}"/></svg>
+                            </a>
+                            <a href="{{ route('local-cricket.challenges.open') }}" wire:navigate class="cw-row">
+                                <span class="text-[13px] font-medium text-sig-ink">Open challenges</span>
+                                <svg class="w-4 h-4 text-sig-faint shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ $chevron }}"/></svg>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="cw-card overflow-hidden">
+                        <div class="px-4 pt-3 pb-1 text-[12px] font-semibold text-sig-heading">Live &amp; schedule</div>
+                        <div class="divide-y divide-sig-line">
+                            <a href="{{ route('schedule') }}" wire:navigate class="cw-row">
+                                <span class="text-[13px] font-medium text-sig-ink">Cricket schedule &amp; results</span>
+                                <svg class="w-4 h-4 text-sig-faint shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ $chevron }}"/></svg>
+                            </a>
+                            <a href="{{ route('series.index') }}" wire:navigate class="cw-row">
+                                <span class="text-[13px] font-medium text-sig-ink">Series &amp; points table</span>
+                                <svg class="w-4 h-4 text-sig-faint shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ $chevron }}"/></svg>
+                            </a>
+                            <a href="{{ route('rankings') }}" wire:navigate class="cw-row">
+                                <span class="text-[13px] font-medium text-sig-ink">Rankings</span>
+                                <svg class="w-4 h-4 text-sig-faint shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ $chevron }}"/></svg>
+                            </a>
+                            <a href="{{ route('news.index') }}" wire:navigate class="cw-row">
+                                <span class="text-[13px] font-medium text-sig-ink">Cricket news</span>
+                                <svg class="w-4 h-4 text-sig-faint shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ $chevron }}"/></svg>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="cw-card overflow-hidden">
+                        <div class="px-4 pt-3 pb-1 text-[12px] font-semibold text-sig-heading">Explore</div>
+                        <div class="divide-y divide-sig-line">
+                            <a href="{{ route('games.index') }}" wire:navigate class="cw-row">
+                                <span class="text-[13px] font-medium text-sig-ink">Games</span>
+                                <svg class="w-4 h-4 text-sig-faint shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ $chevron }}"/></svg>
+                            </a>
+                            <a href="{{ route('polls') }}" wire:navigate class="cw-row">
+                                <span class="text-[13px] font-medium text-sig-ink">Fan polls</span>
+                                <svg class="w-4 h-4 text-sig-faint shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ $chevron }}"/></svg>
+                            </a>
+                            <a href="{{ route('guest-post.create') }}" wire:navigate class="cw-row">
+                                <span class="text-[13px] font-medium text-sig-ink">Write for CricWire</span>
+                                <svg class="w-4 h-4 text-sig-faint shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ $chevron }}"/></svg>
+                            </a>
+                            <a href="{{ url('/about-us') }}" wire:navigate class="cw-row">
+                                <span class="text-[13px] font-medium text-sig-ink">About us</span>
+                                <svg class="w-4 h-4 text-sig-faint shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ $chevron }}"/></svg>
+                            </a>
+                            <a href="{{ route('contact') }}" wire:navigate class="cw-row">
+                                <span class="text-[13px] font-medium text-sig-ink">Contact us</span>
+                                <svg class="w-4 h-4 text-sig-faint shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ $chevron }}"/></svg>
+                            </a>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Legal -->
+                <section class="cw-card overflow-hidden">
+                    <div class="px-4 pt-3 pb-1 text-[12px] font-semibold text-sig-heading">Legal &amp; support</div>
+                    <div class="divide-y divide-sig-line">
+                        <a href="{{ url('/privacy-policy') }}" wire:navigate class="cw-row">
+                            <span class="text-[13px] font-medium text-sig-ink">Privacy policy</span>
+                            <svg class="w-4 h-4 text-sig-faint shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ $chevron }}"/></svg>
+                        </a>
+                        <a href="{{ url('/terms-and-conditions') }}" wire:navigate class="cw-row">
+                            <span class="text-[13px] font-medium text-sig-ink">Terms &amp; conditions</span>
+                            <svg class="w-4 h-4 text-sig-faint shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ $chevron }}"/></svg>
+                        </a>
+                        <a href="{{ url('/privacy-policy#grievance') }}" wire:navigate class="cw-row">
+                            <span class="text-[13px] font-medium text-sig-ink">Grievance redressal</span>
+                            <svg class="w-4 h-4 text-sig-faint shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ $chevron }}"/></svg>
+                        </a>
+                    </div>
+                </section>
+
+                @auth
+                    <!-- Account & security -->
+                    <section class="space-y-2">
+                        <div class="cw-label px-1">Account</div>
+                        <div class="cw-card p-3">
+                            <button
+                                type="button"
+                                wire:click="logout"
+                                wire:loading.attr="disabled"
+                                class="cw-btn-secondary w-full justify-between px-3.5"
+                            >
+                                <span class="text-left">
+                                    <span class="block text-[13px] font-semibold text-sig-heading">Log out</span>
+                                    <span class="block text-[11px] font-normal text-sig-muted">Sign out of this device</span>
+                                </span>
+                                <span wire:loading.remove wire:target="logout" class="text-sig-faint">→</span>
+                                <span wire:loading wire:target="logout" class="text-[11px] text-sig-muted">Signing out…</span>
+                            </button>
                         </div>
 
-                        <div class="divide-y divide-slate-200">
-                            <!-- Push Notifications Toggle -->
-                            <div class="flex items-center justify-between py-3">
-                                <div class="flex items-center space-x-3">
-                                    <span class="text-xl">🔔</span>
-                                    <div>
-                                        <div class="text-xs sm:text-sm font-bold text-slate-900">Match Push Alerts</div>
-                                        <div class="text-[11px] text-slate-700">Receive instant toss, innings break &amp; wicket alerts</div>
-                                    </div>
+                        <!-- Danger zone: one quiet line, warning revealed on tap -->
+                        <div class="cw-card overflow-hidden transition-colors" :class="deleteConfirmOpen ? 'border-sig-danger-line' : ''">
+                            <div class="flex items-center justify-between gap-3 px-4 py-3">
+                                <div class="min-w-0">
+                                    <div class="text-[13px] font-medium text-sig-ink">Delete account?</div>
+                                    <div class="text-[11px] text-sig-muted mt-0.5">Permanent. This cannot be undone.</div>
                                 </div>
-
-                                <button 
-                                    type="button" 
-                                    @click="togglePush()" 
-                                    class="w-12 h-6 flex items-center rounded-full p-1 transition-colors duration-300 focus:outline-none"
-                                    :class="pushAlerts ? 'bg-amber-500' : 'bg-slate-400'"
-                                    aria-label="Toggle Push Alerts"
+                                <button
+                                    type="button"
+                                    @click="deleteConfirmOpen = !deleteConfirmOpen"
+                                    :aria-expanded="deleteConfirmOpen.toString()"
+                                    aria-controls="delete-account-panel"
+                                    class="cw-btn-danger-outline shrink-0 min-h-[40px] px-3 text-[12px]"
                                 >
-                                    <div 
-                                        class="bg-white w-4 h-4 rounded-full shadow-md transform transition-transform duration-300"
-                                        :class="pushAlerts ? 'translate-x-6' : 'translate-x-0'"
-                                    ></div>
+                                    <span x-show="!deleteConfirmOpen">Delete My Account</span>
+                                    <span x-show="deleteConfirmOpen" x-cloak>Cancel</span>
                                 </button>
                             </div>
-
-                            <!-- Browse Fixtures -->
-                            <a href="{{ route('schedule') }}" wire:navigate class="flex items-center justify-between py-3.5 hover:bg-slate-100 px-2 rounded-xl transition group">
-                                <div class="flex items-center space-x-3">
-                                    <span class="text-xl">📅</span>
-                                    <div>
-                                        <span class="text-xs sm:text-sm font-bold text-slate-900 group-hover:text-amber-800 transition">Tournament Fixtures &amp; Schedules</span>
-                                        <p class="text-[11px] text-slate-700">View upcoming, live, and recently finished series matches</p>
-                                    </div>
-                                </div>
-                                <span class="text-slate-700 text-sm font-bold group-hover:translate-x-1 transition-transform">→</span>
-                            </a>
-
-                            <!-- News & Editorials -->
-                            <a href="{{ route('news.index') }}" wire:navigate class="flex items-center justify-between py-3.5 hover:bg-slate-100 px-2 rounded-xl transition group">
-                                <div class="flex items-center space-x-3">
-                                    <span class="text-xl">📰</span>
-                                    <div>
-                                        <span class="text-xs sm:text-sm font-bold text-slate-900 group-hover:text-amber-800 transition">Latest News &amp; Cricket Editorials</span>
-                                        <p class="text-[11px] text-slate-700">Match previews, pitch reports, player analysis &amp; viral cricket stories</p>
-                                    </div>
-                                </div>
-                                <span class="text-slate-700 text-sm font-bold group-hover:translate-x-1 transition-transform">→</span>
-                            </a>
-
-                            <!-- Write for Us (Guest Contributor) -->
-                            <a href="{{ route('guest-post.create') }}" wire:navigate class="flex items-center justify-between py-3.5 hover:bg-slate-100 px-2 rounded-xl transition group">
-                                <div class="flex items-center space-x-3">
-                                    <span class="text-xl">✍️</span>
-                                    <div>
-                                        <span class="text-xs sm:text-sm font-bold text-amber-800 group-hover:text-amber-900 transition">Write for Us • Submit Cricket Article</span>
-                                        <p class="text-[11px] text-slate-700">Publish your match previews, pitch reports &amp; tactical insights on Cricwire</p>
-                                    </div>
-                                </div>
-                                <span class="text-amber-800 text-sm font-bold group-hover:translate-x-1 transition-transform">→</span>
-                            </a>
-
-                            <!-- Fan Polls -->
-                            <a href="{{ route('polls') }}" wire:navigate class="flex items-center justify-between py-3.5 hover:bg-slate-100 px-2 rounded-xl transition group">
-                                <div class="flex items-center space-x-3">
-                                    <span class="text-xl">🗳️</span>
-                                    <div>
-                                        <span class="text-xs sm:text-sm font-bold text-slate-900 group-hover:text-amber-800 transition">Community Fan Polls</span>
-                                        <p class="text-[11px] text-slate-700">Cast your prediction votes on ongoing matches &amp; tournaments</p>
-                                    </div>
-                                </div>
-                                <span class="text-slate-700 text-sm font-bold group-hover:translate-x-1 transition-transform">→</span>
-                            </a>
-                        </div>
-                    </div>
-
-                    <!-- Support, Feedback & Legal Transparency -->
-                    <div class="bg-white border border-slate-300 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
-                        <div class="text-[11px] font-bold text-amber-800 uppercase tracking-wider pb-2 border-b border-slate-200 flex items-center justify-between">
-                            <span>Compliance, Support &amp; Policies</span>
-                            <span class="text-xs">📜</span>
-                        </div>
-
-                        <div class="divide-y divide-slate-200">
-                            <!-- Feedback -->
-                            <a href="mailto:team@cricwire.in?subject=Cricwire App Feedback" class="flex items-center justify-between py-3 hover:bg-slate-100 px-2 rounded-xl transition group">
-                                <div class="flex items-center space-x-3">
-                                    <span class="text-lg">💬</span>
-                                    <div>
-                                        <div class="text-xs sm:text-sm font-bold text-slate-900 group-hover:text-amber-800 transition">Feedback &amp; Grievance Desk</div>
-                                        <div class="text-[11px] text-slate-700">Directly contact our development &amp; editorial team</div>
-                                    </div>
-                                </div>
-                                <span class="text-slate-700 text-xs font-mono font-semibold">team@cricwire.in</span>
-                            </a>
-
-                            <!-- Privacy Policy & Disclaimers -->
-                            <a href="{{ url('/privacy-policy') }}" wire:navigate class="flex items-center justify-between py-3 hover:bg-slate-100 px-2 rounded-xl transition group">
-                                <div class="flex items-center space-x-3">
-                                    <span class="text-lg">🛡️</span>
-                                    <div>
-                                        <div class="text-xs sm:text-sm font-bold text-slate-900 group-hover:text-amber-800 transition">Privacy Policy &amp; Non-Gambling Disclaimers</div>
-                                        <div class="text-[11px] text-slate-700">Our third-party API data, CricGems virtual policy &amp; privacy rights</div>
-                                    </div>
-                                </div>
-                                <span class="text-slate-700 text-xs font-bold">→</span>
-                            </a>
-
-                            <!-- Terms & Conditions -->
-                            <a href="{{ url('/terms-and-conditions') }}" wire:navigate class="flex items-center justify-between py-3 hover:bg-slate-100 px-2 rounded-xl transition group">
-                                <div class="flex items-center space-x-3">
-                                    <span class="text-lg">⚖️</span>
-                                    <div>
-                                        <div class="text-xs sm:text-sm font-bold text-slate-900 group-hover:text-amber-800 transition">Terms of Service</div>
-                                        <div class="text-[11px] text-slate-700">User conduct guidelines, CricGems rules, and platform terms</div>
-                                    </div>
-                                </div>
-                                <span class="text-slate-700 text-xs font-bold">→</span>
-                            </a>
-                        </div>
-                    </div>
-
-                    <!-- Account & Session (Safe Primary Action) -->
-                    @auth
-                        <div class="bg-white/95 border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-md space-y-3">
-                            <div class="text-[11px] font-bold text-amber-400 uppercase tracking-wider pb-2 border-b border-slate-200/80 flex items-center justify-between">
-                                <span>Account &amp; Security</span>
-                                <span class="text-xs">🔐</span>
-                            </div>
-
-                            <button 
-                                type="button" 
-                                wire:click="logout" 
-                                wire:loading.attr="disabled"
-                                class="w-full bg-slate-800/90 hover:bg-slate-700 hover:border-amber-500/40 text-slate-900 border border-slate-300 rounded-xl px-4 py-3 font-bold text-sm flex items-center justify-between transition active:scale-[0.99] disabled:opacity-60 disabled:cursor-not-allowed group"
+                            <div
+                                id="delete-account-panel"
+                                x-show="deleteConfirmOpen"
+                                x-cloak
+                                x-transition.opacity.duration.180ms
+                                class="px-4 pt-3 pb-4 border-t border-sig-danger-line bg-sig-danger-soft space-y-3"
                             >
-                                <div class="flex items-center space-x-3 text-left">
-                                    <svg class="w-5 h-5 text-amber-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" />
-                                    </svg>
-                                    <div>
-                                        <div class="text-sm font-bold text-slate-900 group-hover:text-amber-300 transition">Logout</div>
-                                        <div class="text-[11px] font-normal text-slate-400">Sign out of this device</div>
-                                    </div>
+                                <p class="text-[12px] leading-relaxed text-sig-ink">
+                                    All your CricGems balance, daily streak, battle stats, and friends list will be permanently deleted.
+                                </p>
+                                <div class="flex flex-col sm:flex-row gap-2">
+                                    <button
+                                        type="button"
+                                        wire:click="deleteAccount"
+                                        wire:loading.attr="disabled"
+                                        wire:target="deleteAccount"
+                                        class="cw-btn-danger flex-1"
+                                    >
+                                        <span wire:loading.remove wire:target="deleteAccount">Yes, delete my account</span>
+                                        <span wire:loading wire:target="deleteAccount">Deleting…</span>
+                                    </button>
+                                    <button type="button" @click="deleteConfirmOpen = false" class="cw-btn-secondary flex-1">Keep account</button>
                                 </div>
-                                <span wire:loading.remove wire:target="logout" class="text-slate-400 group-hover:text-amber-400 group-hover:translate-x-0.5 transition-transform text-sm">→</span>
-                                <span wire:loading wire:target="logout" class="text-xs text-amber-400 font-semibold">Signing out...</span>
-                            </button>
-                        </div>
-
-                        <!-- Danger Zone (Destructive Account Deletion Trigger) -->
-                        <div class="bg-rose-950/20 border border-rose-500/30 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                            <div>
-                                <h3 class="text-xs sm:text-sm font-bold text-rose-400 flex items-center gap-1.5">
-                                    <span>⚠️</span> Danger Zone • Account Deletion
-                                </h3>
-                                <p class="text-[11px] text-slate-400 mt-0.5">All your CricGems balance, daily streak, battle stats, and friends list will be permanently deleted.</p>
                             </div>
-                            <button 
-                                type="button" 
-                                @click="showDeleteModal = true" 
-                                class="px-4 py-2 rounded-xl bg-rose-600/20 hover:bg-rose-600 border border-rose-500/40 text-rose-300 hover:text-white text-xs font-bold transition shrink-0"
-                            >
-                                Delete My Account
-                            </button>
                         </div>
-                    @endauth
+                    </section>
+                @endauth
 
-                    <!-- Version & Status Note (Mobile-only bottom version; Desktop uses header & footer) -->
-                    <div class="text-center pt-2 pb-4 space-y-1 md:hidden">
-                        <p class="text-[11px] font-mono text-slate-500 font-semibold">
-                            Cricwire App Version {{ $appVersion }} (Build 2026.1)
-                        </p>
-                        <p class="text-[10px] text-slate-600 font-medium">
-                            Crafted for Cricket Fans 🏏
-                        </p>
-                    </div>
-
-                </div>
-
+                <p class="text-center text-[11px] text-sig-faint py-1">
+                    CricWire v{{ $appVersion }} &bull; Built for local cricket
+                </p>
             </div>
-        </main>
-    </div>
-    </div>
+        </div>
+    </main>
 
-    <!-- Auto-Handle ?add_friend=CW-XXXXXX Modal -->
+    <!-- Add-friend prompt from QR/invite links -->
     @if($user && $promptedPlayer)
-        <div
-            class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-sm"
-        >
-            <div class="bg-white border border-emerald-500/40 rounded-2xl max-w-sm w-full p-5 text-center shadow-2xl relative space-y-4">
-                <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-                    🤝 QR Friend Invite
-                </div>
+        <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-sig-heading/50 backdrop-blur-sm">
+            <div class="bg-sig-surface border border-sig-line rounded-sig-lg max-w-sm w-full p-5 text-center shadow-sig-lift space-y-4">
+                <span class="cw-chip bg-sig-accent-soft text-sig-accent">Friend invite</span>
 
                 <div class="flex flex-col items-center gap-2">
                     <x-user-avatar :user="$promptedPlayer" size="lg" />
-                    <h3 class="text-base font-black text-white">{{ $promptedPlayer->name }}</h3>
-                    <p class="text-xs font-mono text-amber-300">
-                        {{ $promptedPlayer->player_code }} • 🏆 {{ (int) $promptedPlayer->battles_won }} Wins
+                    <h3 class="text-[16px] font-semibold text-sig-heading">{{ $promptedPlayer->name }}</h3>
+                    <p class="text-[12px] font-mono text-sig-muted">
+                        {{ $promptedPlayer->player_code }} · {{ (int) $promptedPlayer->battles_won }} wins
                     </p>
                 </div>
 
                 <div class="grid grid-cols-2 gap-2 pt-1">
-                    <button
-                        type="button"
-                        wire:click="dismissAddFriendModal"
-                        class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs transition"
-                    >
-                        Dismiss
-                    </button>
+                    <button type="button" wire:click="dismissAddFriendModal" class="cw-btn-secondary w-full">Dismiss</button>
 
                     @if($promptedRelation && $promptedRelation['status'] === 'accepted')
-                        <button
-                            type="button"
-                            wire:click="dismissAddFriendModal"
-                            class="py-2.5 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-black text-xs"
-                        >
-                            Already Friends ✓
-                        </button>
+                        <button type="button" wire:click="dismissAddFriendModal" class="cw-btn-quiet w-full">Already friends</button>
                     @elseif($promptedRelation && $promptedRelation['status'] === 'outgoing_pending')
-                        <button
-                            type="button"
-                            wire:click="dismissAddFriendModal"
-                            class="py-2.5 rounded-xl bg-slate-800 border border-slate-300 text-slate-400 font-black text-xs"
-                        >
-                            Request Sent
-                        </button>
+                        <button type="button" wire:click="dismissAddFriendModal" class="cw-btn-quiet w-full">Request sent</button>
                     @elseif($promptedRelation && $promptedRelation['status'] === 'incoming_pending')
-                        <button
-                            type="button"
-                            wire:click="acceptFriendRequest({{ $promptedRelation['friendship_id'] }}); dismissAddFriendModal()"
-                            class="py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs uppercase tracking-wider transition"
-                        >
-                            Accept Request
-                        </button>
+                        <button type="button" wire:click="acceptFriendRequest({{ $promptedRelation['friendship_id'] }}); dismissAddFriendModal()" class="cw-btn-primary w-full">Accept request</button>
                     @else
-                        <button
-                            type="button"
-                            wire:click="sendFriendRequest({{ $promptedPlayer->id }})"
-                            class="py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs uppercase tracking-wider transition"
-                        >
-                            ➕ Add Friend
-                        </button>
+                        <button type="button" wire:click="sendFriendRequest({{ $promptedPlayer->id }})" class="cw-btn-primary w-full">Add friend</button>
                     @endif
                 </div>
             </div>
         </div>
     @endif
 
-    <!-- Delete Account Confirmation Modal -->
-    @auth
-        <div 
-            x-show="showDeleteModal" 
-            x-cloak 
-            class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-sm"
-            @keydown.escape.window="showDeleteModal = false"
-        >
-            <div class="bg-white border border-rose-500/40 rounded-2xl max-w-sm w-full p-5 text-center shadow-2xl relative" @click.away="showDeleteModal = false">
-                <div class="text-3xl mb-2">⚠️</div>
-                <h3 class="text-base font-extrabold text-white mb-1">Permanently Delete Account?</h3>
-                <p class="text-xs text-slate-300 mb-5 leading-relaxed">
-                    All your CricGems balance, daily streak, battle stats, and friends list will be permanently deleted and cannot be recovered.
-                </p>
-
-                <div class="grid grid-cols-2 gap-2">
-                    <button 
-                        type="button" 
-                        @click="showDeleteModal = false" 
-                        class="py-2.5 rounded-xl bg-slate-800 text-slate-300 hover:text-white font-bold text-xs transition"
-                    >
-                        Cancel
-                    </button>
-                    <button 
-                        type="button" 
-                        wire:click="deleteAccount" 
-                        class="py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-black text-xs uppercase tracking-wider transition shadow-lg shadow-rose-600/30"
-                    >
-                        Yes, Delete
-                    </button>
-                </div>
-            </div>
-        </div>
-    @endauth
-
-    <!-- Desktop Global Footer (Hidden on mobile) -->
     <x-footer />
 
-    <!-- Mobile Bottom Navigation (Highlighting More tab) -->
     <x-bottom-nav activeTab="more" />
 </div>

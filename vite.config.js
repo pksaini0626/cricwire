@@ -11,8 +11,16 @@ export default defineConfig({
         tailwindcss(),
     ],
     server: {
+        host: true,
+        allowedHosts: true,
         watch: {
             ignored: ['**/storage/framework/views/**'],
+        },
+        proxy: {
+            '^(?!/@vite|/resources/|/node_modules/|/@id|/@fs|/__vite)': {
+                target: 'http://127.0.0.1:8000',
+                changeOrigin: false,
+            },
         },
     },
 });
