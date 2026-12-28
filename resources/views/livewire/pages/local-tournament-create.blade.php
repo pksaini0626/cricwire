@@ -3,14 +3,14 @@
     <main class="max-w-6xl mx-auto px-4 py-6 sm:py-8 space-y-6 sm:space-y-8">
     <div class="max-w-4xl mx-auto">
         <div class="mb-4">
-            <a href="{{ route('local-cricket.landing') }}" wire:navigate class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-400 hover:text-amber-400 transition">
+            <a href="{{ route('local-cricket.landing') }}" wire:navigate class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-amber-700 transition">
                 ← Back to Local Cricket
             </a>
         </div>
         <div class="flex items-center justify-between mb-6">
             <div>
                 <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Create Local Tournament</h1>
-                <p class="text-sm text-slate-400 mt-1">Set up a new tournament on cricwire.in</p>
+                <p class="text-sm text-slate-600 mt-1">Set up a new tournament on cricwire.in</p>
             </div>
             <a href="{{ route('local-cricket.tournaments.index') }}" class="px-4 py-2 rounded-lg bg-white border border-slate-200 text-slate-700 hover:text-slate-900 text-sm">
                 All Tournaments
@@ -19,10 +19,10 @@
 
         <x-local-cricket-disclaimer class="mb-6" />
 
-        <form wire:submit="save" class="space-y-6 bg-white/95 border border-slate-200 rounded-2xl p-6 shadow-xl">
+        <form wire:submit="save" class="space-y-6 bg-white/95 border border-slate-200 rounded-2xl p-6 shadow-sm">
             <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                 <div>
-                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Tournament Category *</label>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-2">Tournament Category *</label>
                     <select wire:model="category" class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-500 focus:border-amber-500 focus:outline-none">
                         @foreach($categories as $key => $label)
                             <option value="{{ $key }}">{{ $label }}</option>
@@ -32,7 +32,7 @@
                 </div>
 
                 <div>
-                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Tournament Name *</label>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-2">Tournament Name *</label>
                     <input type="text" wire:model="name" placeholder="e.g. Mumbai Monsoon Cup 2026" class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-500 focus:border-amber-500 focus:outline-none">
                     @error('name') <p class="text-xs text-rose-600 mt-1">{{ $message }}</p> @enderror
                 </div>
@@ -40,7 +40,7 @@
 
             <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
                 <div>
-                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Ball Type *</label>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-2">Ball Type *</label>
                     <select wire:model="ball_type" class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-500 focus:border-amber-500 focus:outline-none">
                         @foreach($ballTypes as $key => $label)
                             <option value="{{ $key }}">{{ $label }}</option>
@@ -50,7 +50,7 @@
                 </div>
 
                 <div>
-                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Match Type *</label>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-2">Match Type *</label>
                     <select wire:model.live="match_type" class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-500 focus:border-amber-500 focus:outline-none">
                         @foreach($matchTypes as $type)
                             <option value="{{ $type->value }}">{{ $type->label() }}</option>
@@ -60,7 +60,7 @@
                 </div>
 
                 <div>
-                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Pitch Type *</label>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-2">Pitch Type *</label>
                     <select wire:model="pitch_type" class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-500 focus:border-amber-500 focus:outline-none">
                         @foreach($pitchTypes as $key => $label)
                             <option value="{{ $key }}">{{ $label }}</option>
@@ -70,7 +70,7 @@
                 </div>
 
                 <div>
-                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Squad (Players Per Side) *</label>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-2">Squad (Players Per Side) *</label>
                     <select wire:model.live="squad_size_option" class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-500 focus:border-amber-500 focus:outline-none">
                         <option value="11">11 Players (Standard)</option>
                         <option value="10">10 Players</option>
@@ -130,26 +130,26 @@
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                 <div>
-                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Extra Organisers (comma separated)</label>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-2">Extra Organisers (comma separated)</label>
                     <input type="text" wire:model="organizer_names_input" placeholder="e.g. Rahul Sharma, Amit Patel" class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-500 focus:border-amber-500 focus:outline-none">
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Umpires (comma separated)</label>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-2">Umpires (comma separated)</label>
                     <input type="text" wire:model="umpires_input" placeholder="e.g. Suresh Raina, Vikram Singh" class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-500 focus:border-amber-500 focus:outline-none">
                 </div>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
                 <div>
-                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">First Prize</label>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-2">First Prize</label>
                     <input type="text" wire:model="prize_first" placeholder="e.g. â‚¹25,000 + Trophy" class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-500">
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Second Prize</label>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-2">Second Prize</label>
                     <input type="text" wire:model="prize_second" placeholder="e.g. â‚¹10,000" class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-500">
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Third Prize</label>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-2">Third Prize</label>
                     <input type="text" wire:model="prize_third" placeholder="e.g. â‚¹5,000" class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-500">
                 </div>
             </div>
@@ -160,7 +160,7 @@
                 @error('cityId') <p class="text-xs text-rose-600 mt-1">{{ $message }}</p> @enderror
 
                 <div>
-                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Ground Name *</label>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-2">Ground Name *</label>
                     <input type="text" wire:model="ground_name" placeholder="e.g. Sector 16 Stadium" class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-500 focus:border-amber-500 focus:outline-none">
                     @error('ground_name') <p class="text-xs text-rose-600 mt-1">{{ $message }}</p> @enderror
                 </div>
@@ -168,22 +168,22 @@
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                 <div>
-                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Ground Address</label>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-2">Ground Address</label>
                     <input type="text" wire:model="ground_address" class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-500">
                 </div>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
                 <div>
-                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Start Date</label>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-2">Start Date</label>
                     <input type="date" wire:model="start_date" class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-500">
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">End Date</label>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-2">End Date</label>
                     <input type="date" wire:model="end_date" class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-500">
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Entry Closing Date &amp; Time</label>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-2">Entry Closing Date &amp; Time</label>
                     <input type="datetime-local" wire:model="entry_deadline" class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-500">
                     <p class="text-[11px] text-slate-500 mt-1">No new team entries will be accepted after this date &amp; time.</p>
                     @error('entry_deadline') <p class="text-xs text-rose-600 mt-1">{{ $message }}</p> @enderror
@@ -191,22 +191,22 @@
             </div>
 
             <div>
-                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Tournament Rules</label>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-2">Tournament Rules</label>
                 <textarea wire:model="tournament_rules" rows="4" placeholder="Enter tournament rules & regulations..." class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-500"></textarea>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                 <div>
-                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Banner (max 200KB)</label>
-                    <input type="file" wire:model="banner" accept="image/*" class="text-xs text-slate-400">
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-2">Banner (max 200KB)</label>
+                    <input type="file" wire:model="banner" accept="image/*" class="text-xs text-slate-600">
                     @if($banner)
                         <img src="{{ $banner->temporaryUrl() }}" class="mt-2 h-24 w-full object-cover rounded-lg border border-slate-300" alt="Banner preview">
                     @endif
                     @error('banner') <p class="text-xs text-rose-600 mt-1">{{ $message }}</p> @enderror
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Logo (max 100KB)</label>
-                    <input type="file" wire:model="logo" accept="image/*" class="text-xs text-slate-400">
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-2">Logo (max 100KB)</label>
+                    <input type="file" wire:model="logo" accept="image/*" class="text-xs text-slate-600">
                     @if($logo)
                         <img src="{{ $logo->temporaryUrl() }}" class="mt-2 h-20 w-20 object-cover rounded-xl border border-slate-300" alt="Logo preview">
                     @endif

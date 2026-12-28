@@ -1,4 +1,7 @@
 @import 'tailwindcss';
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 @import './theme.css';
 @import './components/match-detail.css';
 @import './components/home-dashboard.css';

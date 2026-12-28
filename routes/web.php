@@ -192,7 +192,6 @@ Route::get('/local-cricket/challenges/open', App\Livewire\Pages\LocalOpenChallen
     ->middleware('auth')
     ->name('local-cricket.challenges.open');
 Route::get('/local-cricket/challenges/{challenge}', App\Livewire\Pages\LocalChallengeShow::class)
-    ->middleware('auth')
     ->name('local-cricket.challenges.show');
 
 Route::get('/local-cricket/tournaments', App\Livewire\Pages\LocalTournamentIndex::class)

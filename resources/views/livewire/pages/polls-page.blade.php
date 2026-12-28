@@ -10,7 +10,7 @@
                 <h1 class="text-xl sm:text-2xl font-extrabold text-white mt-2">Cricket Fan Polls</h1>
                 <p class="text-xs sm:text-sm text-slate-400 mt-1">Vote on upcoming &amp; live cricket clashes and see what fans think.</p>
             </div>
-            <a href="{{ route('home') }}" wire:navigate class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-800 border border-slate-300/70 text-xs font-bold text-slate-200 transition self-start sm:self-auto">
+            <a href="{{ route('home') }}" wire:navigate class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-300/70 text-xs font-bold text-slate-700 transition self-start sm:self-auto">
                 ← Back to Live Scores
             </a>
         </div>

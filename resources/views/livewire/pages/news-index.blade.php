@@ -12,13 +12,13 @@
     <div class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-2 pb-2">
         <div class="flex items-center justify-between mb-3">
             <div>
-                <h1 class="text-lg sm:text-2xl font-black tracking-tight text-white flex items-center gap-2">
+                <h1 class="text-lg sm:text-2xl font-bold tracking-tight text-slate-900 flex items-center gap-2">
                     <span>📰</span>
-                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-500 drop-shadow-[0_0_12px_rgba(245,158,11,0.25)]">
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-600 via-amber-500 to-amber-700">
                         Cricket News &amp; Editorials
                     </span>
                 </h1>
-                <p class="text-xs sm:text-sm text-slate-400 mt-0.5 font-medium">Headlines, pitch reports, predictions &amp; fantasy tips</p>
+                <p class="text-xs sm:text-sm text-slate-500 mt-0.5 font-medium">Headlines, pitch reports, predictions &amp; fantasy tips</p>
             </div>
         </div>
 
@@ -38,7 +38,7 @@
                 <button
                     type="button"
                     wire:click="setCategory('{{ $catKey }}')"
-                    class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider transition-all duration-150 {{ $category === $catKey ? 'bg-amber-400 text-slate-950 shadow-sm shadow-amber-400/40 ring-1 ring-amber-300' : 'bg-white/90 text-slate-400 hover:text-slate-200 border border-slate-200/80 hover:border-slate-300' }}"
+                    class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider transition-all duration-150 {{ $category === $catKey ? 'bg-amber-400 text-slate-950 shadow-sm shadow-amber-400/40 ring-1 ring-amber-300' : 'bg-white/90 text-slate-500 hover:text-slate-700 border border-slate-200/80 hover:border-slate-300' }}"
                 >
                     {{ $catLabel }}
                 </button>
@@ -57,10 +57,10 @@
                     @forelse($articles as $index => $article)
                         @php
                             $categoryBadgeColor = match($article->category) {
-                                'pitch_report' => 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30',
-                                'prediction' => 'bg-purple-500/10 text-purple-400 border-purple-500/30',
-                                'fantasy_tips' => 'bg-rose-500/10 text-rose-400 border-rose-500/30',
-                                default => 'bg-amber-500/10 text-amber-400 border-amber-500/30',
+                                'pitch_report' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                                'prediction' => 'bg-purple-50 text-purple-700 border-purple-200',
+                                'fantasy_tips' => 'bg-rose-50 text-rose-700 border-rose-200',
+                                default => 'bg-amber-50 text-amber-700 border-amber-200',
                             };
 
                             $categoryLabel = match($article->category) {
@@ -74,10 +74,10 @@
                         @endphp
 
                         <!-- News Thumbnail Card -->
-                        <article class="rounded-2xl gaming-card p-3 border border-white/10 hover:border-amber-500/40 transition-all duration-200 group shadow-md hover:shadow-amber-500/10 flex flex-col justify-between">
+                        <article class="rounded-2xl gaming-card p-3 border border-slate-200 hover:border-amber-500/40 transition-all duration-200 group shadow-md hover:shadow-amber-500/10 flex flex-col justify-between">
                             <a href="{{ route('news.show', ['article' => $article->slug]) }}" wire:navigate class="block flex-1 flex flex-col">
                                 <!-- Card Thumbnail Image -->
-                                <div class="relative w-full h-44 sm:h-48 rounded-xl overflow-hidden mb-3 bg-white border border-white/5 shrink-0">
+                                <div class="relative w-full h-44 sm:h-48 rounded-xl overflow-hidden mb-3 bg-white border border-slate-200 shrink-0">
                                     @if($imageUrl)
                                         <img 
                                             src="{{ $imageUrl }}" 
@@ -89,9 +89,9 @@
                                             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                                         />
                                     @else
-                                        <div class="w-full h-full flex flex-col items-center justify-center bg-gradient-to-tr from-slate-900 to-slate-800 text-slate-500">
+                                        <div class="w-full h-full flex flex-col items-center justify-center bg-gradient-to-tr from-slate-100 to-slate-200 text-slate-500">
                                             <span class="text-3xl mb-1">🏏</span>
-                                            <span class="text-xs font-bold text-slate-400">CRICWIRE</span>
+                                            <span class="text-xs font-bold text-slate-500">CRICWIRE</span>
                                         </div>
                                     @endif
                                     <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent pointer-events-none"></div>
@@ -103,19 +103,19 @@
 
                                 <div class="space-y-1.5 flex-1 flex flex-col justify-between">
                                     <div>
-                                        <h2 class="text-sm sm:text-base font-extrabold text-white group-hover:text-amber-400 transition-colors leading-snug line-clamp-2">
+                                        <h2 class="text-sm sm:text-base font-extrabold text-slate-900 group-hover:text-amber-600 transition-colors leading-snug line-clamp-2">
                                             {{ $article->title }}
                                         </h2>
 
                                         @if($article->summary)
-                                            <p class="text-xs text-slate-400 line-clamp-2 leading-relaxed mt-1.5">
+                                            <p class="text-xs text-slate-500 line-clamp-2 leading-relaxed mt-1.5">
                                                 {{ $article->summary }}
                                             </p>
                                         @endif
                                     </div>
 
-                                    <div class="pt-2 flex items-center justify-between text-[11px] text-slate-500 border-t border-white/5 mt-3 font-medium">
-                                        <span class="flex items-center gap-1.5 text-slate-400 truncate max-w-[170px]">
+                                    <div class="pt-2 flex items-center justify-between text-[11px] text-slate-500 border-t border-slate-200 mt-3 font-medium">
+                                        <span class="flex items-center gap-1.5 text-slate-500 truncate max-w-[170px]">
                                             <span>✍️</span>
                                             <span class="truncate">{{ $article->source_name ?: 'CricWire News Agency' }}</span>
                                         </span>
@@ -136,7 +136,7 @@
                         <!-- Dark Gaming Glass Empty State -->
                         <div class="col-span-1 sm:col-span-2 text-center py-16 bg-white/50 rounded-2xl border border-slate-200/80 mx-2">
                             <span class="text-4xl block mb-2">📰</span>
-                            <p class="text-slate-300 font-bold text-sm">No articles found in this category</p>
+                            <p class="text-slate-600 font-bold text-sm">No articles found in this category</p>
                             <p class="text-slate-500 text-xs mt-1">Try selecting another category or check back shortly.</p>
                         </div>
                     @endforelse
@@ -149,11 +149,11 @@
                             type="button"
                             wire:click="loadMore"
                             wire:loading.attr="disabled"
-                            class="w-full py-2.5 px-4 rounded-xl bg-white/95 hover:bg-slate-800 border border-white/10 hover:border-amber-500/40 text-xs font-bold text-slate-200 hover:text-white transition-all shadow-md active:scale-[0.99] flex items-center justify-center gap-2"
+                            class="w-full py-2.5 px-4 rounded-xl bg-white/95 hover:bg-amber-50 border border-slate-200 hover:border-amber-500/40 text-xs font-bold text-slate-700 hover:text-slate-900 transition-all shadow-md active:scale-[0.99] flex items-center justify-center gap-2"
                         >
                             <span wire:loading.remove wire:target="loadMore">Load More Stories ⚡</span>
                             <span wire:loading wire:target="loadMore" class="flex items-center gap-2">
-                                <svg class="animate-spin h-3.5 w-3.5 text-amber-400" fill="none" viewBox="0 0 24 24">
+                                <svg class="animate-spin h-3.5 w-3.5 text-amber-600" fill="none" viewBox="0 0 24 24">
                                     <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                                     <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
                                 </svg>
@@ -168,8 +168,8 @@
             <aside class="col-span-1 lg:col-span-4 space-y-5 lg:sticky lg:top-20">
                 <!-- 1. Recent Headlines Widget -->
                 <div class="bg-slate-100 border border-slate-200 rounded-2xl p-4 backdrop-blur shadow-sm space-y-3">
-                    <div class="flex items-center justify-between pb-2 border-b border-white/5">
-                        <h3 class="text-xs font-bold text-amber-400 uppercase tracking-wider flex items-center gap-1.5">
+                    <div class="flex items-center justify-between pb-2 border-b border-slate-200">
+                        <h3 class="text-xs font-bold text-amber-600 uppercase tracking-wider flex items-center gap-1.5">
                             <span>🔥</span> Recent Headlines
                         </h3>
                         <span class="text-[10px] text-slate-500 font-mono">Live Feed</span>
@@ -177,12 +177,12 @@
 
                     <div class="space-y-3">
                         @forelse($recentHeadlines as $recent)
-                            <a href="{{ route('news.show', ['article' => $recent->slug]) }}" wire:navigate class="flex items-center gap-3 p-2 rounded-xl bg-slate-50 hover:bg-slate-800/60 border border-slate-200/80 hover:border-amber-500/30 transition group">
+                            <a href="{{ route('news.show', ['article' => $recent->slug]) }}" wire:navigate class="flex items-center gap-3 p-2 rounded-xl bg-slate-50 hover:bg-amber-50/60 border border-slate-200/80 hover:border-amber-500/30 transition group">
                                 @php
                                     $recImg = $recent->resolved_image_url;
                                 @endphp
 
-                                <div class="w-16 h-14 rounded-lg overflow-hidden bg-white shrink-0 border border-white/5">
+                                <div class="w-16 h-14 rounded-lg overflow-hidden bg-white shrink-0 border border-slate-200">
                                     @if($recImg)
                                         <img 
                                             src="{{ $recImg }}" 
@@ -199,7 +199,7 @@
                                 </div>
 
                                 <div class="min-w-0 flex-1">
-                                    <h4 class="text-xs font-bold text-slate-200 group-hover:text-amber-300 transition-colors line-clamp-2 leading-snug">
+                                    <h4 class="text-xs font-bold text-slate-700 group-hover:text-amber-700 transition-colors line-clamp-2 leading-snug">
                                         {{ $recent->title }}
                                     </h4>
                                     <span class="text-[10px] text-slate-500 font-mono mt-1 block">
@@ -215,7 +215,7 @@
 
                 <!-- 2. Explore Topics / Categories Widget -->
                 <div class="bg-slate-100 border border-slate-200 rounded-2xl p-4 backdrop-blur shadow-sm space-y-3">
-                    <h3 class="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-1.5 pb-2 border-b border-white/5">
+                    <h3 class="text-xs font-bold text-slate-600 uppercase tracking-wider flex items-center gap-1.5 pb-2 border-b border-slate-200">
                         <span>🏷️</span> Explore Topics
                     </h3>
 
@@ -234,13 +234,13 @@
                             <button
                                 type="button"
                                 wire:click="setCategory('{{ $cat['key'] }}')"
-                                class="w-full flex items-center justify-between p-2 rounded-xl text-xs font-semibold transition group {{ $category === $cat['key'] ? 'bg-amber-400 text-slate-950 font-bold shadow-sm' : 'text-slate-300 hover:text-white bg-slate-50/50 hover:bg-slate-800/70 border border-slate-200/80 hover:border-amber-500/40' }}"
+                                class="w-full flex items-center justify-between p-2 rounded-xl text-xs font-semibold transition group {{ $category === $cat['key'] ? 'bg-amber-400 text-slate-950 font-bold shadow-sm' : 'text-slate-600 hover:text-slate-900 bg-slate-50/50 hover:bg-amber-50/70 border border-slate-200/80 hover:border-amber-500/40' }}"
                             >
                                 <span class="flex items-center gap-2">
                                     <span>{{ $cat['icon'] }}</span>
                                     <span>{{ $cat['label'] }}</span>
                                 </span>
-                                <span class="text-[10px] {{ $category === $cat['key'] ? 'text-slate-900' : 'text-slate-500 group-hover:text-amber-400' }} transition-colors">→</span>
+                                <span class="text-[10px] {{ $category === $cat['key'] ? 'text-slate-900' : 'text-slate-500 group-hover:text-amber-600' }} transition-colors">→</span>
                             </button>
                         @endforeach
                     </div>

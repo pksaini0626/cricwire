@@ -13,7 +13,7 @@
     <!-- Top Live Pill -->
     <div class="relative z-10 flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-white/95 border border-slate-200 shadow-md">
         <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-        <span class="text-[11px] font-bold uppercase tracking-widest text-slate-300">Fastest Live Cricket Line</span>
+        <span class="text-[11px] font-bold uppercase tracking-widest text-slate-500">Fastest Live Cricket Line</span>
     </div>
 
     <!-- Center Brand Logo & Welcome Message -->

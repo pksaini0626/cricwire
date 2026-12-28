@@ -7,30 +7,30 @@
 
         <main class="max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
             <div class="border-b border-slate-200 pb-5 mb-8">
-                <div class="flex items-center gap-2 text-xs font-black uppercase tracking-widest text-amber-400">
-                    <a href="{{ route('home') }}" wire:navigate class="hover:underline text-slate-400">Home</a>
+                <div class="flex items-center gap-2 text-xs font-medium text-slate-500">
+                    <a href="{{ route('home') }}" wire:navigate class="hover:text-slate-900">Home</a>
                     <span>/</span>
-                    <span>Advertise With Us</span>
+                    <span class="text-amber-700">Advertise With Us</span>
                 </div>
-                <h1 class="text-2xl sm:text-4xl font-black text-white mt-2 tracking-tight">Advertise With Us</h1>
-                <p class="text-xs text-slate-400 mt-2">Reach passionate cricket fans across live scores, news, and local tournaments</p>
+                <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 mt-2 tracking-tight">Advertise With Us</h1>
+                <p class="text-sm text-slate-600 mt-1">Reach cricket fans across live scores, news and local tournaments</p>
             </div>
 
-            <div class="space-y-6 text-slate-300 text-sm leading-relaxed">
-                <div class="rounded-2xl bg-slate-50 border border-slate-200 p-6 space-y-4">
-                    <h2 class="text-lg font-bold text-white">Partner With Cricwire</h2>
-                    <p class="text-slate-400">
-                        Cricwire connects brands with engaged cricket audiences during live international matches, domestic leagues, and grassroots local tournaments.
+            <div class="space-y-6 text-sm leading-relaxed">
+                <div class="rounded-2xl bg-white border border-slate-200 shadow-sm p-6 space-y-4">
+                    <h2 class="text-base font-semibold text-slate-900">Partner with Cricwire</h2>
+                    <p class="text-slate-700">
+                        Cricwire connects brands with engaged cricket audiences during live international matches, domestic leagues and grassroots local tournaments.
                     </p>
-                    <ul class="list-disc list-inside space-y-1.5 text-slate-300">
-                        <li>Display banners &amp; high-visibility match-page placements</li>
-                        <li>Sponsored local cricket tournaments &amp; scorecards</li>
-                        <li>Branded editorial features &amp; match previews</li>
+                    <ul class="list-disc pl-5 space-y-1.5 text-slate-700">
+                        <li>Display banners and match-page placements</li>
+                        <li>Sponsored local cricket tournaments and scorecards</li>
+                        <li>Branded editorial features and match previews</li>
                     </ul>
                     <div class="pt-2">
-                        <a href="mailto:admin@cricwire.in?subject=Advertising%20Inquiry%20-%20Cricwire" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500 text-slate-950 font-bold hover:bg-amber-400 transition">
-                            <span>✉️</span>
-                            <span>Contact: admin@cricwire.in</span>
+                        <a href="mailto:team@cricwire.in?subject=Advertising%20Inquiry%20-%20Cricwire" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500 text-slate-950 text-sm font-medium hover:bg-amber-400 shadow-sm transition">
+                            <x-cw-icon name="mail" class="w-4 h-4" />
+                            <span>Email: team@cricwire.in</span>
                         </a>
                     </div>
                 </div>

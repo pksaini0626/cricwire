@@ -273,7 +273,7 @@
                             ['name' => 'India Tour of New Zealand 2026', 'cat' => 'odi'],
                             ['name' => 'ILT20 League 2026', 'cat' => 'leagues']
                         ] as $tourn)
-                            <button wire:click="setCategory('{{ $tourn['cat'] }}')" class="w-full flex items-center justify-between p-2.5 rounded-xl bg-slate-100/80 hover:bg-slate-800 border border-slate-200 hover:border-amber-400/30 text-slate-300 hover:text-amber-400 transition text-left">
+                            <button wire:click="setCategory('{{ $tourn['cat'] }}')" class="w-full flex items-center justify-between p-2.5 rounded-xl bg-slate-100/80 hover:bg-white border border-slate-200 hover:border-amber-300 text-slate-700 hover:text-amber-700 transition text-left">
                                 <span class="font-medium truncate">{{ $tourn['name'] }}</span>
                                 <span class="text-slate-600 text-[10px]">→</span>
                             </button>

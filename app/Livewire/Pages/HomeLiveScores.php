@@ -404,6 +404,81 @@ class HomeLiveScores extends Component
 
         $locCacheKey = md5(($sidebarDistrict ?? '') . '|' . ($sidebarState ?? ''));
 
+        // Homepage Open Matches Carousel (max 7 cards, 1 per team, location-prioritized, no N+1)
+        $nowTz = now(config('app.timezone'));
+        $excludedTeamIds = [];
+        if (Auth::check()) {
+            $uid = (int) Auth::id();
+            $excludedTeamIds = \App\Models\LocalTeam::query()
+                ->where('created_by_user_id', $uid)
+                ->orWhere('created_by', $uid)
+                ->orWhere('admin_user_id', $uid)
+                ->orWhere('captain_user_id', $uid)
+                ->orWhere('vice_captain_user_id', $uid)
+                ->orWhereHas('members', fn ($mq) => $mq->where('user_id', $uid))
+                ->pluck('id')
+                ->all();
+        }
+
+        $openMatchQuery = \App\Models\TeamChallenge::query()
+            ->select([
+                'id',
+                'challenger_team_id',
+                'created_by_user_id',
+                'target_state',
+                'target_district',
+                'match_date',
+                'start_time',
+                'ground_name',
+                'ball_type',
+                'overs',
+                'players_per_side',
+                'match_fee',
+                'prize',
+                'expires_at',
+            ])
+            ->with(['challengerTeam:id,name,logo_path'])
+            ->where('mode', \App\Models\TeamChallenge::MODE_OPEN)
+            ->where('status', \App\Models\TeamChallenge::STATUS_OPEN)
+            ->where('expires_at', '>', $nowTz)
+            ->whereDate('match_date', '>=', $nowTz->toDateString());
+
+        if (Auth::check()) {
+            $openMatchQuery->where('created_by_user_id', '!=', (int) Auth::id());
+            if (!empty($excludedTeamIds)) {
+                $openMatchQuery->whereNotIn('challenger_team_id', $excludedTeamIds);
+            }
+        }
+
+        $cityNorm = $sidebarDistrict ? mb_strtolower(trim($sidebarDistrict)) : null;
+        $stateNorm = $sidebarState ? mb_strtolower(trim($sidebarState)) : null;
+
+        if ($cityNorm && $stateNorm) {
+            $openMatchQuery->orderByRaw(
+                "CASE WHEN LOWER(TRIM(COALESCE(target_district, ''))) = ? THEN 0 WHEN LOWER(TRIM(COALESCE(target_state, ''))) = ? THEN 1 ELSE 2 END",
+                [$cityNorm, $stateNorm]
+            );
+        } elseif ($stateNorm) {
+            $openMatchQuery->orderByRaw(
+                "CASE WHEN LOWER(TRIM(COALESCE(target_state, ''))) = ? THEN 0 ELSE 1 END",
+                [$stateNorm]
+            );
+        } elseif ($cityNorm) {
+            $openMatchQuery->orderByRaw(
+                "CASE WHEN LOWER(TRIM(COALESCE(target_district, ''))) = ? THEN 0 ELSE 1 END",
+                [$cityNorm]
+            );
+        }
+
+        $openMatchCarousel = $openMatchQuery
+            ->orderBy('match_date')
+            ->orderBy('start_time')
+            ->limit(30)
+            ->get()
+            ->unique('challenger_team_id')
+            ->take(7)
+            ->values();
+
         $sidebarChallengesData = Cache::remember("home:sidebar_challenges:{$locCacheKey}:v1", 300, function () use ($sidebarDistrict, $sidebarState) {
             $base = fn () => \App\Models\TeamChallenge::with('challengerTeam')
                 ->where('status', 'open')
@@ -495,6 +570,8 @@ class HomeLiveScores extends Component
             'localCount' => $localMatches->count(),
             'userCity' => $userCity,
             'nearbyPlayers' => $nearbyPlayers,
+            'openMatchCarousel' => $openMatchCarousel,
+            'openMatchCity' => $sidebarDistrict,
             'acceptedFriendIds' => $acceptedFriendIds,
             'pendingFriendIds' => $pendingFriendIds,
             'upcomingCount' => $upcomingTotal,

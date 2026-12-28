@@ -11,7 +11,11 @@ class TeamChallengePolicy
     {
         if (! $user) {
             return $challenge->mode === TeamChallenge::MODE_OPEN
-                && $challenge->status === TeamChallenge::STATUS_OPEN;
+                && in_array($challenge->status, [
+                    TeamChallenge::STATUS_OPEN,
+                    TeamChallenge::STATUS_EXPIRED,
+                    TeamChallenge::STATUS_CANCELLED,
+                ], true);
         }
 
         if (TeamChallenge::isLeadership($challenge->challengerTeam, $user)) {
@@ -27,7 +31,14 @@ class TeamChallengePolicy
             return false;
         }
 
-        if ($challenge->mode === TeamChallenge::MODE_OPEN && $challenge->status === TeamChallenge::STATUS_OPEN) {
+        if (
+            $challenge->mode === TeamChallenge::MODE_OPEN
+            && in_array($challenge->status, [
+                TeamChallenge::STATUS_OPEN,
+                TeamChallenge::STATUS_EXPIRED,
+                TeamChallenge::STATUS_CANCELLED,
+            ], true)
+        ) {
             return true;
         }
 

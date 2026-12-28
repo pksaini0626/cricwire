@@ -40,11 +40,11 @@
                 $isSix = is_array($ball) ? !empty($ball['is_six']) : ((string) $label === '6');
                 $isFour = is_array($ball) ? !empty($ball['is_four']) : ((string) $label === '4');
                 $pillClass = $isWicket
-                    ? 'bg-rose-500/20 border-rose-500/50 text-rose-300'
+                    ? 'bg-rose-100 border-rose-300 text-rose-800'
                     : ($isSix
-                        ? 'bg-amber-500/20 border-amber-400/50 text-[var(--cp-accent)]'
+                        ? 'bg-amber-100 border-amber-300 text-amber-800'
                         : ($isFour
-                            ? 'bg-emerald-500/20 border-emerald-400/50 text-[var(--cp-success)]'
+                            ? 'bg-emerald-100 border-emerald-300 text-emerald-800'
                             : 'bg-[var(--cp-surface)] border-[var(--cp-line)] text-[var(--cp-text)]'));
             @endphp
             <span class="inline-flex items-center justify-center min-w-[30px] h-7 px-2 rounded-lg border text-xs font-mono font-semibold shrink-0 snap-start {{ $pillClass }}">

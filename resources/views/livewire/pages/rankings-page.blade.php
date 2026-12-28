@@ -241,7 +241,7 @@
                                             <!-- Country (Desktop) -->
                                             @if($category !== 'teams')
                                                 <td class="py-3 px-3 sm:px-4 hidden sm:table-cell">
-                                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 text-xs font-medium text-slate-300">
+                                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 text-xs font-medium text-slate-600">
                                                         {{ $row['country'] ?: ($row['country_short'] ?: '—') }}
                                                     </span>
                                                 </td>

@@ -28,6 +28,11 @@ class TeamChallengeService
             : $twoHoursBeforeMatch;
     }
 
+    public function calculateOpenMatchExpiry(Carbon $matchStart): Carbon
+    {
+        return $matchStart->copy()->subHours(24);
+    }
+
     private function guardNotExpired(TeamChallenge $locked): void
     {
         $now = now(config('app.timezone'));
@@ -91,6 +96,8 @@ class TeamChallengeService
 
         $mode = $data['mode'] ?? TeamChallenge::MODE_DIRECT;
         $opponentTeam = null;
+        $matchStart = Carbon::parse("{$data['match_date']} {$data['start_time']}", config('app.timezone'));
+        $this->guardMatchInFuture($matchStart);
 
         if ($mode === TeamChallenge::MODE_DIRECT) {
             $opponentTeam = LocalTeam::findOrFail($data['opponent_team_id']);
@@ -130,30 +137,64 @@ class TeamChallengeService
                 ]);
             }
         } else {
+            if (!TeamChallenge::isCaptainOrCreator($challengerTeam, $user)) {
+                throw ValidationException::withMessages([
+                    'challenger_team_id' => 'Only the team creator or captain can publish an Open Match.',
+                ]);
+            }
+
+            $now = now(config('app.timezone'));
+            if ($this->calculateOpenMatchExpiry($matchStart)->lessThanOrEqualTo($now)) {
+                throw ValidationException::withMessages([
+                    'match_date' => 'Match date and time must be more than 24 hours in the future (Open Matches expire 24 hours before match start).',
+                ]);
+            }
+
+            $duplicateOpen = TeamChallenge::query()
+                ->where('challenger_team_id', $challengerTeam->id)
+                ->where('mode', TeamChallenge::MODE_OPEN)
+                ->whereDate('match_date', $data['match_date'])
+                ->whereIn('status', TeamChallenge::ACTIVE_STATUSES)
+                ->where(function ($q) use ($now) {
+                    $q->whereNull('expires_at')->orWhere('expires_at', '>', $now);
+                })
+                ->exists();
+
+            if ($duplicateOpen) {
+                throw ValidationException::withMessages([
+                    'match_date' => 'Your team already has a live Open Match on this date.',
+                ]);
+            }
+
             $activeOpenCount = TeamChallenge::query()
                 ->where('challenger_team_id', $challengerTeam->id)
                 ->where('mode', TeamChallenge::MODE_OPEN)
                 ->whereIn('status', TeamChallenge::ACTIVE_STATUSES)
+                ->where(function ($q) use ($now) {
+                    $q->whereNull('expires_at')->orWhere('expires_at', '>', $now);
+                })
                 ->count();
 
             if ($activeOpenCount >= TeamChallenge::MAX_ACTIVE_OPEN_PER_TEAM) {
                 throw ValidationException::withMessages([
-                    'challenger_team_id' => 'Your team has reached the maximum limit of active open challenges.',
+                    'challenger_team_id' => 'Your team can have a maximum of 3 live Open Matches at a time.',
                 ]);
             }
         }
 
-        $matchStart = Carbon::parse("{$data['match_date']} {$data['start_time']}", config('app.timezone'));
-        $this->guardMatchInFuture($matchStart);
+        if ($mode === TeamChallenge::MODE_OPEN) {
+            $status = TeamChallenge::STATUS_OPEN;
+            $expiresAt = $this->calculateOpenMatchExpiry($matchStart);
+        } else {
+            $isLeadership = TeamChallenge::isLeadership($challengerTeam, $user);
+            $status = $isLeadership
+                ? TeamChallenge::STATUS_PENDING
+                : TeamChallenge::STATUS_PENDING_CAPTAIN_APPROVAL;
 
-        $isLeadership = TeamChallenge::isLeadership($challengerTeam, $user);
-        $status = $isLeadership
-            ? ($mode === TeamChallenge::MODE_DIRECT ? TeamChallenge::STATUS_PENDING : TeamChallenge::STATUS_OPEN)
-            : TeamChallenge::STATUS_PENDING_CAPTAIN_APPROVAL;
-
-        $expiresAt = $status === TeamChallenge::STATUS_PENDING_CAPTAIN_APPROVAL
-            ? $this->calculateProposalExpiry($matchStart)
-            : $this->calculateExpiry($matchStart);
+            $expiresAt = $status === TeamChallenge::STATUS_PENDING_CAPTAIN_APPROVAL
+                ? $this->calculateProposalExpiry($matchStart)
+                : $this->calculateExpiry($matchStart);
+        }
 
         $challenge = DB::transaction(function () use (
             $user,
@@ -186,8 +227,10 @@ class TeamChallengeService
                 'ground_address' => $data['ground_address'] ?? null,
                 'rules' => $data['rules'] ?? [],
                 'rules_note' => $data['rules_note'] ?? null,
-                'challenger_contact_name' => $data['challenger_contact_name'],
-                'challenger_contact_number' => $data['challenger_contact_number'],
+                'match_fee' => $data['match_fee'] ?? null,
+                'prize' => $data['prize'] ?? null,
+                'challenger_contact_name' => $data['challenger_contact_name'] ?? ($user->name ?? 'Captain'),
+                'challenger_contact_number' => $data['challenger_contact_number'] ?? ($user->whatsapp_number ?? $user->phone ?? ''),
                 'expires_at' => $expiresAt,
             ]);
 
@@ -559,18 +602,24 @@ class TeamChallengeService
                 throw ValidationException::withMessages(['status' => 'This open challenge is no longer accepting interests.']);
             }
 
-            if ((int) $respondingTeam->id === (int) $locked->challenger_team_id || TeamChallenge::isMember($locked->challengerTeam, $user)) {
-                throw ValidationException::withMessages(['team' => 'You cannot submit interest for your own team.']);
+            $this->guardNotExpired($locked);
+
+            if (
+                (int) $respondingTeam->id === (int) $locked->challenger_team_id
+                || (int) $locked->created_by_user_id === (int) $user->id
+                || TeamChallenge::isMember($locked->challengerTeam, $user)
+            ) {
+                throw ValidationException::withMessages(['team' => 'You cannot challenge your own Open Match.']);
             }
 
-            if (!TeamChallenge::isLeadership($respondingTeam, $user)) {
-                throw ValidationException::withMessages(['auth' => 'Only team creator, captain, or vice-captain can submit interest.']);
+            if (!TeamChallenge::isCaptainOrCreator($respondingTeam, $user)) {
+                throw ValidationException::withMessages(['auth' => 'Only a team you created or captain can send a challenge.']);
             }
 
             $existing = $locked->responses()
                 ->where('responding_team_id', $respondingTeam->id)
                 ->where('response_type', TeamChallengeResponse::TYPE_INTEREST)
-                ->where('status', TeamChallengeResponse::STATUS_PENDING)
+                ->whereIn('status', [TeamChallengeResponse::STATUS_PENDING, TeamChallengeResponse::STATUS_SELECTED])
                 ->exists();
 
             if ($existing) {
@@ -617,8 +666,10 @@ class TeamChallengeService
                 throw ValidationException::withMessages(['status' => 'This open challenge has already been filled or closed.']);
             }
 
-            if (!TeamChallenge::isLeadership($locked->challengerTeam, $user)) {
-                throw ValidationException::withMessages(['auth' => 'Only challenger team leadership can select an opponent.']);
+            $this->guardNotExpired($locked);
+
+            if (!TeamChallenge::isCaptainOrCreator($locked->challengerTeam, $user) && (int) $locked->created_by_user_id !== (int) $user->id) {
+                throw ValidationException::withMessages(['auth' => 'Only the Open Match creator or team captain can accept an opponent.']);
             }
 
             if ($lockedInterest->status !== TeamChallengeResponse::STATUS_PENDING) {
@@ -755,6 +806,150 @@ class TeamChallengeService
                     'challenge_cancelled',
                     'Accepted Match Cancelled',
                     "The match between {$locked->challengerTeam->name} and {$locked->opponentTeam?->name} was cancelled. Reason: {$reason}",
+                    route('local-cricket.challenges.show', $locked->id),
+                    $locked,
+                    false
+                );
+            }
+
+            return $locked->fresh();
+        });
+    }
+
+    public function updateOpenMatch(TeamChallenge $challenge, User $user, array $data): TeamChallenge
+    {
+        return DB::transaction(function () use ($challenge, $user, $data) {
+            $locked = TeamChallenge::lockForUpdate()->findOrFail($challenge->id);
+
+            if ($locked->mode !== TeamChallenge::MODE_OPEN) {
+                throw ValidationException::withMessages(['status' => 'Only Open Matches can be edited here.']);
+            }
+
+            if ((int) $locked->created_by_user_id !== (int) $user->id) {
+                throw ValidationException::withMessages(['auth' => 'Only the Open Match creator can edit this match.']);
+            }
+
+            if ($locked->status === TeamChallenge::STATUS_ACCEPTED) {
+                throw ValidationException::withMessages(['status' => 'Accepted Open Matches cannot be edited.']);
+            }
+
+            if ($locked->status !== TeamChallenge::STATUS_OPEN) {
+                throw ValidationException::withMessages(['status' => 'Only live Open Matches can be edited.']);
+            }
+
+            $this->guardNotExpired($locked);
+
+            $hasPendingResponses = $locked->responses()
+                ->where('response_type', TeamChallengeResponse::TYPE_INTEREST)
+                ->where('status', TeamChallengeResponse::STATUS_PENDING)
+                ->exists();
+
+            if ($hasPendingResponses) {
+                throw ValidationException::withMessages([
+                    'status' => 'Accept or reject pending challenges first before editing this Open Match.',
+                ]);
+            }
+
+            $matchStart = Carbon::parse("{$data['match_date']} {$data['start_time']}", config('app.timezone'));
+            $this->guardMatchInFuture($matchStart);
+
+            $now = now(config('app.timezone'));
+            $expiresAt = $this->calculateOpenMatchExpiry($matchStart);
+            if ($expiresAt->lessThanOrEqualTo($now)) {
+                throw ValidationException::withMessages([
+                    'match_date' => 'Match date and time must be more than 24 hours in the future (Open Matches expire 24 hours before match start).',
+                ]);
+            }
+
+            $duplicateOpen = TeamChallenge::query()
+                ->where('id', '!=', $locked->id)
+                ->where('challenger_team_id', $locked->challenger_team_id)
+                ->where('mode', TeamChallenge::MODE_OPEN)
+                ->whereDate('match_date', $data['match_date'])
+                ->whereIn('status', TeamChallenge::ACTIVE_STATUSES)
+                ->where(function ($q) use ($now) {
+                    $q->whereNull('expires_at')->orWhere('expires_at', '>', $now);
+                })
+                ->exists();
+
+            if ($duplicateOpen) {
+                throw ValidationException::withMessages([
+                    'match_date' => 'Your team already has another live Open Match on this date.',
+                ]);
+            }
+
+            $locked->update([
+                'target_state' => $data['target_state'] ?? $locked->target_state,
+                'target_district' => $data['target_district'] ?? $locked->target_district,
+                'match_date' => $data['match_date'],
+                'start_time' => $data['start_time'],
+                'overs' => $data['overs'] ?? $locked->overs,
+                'players_per_side' => $data['players_per_side'] ?? $locked->players_per_side,
+                'ball_type' => $data['ball_type'] ?? $locked->ball_type,
+                'ground_name' => $data['ground_name'] ?? $locked->ground_name,
+                'match_fee' => $data['match_fee'] ?? null,
+                'prize' => $data['prize'] ?? null,
+                'rules_note' => $data['rules_note'] ?? null,
+                'expires_at' => $expiresAt,
+            ]);
+
+            return $locked->fresh();
+        });
+    }
+
+    public function cancelOpenMatch(TeamChallenge $challenge, User $user, ?string $reason = null): TeamChallenge
+    {
+        return DB::transaction(function () use ($challenge, $user, $reason) {
+            $locked = TeamChallenge::with(['challengerTeam'])->lockForUpdate()->findOrFail($challenge->id);
+
+            if ($locked->mode !== TeamChallenge::MODE_OPEN) {
+                throw ValidationException::withMessages(['status' => 'Only Open Matches can be cancelled here.']);
+            }
+
+            if ((int) $locked->created_by_user_id !== (int) $user->id) {
+                throw ValidationException::withMessages(['auth' => 'Only the Open Match creator can cancel this match.']);
+            }
+
+            if ($locked->status === TeamChallenge::STATUS_ACCEPTED) {
+                throw ValidationException::withMessages(['status' => 'Accepted Open Matches cannot be cancelled here.']);
+            }
+
+            if ($locked->status !== TeamChallenge::STATUS_OPEN) {
+                throw ValidationException::withMessages(['status' => 'This Open Match is already closed.']);
+            }
+
+            $pendingResponses = $locked->responses()
+                ->with(['respondingTeam', 'respondedBy'])
+                ->where('response_type', TeamChallengeResponse::TYPE_INTEREST)
+                ->where('status', TeamChallengeResponse::STATUS_PENDING)
+                ->get();
+
+            $locked->update([
+                'status' => TeamChallenge::STATUS_CANCELLED,
+                'cancelled_by_user_id' => $user->id,
+                'cancellation_reason' => trim((string) $reason) ?: null,
+                'cancelled_at' => now(),
+            ]);
+
+            if ($pendingResponses->isNotEmpty()) {
+                $locked->responses()
+                    ->where('response_type', TeamChallengeResponse::TYPE_INTEREST)
+                    ->where('status', TeamChallengeResponse::STATUS_PENDING)
+                    ->update(['status' => TeamChallengeResponse::STATUS_CANCELLED]);
+
+                $recipients = collect();
+                foreach ($pendingResponses as $resp) {
+                    if ($resp->respondedBy) {
+                        $recipients->push($resp->respondedBy);
+                    }
+                    $recipients = $recipients->merge($this->leadershipUsers($resp->respondingTeam));
+                }
+
+                $this->notifyUsers(
+                    $recipients->unique('id'),
+                    'open_match_cancelled',
+                    'Open Match Cancelled',
+                    "{$locked->challengerTeam?->name} cancelled their Open Match for {$locked->match_date?->format('d M Y')}.",
                     route('local-cricket.challenges.show', $locked->id),
                     $locked,
                     false
@@ -1004,7 +1199,7 @@ class TeamChallengeService
             'challenge_accepted',
             'Match Challenge Accepted!',
             "{$challenge->challengerTeam->name} vs {$challenge->opponentTeam?->name} is confirmed for {$challenge->match_date->format('d M Y')}.",
-            route('local-cricket.challenges.show', $challenge->id),
+            $localMatch->canonicalUrl(),
             $challenge,
             true
         );
@@ -1020,7 +1215,7 @@ class TeamChallengeService
             'challenge_accepted',
             'Upcoming Match Confirmed!',
             "{$challenge->challengerTeam->name} vs {$challenge->opponentTeam?->name} is confirmed for {$challenge->match_date->format('d M Y')}.",
-            route('local-cricket.challenges.show', $challenge->id),
+            $localMatch->canonicalUrl(),
             $challenge,
             false
         );

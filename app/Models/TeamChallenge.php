@@ -73,6 +73,8 @@ class TeamChallenge extends Model
         'ground_address',
         'rules',
         'rules_note',
+        'match_fee',
+        'prize',
         'challenger_contact_name',
         'challenger_contact_number',
         'opponent_contact_name',
@@ -171,6 +173,79 @@ class TeamChallenge extends Model
             self::STATUS_EXPIRED => 'Expired',
             default => ucfirst(str_replace('_', ' ', $this->status)),
         };
+    }
+
+    public static function eligibleTeamsForUser(?User $user): \Illuminate\Support\Collection
+    {
+        if (! $user) {
+            return collect();
+        }
+
+        $userId = (int) $user->id;
+
+        $teams = LocalTeam::query()
+            ->withCount('members')
+            ->where(function ($q) use ($userId) {
+                $q->where('created_by_user_id', $userId)
+                    ->orWhere('created_by', $userId)
+                    ->orWhere('admin_user_id', $userId)
+                    ->orWhere('captain_user_id', $userId);
+            })
+            ->orderByDesc('created_at')
+            ->get();
+
+        $created = collect();
+        $captainOnly = collect();
+
+        foreach ($teams as $team) {
+            $isCreator = (int) ($team->created_by_user_id ?? 0) === $userId
+                || (int) ($team->created_by ?? 0) === $userId
+                || (int) ($team->admin_user_id ?? 0) === $userId;
+
+            if ($isCreator) {
+                $created->push($team);
+            } elseif ((int) ($team->captain_user_id ?? 0) === $userId) {
+                $captainOnly->push($team);
+            }
+        }
+
+        return $created->merge($captainOnly)->unique('id')->values();
+    }
+
+    public function openMatchCode(): string
+    {
+        return 'OM-' . $this->id;
+    }
+
+    public function shareUrl(): string
+    {
+        return route('local-cricket.challenges.show', $this->id);
+    }
+
+    public function whatsappShareUrl(): string
+    {
+        $url = $this->shareUrl();
+        $teamName = $this->challengerTeam?->name ?? 'Our Team';
+        $dateStr = $this->match_date?->format('d M Y') ?? '';
+        $timeStr = $this->start_time ? Carbon::parse($this->start_time)->format('h:i A') : '';
+        $text = "🏏 Open Match Challenge!\n"
+            . "{$teamName} is looking for an opponent.\n"
+            . "📅 {$dateStr} at {$timeStr}\n"
+            . "📍 {$this->ground_name}, {$this->target_district}\n"
+            . "🎯 {$this->overs} Overs • {$this->players_per_side}v{$this->players_per_side} • " . ucfirst($this->ball_type) . " Ball\n\n"
+            . "Challenge now: {$url}";
+
+        return 'https://wa.me/?text=' . rawurlencode($text);
+    }
+
+    public function isExpired(): bool
+    {
+        if ($this->status === self::STATUS_EXPIRED) {
+            return true;
+        }
+
+        return $this->expires_at !== null
+            && $this->expires_at->lessThanOrEqualTo(now(config('app.timezone')));
     }
 
     public static function isLeadership(?LocalTeam $team, ?User $user): bool

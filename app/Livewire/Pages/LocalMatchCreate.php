@@ -3,243 +3,422 @@
 namespace App\Livewire\Pages;
 
 use App\Enums\LocalMatchType;
-use App\Models\LocalMatch;
-use App\Models\LocalMatchScorer;
+use App\Models\City;
 use App\Models\LocalTeam;
-use App\Models\LocalTeamMember;
+use App\Models\LocalTournament;
+use App\Models\State;
 use App\Models\TeamChallenge;
-use App\Models\User;
-use Illuminate\Support\Facades\DB;
+use App\Models\TeamChallengeResponse;
+use App\Services\TeamChallengeService;
+use Carbon\Carbon;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\On;
+use Livewire\Attributes\Title;
 use Livewire\Component;
 
 #[Layout('layouts.app')]
+#[Title('Create Open Match | CricWire Local Cricket')]
 class LocalMatchCreate extends Component
 {
-    public string $match_type = 'limited_overs';
-    public ?int $max_overs = 20;
-    public ?int $pairs_count = 4;
-    public ?int $overs_per_pair = 3;
-    public string $ground_name = '';
-    public string $ground_city = '';
-    public ?int $team_a_id = null;
-    public ?int $team_b_id = null;
-    public ?int $team_a_captain_id = null;
-    public ?int $team_a_vice_captain_id = null;
-    public ?int $team_b_captain_id = null;
-    public ?int $team_b_vice_captain_id = null;
-    public string $scorer_1_username = '';
-    public string $scorer_2_username = '';
-    public ?string $scheduled_at = null;
-    public ?int $challenge_id = null;
+    public const PLAYERS_PER_SIDE_OPTIONS = [5, 6, 7, 8, 9, 10, 11];
+    public const OVERS_OPTIONS = [5, 6, 8, 10, 12, 15, 20, 25, 30, 40, 50];
+
+    public int $step = 1;
+
+    // Step 1: Team selection
+    public ?int $selectedTeamId = null;
+    public bool $showCreateTeamModal = false;
+
+    // Step 2: Match details
+    public string $matchDate = '';
+    public string $startTime = '08:00';
+    public ?int $stateId = null;
+    public ?int $cityId = null;
+    public ?string $targetState = null;
+    public ?string $targetDistrict = null;
+    public string $groundName = '';
+    public string $ballType = 'tennis';
+    public int $overs = 15;
+    public int $playersPerSide = 11;
+    public string $matchFee = '';
+    public string $prize = '';
+    public string $rulesNote = '';
+
+    // Step 3: Published state
+    public ?int $publishedChallengeId = null;
+
+    // Phase B: Edit & Create Again state
+    public ?int $editingChallengeId = null;
+    public ?string $editBlockedMessage = null;
+    public ?string $createAgainNotice = null;
 
     public function mount(): void
     {
-        if (auth()->user()?->isLocalBlocked()) {
-            session()->flash('error', auth()->user()->localBlockedMessage());
+        $user = Auth::user();
+        if ($user?->isLocalBlocked()) {
+            session()->flash('error', $user->localBlockedMessage());
             $this->redirect(route('local-cricket.landing'), navigate: true);
             return;
         }
 
-        $challengeId = request()->query('challenge_id');
-        if ($challengeId) {
-            $challenge = TeamChallenge::with('challengerTeam')->findOrFail((int) $challengeId);
+        $eligibleTeams = TeamChallenge::eligibleTeamsForUser($user);
+        $requestedTeamId = (int) request()->query('team_id', 0);
+
+        if ($requestedTeamId > 0 && $eligibleTeams->contains('id', $requestedTeamId)) {
+            $this->selectedTeamId = $requestedTeamId;
+        } elseif ($eligibleTeams->isNotEmpty()) {
+            $this->selectedTeamId = (int) $eligibleTeams->first()->id;
+        }
+
+        $editId = (int) request()->query('edit', 0);
+        if ($editId > 0) {
+            $challenge = TeamChallenge::with('challengerTeam')->findOrFail($editId);
             abort_unless(
-                (int) $challenge->created_by_user_id === (int) auth()->id()
-                || (int) ($challenge->challengerTeam?->captain_user_id) === (int) auth()->id(),
+                $challenge->mode === TeamChallenge::MODE_OPEN
+                && (int) $challenge->created_by_user_id === (int) $user?->id,
                 403
             );
-            $this->challenge_id = $challenge->id;
-            $localMatch = LocalMatch::where('source_type', LocalMatch::SOURCE_CHALLENGE)
-                ->where('source_id', $challenge->id)
-                ->first();
 
-            $this->team_a_id = $localMatch?->team_a_id ?? $challenge->challenger_team_id;
-            $this->team_b_id = $localMatch?->team_b_id ?? $challenge->opponent_team_id;
-            $this->team_a_captain_id = $localMatch?->team_a_captain_id;
-            $this->team_b_captain_id = $localMatch?->team_b_captain_id;
-            $this->max_overs = $localMatch?->overs ?? $challenge->overs;
-            $this->ground_name = (string) ($localMatch?->ground_name ?? $challenge->ground_name ?? '');
-            $this->ground_city = (string) ($localMatch?->city ?? $localMatch?->ground_city ?? $challenge->target_district ?? '');
-            $this->match_type = $localMatch?->match_type ?? $challenge->match_type ?? 'limited_overs';
-            if ($localMatch?->starts_at) {
-                $this->scheduled_at = $localMatch->starts_at->copy()->timezone('Asia/Kolkata')->format('Y-m-d\TH:i');
+            $this->editingChallengeId = $challenge->id;
+            $this->selectedTeamId = $challenge->challenger_team_id;
+            $this->prefillFromChallenge($challenge, blankDate: false);
+            $this->step = 2;
+
+            $hasPending = $challenge->responses()
+                ->where('response_type', TeamChallengeResponse::TYPE_INTEREST)
+                ->where('status', TeamChallengeResponse::STATUS_PENDING)
+                ->exists();
+
+            if ($challenge->status === TeamChallenge::STATUS_ACCEPTED) {
+                $this->editBlockedMessage = 'Accepted Open Matches cannot be edited.';
+            } elseif ($challenge->status !== TeamChallenge::STATUS_OPEN || $challenge->isExpired()) {
+                $this->editBlockedMessage = 'Only live Open Matches can be edited.';
+            } elseif ($hasPending) {
+                $this->editBlockedMessage = 'Accept or reject pending challenges first before editing this Open Match.';
             }
+
             return;
         }
 
-        abort_unless(auth()->user()?->hasAnyRole(['creator', 'organizer']), 403, 'Only creators or organizers can create matches.');
-    }
+        $createAgainId = (int) request()->query('create_again', 0);
+        if ($createAgainId > 0) {
+            $challenge = TeamChallenge::with('challengerTeam')->findOrFail($createAgainId);
+            abort_unless(
+                $challenge->mode === TeamChallenge::MODE_OPEN
+                && (int) $challenge->created_by_user_id === (int) $user?->id,
+                403
+            );
 
-    public function updatedMatchType(string $value): void
-    {
-        $type = LocalMatchType::tryFrom($value);
-        if (!$type) {
-            return;
-        }
+            $this->prefillFromChallenge($challenge, blankDate: true);
 
-        if ($type === LocalMatchType::BOX_CRICKET) {
-            $this->max_overs = 6;
-        } elseif ($type === LocalMatchType::LIMITED_OVERS) {
-            $this->max_overs = 20;
-        } elseif ($type === LocalMatchType::TEST_MATCH || $type === LocalMatchType::THE_HUNDRED) {
-            $this->max_overs = null;
-        } elseif ($type === LocalMatchType::PAIR_CRICKET) {
-            $this->pairs_count = 4;
-            $this->overs_per_pair = 3;
-            $this->max_overs = 12;
-        }
-    }
-
-    public function updatedTeamAId($value): void
-    {
-        $team = $value ? LocalTeam::find($value) : null;
-        $this->team_a_captain_id = $team?->captain_user_id;
-        $this->team_a_vice_captain_id = $team?->vice_captain_user_id;
-    }
-
-    public function updatedTeamBId($value): void
-    {
-        $team = $value ? LocalTeam::find($value) : null;
-        $this->team_b_captain_id = $team?->captain_user_id;
-        $this->team_b_vice_captain_id = $team?->vice_captain_user_id;
-    }
-
-    public function save(): void
-    {
-        abort_unless(auth()->user()?->hasAnyRole(['creator', 'organizer']), 403);
-
-        $rules = [
-            'match_type' => ['required', Rule::in(array_column(LocalMatchType::cases(), 'value'))],
-            'ground_name' => ['nullable', 'string', 'max:150'],
-            'ground_city' => ['nullable', 'string', 'max:100'],
-            'team_a_id' => ['required', 'integer', 'exists:local_teams,id'],
-            'team_b_id' => ['required', 'integer', 'exists:local_teams,id', 'different:team_a_id'],
-            'scorer_1_username' => ['required', 'string'],
-            'scorer_2_username' => ['nullable', 'string', 'different:scorer_1_username'],
-            'scheduled_at' => ['nullable', 'date'],
-        ];
-
-        $type = LocalMatchType::from($this->match_type);
-        if ($type === LocalMatchType::BOX_CRICKET) {
-            $rules['max_overs'] = ['required', 'integer', 'min:4', 'max:8'];
-        } elseif ($type === LocalMatchType::LIMITED_OVERS) {
-            $rules['max_overs'] = ['required', 'integer', 'min:5', 'max:50'];
-        } elseif ($type === LocalMatchType::PAIR_CRICKET) {
-            $rules['pairs_count'] = ['required', 'integer', 'min:2', 'max:6'];
-            $rules['overs_per_pair'] = ['required', 'integer', 'min:2', 'max:5'];
-        }
-
-        $this->validate($rules);
-
-        // Validate captains/vice-captains are members of their respective teams
-        foreach ([
-            ['team_a_captain_id', $this->team_a_id, 'Team A Captain'],
-            ['team_a_vice_captain_id', $this->team_a_id, 'Team A Vice Captain'],
-            ['team_b_captain_id', $this->team_b_id, 'Team B Captain'],
-            ['team_b_vice_captain_id', $this->team_b_id, 'Team B Vice Captain'],
-        ] as [$field, $teamId, $label]) {
-            if ($this->$field !== null && !LocalTeamMember::where('local_team_id', $teamId)->where('user_id', $this->$field)->exists()) {
-                $this->addError($field, "{$label} must be a member of the selected team.");
-                return;
-            }
-        }
-
-        $scorer1 = User::where('captain_username', trim($this->scorer_1_username))->first();
-        if (!$scorer1 || !$scorer1->hasRole('scorer')) {
-            $this->addError('scorer_1_username', 'Scorer 1 must be a valid user with the scorer role.');
-            return;
-        }
-
-        $scorer2 = null;
-        if (trim($this->scorer_2_username) !== '') {
-            $scorer2 = User::where('captain_username', trim($this->scorer_2_username))->first();
-            if (!$scorer2 || !$scorer2->hasRole('scorer')) {
-                $this->addError('scorer_2_username', 'Scorer 2 must be a valid user with the scorer role.');
-                return;
-            }
-        }
-
-        $maxOvers = match ($type) {
-            LocalMatchType::TEST_MATCH, LocalMatchType::THE_HUNDRED => null,
-            LocalMatchType::PAIR_CRICKET => $this->pairs_count * $this->overs_per_pair,
-            default => $this->max_overs,
-        };
-
-        $match = DB::transaction(function () use ($type, $maxOvers, $scorer1, $scorer2) {
-            if ($this->challenge_id) {
-                $match = LocalMatch::where('source_type', LocalMatch::SOURCE_CHALLENGE)
-                    ->where('source_id', $this->challenge_id)
-                    ->firstOrFail();
-
-                $startsAt = $this->scheduled_at
-                    ? \Carbon\Carbon::parse($this->scheduled_at, 'Asia/Kolkata')->utc()
-                    : $match->starts_at;
-
-                $match->update([
-                    'ground_name' => $this->ground_name ?: $match->ground_name,
-                    'ground_city' => $this->ground_city ?: $match->ground_city,
-                    'city' => $this->ground_city ?: $match->city,
-                    'scheduled_at' => $startsAt,
-                    'starts_at' => $startsAt,
-                    'status' => LocalMatch::STATUS_SCHEDULED,
-                ]);
+            if ($eligibleTeams->contains('id', $challenge->challenger_team_id)) {
+                $this->selectedTeamId = $challenge->challenger_team_id;
+                $this->step = 2;
             } else {
-                $match = LocalMatch::create([
-                    'organizer_id' => auth()->id(),
-                    'tournament_id' => null,
-                    'team_a_id' => $this->team_a_id,
-                    'team_b_id' => $this->team_b_id,
-                    'team_a_captain_id' => $this->team_a_captain_id,
-                    'team_a_vice_captain_id' => $this->team_a_vice_captain_id,
-                    'team_b_captain_id' => $this->team_b_captain_id,
-                    'team_b_vice_captain_id' => $this->team_b_vice_captain_id,
-                    'ground_name' => $this->ground_name ?: null,
-                    'ground_city' => $this->ground_city ?: null,
-                    'match_type' => $this->match_type,
-                    'overs' => $maxOvers,
-                    'max_overs' => $maxOvers,
-                    'max_balls' => $type === LocalMatchType::THE_HUNDRED ? 100 : null,
-                    'pairs_count' => $type === LocalMatchType::PAIR_CRICKET ? $this->pairs_count : null,
-                    'overs_per_pair' => $type === LocalMatchType::PAIR_CRICKET ? $this->overs_per_pair : null,
-                    'status' => 'scheduled',
-                    'scheduled_at' => $this->scheduled_at ?: null,
-                ]);
+                $this->selectedTeamId = $eligibleTeams->isNotEmpty() ? (int) $eligibleTeams->first()->id : null;
+                $this->step = 1;
+                $this->createAgainNotice = 'You are no longer the creator or captain of that team. Please select an eligible team below.';
             }
 
-            LocalMatchScorer::create([
-                'local_match_id' => $match->id,
-                'user_id' => $scorer1->id,
-                'scorer_role' => 'primary',
+            return;
+        }
+
+        if (!empty($user?->state)) {
+            $state = State::where('name', $user->state)->first();
+            if ($state) {
+                $this->stateId = $state->id;
+                $this->targetState = $state->name;
+                if (!empty($user->city)) {
+                    $city = City::where('state_id', $state->id)->where('name', $user->city)->first();
+                    if ($city) {
+                        $this->cityId = $city->id;
+                        $this->targetDistrict = $city->name;
+                    }
+                }
+            }
+        }
+
+        $this->matchDate = now(config('app.timezone'))->addDays(2)->format('Y-m-d');
+    }
+
+    private function prefillFromChallenge(TeamChallenge $challenge, bool $blankDate): void
+    {
+        $this->matchDate = $blankDate ? '' : ($challenge->match_date?->format('Y-m-d') ?? '');
+        $this->startTime = $challenge->start_time ? substr((string) $challenge->start_time, 0, 5) : '08:00';
+        $this->targetState = $challenge->target_state;
+        $this->targetDistrict = $challenge->target_district;
+
+        if (!empty($challenge->target_state)) {
+            $state = State::where('name', $challenge->target_state)->first();
+            $this->stateId = $state?->id;
+            if ($state && !empty($challenge->target_district)) {
+                $city = City::where('state_id', $state->id)->where('name', $challenge->target_district)->first();
+                $this->cityId = $city?->id;
+            }
+        }
+
+        $this->groundName = (string) ($challenge->ground_name ?? '');
+        $this->ballType = (string) ($challenge->ball_type ?? 'tennis');
+        $this->overs = (int) ($challenge->overs ?? 15);
+        $this->playersPerSide = (int) ($challenge->players_per_side ?? 11);
+        $this->matchFee = (string) ($challenge->match_fee ?? '');
+        $this->prize = (string) ($challenge->prize ?? '');
+        $this->rulesNote = (string) ($challenge->rules_note ?? '');
+    }
+
+    #[On('location-updated')]
+    public function onLocationUpdated(?int $stateId, ?int $cityId, ?string $stateName, ?string $cityName): void
+    {
+        $this->stateId = $stateId;
+        $this->cityId = $cityId;
+        $this->targetState = $stateName;
+        $this->targetDistrict = $cityName;
+    }
+
+    public function getEligibleTeamsProperty(): Collection
+    {
+        return TeamChallenge::eligibleTeamsForUser(Auth::user());
+    }
+
+    public function getSelectedTeamProperty(): ?LocalTeam
+    {
+        if (!$this->selectedTeamId) {
+            return null;
+        }
+
+        $team = $this->eligibleTeams->firstWhere('id', $this->selectedTeamId);
+        if (!$team && $this->editingChallengeId) {
+            return LocalTeam::find($this->selectedTeamId);
+        }
+
+        return $team;
+    }
+
+    public function getCalculatedExpiryProperty(): ?Carbon
+    {
+        if (trim($this->matchDate) === '' || trim($this->startTime) === '') {
+            return null;
+        }
+
+        try {
+            return Carbon::parse("{$this->matchDate} {$this->startTime}", config('app.timezone'))->subHours(24);
+        } catch (\Throwable) {
+            return null;
+        }
+    }
+
+    public function openCreateTeamModal(): void
+    {
+        $this->showCreateTeamModal = true;
+    }
+
+    public function closeCreateTeamModal(): void
+    {
+        $this->showCreateTeamModal = false;
+    }
+
+    public function goToCreateTeam(): void
+    {
+        $returnTo = route('local-cricket.matches.create', [], false);
+        session(['local_cricket_intended_url' => $returnTo]);
+
+        $this->redirect(route('local-cricket.teams.create', ['return_to' => $returnTo]), navigate: true);
+    }
+
+    public function nextStep(): void
+    {
+        if ($this->step === 1) {
+            $eligibleIds = $this->eligibleTeams->pluck('id')->all();
+
+            $this->validate([
+                'selectedTeamId' => ['required', 'integer', Rule::in($eligibleIds)],
+            ], [
+                'selectedTeamId.required' => 'Please select your team.',
+                'selectedTeamId.in' => 'You can only select a team you created or captain.',
             ]);
 
-            if ($scorer2) {
-                LocalMatchScorer::create([
-                    'local_match_id' => $match->id,
-                    'user_id' => $scorer2->id,
-                    'scorer_role' => 'backup',
-                ]);
+            $this->step = 2;
+            return;
+        }
+
+        if ($this->step === 2) {
+            $this->validateStepTwo();
+            $this->step = 3;
+        }
+    }
+
+    public function previousStep(): void
+    {
+        if ($this->publishedChallengeId !== null || $this->editingChallengeId !== null) {
+            return;
+        }
+
+        if ($this->step > 1) {
+            $this->step--;
+        }
+    }
+
+    public function saveEdit(TeamChallengeService $service): void
+    {
+        if (! $this->editingChallengeId) {
+            return;
+        }
+
+        $challenge = TeamChallenge::findOrFail($this->editingChallengeId);
+        abort_unless(
+            $challenge->mode === TeamChallenge::MODE_OPEN
+            && (int) $challenge->created_by_user_id === (int) Auth::id(),
+            403
+        );
+
+        $this->validateStepTwo();
+
+        try {
+            $service->updateOpenMatch($challenge, Auth::user(), [
+                'target_state' => $this->targetState,
+                'target_district' => $this->targetDistrict,
+                'match_date' => $this->matchDate,
+                'start_time' => $this->startTime,
+                'overs' => $this->overs,
+                'players_per_side' => $this->playersPerSide,
+                'ball_type' => $this->ballType,
+                'ground_name' => trim($this->groundName),
+                'match_fee' => trim($this->matchFee) !== '' ? trim($this->matchFee) : null,
+                'prize' => trim($this->prize) !== '' ? trim($this->prize) : null,
+                'rules_note' => trim($this->rulesNote) !== '' ? trim($this->rulesNote) : null,
+            ]);
+
+            session()->flash('challenge_status', 'Open Match updated!');
+            $this->redirect(route('local-cricket.challenges.my', ['tab' => 'open_matches']), navigate: true);
+        } catch (ValidationException $e) {
+            foreach ($e->errors() as $field => $messages) {
+                $targetField = $field === 'match_date' ? 'matchDate' : $field;
+                foreach ($messages as $msg) {
+                    $this->addError($targetField, $msg);
+                }
             }
+        }
+    }
 
-            return $match;
-        });
+    public function publish(TeamChallengeService $service): void
+    {
+        if ($this->publishedChallengeId !== null) {
+            return;
+        }
 
-        $this->redirectRoute('local-cricket.matches.show', ['id' => $match->id], navigate: true);
+        $eligibleIds = $this->eligibleTeams->pluck('id')->all();
+
+        $this->validate([
+            'selectedTeamId' => ['required', 'integer', Rule::in($eligibleIds)],
+        ], [
+            'selectedTeamId.required' => 'Please select your team.',
+            'selectedTeamId.in' => 'You can only select a team you created or captain.',
+        ]);
+
+        $this->validateStepTwo();
+
+        $user = Auth::user();
+        $team = $this->eligibleTeams->firstWhere('id', $this->selectedTeamId);
+
+        if (!$user || !$team) {
+            $this->addError('selectedTeamId', 'Selected team is not eligible.');
+            $this->step = 1;
+            return;
+        }
+
+        try {
+            $challenge = $service->createChallenge(
+                $user,
+                $team,
+                [
+                    'mode' => TeamChallenge::MODE_OPEN,
+                    'target_state' => $this->targetState,
+                    'target_district' => $this->targetDistrict,
+                    'match_date' => $this->matchDate,
+                    'start_time' => $this->startTime,
+                    'match_type' => LocalMatchType::LIMITED_OVERS->value,
+                    'overs' => $this->overs,
+                    'players_per_side' => $this->playersPerSide,
+                    'ball_type' => $this->ballType,
+                    'ground_choice' => TeamChallenge::GROUND_WE_HAVE,
+                    'ground_name' => trim($this->groundName),
+                    'match_fee' => trim($this->matchFee) !== '' ? trim($this->matchFee) : null,
+                    'prize' => trim($this->prize) !== '' ? trim($this->prize) : null,
+                    'rules_note' => trim($this->rulesNote) !== '' ? trim($this->rulesNote) : null,
+                    'challenger_contact_name' => $user->name ?? 'Captain',
+                    'challenger_contact_number' => $user->whatsapp_number ?: ($user->phone ?: ''),
+                ]
+            );
+
+            $this->publishedChallengeId = $challenge->id;
+            $this->step = 3;
+        } catch (ValidationException $e) {
+            foreach ($e->errors() as $field => $messages) {
+                $targetField = match ($field) {
+                    'challenger_team_id' => 'selectedTeamId',
+                    'match_date' => 'matchDate',
+                    default => $field,
+                };
+                foreach ($messages as $msg) {
+                    $this->addError($targetField, $msg);
+                }
+            }
+        }
+    }
+
+    private function validateStepTwo(): void
+    {
+        $this->validate([
+            'matchDate' => ['required', 'date', 'after:today'],
+            'startTime' => ['required', 'date_format:H:i'],
+            'targetState' => ['required', 'string', 'max:100'],
+            'targetDistrict' => ['required', 'string', 'max:100'],
+            'groundName' => ['required', 'string', 'max:150'],
+            'ballType' => ['required', Rule::in(array_keys(LocalTournament::BALL_TYPES))],
+            'overs' => ['required', 'integer', 'min:4', 'max:50'],
+            'playersPerSide' => ['required', 'integer', Rule::in(self::PLAYERS_PER_SIDE_OPTIONS)],
+            'matchFee' => ['nullable', 'string', 'max:100'],
+            'prize' => ['nullable', 'string', 'max:150'],
+            'rulesNote' => ['nullable', 'string', 'max:1000'],
+        ], [
+            'targetState.required' => 'Please select a state.',
+            'targetDistrict.required' => 'Please select a city.',
+            'groundName.required' => 'Please enter the ground name.',
+        ]);
+
+        $matchStart = Carbon::parse("{$this->matchDate} {$this->startTime}", config('app.timezone'));
+        $now = now(config('app.timezone'));
+
+        if ($matchStart->lessThanOrEqualTo($now)) {
+            $this->addError('matchDate', 'Match date and time must be in the future.');
+            throw ValidationException::withMessages(['matchDate' => 'Match date and time must be in the future.']);
+        }
+
+        if ($matchStart->copy()->subHours(24)->lessThanOrEqualTo($now)) {
+            $msg = 'Match date and time must be more than 24 hours in the future (Open Matches expire 24 hours before match start).';
+            $this->addError('matchDate', $msg);
+            throw ValidationException::withMessages(['matchDate' => $msg]);
+        }
     }
 
     public function render()
     {
-        $teams = LocalTeam::with('members.user')->orderBy('name')->get();
-        $teamAMembers = $this->team_a_id ? ($teams->firstWhere('id', $this->team_a_id)?->members ?? collect()) : collect();
-        $teamBMembers = $this->team_b_id ? ($teams->firstWhere('id', $this->team_b_id)?->members ?? collect()) : collect();
+        $publishedChallenge = $this->publishedChallengeId
+            ? TeamChallenge::with('challengerTeam')->find($this->publishedChallengeId)
+            : null;
 
         return view('livewire.pages.local-match-create', [
-            'teams' => $teams,
-            'teamAMembers' => $teamAMembers,
-            'teamBMembers' => $teamBMembers,
-            'matchTypes' => LocalMatchType::cases(),
-            'limitedPresets' => LocalMatchType::limitedOversPresets(),
+            'eligibleTeams' => $this->eligibleTeams,
+            'selectedTeam' => $this->selectedTeam,
+            'calculatedExpiry' => $this->calculatedExpiry,
+            'publishedChallenge' => $publishedChallenge,
+            'ballTypes' => LocalTournament::BALL_TYPES,
+            'oversOptions' => self::OVERS_OPTIONS,
+            'playersPerSideOptions' => self::PLAYERS_PER_SIDE_OPTIONS,
         ]);
     }
 }

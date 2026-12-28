@@ -38,7 +38,7 @@
                         Organise a Single Match
                     </a>
                     <a href="{{ route('local-cricket.tournaments.create') }}"
-                       class="inline-flex items-center justify-center gap-2 rounded-xl border border-amber-400/50 bg-white/90 backdrop-blur-sm px-6 py-3.5 text-sm font-bold text-amber-300 hover:bg-slate-800 transition">
+                       class="inline-flex items-center justify-center gap-2 rounded-xl border border-amber-400/50 bg-white/90 backdrop-blur-sm px-6 py-3.5 text-sm font-bold text-amber-700 hover:bg-amber-50 transition">
                         Organise a Series / Tournament
                     </a>
                     <a href="{{ route('local-cricket.teams.create') }}"

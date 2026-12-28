@@ -53,11 +53,20 @@ class LocalChallengeShow extends Component
     {
         $this->challenge = $challenge->load(['challengerTeam.members', 'opponentTeam.members', 'createdBy', 'responses.respondingTeam']);
 
+        if (
+            $this->challenge->mode === TeamChallenge::MODE_OPEN
+            && $this->challenge->status === TeamChallenge::STATUS_OPEN
+            && $this->challenge->isExpired()
+        ) {
+            $this->challenge->update(['status' => TeamChallenge::STATUS_EXPIRED]);
+            $this->challenge->refresh();
+        }
+
         Gate::authorize('view', $this->challenge);
 
         $user = Auth::user();
-        $this->actionContactName = (string) ($user->name ?? '');
-        $this->actionContactNumber = (string) ($user->whatsapp_number ?? '');
+        $this->actionContactName = (string) ($user?->name ?? '');
+        $this->actionContactNumber = (string) ($user?->whatsapp_number ?? $user?->phone ?? '');
 
         $this->counterDate = $this->challenge->match_date?->format('Y-m-d') ?? '';
         $this->counterTime = (string) $this->challenge->start_time;
@@ -69,7 +78,10 @@ class LocalChallengeShow extends Component
         $this->counterGroundAddress = (string) ($this->challenge->ground_address ?? '');
 
         $myLedTeams = $this->getMyLedTeams();
-        if ($myLedTeams->isNotEmpty()) {
+        $requestedTeamId = (int) request()->query('team_id', 0);
+        if ($requestedTeamId > 0 && $myLedTeams->contains('id', $requestedTeamId)) {
+            $this->interestTeamId = $requestedTeamId;
+        } elseif ($myLedTeams->isNotEmpty()) {
             $this->interestTeamId = $myLedTeams->first()->id;
         }
 
@@ -208,38 +220,62 @@ class LocalChallengeShow extends Component
         session()->flash('challenge_status', 'Counter proposal accepted! Match is now in Upcoming.');
     }
 
+    public function challengeAsGuest(): void
+    {
+        $targetPath = route('local-cricket.challenges.show', $this->challenge->id, false);
+        session(['local_cricket_intended_url' => $targetPath]);
+
+        $this->redirect(route('google.redirect', ['intended' => route('local-cricket.challenges.show', $this->challenge->id)]));
+    }
+
+    public function goToCreateTeamForChallenge(): void
+    {
+        $targetPath = route('local-cricket.challenges.show', $this->challenge->id, false);
+        session(['local_cricket_intended_url' => $targetPath]);
+
+        $this->redirect(route('local-cricket.teams.create', ['return_to' => $targetPath]), navigate: true);
+    }
+
     public function submitInterest(TeamChallengeService $service): void
     {
+        abort_unless(Auth::check(), 403);
         $this->validate([
             'interestTeamId' => ['required', 'integer', 'exists:local_teams,id'],
             'actionContactName' => ['required', 'string', 'max:100'],
-            'actionContactNumber' => ['required', 'regex:/^[0-9+\-\s]{10,15}$/'],
+            'actionContactNumber' => ['nullable', 'regex:/^[0-9+\-\s]{10,15}$/'],
         ]);
 
         $team = LocalTeam::findOrFail($this->interestTeamId);
-        $service->submitOpenInterest(
-            $this->challenge,
-            $team,
-            Auth::user(),
-            [
-                'match_date' => $this->counterDate,
-                'start_time' => $this->counterTime,
-                'overs' => $this->counterOvers,
-                'players_per_side' => $this->counterPlayersPerSide,
-                'ball_type' => $this->counterBallType,
-                'ground_choice' => $this->counterGroundChoice,
-            ],
-            $this->actionContactName,
-            $this->actionContactNumber,
-            $this->actionMessage
-        );
 
-        $this->challenge->refresh();
-        session()->flash('challenge_status', 'Interest submitted! Your contact details are now shared with the challenger leadership.');
+        try {
+            $service->submitOpenInterest(
+                $this->challenge,
+                $team,
+                Auth::user(),
+                [
+                    'match_date' => $this->counterDate,
+                    'start_time' => $this->counterTime,
+                    'overs' => $this->counterOvers,
+                    'players_per_side' => $this->counterPlayersPerSide,
+                    'ball_type' => $this->counterBallType,
+                    'ground_choice' => $this->counterGroundChoice,
+                ],
+                $this->actionContactName,
+                trim($this->actionContactNumber) !== '' ? trim($this->actionContactNumber) : '',
+                $this->actionMessage
+            );
+
+            $this->challenge->refresh();
+            session()->flash('challenge_status', 'Challenge sent! The Open Match host has been notified.');
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            $firstMessage = collect($e->errors())->flatten()->first() ?? 'Could not send challenge.';
+            session()->flash('challenge_error', $firstMessage);
+        }
     }
 
     public function selectInterest(int $responseId, TeamChallengeService $service): void
     {
+        abort_unless(Auth::check(), 403);
         $interest = TeamChallengeResponse::findOrFail($responseId);
         $this->challenge = $service->selectOpenInterest($this->challenge, $interest, Auth::user());
         session()->flash('challenge_status', 'Opponent selected! Match is now in Upcoming.');
@@ -247,6 +283,7 @@ class LocalChallengeShow extends Component
 
     public function declineInterest(int $responseId, TeamChallengeService $service): void
     {
+        abort_unless(Auth::check(), 403);
         $interest = TeamChallengeResponse::findOrFail($responseId);
         $service->declineOpenInterest($this->challenge, $interest, Auth::user());
         $this->challenge->refresh();
@@ -341,16 +378,13 @@ class LocalChallengeShow extends Component
     private function getMyLedTeams()
     {
         $user = Auth::user();
-        return LocalTeam::query()
-            ->where(function ($q) use ($user) {
-                $q->where('created_by_user_id', $user->id)
-                    ->orWhere('created_by', $user->id)
-                    ->orWhere('captain_user_id', $user->id)
-                    ->orWhere('vice_captain_user_id', $user->id);
-            })
-            ->where('id', '!=', $this->challenge->challenger_team_id)
-            ->orderBy('name')
-            ->get();
+        if (! $user) {
+            return collect();
+        }
+
+        return TeamChallenge::eligibleTeamsForUser($user)
+            ->reject(fn (LocalTeam $team) => (int) $team->id === (int) $this->challenge->challenger_team_id)
+            ->values();
     }
 
     public function render()

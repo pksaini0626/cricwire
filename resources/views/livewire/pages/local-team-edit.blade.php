@@ -5,10 +5,10 @@
         <div class="max-w-4xl mx-auto space-y-6">
             <div>
                 <div class="flex flex-wrap items-center gap-4">
-                    <a href="{{ route('local-cricket.landing') }}" wire:navigate class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-400 hover:text-amber-400 transition">
+                    <a href="{{ route('local-cricket.landing') }}" wire:navigate class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-amber-700 transition">
                         ← Back to Local Cricket
                     </a>
-                    <a href="{{ route('local-cricket.teams.show', $team->slug) }}" wire:navigate class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-amber-400 transition">
+                    <a href="{{ route('local-cricket.teams.show', $team->slug) }}" wire:navigate class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-amber-700 transition">
                         <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
                         </svg>
@@ -16,11 +16,11 @@
                     </a>
                 </div>
                 <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-2">Edit Team: {{ $team->name }}</h1>
-                <p class="text-sm text-slate-400">Update your team details, location, coach, logo, and banner.</p>
+                <p class="text-sm text-slate-600">Update your team details, location, coach, logo, and banner.</p>
             </div>
 
             @if (session('error'))
-                <div class="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-400">
+                <div class="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-700">
                     {{ session('error') }}
                 </div>
             @endif
@@ -29,31 +29,31 @@
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                     <div class="space-y-4">
                         <div>
-                            <label class="text-xs font-bold text-slate-300 mb-1.5 block">Team Name <span class="text-red-400">*</span></label>
+                            <label class="text-xs font-bold text-slate-600 mb-1.5 block">Team Name <span class="text-red-700">*</span></label>
                             <input type="text" wire:model="name" maxlength="150" required
                                    class="w-full rounded-xl bg-slate-50 border border-slate-200 px-4 py-3 text-sm text-slate-900 placeholder:text-slate-500 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 outline-none"
                                    placeholder="e.g. Mumbai Strikers XI">
-                            @error('name') <p class="text-xs text-red-400 mt-1">{{ $message }}</p> @enderror
+                            @error('name') <p class="text-xs text-red-700 mt-1">{{ $message }}</p> @enderror
                         </div>
 
                         <div>
                             <livewire:components.state-city-selector :state-id="$stateId" :city-id="$cityId" :required="false" />
-                            @error('stateId') <p class="text-xs text-red-400 mt-1">{{ $message }}</p> @enderror
-                            @error('cityId') <p class="text-xs text-red-400 mt-1">{{ $message }}</p> @enderror
+                            @error('stateId') <p class="text-xs text-red-700 mt-1">{{ $message }}</p> @enderror
+                            @error('cityId') <p class="text-xs text-red-700 mt-1">{{ $message }}</p> @enderror
                         </div>
 
                         <div>
-                            <label class="text-xs font-bold text-slate-300 mb-1.5 block">Coach Name <span class="text-slate-500 font-normal">(optional)</span></label>
+                            <label class="text-xs font-bold text-slate-600 mb-1.5 block">Coach Name <span class="text-slate-500 font-normal">(optional)</span></label>
                             <input type="text" wire:model="coachName" maxlength="120"
                                    class="w-full rounded-xl bg-slate-50 border border-slate-200 px-4 py-3 text-sm text-slate-900 placeholder:text-slate-500 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 outline-none"
                                    placeholder="e.g. Ramesh Sharma">
-                            @error('coachName') <p class="text-xs text-red-400 mt-1">{{ $message }}</p> @enderror
+                            @error('coachName') <p class="text-xs text-red-700 mt-1">{{ $message }}</p> @enderror
                         </div>
                     </div>
 
                     <div class="space-y-4">
                         <div>
-                            <label class="text-xs font-bold text-slate-300 mb-1.5 block">Team Logo <span class="text-slate-500 font-normal">(optional, max 100 KB)</span></label>
+                            <label class="text-xs font-bold text-slate-600 mb-1.5 block">Team Logo <span class="text-slate-500 font-normal">(optional, max 100 KB)</span></label>
                             <div class="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-4 flex flex-col items-center justify-center text-center gap-3">
                                 @if ($logo)
                                     <img src="{{ $logo->temporaryUrl() }}" alt="Logo Preview" class="h-20 w-20 rounded-xl object-cover border border-slate-300">
@@ -67,13 +67,13 @@
                                     </div>
                                 @endif
                                 <input type="file" wire:model="logo" accept="image/*"
-                                       class="w-full text-xs text-slate-400 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-amber-500/10 file:text-amber-400 hover:file:bg-amber-500/20">
+                                       class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-amber-500/10 file:text-amber-700 hover:file:bg-amber-500/20">
                             </div>
-                            @error('logo') <p class="text-xs text-red-400 mt-1">{{ $message }}</p> @enderror
+                            @error('logo') <p class="text-xs text-red-700 mt-1">{{ $message }}</p> @enderror
                         </div>
 
                         <div>
-                            <label class="text-xs font-bold text-slate-300 mb-1.5 block">Team Banner <span class="text-slate-500 font-normal">(optional, max 1 MB)</span></label>
+                            <label class="text-xs font-bold text-slate-600 mb-1.5 block">Team Banner <span class="text-slate-500 font-normal">(optional, max 1 MB)</span></label>
                             <div class="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-4 flex flex-col items-center justify-center text-center gap-3">
                                 @if ($banner)
                                     <img src="{{ $banner->temporaryUrl() }}" alt="Banner Preview" class="h-24 w-full rounded-xl object-cover border border-slate-300">
@@ -85,9 +85,9 @@
                                     </div>
                                 @endif
                                 <input type="file" wire:model="banner" accept="image/*"
-                                       class="w-full text-xs text-slate-400 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-amber-500/10 file:text-amber-400 hover:file:bg-amber-500/20">
+                                       class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-amber-500/10 file:text-amber-700 hover:file:bg-amber-500/20">
                             </div>
-                            @error('banner') <p class="text-xs text-red-400 mt-1">{{ $message }}</p> @enderror
+                            @error('banner') <p class="text-xs text-red-700 mt-1">{{ $message }}</p> @enderror
                         </div>
                     </div>
                 </div>

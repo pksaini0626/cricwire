@@ -30,10 +30,15 @@ class LocalTeamCreate extends Component
     public bool $assignSelfAsCaptain = false;
 
     public ?string $tournamentSlug = null;
+    public ?string $returnTo = null;
 
     public function mount(): void
     {
         $this->tournamentSlug = request()->query('tournament');
+        $returnTo = request()->query('return_to');
+        if (is_string($returnTo) && str_starts_with($returnTo, '/') && !str_starts_with($returnTo, '//')) {
+            $this->returnTo = $returnTo;
+        }
     }
 
     #[On('location-updated')]
@@ -133,6 +138,12 @@ class LocalTeamCreate extends Component
                 'slug' => $this->tournamentSlug,
                 'enter_team' => $team->id,
             ], navigate: true);
+        }
+
+        $targetReturn = $this->returnTo ?: session()->pull('local_cricket_intended_url');
+        if (is_string($targetReturn) && str_starts_with($targetReturn, '/') && !str_starts_with($targetReturn, '//')) {
+            $separator = str_contains($targetReturn, '?') ? '&' : '?';
+            return $this->redirect($targetReturn . $separator . 'team_id=' . $team->id, navigate: true);
         }
 
         return $this->redirectRoute('local-cricket.teams.show', ['slug' => $team->slug], navigate: true);

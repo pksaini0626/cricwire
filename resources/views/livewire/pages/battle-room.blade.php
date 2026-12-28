@@ -44,7 +44,7 @@
                     <span class="text-amber-400 font-bold truncate max-w-[220px] sm:max-w-none">{{ $battle->match_title }}</span>
                 </div>
                 <div class="flex items-center gap-2">
-                    <span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-mono font-bold text-amber-300">
+                    <span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-mono font-bold text-amber-800">
                         {{ $battle->modeLabel() }} • {{ $battle->match_format }}
                     </span>
                     @if($isBeforeLock)

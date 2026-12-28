@@ -377,7 +377,7 @@
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
                     @if($user->city || $user->state)
-                        <button type="button" wire:click="$toggle('showAreaMatches')" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-800 text-xs font-semibold text-amber-300 transition">
+                        <button type="button" wire:click="$toggle('showAreaMatches')" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-slate-50 hover:bg-white text-xs font-semibold text-amber-700 transition">
                             {{ $showAreaMatches ? 'Show My Matches' : 'View All Area Matches' }}
                         </button>
                     @endif

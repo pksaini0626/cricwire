@@ -20,6 +20,7 @@ class TeamChallengeResponse extends Model
     public const STATUS_SUPERSEDED = 'superseded';
     public const STATUS_WITHDRAWN = 'withdrawn';
     public const STATUS_FILLED = 'filled';
+    public const STATUS_CANCELLED = 'cancelled';
 
     protected $fillable = [
         'team_challenge_id',

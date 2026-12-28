@@ -8,7 +8,7 @@
                 <a
                     href="{{ route('games.index') }}"
                     wire:navigate
-                    class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-800 border border-slate-200 text-xs font-bold text-slate-200 transition"
+                    class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700 transition"
                 >
                     <span>← Back to Games</span>
                 </a>

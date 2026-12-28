@@ -28,11 +28,11 @@
     <!-- Header Bar -->
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-slate-200">
         <div class="flex items-center flex-wrap gap-2.5">
-            <h2 class="text-base sm:text-lg font-black text-white flex items-center gap-2">
+            <h2 class="text-base sm:text-lg font-black text-slate-900 flex items-center gap-2">
                 <span>💬</span>
                 <span>Fan Discussion ({{ $totalCount }})</span>
             </h2>
-            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-emerald-50 text-emerald-700 border border-emerald-500/30">
                 💎 +10 CricGems per comment
             </span>
         </div>
@@ -41,14 +41,14 @@
             <button
                 type="button"
                 wire:click="setSortBy('newest')"
-                class="px-3 py-1 rounded-lg text-xs font-bold transition {{ $sortBy === 'newest' ? 'bg-amber-400 text-slate-950' : 'text-slate-400 hover:text-white' }}"
+                class="px-3 py-1 rounded-lg text-xs font-bold transition {{ $sortBy === 'newest' ? 'bg-amber-400 text-slate-950' : 'text-slate-500 hover:text-slate-900' }}"
             >
                 Newest
             </button>
             <button
                 type="button"
                 wire:click="setSortBy('top')"
-                class="px-3 py-1 rounded-lg text-xs font-bold transition {{ $sortBy === 'top' ? 'bg-amber-400 text-slate-950' : 'text-slate-400 hover:text-white' }}"
+                class="px-3 py-1 rounded-lg text-xs font-bold transition {{ $sortBy === 'top' ? 'bg-amber-400 text-slate-950' : 'text-slate-500 hover:text-slate-900' }}"
             >
                 Top Liked
             </button>
@@ -57,13 +57,15 @@
 
     <!-- Alerts -->
     @if($feedbackError)
-        <div class="p-3 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-200 text-xs font-bold">
-            ⚠️ {{ $feedbackError }}
+        <div class="flex items-center gap-2 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold">
+            <x-cw-icon name="info" class="w-3.5 h-3.5 text-rose-700" />
+            <span>{{ $feedbackError }}</span>
         </div>
     @endif
     @if($feedbackSuccess)
-        <div class="p-3 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-200 text-xs font-bold">
-            {{ $feedbackSuccess }}
+        <div class="flex items-center gap-2 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold">
+            <x-cw-icon name="check" class="w-3.5 h-3.5 text-emerald-700" />
+            <span>{{ $feedbackSuccess }}</span>
         </div>
     @endif
 
@@ -74,15 +76,15 @@
                 <div class="flex items-center gap-2.5 min-w-0">
                     <x-user-avatar :user="$currentUser" size="sm" />
                     <div class="min-w-0">
-                        <div class="text-xs font-black text-white truncate">
+                        <div class="text-xs font-black text-slate-900 truncate">
                             {{ $currentUser?->captain_username ? $currentUser->captainTitle() : ($currentUser?->name ?? 'Cricket Fan') }}
                         </div>
-                        <div class="text-[10px] text-slate-400">
+                        <div class="text-[10px] text-slate-500">
                             {{ $remainingDailyRewards }}/5 rewarded comments left today (+50 💎 max/day)
                         </div>
                     </div>
                 </div>
-                <span class="text-[11px] font-mono text-emerald-300 font-bold shrink-0">
+                <span class="text-[11px] font-mono text-emerald-700 font-bold shrink-0">
                     💎 {{ number_format((int) ($currentUser?->cric_gems ?? 0)) }}
                 </span>
             </div>
@@ -96,8 +98,8 @@
             ></textarea>
 
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-                <div class="flex items-center gap-3 text-[11px] text-slate-400">
-                    <span class="font-mono {{ mb_strlen(trim($newComment)) >= 10 ? 'text-emerald-400' : 'text-slate-400' }}">
+                <div class="flex items-center gap-3 text-[11px] text-slate-500">
+                    <span class="font-mono {{ mb_strlen(trim($newComment)) >= 10 ? 'text-emerald-600' : 'text-slate-500' }}">
                         {{ mb_strlen(trim($newComment)) }} / 1000 chars (min 10)
                     </span>
                     <span class="hidden sm:inline text-slate-600">•</span>
@@ -122,11 +124,11 @@
     @else
         <div class="rounded-2xl bg-white/95 border border-amber-500/30 p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div class="space-y-1">
-                <div class="text-xs sm:text-sm font-black text-white">
+                <div class="text-xs sm:text-sm font-black text-slate-900">
                     💬 Join the Cricwire Fan Discussion
                 </div>
-                <p class="text-xs text-slate-400">
-                    Sign in with Google to comment, reply, like takes, and earn <strong class="text-emerald-300">+10 CricGems</strong> per comment!
+                <p class="text-xs text-slate-500">
+                    Sign in with Google to comment, reply, like takes, and earn <strong class="text-emerald-700">+10 CricGems</strong> per comment!
                 </p>
             </div>
             <a
@@ -158,9 +160,9 @@
                         <x-user-avatar :user="$commentAuthor" size="sm" />
                         <div class="min-w-0">
                             <div class="flex items-center gap-1.5 flex-wrap">
-                                <span class="text-xs sm:text-sm font-black text-white truncate">{{ $authorLabel }}</span>
+                                <span class="text-xs sm:text-sm font-black text-slate-900 truncate">{{ $authorLabel }}</span>
                                 @if($isContributor)
-                                    <span class="px-1.5 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[9px] font-black uppercase tracking-wider">
+                                    <span class="px-1.5 py-0.5 rounded bg-emerald-50 border border-emerald-500/30 text-emerald-700 text-[9px] font-black uppercase tracking-wider">
                                         Contributor
                                     </span>
                                 @endif
@@ -176,7 +178,7 @@
                             type="button"
                             wire:click="deleteOwnComment({{ $comment->id }})"
                             wire:confirm="Delete your comment? Any +10 CricGems awarded for it will be reversed."
-                            class="text-[11px] font-bold text-slate-500 hover:text-rose-400 transition px-2 py-1 rounded-lg hover:bg-rose-500/10"
+                            class="text-[11px] font-bold text-slate-500 hover:text-rose-600 transition px-2 py-1 rounded-lg hover:bg-rose-500/10"
                             title="Delete comment"
                         >
                             🗑️ Delete
@@ -185,7 +187,7 @@
                 </div>
 
                 <!-- Comment Body -->
-                <p class="text-xs sm:text-sm text-slate-200 leading-relaxed whitespace-pre-line break-words">
+                <p class="text-xs sm:text-sm text-slate-700 leading-relaxed whitespace-pre-line break-words">
                     {{ $comment->body }}
                 </p>
 
@@ -194,7 +196,7 @@
                     <button
                         type="button"
                         wire:click="toggleLike({{ $comment->id }})"
-                        class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-xs font-bold transition {{ $isLiked ? 'bg-rose-500/15 border-rose-500/40 text-rose-400' : 'bg-white border-slate-200 text-slate-400 hover:text-rose-300 hover:border-slate-300' }}"
+                        class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-xs font-bold transition {{ $isLiked ? 'bg-rose-50 border-rose-500/40 text-rose-600' : 'bg-white border-slate-200 text-slate-500 hover:text-rose-700 hover:border-slate-300' }}"
                     >
                         <span>{{ $isLiked ? '❤️' : '🤍' }}</span>
                         <span class="font-mono">{{ (int) $comment->likes_count }}</span>
@@ -203,7 +205,7 @@
                     <button
                         type="button"
                         wire:click="startReply({{ $comment->id }})"
-                        class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-amber-400/40 text-slate-400 hover:text-amber-300 text-xs font-bold transition"
+                        class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-amber-400/40 text-slate-500 hover:text-amber-700 text-xs font-bold transition"
                     >
                         <span>↩️</span>
                         <span>Reply</span>
@@ -213,9 +215,9 @@
                 <!-- Inline Reply Composer -->
                 @if($replyingToId === $comment->id)
                     <form wire:submit="postReply" class="mt-2 ml-4 sm:ml-8 p-3 rounded-xl bg-white border border-amber-500/30 space-y-2.5">
-                        <div class="flex items-center justify-between text-[11px] text-amber-300 font-bold">
+                        <div class="flex items-center justify-between text-[11px] text-amber-700 font-bold">
                             <span>Replying to {{ $replyingToName ?? $authorLabel }}</span>
-                            <button type="button" wire:click="cancelReply" class="text-slate-400 hover:text-white">✕ Cancel</button>
+                            <button type="button" wire:click="cancelReply" class="text-slate-500 hover:text-slate-900">✕ Cancel</button>
                         </div>
                         <textarea
                             wire:model.live="replyBody"
@@ -225,7 +227,7 @@
                             class="w-full bg-slate-50 border border-slate-300 focus:border-amber-400 rounded-xl p-2.5 text-xs text-slate-900 placeholder-slate-500 focus:outline-none"
                         ></textarea>
                         <div class="flex items-center justify-between gap-2">
-                            <span class="text-[10px] font-mono text-slate-400">{{ mb_strlen(trim($replyBody)) }} / 1000</span>
+                            <span class="text-[10px] font-mono text-slate-500">{{ mb_strlen(trim($replyBody)) }} / 1000</span>
                             <button
                                 type="submit"
                                 wire:loading.attr="disabled"
@@ -257,9 +259,9 @@
                                         <x-user-avatar :user="$replyAuthor" size="sm" />
                                         <div class="min-w-0">
                                             <div class="flex items-center gap-1.5 flex-wrap">
-                                                <span class="text-xs font-black text-white truncate">{{ $replyLabel }}</span>
+                                                <span class="text-xs font-black text-slate-900 truncate">{{ $replyLabel }}</span>
                                                 @if($replyContributor)
-                                                    <span class="px-1.5 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[9px] font-black uppercase">
+                                                    <span class="px-1.5 py-0.5 rounded bg-emerald-50 border border-emerald-500/30 text-emerald-700 text-[9px] font-black uppercase">
                                                         Contributor
                                                     </span>
                                                 @endif
@@ -273,14 +275,14 @@
                                             type="button"
                                             wire:click="deleteOwnComment({{ $reply->id }})"
                                             wire:confirm="Delete your reply? Any +10 CricGems awarded for it will be reversed."
-                                            class="text-[10px] font-bold text-slate-500 hover:text-rose-400 transition px-2 py-0.5 rounded hover:bg-rose-500/10"
+                                            class="text-[10px] font-bold text-slate-500 hover:text-rose-600 transition px-2 py-0.5 rounded hover:bg-rose-500/10"
                                         >
                                             🗑️
                                         </button>
                                     @endif
                                 </div>
 
-                                <p class="text-xs text-slate-200 leading-relaxed whitespace-pre-line break-words">
+                                <p class="text-xs text-slate-700 leading-relaxed whitespace-pre-line break-words">
                                     {{ $reply->body }}
                                 </p>
 
@@ -288,7 +290,7 @@
                                     <button
                                         type="button"
                                         wire:click="toggleLike({{ $reply->id }})"
-                                        class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border text-[11px] font-bold transition {{ $replyLiked ? 'bg-rose-500/15 border-rose-500/40 text-rose-400' : 'bg-slate-50 border-slate-200 text-slate-400 hover:text-rose-300' }}"
+                                        class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border text-[11px] font-bold transition {{ $replyLiked ? 'bg-rose-50 border-rose-500/40 text-rose-600' : 'bg-slate-50 border-slate-200 text-slate-500 hover:text-rose-700' }}"
                                     >
                                         <span>{{ $replyLiked ? '❤️' : '🤍' }}</span>
                                         <span class="font-mono">{{ (int) $reply->likes_count }}</span>
@@ -297,7 +299,7 @@
                                     <button
                                         type="button"
                                         wire:click="startReply({{ $reply->id }})"
-                                        class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-slate-50 border border-slate-200 hover:border-amber-400/40 text-slate-400 hover:text-amber-300 text-[11px] font-bold transition"
+                                        class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-slate-50 border border-slate-200 hover:border-amber-400/40 text-slate-500 hover:text-amber-700 text-[11px] font-bold transition"
                                     >
                                         <span>↩️</span>
                                         <span>Reply</span>
@@ -311,7 +313,7 @@
         @empty
             <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200 text-center space-y-1">
                 <div class="text-2xl">💬</div>
-                <p class="text-xs sm:text-sm font-bold text-slate-300">No comments yet — start the discussion!</p>
+                <p class="text-xs sm:text-sm font-bold text-slate-600">No comments yet — start the discussion!</p>
                 <p class="text-[11px] text-slate-500">Be the first Captain to share your cricket take and earn +10 CricGems.</p>
             </div>
         @endforelse

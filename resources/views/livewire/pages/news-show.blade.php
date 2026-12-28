@@ -32,20 +32,20 @@
 
     <!-- Breadcrumbs / Top Navigation Strip -->
     <nav class="border-b border-slate-200/80 bg-white/40 backdrop-blur py-2.5 px-4 sm:px-6 lg:px-8">
-        <div class="max-w-7xl mx-auto flex items-center justify-between text-xs text-slate-400">
+        <div class="max-w-7xl mx-auto flex items-center justify-between text-xs text-slate-500">
             <div class="flex items-center space-x-2 truncate">
-                <a href="{{ url('/') }}" wire:navigate class="hover:text-amber-400 transition font-medium">Home</a>
+                <a href="{{ url('/') }}" wire:navigate class="hover:text-amber-600 transition font-medium">Home</a>
                 <span class="text-slate-600">/</span>
-                <a href="{{ route('news.index') }}" wire:navigate class="hover:text-amber-400 transition font-medium">Cricket News</a>
+                <a href="{{ route('news.index') }}" wire:navigate class="hover:text-amber-600 transition font-medium">Cricket News</a>
                 <span class="text-slate-600">/</span>
-                <span class="text-slate-300 truncate max-w-xs sm:max-w-md font-normal">{{ $article->title }}</span>
+                <span class="text-slate-600 truncate max-w-xs sm:max-w-md font-normal">{{ $article->title }}</span>
             </div>
 
             <!-- Share Action Button -->
             <button 
                 type="button" 
                 onclick="navigator.share ? navigator.share({title: document.title, url: window.location.href}) : navigator.clipboard.writeText(window.location.href)"
-                class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-800/80 hover:bg-slate-800 text-slate-300 hover:text-amber-400 text-xs font-semibold transition shrink-0 ml-3"
+                class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:bg-amber-50 text-slate-600 hover:text-amber-600 text-xs font-semibold transition shrink-0 ml-3"
                 title="Share this article"
             >
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -58,10 +58,10 @@
 
     @php
         $categoryBadgeColor = match($article->category) {
-            'pitch_report' => 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30',
-            'prediction' => 'bg-purple-500/10 text-purple-400 border-purple-500/30',
-            'fantasy_tips' => 'bg-rose-500/10 text-rose-400 border-rose-500/30',
-            default => 'bg-amber-400/10 text-amber-400 border-amber-400/30',
+            'pitch_report' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
+            'prediction' => 'bg-purple-50 text-purple-700 border-purple-200',
+            'fantasy_tips' => 'bg-rose-50 text-rose-700 border-rose-200',
+            default => 'bg-amber-50 text-amber-700 border-amber-200',
         };
 
         $categoryLabel = match($article->category) {
@@ -101,7 +101,7 @@
             <article class="lg:col-span-8 min-w-0 space-y-6">
 
                 <!-- Category Pill & Timestamps -->
-                <div class="flex flex-wrap items-center justify-between gap-3 pb-1 border-b border-white/5">
+                <div class="flex flex-wrap items-center justify-between gap-3 pb-1 border-b border-slate-200">
                     <div class="flex items-center gap-2.5">
                         <a 
                             href="{{ route('news.index', ['category' => $article->category]) }}" 
@@ -111,7 +111,7 @@
                             {{ strtoupper($article->category ?? 'Cricket News') }}
                         </a>
 
-                        <span class="text-xs text-slate-400 flex items-center gap-1 font-mono">
+                        <span class="text-xs text-slate-500 flex items-center gap-1 font-mono">
                             <span>⏱️</span>
                             <span>{{ $article->published_at ? $article->published_at->format('M d, Y • h:i A') : $article->created_at->format('M d, Y') }}</span>
                         </span>
@@ -123,22 +123,22 @@
                 </div>
 
                 <!-- Editorial Headline -->
-                <h1 class="text-2xl sm:text-3xl lg:text-4xl font-black text-white leading-tight tracking-tight drop-shadow-sm font-sans">
+                <h1 class="text-2xl sm:text-3xl lg:text-4xl font-black text-slate-900 leading-tight tracking-tight drop-shadow-sm font-sans">
                     {{ $article->title }}
                 </h1>
 
                 <!-- Author / Source Byline Strip -->
-                <div class="flex items-center justify-between py-3 border-y border-slate-200/80 text-xs sm:text-sm text-slate-300">
+                <div class="flex items-center justify-between py-3 border-y border-slate-200/80 text-xs sm:text-sm text-slate-600">
                     <div class="flex items-center space-x-3">
                         <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-amber-500 to-yellow-400 flex items-center justify-center text-xs font-bold text-slate-950 shadow-sm">
                             ✍️
                         </div>
                         <div>
-                            <span class="font-extrabold text-white block">
+                            <span class="font-extrabold text-slate-900 block">
                                 {{ $article->is_guest_post && $article->author_name ? $article->author_name : 'CricWire News Agency' }}
                             </span>
-                            <span class="text-[11px] {{ $article->is_guest_post ? 'text-emerald-400/90' : 'text-amber-400/90' }} block -mt-0.5 flex items-center gap-1 font-medium">
-                                <svg class="w-3 h-3 {{ $article->is_guest_post ? 'text-emerald-400' : 'text-amber-400' }} inline" fill="currentColor" viewBox="0 0 20 20">
+                            <span class="text-[11px] {{ $article->is_guest_post ? 'text-emerald-700' : 'text-amber-700' }} block -mt-0.5 flex items-center gap-1 font-medium">
+                                <svg class="w-3 h-3 {{ $article->is_guest_post ? 'text-emerald-700' : 'text-amber-600' }} inline" fill="currentColor" viewBox="0 0 20 20">
                                     <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
                                 </svg>
                                 {{ $article->is_guest_post ? 'Community Cricket Contributor' : 'Official Editorial Desk' }}
@@ -151,7 +151,7 @@
                             href="{{ $article->source_url }}" 
                             target="_blank" 
                             rel="noopener noreferrer nofollow" 
-                            class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-amber-400/50 text-amber-400 text-xs font-semibold transition"
+                            class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-amber-400/50 text-amber-600 text-xs font-semibold transition"
                         >
                             <span>Source</span>
                             <span class="text-[10px]">↗</span>
@@ -164,7 +164,7 @@
 
                 <!-- Featured Hero Image -->
                 @if($imageUrl)
-                    <div class="relative w-full h-72 sm:h-96 rounded-2xl overflow-hidden bg-white border border-white/10 shadow-2xl">
+                    <div class="relative w-full h-72 sm:h-96 rounded-2xl overflow-hidden bg-white border border-slate-200 shadow-2xl">
                         <img 
                             src="{{ $imageUrl }}" 
                             alt="{{ $article->title }}" 
@@ -176,7 +176,7 @@
                         />
                         <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent pointer-events-none"></div>
 
-                        <span class="absolute bottom-3 right-3 px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-white/90 border border-white/10 text-slate-300 backdrop-blur-md">
+                        <span class="absolute bottom-3 right-3 px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-white/90 border border-slate-200 text-slate-600 backdrop-blur-md">
                             Featured Editorial
                         </span>
                     </div>
@@ -184,7 +184,7 @@
 
                 <!-- Summary Lead Box -->
                 @if($article->summary)
-                    <div class="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-amber-500/10 via-amber-500/5 to-transparent border-l-4 border-amber-400 border-y border-r border-slate-200 text-slate-200 text-sm sm:text-base font-medium leading-relaxed italic shadow-inner">
+                    <div class="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-amber-500/10 via-amber-500/5 to-transparent border-l-4 border-amber-400 border-y border-r border-slate-200 text-slate-700 text-sm sm:text-base font-medium leading-relaxed italic shadow-inner">
                         {{ $article->summary }}
                     </div>
                 @endif
@@ -193,7 +193,7 @@
                 <x-ad-slot slot="news_in_feed" />
 
                 <!-- Article Body Content with In-Article Ad Splitting -->
-                <div class="article-content prose prose-invert prose-base sm:prose-lg max-w-none prose-headings:text-white prose-headings:font-black prose-headings:tracking-tight prose-a:text-amber-400 hover:prose-a:underline prose-strong:text-white">
+                <div class="article-content max-w-none">
                     @if($totalParts > 4 && $insertIndex > 0)
                         @php
                             $firstHalf = implode('', array_slice($paragraphs, 0, $insertIndex + 2));
@@ -220,19 +220,19 @@
 
                 <!-- Guest Author Credit Box -->
                 @if($article->is_guest_post && $article->author_name)
-                    <div class="p-5 sm:p-6 rounded-2xl bg-white/95 border border-emerald-500/30 shadow-xl space-y-4">
+                    <div class="p-5 sm:p-6 rounded-2xl bg-white/95 border border-emerald-200 shadow-sm space-y-4">
                         <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
                             <div class="space-y-2">
-                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-black uppercase tracking-wider bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-black uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200">
                                     🏏 Community Cricket Contributor
                                 </span>
 
                                 <div>
-                                    <h3 class="text-base sm:text-lg font-black text-white">
+                                    <h3 class="text-base sm:text-lg font-black text-slate-900">
                                         {{ $article->author_name }}
                                     </h3>
                                     @if($article->author_bio)
-                                        <p class="text-xs sm:text-sm text-slate-300 mt-1 leading-relaxed">
+                                        <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
                                             {{ $article->author_bio }}
                                         </p>
                                     @endif
@@ -244,7 +244,7 @@
                                     href="{{ $article->author_social_url }}"
                                     target="_blank"
                                     rel="nofollow noopener noreferrer"
-                                    class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-50 hover:bg-slate-800 border border-slate-300 hover:border-amber-400/50 text-amber-400 text-xs font-bold transition shrink-0"
+                                    class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-50 hover:bg-amber-50 border border-slate-300 hover:border-amber-400/50 text-amber-600 text-xs font-bold transition shrink-0"
                                 >
                                     <span>Author Profile</span>
                                     <span>↗</span>
@@ -256,7 +256,7 @@
                             <a
                                 href="{{ route('guest-post.create') }}"
                                 wire:navigate
-                                class="text-xs font-bold text-amber-400 hover:text-amber-300 transition"
+                                class="text-xs font-bold text-amber-600 hover:text-amber-700 transition"
                             >
                                 Want to publish your cricket analysis? Write for Cricwire →
                             </a>
@@ -271,56 +271,56 @@
                 <livewire:components.article-comments :articleId="$article->id" />
 
                 <!-- Editorial Disclaimer Box -->
-                <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200 text-slate-300 text-xs sm:text-sm leading-relaxed space-y-2">
-                    <div class="flex items-center gap-2 text-amber-400 font-bold uppercase tracking-wider text-xs">
+                <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200 text-slate-600 text-xs sm:text-sm leading-relaxed space-y-2">
+                    <div class="flex items-center gap-2 text-amber-600 font-bold uppercase tracking-wider text-xs">
                         <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 20 20">
                             <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/>
                         </svg>
                         <span>Editorial Disclaimer &amp; Information Sources</span>
                     </div>
-                    <p class="text-slate-400">
+                    <p class="text-slate-500">
                         We collect and curate cricket information, match updates, press conferences, and breaking developments from various reliable news sources, official news agencies, live match telecasts, verified press releases, and national and international sports newspapers to bring cricket enthusiasts accurate and timely coverage.
                     </p>
                 </div>
 
                 <!-- About CricWire Section -->
-                <div class="p-5 sm:p-6 rounded-2xl bg-gradient-to-br from-slate-900 via-slate-900/90 to-amber-950/20 border border-amber-500/20 shadow-xl space-y-4">
-                    <div class="flex items-center justify-between pb-3 border-b border-white/5">
+                <div class="p-5 sm:p-6 rounded-2xl bg-gradient-to-br from-white via-amber-50/50 to-amber-50 border border-amber-200 shadow-sm space-y-4">
+                    <div class="flex items-center justify-between pb-3 border-b border-slate-200">
                         <div class="flex items-center gap-3">
                             <div class="w-10 h-10 rounded-xl bg-amber-400/10 border border-amber-400/30 flex items-center justify-center text-xl shadow-inner">
                                 🏏
                             </div>
                             <div>
-                                <h3 class="text-base sm:text-lg font-black text-white tracking-wide flex items-center gap-2">
+                                <h3 class="text-base sm:text-lg font-black text-slate-900 tracking-wide flex items-center gap-2">
                                     <span>About CricWire</span>
                                     <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-amber-400 text-slate-950">
                                         Fastest Live Line
                                     </span>
                                 </h3>
-                                <p class="text-xs text-slate-400">Your premier all-in-one digital cricket destination</p>
+                                <p class="text-xs text-slate-500">Your premier all-in-one digital cricket destination</p>
                             </div>
                         </div>
                     </div>
 
-                    <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                        <strong class="text-white">CricWire</strong> is a modern sports media platform designed for die-hard cricket fans worldwide. We provide ball-by-ball fastest live line scores, ball commentaries, in-depth match previews, pitch and weather reports, fantasy team suggestions, dynamic session rates, and real-time breaking news.
+                    <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                        <strong class="text-slate-900">CricWire</strong> is a modern sports media platform designed for die-hard cricket fans worldwide. We provide ball-by-ball fastest live line scores, ball commentaries, in-depth match previews, pitch and weather reports, fantasy team suggestions, dynamic session rates, and real-time breaking news.
                     </p>
 
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
                         <div class="p-3 rounded-xl bg-slate-100/80 border border-slate-200/80">
-                            <div class="text-amber-400 text-lg mb-1">⚡</div>
-                            <div class="text-xs font-bold text-white">Ultra-Fast Live Line</div>
-                            <p class="text-[11px] text-slate-400 mt-0.5 leading-snug">Real-time ball-by-ball live updates with zero-latency match analytics.</p>
+                            <div class="text-amber-600 text-lg mb-1">⚡</div>
+                            <div class="text-xs font-bold text-slate-900">Ultra-Fast Live Line</div>
+                            <p class="text-[11px] text-slate-500 mt-0.5 leading-snug">Real-time ball-by-ball live updates with zero-latency match analytics.</p>
                         </div>
                         <div class="p-3 rounded-xl bg-slate-100/80 border border-slate-200/80">
-                            <div class="text-amber-400 text-lg mb-1">📰</div>
-                            <div class="text-xs font-bold text-white">Curated Journalism</div>
-                            <p class="text-[11px] text-slate-400 mt-0.5 leading-snug">Fact-checked reports, press coverage, match reviews, and player transfers.</p>
+                            <div class="text-amber-600 text-lg mb-1">📰</div>
+                            <div class="text-xs font-bold text-slate-900">Curated Journalism</div>
+                            <p class="text-[11px] text-slate-500 mt-0.5 leading-snug">Fact-checked reports, press coverage, match reviews, and player transfers.</p>
                         </div>
                         <div class="p-3 rounded-xl bg-slate-100/80 border border-slate-200/80">
-                            <div class="text-amber-400 text-lg mb-1">🔮</div>
-                            <div class="text-xs font-bold text-white">Match Predictions &amp; XI</div>
-                            <p class="text-[11px] text-slate-400 mt-0.5 leading-snug">Data-driven pitch insights, head-to-head records, and fantasy cricket guides.</p>
+                            <div class="text-amber-600 text-lg mb-1">🔮</div>
+                            <div class="text-xs font-bold text-slate-900">Match Predictions &amp; XI</div>
+                            <p class="text-[11px] text-slate-500 mt-0.5 leading-snug">Data-driven pitch insights, head-to-head records, and fantasy cricket guides.</p>
                         </div>
                     </div>
                 </div>
@@ -328,7 +328,7 @@
                 <!-- Article Tags & Topics Strip -->
                 @if(!empty($tags))
                     <div class="pt-6 border-t border-slate-200/80 space-y-2.5">
-                        <div class="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
+                        <div class="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
                             <span>🏷️</span> Related Tags &amp; Topics
                         </div>
                         <div class="flex flex-wrap gap-2">
@@ -336,7 +336,7 @@
                                 <a 
                                     href="{{ route('news.index', ['category' => 'all']) }}" 
                                     wire:navigate 
-                                    class="px-3 py-1 rounded-xl text-xs font-semibold bg-white/90 hover:bg-slate-800 text-slate-300 hover:text-amber-400 border border-slate-200 hover:border-amber-400/40 transition-all shadow-sm"
+                                    class="px-3 py-1 rounded-xl text-xs font-semibold bg-white/90 hover:bg-amber-50 text-slate-600 hover:text-amber-600 border border-slate-200 hover:border-amber-400/40 transition-all shadow-sm"
                                 >
                                     #{{ $tag }}
                                 </a>
@@ -349,11 +349,11 @@
                 @if(isset($relatedArticles) && $relatedArticles->count() > 0)
                     <div class="pt-8 border-t border-slate-200/80 space-y-4">
                         <div class="flex items-center justify-between">
-                            <h3 class="text-sm font-black uppercase tracking-wider text-white flex items-center gap-2">
-                                <span class="text-amber-400">⚡</span>
+                            <h3 class="text-sm font-black uppercase tracking-wider text-slate-900 flex items-center gap-2">
+                                <span class="text-amber-600">⚡</span>
                                 <span>More in {{ $categoryLabel }}</span>
                             </h3>
-                            <a href="{{ route('news.index', ['category' => $article->category]) }}" wire:navigate class="text-xs text-amber-400 hover:underline font-semibold">
+                            <a href="{{ route('news.index', ['category' => $article->category]) }}" wire:navigate class="text-xs text-amber-600 hover:underline font-semibold">
                                 View Section →
                             </a>
                         </div>
@@ -369,7 +369,7 @@
                                         $relImg = $related->resolved_image_url;
                                     @endphp
 
-                                    <div class="w-full h-28 rounded-xl overflow-hidden bg-slate-800 mb-2.5 border border-white/5">
+                                    <div class="w-full h-28 rounded-xl overflow-hidden bg-slate-100 mb-2.5 border border-slate-200">
                                         @if($relImg)
                                             <img 
                                                 src="{{ $relImg }}" 
@@ -385,7 +385,7 @@
                                     </div>
 
                                     <div>
-                                        <h4 class="text-xs font-bold text-white group-hover:text-amber-400 transition-colors line-clamp-2 leading-snug">
+                                        <h4 class="text-xs font-bold text-slate-900 group-hover:text-amber-600 transition-colors line-clamp-2 leading-snug">
                                             {{ $related->title }}
                                         </h4>
                                         <span class="text-[10px] text-slate-500 font-mono mt-1.5 block">
@@ -405,11 +405,11 @@
 
                 <!-- 1. Latest 3 News Items Widget -->
                 <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 backdrop-blur shadow-md space-y-3">
-                    <div class="flex items-center justify-between pb-2 border-b border-white/5">
-                        <h3 class="text-xs font-bold text-amber-400 uppercase tracking-wider flex items-center gap-1.5">
+                    <div class="flex items-center justify-between pb-2 border-b border-slate-200">
+                        <h3 class="text-xs font-bold text-amber-600 uppercase tracking-wider flex items-center gap-1.5">
                             <span>🔥</span> Latest Headlines
                         </h3>
-                        <a href="{{ route('news.index') }}" wire:navigate class="text-[10px] text-slate-400 hover:text-amber-400 transition font-medium">View All →</a>
+                        <a href="{{ route('news.index') }}" wire:navigate class="text-[10px] text-slate-500 hover:text-amber-600 transition font-medium">View All →</a>
                     </div>
 
                     <div class="space-y-3">
@@ -417,13 +417,13 @@
                             <a 
                                 href="{{ route('news.show', ['article' => $recent->slug]) }}" 
                                 wire:navigate 
-                                class="flex items-center gap-3 p-2 rounded-xl bg-slate-50 hover:bg-slate-800/70 border border-slate-200/80 hover:border-amber-500/30 transition group"
+                                class="flex items-center gap-3 p-2 rounded-xl bg-slate-50 hover:bg-amber-50 border border-slate-200/80 hover:border-amber-500/30 transition group"
                             >
                                 @php
                                     $recImg = $recent->resolved_image_url;
                                 @endphp
 
-                                <div class="w-16 h-14 rounded-lg overflow-hidden bg-white shrink-0 border border-white/5">
+                                <div class="w-16 h-14 rounded-lg overflow-hidden bg-white shrink-0 border border-slate-200">
                                     @if($recImg)
                                         <img 
                                             src="{{ $recImg }}" 
@@ -440,7 +440,7 @@
                                 </div>
 
                                 <div class="min-w-0 flex-1">
-                                    <h4 class="text-xs font-bold text-slate-200 group-hover:text-amber-300 transition-colors line-clamp-2 leading-snug">
+                                    <h4 class="text-xs font-bold text-slate-700 group-hover:text-amber-700 transition-colors line-clamp-2 leading-snug">
                                         {{ $recent->title }}
                                     </h4>
                                     <span class="text-[10px] text-slate-500 font-mono mt-1 block">
@@ -467,7 +467,7 @@
                                 href="{{ route('ad.redirect', ['banner' => $sidebarBanner->id]) }}" 
                                 target="_blank" 
                                 rel="noopener noreferrer sponsored"
-                                class="block rounded-xl overflow-hidden border border-white/10 hover:border-amber-500/40 transition group"
+                                class="block rounded-xl overflow-hidden border border-slate-200 hover:border-amber-500/40 transition group"
                             >
                                 <img 
                                     src="{{ $sidebarBanner->resolved_image_url }}" 
@@ -489,7 +489,7 @@
 
                 <!-- 3. Explore Categories & Series Hub -->
                 <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 backdrop-blur shadow-md space-y-3">
-                    <h3 class="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-1.5 pb-2 border-b border-white/5">
+                    <h3 class="text-xs font-bold text-slate-600 uppercase tracking-wider flex items-center gap-1.5 pb-2 border-b border-slate-200">
                         <span>🏷️</span> Cricket Hubs
                     </h3>
 
@@ -498,13 +498,13 @@
                             <a 
                                 href="{{ route('news.index', ['category' => $cat['key']]) }}" 
                                 wire:navigate 
-                                class="flex items-center justify-between p-2.5 rounded-xl text-xs font-semibold text-slate-300 hover:text-white bg-slate-100/80 hover:bg-slate-800/70 border border-slate-200/80 hover:border-amber-500/40 transition group"
+                                class="flex items-center justify-between p-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-900 bg-slate-100/80 hover:bg-amber-50 border border-slate-200/80 hover:border-amber-500/40 transition group"
                             >
                                 <span class="flex items-center gap-2">
                                     <span>{{ $cat['icon'] }}</span>
                                     <span>{{ $cat['label'] }}</span>
                                 </span>
-                                <span class="text-[10px] text-slate-500 group-hover:text-amber-400 transition-colors">→</span>
+                                <span class="text-[10px] text-slate-500 group-hover:text-amber-600 transition-colors">→</span>
                             </a>
                         @endforeach
                     </div>
@@ -527,7 +527,8 @@
         .article-content {
             font-size: 1.035rem;
             line-height: 1.8;
-            color: #cbd5e1;
+            color: #334155;
+            overflow-wrap: anywhere;
         }
         .article-content p:empty {
             display: none;
@@ -535,18 +536,20 @@
         .article-content > * + * {
             margin-top: 1.15rem;
         }
+        .article-content h1,
         .article-content h2 {
             font-size: 1.5rem;
             font-weight: 800;
-            color: #ffffff;
+            color: #0f172a;
             margin-top: 2rem;
             margin-bottom: 0.75rem;
             line-height: 1.3;
         }
-        .article-content h3 {
+        .article-content h3,
+        .article-content h4 {
             font-size: 1.25rem;
             font-weight: 700;
-            color: #fbbf24;
+            color: #b45309;
             margin-top: 1.6rem;
             margin-bottom: 0.6rem;
             line-height: 1.35;
@@ -554,27 +557,55 @@
         .article-content p {
             margin-top: 0;
             margin-bottom: 1.15rem;
+            color: #334155;
         }
         .article-content ul,
         .article-content ol {
             margin-top: 0.75rem;
             margin-bottom: 1.25rem;
             padding-left: 1.4rem;
+            color: #334155;
+            list-style: revert;
         }
         .article-content li + li {
             margin-top: 0.45rem;
         }
+        .article-content a {
+            color: #b45309;
+            text-decoration: underline;
+            text-underline-offset: 2px;
+        }
+        .article-content strong,
+        .article-content b {
+            color: #0f172a;
+            font-weight: 700;
+        }
         .article-content blockquote {
             margin: 1.5rem 0;
             padding: 1rem 1.25rem;
-            border-left: 4px solid #fbbf24;
-            background: rgba(15, 23, 42, 0.85);
+            border-left: 4px solid #f59e0b;
+            background: #fffbeb;
+            color: #334155;
             border-radius: 0 0.75rem 0.75rem 0;
         }
         .article-content img {
             margin: 1.6rem auto;
             border-radius: 0.875rem;
-            border: 1px solid #1e293b;
+            border: 1px solid #e2e8f0;
+            max-width: 100%;
+            height: auto;
+        }
+        .article-content iframe,
+        .article-content video {
+            max-width: 100%;
+            border-radius: 0.875rem;
+        }
+        .article-content pre {
+            overflow-x: auto;
+            padding: 1rem;
+            background: #f1f5f9;
+            color: #0f172a;
+            border-radius: 0.75rem;
         }
         .article-content .table-wrapper,
         .article-content table {
@@ -586,25 +617,25 @@
             display: block;
         }
         .article-content th {
-            background: rgba(245, 158, 11, 0.14);
-            color: #fbbf24;
+            background: #fef3c7;
+            color: #92400e;
             font-size: 0.75rem;
             font-weight: 800;
             text-transform: uppercase;
             letter-spacing: 0.05em;
             padding: 0.75rem 1rem;
-            border: 1px solid #1e293b;
+            border: 1px solid #e2e8f0;
             text-align: left;
         }
         .article-content td {
             padding: 0.7rem 1rem;
-            border: 1px solid #1e293b;
-            background: rgba(15, 23, 42, 0.6);
-            color: #e2e8f0;
+            border: 1px solid #e2e8f0;
+            background: #ffffff;
+            color: #334155;
             font-size: 0.875rem;
         }
         .article-content tr:nth-child(even) td {
-            background: rgba(30, 41, 59, 0.35);
+            background: #f8fafc;
         }
     </style>
 </div>

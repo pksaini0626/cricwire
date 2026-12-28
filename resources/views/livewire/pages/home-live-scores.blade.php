@@ -318,7 +318,7 @@
                         type="button" 
                         @click="refreshOnce()" 
                         :disabled="isRefreshing" 
-                        class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-xs shadow-sm transition active:scale-95 disabled:opacity-50 shrink-0"
+                        class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-medium text-xs shadow-sm hover:shadow-md transition active:scale-95 disabled:opacity-50 shrink-0"
                     >
                         <span x-text="isRefreshing ? 'Refreshing...' : 'Refresh Once'">Refresh Once</span>
                     </button>
@@ -546,7 +546,7 @@
                                     wire:click="prevUpcomingPage"
                                     @click="document.getElementById('matches-hub')?.scrollIntoView({ behavior: 'smooth' })"
                                     @disabled($upcomingPage <= 1)
-                                    class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg font-semibold transition active:scale-95 disabled:opacity-35 disabled:cursor-not-allowed {{ $upcomingPage > 1 ? 'bg-[#172337] hover:bg-amber-500 hover:text-slate-950 text-brand-navy' : 'bg-[#172337]/50 text-[#64748B]' }}"
+                                    class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg font-medium text-xs transition shadow-sm hover:shadow-md active:scale-95 disabled:opacity-35 disabled:cursor-not-allowed {{ $upcomingPage > 1 ? 'bg-[#172337] text-white hover:bg-[#253248]' : 'bg-[#172337]/50 text-[#64748B]' }}"
                                 >
                                     <span>←</span> Previous
                                 </button>
@@ -561,7 +561,7 @@
                                     wire:click="nextUpcomingPage"
                                     @click="document.getElementById('matches-hub')?.scrollIntoView({ behavior: 'smooth' })"
                                     @disabled($upcomingPage >= $upcomingTotalPages)
-                                    class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg font-semibold transition active:scale-95 disabled:opacity-35 disabled:cursor-not-allowed {{ $upcomingPage < $upcomingTotalPages ? 'bg-[#172337] hover:bg-amber-500 hover:text-slate-950 text-brand-navy' : 'bg-[#172337]/50 text-[#64748B]' }}"
+                                    class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg font-medium text-xs transition shadow-sm hover:shadow-md active:scale-95 disabled:opacity-35 disabled:cursor-not-allowed {{ $upcomingPage < $upcomingTotalPages ? 'bg-[#172337] text-white hover:bg-[#253248]' : 'bg-[#172337]/50 text-[#64748B]' }}"
                                 >
                                     Next <span>→</span>
                                 </button>
@@ -634,7 +634,7 @@
                                     wire:click="prevFinishedPage"
                                     @click="document.getElementById('matches-hub')?.scrollIntoView({ behavior: 'smooth' })"
                                     @disabled($finishedPage <= 1)
-                                    class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg font-semibold transition active:scale-95 disabled:opacity-35 disabled:cursor-not-allowed {{ $finishedPage > 1 ? 'bg-[#172337] hover:bg-amber-500 hover:text-slate-950 text-brand-navy' : 'bg-[#172337]/50 text-[#64748B]' }}"
+                                    class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg font-medium text-xs transition shadow-sm hover:shadow-md active:scale-95 disabled:opacity-35 disabled:cursor-not-allowed {{ $finishedPage > 1 ? 'bg-[#172337] text-white hover:bg-[#253248]' : 'bg-[#172337]/50 text-[#64748B]' }}"
                                 >
                                     <span>←</span> Previous
                                 </button>
@@ -649,7 +649,7 @@
                                     wire:click="nextFinishedPage"
                                     @click="document.getElementById('matches-hub')?.scrollIntoView({ behavior: 'smooth' })"
                                     @disabled($finishedPage >= $finishedTotalPages)
-                                    class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg font-semibold transition active:scale-95 disabled:opacity-35 disabled:cursor-not-allowed {{ $finishedPage < $finishedTotalPages ? 'bg-[#172337] hover:bg-amber-500 hover:text-slate-950 text-brand-navy' : 'bg-[#172337]/50 text-[#64748B]' }}"
+                                    class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg font-medium text-xs transition shadow-sm hover:shadow-md active:scale-95 disabled:opacity-35 disabled:cursor-not-allowed {{ $finishedPage < $finishedTotalPages ? 'bg-[#172337] text-white hover:bg-[#253248]' : 'bg-[#172337]/50 text-[#64748B]' }}"
                                 >
                                     Next <span>→</span>
                                 </button>
@@ -1403,6 +1403,123 @@
             </div>
         </section>
     @endif
+
+    <!-- Teams Available for Challenge (Open Matches Carousel) -->
+    <section class="max-w-[1480px] mx-auto w-full px-3 sm:px-6 pt-1 pb-4" aria-labelledby="open-matches-carousel-heading">
+        @if(($openMatchCarousel ?? collect())->isEmpty())
+            <div class="rounded-2xl bg-gradient-to-r from-emerald-50 via-white to-amber-50 border border-emerald-200/80 px-4 py-3.5 sm:px-5 sm:py-4 shadow-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div class="min-w-0">
+                    <h2 id="open-matches-carousel-heading" class="text-sm font-extrabold text-brand-navy">
+                        Teams Available for Challenge
+                    </h2>
+                    <p class="text-xs text-slate-600 mt-0.5">
+                        No open matches near you yet. Create an Open Match and find your opponent.
+                    </p>
+                </div>
+                <a href="{{ route('local-cricket.matches.create') }}"
+                   class="shrink-0 inline-flex items-center justify-center px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black uppercase tracking-wide shadow-xs transition">
+                    Create Open Match
+                </a>
+            </div>
+        @else
+            <div class="rounded-2xl bg-white border border-slate-200 shadow-xs p-4 sm:p-5 space-y-3.5 overflow-hidden" x-data>
+                <div class="flex items-start sm:items-center justify-between gap-3">
+                    <div class="min-w-0">
+                        <h2 id="open-matches-carousel-heading" class="text-sm sm:text-base font-extrabold text-brand-navy tracking-tight">
+                            Teams Available for Challenge
+                        </h2>
+                        <p class="text-xs text-slate-600 mt-0.5">
+                            @if(!empty($openMatchCity))
+                                Open matches near <span class="font-semibold text-brand-navy">{{ $openMatchCity }}</span>
+                            @else
+                                Open Matches Near You. Would you like to challenge them?
+                            @endif
+                        </p>
+                    </div>
+
+                    <div class="flex items-center gap-2 shrink-0">
+                        <div class="hidden md:flex items-center gap-1.5">
+                            <button type="button"
+                                    @click="$refs.omTrack.scrollBy({ left: -320, behavior: 'smooth' })"
+                                    aria-label="Previous open matches"
+                                    class="w-8 h-8 rounded-full border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 flex items-center justify-center text-sm font-bold transition">
+                                &lsaquo;
+                            </button>
+                            <button type="button"
+                                    @click="$refs.omTrack.scrollBy({ left: 320, behavior: 'smooth' })"
+                                    aria-label="Next open matches"
+                                    class="w-8 h-8 rounded-full border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 flex items-center justify-center text-sm font-bold transition">
+                                &rsaquo;
+                            </button>
+                        </div>
+
+                        <a href="{{ route('local-cricket.challenges.open') }}"
+                           wire:navigate
+                           class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-brand-navy-soft hover:bg-slate-200 text-brand-navy text-xs font-bold transition">
+                            <span>View All</span>
+                            <span aria-hidden="true">&rarr;</span>
+                        </a>
+                    </div>
+                </div>
+
+                <div x-ref="omTrack" class="flex gap-3 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-1">
+                    @foreach($openMatchCarousel as $om)
+                        @php
+                            $omTeam = $om->challengerTeam;
+                            $omTeamName = $omTeam?->name ?? 'Cricket Team';
+                            $omDateTime = ($om->match_date?->format('d M') ?? '')
+                                . ($om->start_time ? ', ' . \Carbon\Carbon::parse($om->start_time)->format('h:i A') : '');
+                            $omPublicUrl = $om->shareUrl();
+                        @endphp
+                        <article class="w-[272px] sm:w-[290px] lg:w-[300px] shrink-0 snap-start rounded-xl bg-slate-50 border border-slate-200 hover:border-emerald-400 p-3.5 flex flex-col justify-between gap-3 transition">
+                            <a href="{{ $omPublicUrl }}" class="block space-y-2.5 min-w-0">
+                                <div class="flex items-center gap-2.5 min-w-0">
+                                    @if($omTeam?->logo_path)
+                                        <img src="{{ asset('storage/' . $omTeam->logo_path) }}"
+                                             alt="{{ $omTeamName }}"
+                                             loading="lazy"
+                                             class="w-10 h-10 rounded-xl object-cover border border-slate-200 bg-white shrink-0">
+                                    @else
+                                        <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-800 font-extrabold text-xs flex items-center justify-center shrink-0">
+                                            {{ strtoupper(mb_substr(trim($omTeamName), 0, 2)) }}
+                                        </div>
+                                    @endif
+                                    <div class="min-w-0">
+                                        <h3 class="text-sm font-extrabold text-slate-900 truncate">{{ $omTeamName }}</h3>
+                                        <p class="text-[11px] font-semibold text-emerald-700 truncate">{{ $omDateTime }}</p>
+                                    </div>
+                                </div>
+
+                                <div class="text-xs text-slate-600 space-y-1">
+                                    <div class="truncate font-medium text-slate-800">
+                                        {{ $om->ground_name ?: 'Ground TBD' }}{{ $om->target_district ? ', ' . $om->target_district : '' }}
+                                    </div>
+                                    <div class="text-[11px] text-slate-600">
+                                        {{ ucfirst($om->ball_type) }} Ball &bull; {{ $om->overs }} Overs &bull; {{ $om->players_per_side }}v{{ $om->players_per_side }}
+                                    </div>
+                                    @if(filled($om->match_fee) || filled($om->prize))
+                                        <div class="flex flex-wrap gap-x-2.5 gap-y-0.5 text-[11px] pt-0.5">
+                                            @if(filled($om->match_fee))
+                                                <span class="font-semibold text-amber-800">Fee: {{ $om->match_fee }}</span>
+                                            @endif
+                                            @if(filled($om->prize))
+                                                <span class="font-semibold text-emerald-800">Prize: {{ $om->prize }}</span>
+                                            @endif
+                                        </div>
+                                    @endif
+                                </div>
+                            </a>
+
+                            <a href="{{ $omPublicUrl }}"
+                               class="w-full inline-flex items-center justify-center py-2 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black uppercase tracking-wide shadow-xs transition">
+                                Challenge Now
+                            </a>
+                        </article>
+                    @endforeach
+                </div>
+            </div>
+        @endif
+    </section>
 
     <!-- Write for Cricwire Guest Posting CTA Banner -->
     <section class="max-w-[1480px] mx-auto w-full px-4 sm:px-6 pt-2 pb-4">

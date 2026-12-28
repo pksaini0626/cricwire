@@ -31,13 +31,12 @@
             + \App\Models\Friendship::where('receiver_id', $authId)->where('status', \App\Models\Friendship::STATUS_PENDING)->count()
             + \App\Models\ContactRequest::where('receiver_id', $authId)->where('status', \App\Models\ContactRequest::STATUS_PENDING)->count();
     }
-    $lcReturnUri = request()->getRequestUri();
 
     $walletUser = auth()->check() ? auth()->user() : null;
     $walletBalance = $walletUser ? (int) ($walletUser->cric_gems ?? 0) : 0;
     $walletStreak = $walletUser ? (int) ($walletUser->login_streak ?? 0) : 0;
     $walletDailyReward = min(25, max(5, max(1, $walletStreak) * 5));
-    $recentGemTxs = ($walletUser && !$isLocalCricketContext)
+    $recentGemTxs = $walletUser
         ? \App\Models\CricGemTransaction::where('user_id', $walletUser->id)
             ->latest()
             ->limit(10)
@@ -241,153 +240,6 @@
 
     {{-- Desktop Header (md+) --}}
     <div class="hidden md:block">
-    @if($isLocalCricketContext)
-        <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-[56px] lg:h-[64px] flex items-center justify-between gap-2">
-            <!-- Brand / Logo -->
-            <div class="flex items-center shrink-0">
-                <a href="{{ url('/') }}" wire:navigate class="flex items-center shrink-0" aria-label="Cricwire Home">
-                    <x-cricwire-logo size="small" class="h-7 w-auto" />
-                </a>
-            </div>
-
-            <!-- Center Desktop Nav Links -->
-            <nav class="hidden md:flex items-center space-x-1 lg:space-x-2">
-                @foreach($navItems as $item)
-                    <a
-                        href="{{ $item['url'] }}"
-                        wire:navigate
-                        class="px-3 py-1.5 rounded-xl text-xs lg:text-sm font-semibold transition-all relative whitespace-nowrap {{ $item['active'] ? 'text-slate-900 font-bold' : ($item['key'] === 'local' ? 'text-emerald-700 hover:text-emerald-800 hover:bg-emerald-50' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100') }}"
-                    >
-                        {{ $item['label'] }}
-                        @if($item['active'])
-                            <span class="absolute bottom-0 left-3 right-3 h-0.5 bg-amber-600 rounded-full"></span>
-                        @endif
-                    </a>
-                @endforeach
-            </nav>
-
-            <!-- Right Side -->
-            <div class="flex items-center gap-4 sm:gap-5 shrink-0">
-                @auth
-                    <a
-                        href="{{ route('local-cricket.landing') }}#personal-hub"
-                        class="hidden sm:inline-flex items-center gap-1.5 min-h-[40px] text-xs sm:text-sm font-semibold text-slate-700 hover:text-emerald-700 hover:underline underline-offset-4 transition"
-                    >
-                        <span>Notifications</span>
-                        @if($lcPendingNotificationsCount > 0)
-                            <span class="text-amber-700 font-bold tabular-nums">({{ $lcPendingNotificationsCount }})</span>
-                        @endif
-                    </a>
-
-                    <a
-                        href="{{ route('more') }}"
-                        wire:navigate
-                        class="hidden sm:inline-flex items-center min-h-[40px] text-xs sm:text-sm font-semibold text-slate-900 hover:text-emerald-700 hover:underline underline-offset-4 transition max-w-[140px] truncate"
-                    >
-                        {{ auth()->user()->name }}
-                    </a>
-
-                    <form method="POST" action="{{ route('logout') }}" class="hidden sm:inline-flex items-center">
-                        @csrf
-                        <button
-                            type="submit"
-                            class="inline-flex items-center min-h-[40px] text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 hover:underline underline-offset-4 transition bg-transparent border-0 p-0 cursor-pointer"
-                        >
-                            Logout
-                        </button>
-                    </form>
-                @else
-                    <a
-                        href="{{ route('google.redirect', ['intended' => $lcReturnUri]) }}"
-                        class="hidden sm:inline-flex items-center min-h-[40px] text-xs sm:text-sm font-semibold text-slate-700 hover:text-slate-900 hover:underline underline-offset-4 transition"
-                    >
-                        Login
-                    </a>
-                    <a
-                        href="{{ route('google.redirect', ['intended' => $lcReturnUri]) }}"
-                        class="hidden sm:inline-flex items-center min-h-[40px] text-xs sm:text-sm font-semibold text-emerald-700 hover:underline underline-offset-4 transition"
-                    >
-                        Join CricWire
-                    </a>
-                @endauth
-
-                <button
-                    type="button"
-                    @click="mobileMenuOpen = !mobileMenuOpen"
-                    class="md:hidden inline-flex items-center justify-center min-w-[44px] min-h-[44px] text-slate-700 hover:text-slate-900 bg-transparent border-0 p-1 cursor-pointer"
-                    aria-label="Toggle Menu"
-                    :aria-expanded="mobileMenuOpen.toString()"
-                >
-                    <x-cw-icon name="menu" class="w-5 h-5" />
-                </button>
-            </div>
-        </div>
-
-        <div
-            x-show="mobileMenuOpen"
-            x-cloak
-            style="display: none;"
-            class="md:hidden border-t border-slate-200 bg-white px-4 py-3 space-y-2 shadow-sm"
-        >
-            <nav class="flex flex-col space-y-1">
-                @foreach($navItems as $item)
-                    <a
-                        href="{{ $item['url'] }}"
-                        wire:navigate
-                        @click="mobileMenuOpen = false"
-                        class="min-h-[40px] flex items-center text-sm font-semibold {{ $item['active'] ? 'text-amber-700' : 'text-slate-700 hover:text-slate-900' }} hover:underline underline-offset-4 transition"
-                    >
-                        {{ $item['label'] }}
-                    </a>
-                @endforeach
-            </nav>
-
-            <div class="pt-2 border-t border-slate-200 flex flex-wrap items-center gap-5">
-                @auth
-                    <a
-                        href="{{ route('local-cricket.landing') }}#personal-hub"
-                        @click="mobileMenuOpen = false"
-                        class="inline-flex items-center gap-1.5 min-h-[40px] text-sm font-semibold text-slate-700 hover:text-emerald-700 hover:underline underline-offset-4"
-                    >
-                        <span>Notifications</span>
-                        @if($lcPendingNotificationsCount > 0)
-                            <span class="text-amber-700 font-bold">({{ $lcPendingNotificationsCount }})</span>
-                        @endif
-                    </a>
-                    <a
-                        href="{{ route('more') }}"
-                        wire:navigate
-                        @click="mobileMenuOpen = false"
-                        class="inline-flex items-center min-h-[40px] text-sm font-semibold text-slate-900 hover:text-emerald-700 hover:underline underline-offset-4"
-                    >
-                        {{ auth()->user()->name }}
-                    </a>
-                    <form method="POST" action="{{ route('logout') }}" class="inline-flex items-center">
-                        @csrf
-                        <button
-                            type="submit"
-                            class="inline-flex items-center min-h-[40px] text-sm font-semibold text-slate-600 hover:text-slate-900 hover:underline underline-offset-4 bg-transparent border-0 p-0 cursor-pointer"
-                        >
-                            Logout
-                        </button>
-                    </form>
-                @else
-                    <a
-                        href="{{ route('google.redirect', ['intended' => $lcReturnUri]) }}"
-                        class="inline-flex items-center min-h-[40px] text-sm font-semibold text-slate-700 hover:text-slate-900 hover:underline underline-offset-4"
-                    >
-                        Login
-                    </a>
-                    <a
-                        href="{{ route('google.redirect', ['intended' => $lcReturnUri]) }}"
-                        class="inline-flex items-center min-h-[40px] text-sm font-semibold text-emerald-700 hover:underline underline-offset-4"
-                    >
-                        Join CricWire
-                    </a>
-                @endauth
-            </div>
-        </div>
-    @else
         <!-- Main Global Sticky Header (Mobile 56px | Tablet 56px + 44px | Desktop 64px) -->
         <div
             @auth x-data="notificationCenter()" @endauth
@@ -472,7 +324,7 @@
                                             </span>
                                         </a>
 
-                                        <a href="{{ route('local-cricket.join-team') }}" wire:navigate class="flex items-start gap-2.5 rounded-xl px-2.5 py-2 transition-colors hover:bg-[color:var(--cp-elevated)]">
+                                        <a href="{{ route('local-cricket.teams.index') }}" wire:navigate class="flex items-start gap-2.5 rounded-xl px-2.5 py-2 transition-colors hover:bg-[color:var(--cp-elevated)]">
                                             <svg class="w-4 h-4 mt-0.5 shrink-0" style="color: var(--cp-accent);" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a4 4 0 00-3-3.87M9 20H4v-2a4 4 0 013-3.87m6 1.87a4 4 0 10-4-6.95m4 6.95a4 4 0 11-4-6.95" />
                                             </svg>
@@ -955,7 +807,6 @@
                 </div>
             </div>
         </div>
-    @endif
     </div>
 
     {{-- Left Slide-Over Drawer (Mobile) --}}

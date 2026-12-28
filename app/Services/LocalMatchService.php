@@ -94,6 +94,8 @@ class LocalMatchService
                         'overs' => $challenge->overs,
                         'max_overs' => $challenge->overs,
                         'players_per_side' => $challenge->players_per_side,
+                        'prizes' => $challenge->prize ?: null,
+                        'match_rules' => $challenge->rules_note ?: null,
                         'status' => LocalMatch::STATUS_VENUE_PENDING,
                         'toss_status' => LocalMatch::TOSS_PENDING,
                         'scheduled_at' => $startsAt,
