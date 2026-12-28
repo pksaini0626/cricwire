@@ -1535,7 +1535,7 @@
             <a
                 href="{{ route('guest-post.create') }}"
                 wire:navigate
-                class="shrink-0 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-brand-navy hover:bg-brand-navy-hover text-slate-900 text-xs sm:text-sm font-bold shadow-xs transition active:scale-95"
+                class="shrink-0 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-brand-lime hover:bg-brand-lime-hover text-slate-900 text-xs sm:text-sm font-bold shadow-xs transition active:scale-95"
             >
                 <span>Write for Cricwire</span>
                 <span>→</span>
