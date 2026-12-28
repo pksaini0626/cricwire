@@ -1,117 +1,334 @@
-<div class="min-h-screen bg-slate-50 text-slate-900 pb-24">
+@push('meta')
+    <style>
+        .cw-team {
+            --team-bg: var(--color-sig-bg);
+            --team-surface: var(--color-sig-surface);
+            --team-subtle: var(--color-sig-subtle);
+            --team-text: var(--color-sig-ink);
+            --team-heading: var(--color-sig-heading);
+            --team-muted: var(--color-sig-muted);
+            --team-border: var(--color-sig-line);
+            --team-accent: var(--color-sig-accent);
+            --team-radius: var(--radius-sig);
+            background: var(--team-bg);
+            color: var(--team-text);
+        }
+        .cw-team main {
+            max-width: 1120px;
+            padding: 20px 16px 32px;
+        }
+        .cw-team main > * + * { margin-top: 20px; }
+        .cw-team main :is(h1, h2) {
+            color: var(--team-heading);
+            font-weight: 600;
+            letter-spacing: -.02em;
+        }
+        .cw-team main h1 { font-size: 22px; line-height: 1.3; }
+        .cw-team main h2 { font-size: 14px; line-height: 1.5; }
+        .cw-team main :is(.font-extrabold, .font-bold) { font-weight: 500; }
+        .cw-team main strong { font-weight: 600; font-variant-numeric: tabular-nums; }
+        .cw-team main :is(.rounded-2xl, .rounded-xl) { border-radius: var(--team-radius); }
+        .cw-team main .bg-white {
+            background: var(--team-surface);
+            border-color: var(--team-border);
+            box-shadow: var(--shadow-sig);
+        }
+        .cw-team .team-profile {
+            box-shadow: var(--shadow-sig-lift);
+            border-color: var(--team-border);
+        }
+        .cw-team .team-profile > .team-profile-banner { height: 160px; }
+        .cw-team .team-profile > .team-profile-body { padding: 0 20px 20px; gap: 20px; align-items: flex-start; }
+        .cw-team .team-banner-fallback {
+            background:
+                radial-gradient(ellipse 70% 120% at 78% 120%, rgb(29 78 216 / .42), transparent 65%),
+                radial-gradient(ellipse 55% 90% at 12% -10%, rgb(133 235 1 / .16), transparent 70%),
+                linear-gradient(120deg, var(--cw-navy) 0%, #132F6E 55%, #0B1F4A 100%);
+            position: relative;
+        }
+        .cw-team .team-banner-fallback::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image: radial-gradient(rgb(255 255 255 / .09) 1px, transparent 1px);
+            background-size: 18px 18px;
+            mask-image: linear-gradient(to top, black, transparent 85%);
+        }
+        .cw-team .team-profile h1 { margin-bottom: 8px; }
+        .cw-team .team-profile .text-sm { font-size: 12px; line-height: 1.7; }
+        .cw-team .team-record {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 8px;
+            padding-top: 8px;
+            min-width: 285px;
+            align-self: flex-start;
+            margin-top: 4px;
+        }
+        .cw-team .team-record > span {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            padding: 8px 12px;
+            border: 1px solid var(--team-border);
+            border-radius: var(--team-radius);
+            background: var(--team-bg);
+            color: var(--team-muted);
+            font-size: 11px;
+        }
+        .cw-team .team-record strong { font-size: 17px; line-height: 1.4; }
+        .cw-team .team-record > span:nth-child(2) { background: var(--color-sig-ok-soft); }
+        .cw-team .team-record > span:nth-child(3) { background: var(--color-sig-danger-soft); }
+        .cw-team main :is(.text-slate-900, .text-slate-950) { color: var(--team-text); }
+        .cw-team main :is(.text-slate-500, .text-slate-600, .text-slate-700) { color: var(--team-muted); }
+        .cw-team main .border-slate-200 { border-color: var(--team-border); }
+        .cw-team main .bg-slate-50 { background: var(--team-bg); }
+        .cw-team main :is(input, select) {
+            min-height: 44px;
+            width: 100%;
+            min-width: 0;
+            padding: 10px 12px;
+            border: 1px solid var(--color-sig-line-strong);
+            border-radius: var(--team-radius);
+            background: var(--team-surface);
+            color: var(--team-text);
+            font-size: 13px;
+            line-height: 1.5;
+            box-shadow: inset 0 1px 2px rgb(11 18 32 / .025);
+            transition: border-color 160ms, box-shadow 160ms;
+        }
+        .cw-team main input::placeholder { color: var(--team-muted); opacity: 1; }
+        .cw-team main :is(input, select):focus {
+            outline: none;
+            border-color: var(--team-accent);
+            box-shadow: 0 0 0 3px rgb(29 78 216 / .16);
+        }
+        .cw-team main :is(button, a.rounded-lg, a.rounded-xl) {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            min-height: 44px;
+            padding: 10px 14px;
+            border-radius: var(--team-radius);
+            font-size: 12px;
+            font-weight: 500;
+            line-height: 1.4;
+            transition: background-color 160ms, color 160ms, box-shadow 160ms;
+        }
+        .cw-team main :is(button, a):focus-visible {
+            outline: 2px solid var(--team-accent);
+            outline-offset: 3px;
+        }
+        .cw-team main :is(button.bg-emerald-600, button.bg-amber-500, button.bg-amber-400, a.bg-emerald-600, a.bg-amber-500) {
+            background: var(--team-accent);
+            color: var(--color-sig-surface);
+            border-color: var(--team-accent);
+            box-shadow: 0 3px 8px rgb(29 78 216 / .16);
+        }
+        .cw-team main :is(button.bg-emerald-600, button.bg-amber-500, button.bg-amber-400, a.bg-emerald-600, a.bg-amber-500):hover {
+            background: var(--color-sig-accent-hover);
+            color: var(--color-sig-surface);
+            box-shadow: 0 5px 12px rgb(29 78 216 / .2);
+        }
+        .cw-team main button.bg-slate-100 {
+            background: var(--team-surface);
+            color: var(--team-text);
+            border: 1px solid var(--color-sig-line-strong);
+        }
+        .cw-team main button.bg-slate-100:hover { background: var(--team-subtle); }
+        .cw-team main button:disabled { opacity: .55; cursor: not-allowed; box-shadow: none; }
+        .cw-team .team-role-counts > div {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-align: left;
+            padding: 12px 14px;
+            transition: box-shadow 180ms;
+        }
+        .cw-team .team-role-counts > div:hover { box-shadow: var(--shadow-sig-lift); }
+        .cw-team .team-role-counts .team-role-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            border-radius: var(--team-radius);
+            background: var(--color-sig-accent-soft);
+            color: var(--team-accent);
+            flex-shrink: 0;
+        }
+        .cw-team .team-role-counts .text-lg { font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; }
+        .cw-team .team-role-counts .text-xs { font-size: 11px; }
+        .cw-team .team-section-heading { display: flex; align-items: center; gap: 8px; }
+        .cw-team .team-section-heading > svg { width: 17px; height: 17px; color: var(--team-accent); flex-shrink: 0; }
+        .cw-team .team-invite, .cw-team .team-management > div, .cw-team .team-squad, .cw-team .team-pending { padding: 20px; }
+        .cw-team .team-invite form { padding-top: 16px; border-color: var(--team-border); }
+        .cw-team .team-invite code { color: var(--team-text); line-height: 1.8; }
+        .cw-team .team-squad > h2 { padding-bottom: 14px; border-bottom: 1px solid var(--team-border); }
+        .cw-team .team-squad .divide-y { margin-top: 0; }
+        .cw-team .team-squad .divide-y > div { padding-top: 16px; padding-bottom: 16px; }
+        .cw-team .team-squad a { overflow-wrap: anywhere; }
+        .cw-team .team-squad .text-xs { line-height: 1.6; }
+        .cw-team .team-squad .shrink-0.flex.flex-wrap { max-width: 100%; }
+        .cw-team .team-squad .shrink-0.flex.flex-wrap > * { white-space: normal; }
+        @media (max-width: 639px) {
+            .cw-team main { padding: 12px 12px 24px; }
+            .cw-team main > * + * { margin-top: 16px; }
+            .cw-team main h1 { font-size: 20px; }
+            .cw-team .team-profile > .team-profile-banner { height: 116px; }
+            .cw-team .team-profile > .team-profile-body { padding: 0 16px 16px; gap: 12px; }
+            .cw-team .team-profile .w-20 { width: 64px; height: 64px; }
+            .cw-team .team-record { min-width: 0; width: 100%; margin-top: 0; }
+            .cw-team .team-role-counts { gap: 8px; }
+            .cw-team .team-role-counts > div { padding: 10px; gap: 8px; }
+            .cw-team .team-role-counts .team-role-icon { width: 30px; height: 30px; }
+            .cw-team .team-invite, .cw-team .team-management > div, .cw-team .team-squad, .cw-team .team-pending { padding: 16px; }
+            .cw-team .team-invite form > .flex { flex-direction: column; align-items: stretch; }
+            .cw-team .team-invite form button { width: 100%; }
+            .cw-team .team-squad .text-xs { font-size: 11px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .cw-team main *, .cw-team main *::before, .cw-team main *::after { transition: none !important; }
+        }
+    </style>
+@endpush
+
+<div class="cw-team min-h-screen bg-slate-50 text-slate-900 pb-24">
     <x-header />
 
     <main class="max-w-6xl mx-auto px-4 py-6 sm:py-8 space-y-6 sm:space-y-8">
-        <div class="flex items-center justify-between gap-3">
-            <div class="flex flex-wrap items-center gap-4">
-                <a href="{{ route('local-cricket.landing') }}" wire:navigate class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 hover:text-amber-600 transition">
-                    ← Back to Local Cricket
-                </a>
-                <a href="{{ route('local-cricket.teams.index') }}" wire:navigate class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-amber-600 transition">
-                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+        <div class="flex items-center justify-between gap-3 flex-wrap">
+            <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-1 sm:gap-2 min-w-0">
+                <a href="{{ route('local-cricket.landing') }}" wire:navigate class="inline-flex items-center gap-1 text-xs font-medium text-slate-600 hover:text-slate-900 transition">
+                    <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
                     </svg>
+                    Back to Local Cricket
+                </a>
+                <span class="text-slate-400" aria-hidden="true">/</span>
+                <a href="{{ route('local-cricket.teams.index') }}" wire:navigate class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 transition">
+                    <x-cw-icon name="users" class="h-3.5 w-3.5" />
                     All Teams
                 </a>
-            </div>
+            </nav>
             @if ($isMember)
                 <button type="button" wire:click="leaveTeam" wire:confirm="Are you sure you want to leave this team?"
                         class="inline-flex items-center gap-1.5 rounded-xl border border-red-200 bg-red-50 px-4 py-2 text-xs font-bold text-red-700 hover:bg-red-100 transition">
+                    <x-cw-icon name="log-out" class="h-3.5 w-3.5" />
                     Leave Team
                 </button>
             @endif
         </div>
 
         @if (session('success'))
-            <div class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800">{{ session('success') }}</div>
+            <div role="status" class="flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-medium text-emerald-800"><x-cw-icon name="check" class="h-4 w-4 mt-px shrink-0" /><span>{{ session('success') }}</span></div>
         @endif
         @if (session('error'))
-            <div class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800">{{ session('error') }}</div>
+            <div role="alert" class="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-red-800"><x-cw-icon name="info" class="h-4 w-4 mt-px shrink-0" /><span>{{ session('error') }}</span></div>
         @endif
 
         {{-- Team Header with Banner --}}
-        <div class="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
-            <div class="relative h-36 sm:h-48 w-full bg-slate-100">
-                <img src="{{ $team->banner_path ? Storage::url($team->banner_path) : asset('images/default-team-banner.svg') }}"
-                     alt="{{ $team->name }} Banner"
-                     class="h-full w-full object-cover">
+        <div class="team-profile rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+            <div class="team-profile-banner relative h-36 sm:h-48 w-full bg-slate-100">
+                @if ($team->banner_path)
+                    <img src="{{ Storage::url($team->banner_path) }}"
+                         alt="{{ $team->name }} Banner"
+                         class="h-full w-full object-cover">
+                @else
+                    <div class="team-banner-fallback h-full w-full" role="img" aria-label="{{ $team->name }} banner"></div>
+                @endif
                 <div class="absolute inset-0 bg-gradient-to-t from-slate-900/60 via-slate-900/20 to-transparent"></div>
                 @if (auth()->check() && ((int) $team->created_by === (int) auth()->id() || (int) $team->created_by_user_id === (int) auth()->id()))
                     <a href="{{ route('local-cricket.teams.edit', $team->slug) }}" wire:navigate
-                       class="absolute top-3 right-3 inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white/95 backdrop-blur px-3.5 py-2 text-xs font-bold text-slate-900 shadow-sm hover:border-amber-400 hover:text-amber-700 transition">
+                       class="absolute top-3 right-3 inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white text-xs font-medium text-slate-900 shadow-md hover:border-indigo-300 hover:text-indigo-700 transition">
+                        <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125" /></svg>
                         Edit Team
                     </a>
                 @endif
             </div>
 
-            <div class="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center gap-5 -mt-10 sm:-mt-12 relative">
+            <div class="team-profile-body p-4 sm:p-6 pt-0 sm:pt-0 flex flex-col md:flex-row md:items-start gap-3 sm:gap-5 relative">
                 @if ($team->logo_path)
-                    <img src="{{ Storage::url($team->logo_path) }}" alt="{{ $team->name }}" class="w-20 h-20 rounded-2xl object-cover border-2 border-white bg-slate-100 shrink-0 shadow-md">
+                    <img src="{{ Storage::url($team->logo_path) }}" alt="{{ $team->name }}" class="w-20 h-20 rounded-2xl object-cover border-2 border-white bg-slate-100 shrink-0 shadow-lg -mt-8 sm:-mt-10 relative z-10">
                 @else
-                    <div class="w-20 h-20 rounded-2xl bg-amber-50 border-2 border-amber-300 text-amber-700 flex items-center justify-center font-extrabold text-2xl shrink-0 shadow-md">
+                    <div class="w-20 h-20 rounded-2xl bg-indigo-50 border-2 border-white text-indigo-700 flex items-center justify-center font-extrabold text-2xl shrink-0 shadow-lg -mt-8 sm:-mt-10 relative z-10">
                         {{ strtoupper(substr($team->name, 0, 2)) }}
                     </div>
                 @endif
-                <div class="flex-1 space-y-2 pt-4 sm:pt-4">
+                <div class="flex-1 min-w-0 space-y-2">
                     <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">{{ $team->name }}</h1>
                     <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs sm:text-sm text-slate-600">
-                        <span><strong class="text-slate-900">City:</strong> {{ $team->city ?: 'Not set' }}</span>
-                        <span><strong class="text-slate-900">State:</strong> {{ $team->state ?: 'Not set' }}</span>
-                        <span><strong class="text-slate-900">Coach:</strong> {{ $team->coach_name ?: 'Not assigned' }}</span>
+                        <span class="inline-flex items-center gap-1"><x-cw-icon name="map-pin" class="h-3.5 w-3.5 text-slate-500" /><strong class="text-slate-900">City:</strong> {{ $team->city ?: 'Not set' }}</span>
+                        <span class="inline-flex items-center gap-1"><x-cw-icon name="home" class="h-3.5 w-3.5 text-slate-500" /><strong class="text-slate-900">State:</strong> {{ $team->state ?: 'Not set' }}</span>
+                        <span class="inline-flex items-center gap-1"><x-cw-icon name="award" class="h-3.5 w-3.5 text-slate-500" /><strong class="text-slate-900">Coach:</strong> {{ $team->coach_name ?: 'Not assigned' }}</span>
                     </div>
-                    <div class="flex flex-wrap gap-3 text-xs pt-1">
-                        <span class="rounded-full bg-indigo-50 border border-indigo-200 px-3 py-1 text-indigo-700 font-bold">Admin: {{ $team->admin?->name ?? $team->creator?->name ?? 'N/A' }}</span>
-                        <span class="rounded-full bg-amber-50 border border-amber-200 px-3 py-1 text-amber-800 font-bold">Captain: {{ $team->captain?->name ?? 'Not assigned' }}</span>
-                        <span class="rounded-full bg-slate-100 border border-slate-200 px-3 py-1 text-slate-700 font-semibold">Vice Captain: {{ $team->viceCaptain?->name ?? 'Not assigned' }}</span>
-                    </div>
-                    <div class="flex flex-wrap items-center gap-4 text-xs text-slate-700 pt-1">
-                        <span>Played: <strong class="text-slate-900">{{ (int) $team->matches_played }}</strong></span>
-                        <span>Won: <strong class="text-emerald-700">{{ (int) $team->matches_won }}</strong></span>
-                        <span>Lost: <strong class="text-rose-700">{{ (int) $team->matches_lost }}</strong></span>
+                    <div class="flex flex-wrap gap-2 text-xs pt-1">
+                        <span class="inline-flex items-center gap-1 rounded-full bg-indigo-50 border border-indigo-200 px-3 py-1 text-indigo-700 font-bold"><x-cw-icon name="shield-check" class="h-3.5 w-3.5" />Admin: {{ $team->admin?->name ?? $team->creator?->name ?? 'N/A' }}</span>
+                        <span class="inline-flex items-center gap-1 rounded-full bg-amber-50 border border-amber-200 px-3 py-1 text-amber-800 font-bold"><x-cw-icon name="award" class="h-3.5 w-3.5" />Captain: {{ $team->captain?->name ?? 'Not assigned' }}</span>
+                        <span class="inline-flex items-center gap-1 rounded-full bg-slate-100 border border-slate-200 px-3 py-1 text-slate-700 font-semibold"><x-cw-icon name="shield-check" class="h-3.5 w-3.5" />Vice Captain: {{ $team->viceCaptain?->name ?? 'Not assigned' }}</span>
                     </div>
                     @if(auth()->check() && !\App\Models\TeamChallenge::isMember($team, auth()->user()))
                         <div class="pt-2">
                             <a href="{{ route('local-cricket.challenges.create', ['opponent' => $team->id]) }}"
                                class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition">
+                                <x-cw-icon name="swords" class="h-4 w-4" />
                                 Challenge Team
                             </a>
                         </div>
                     @elseif(!auth()->check())
                         <div class="pt-2">
                             <a href="{{ route('google.redirect', ['intended' => route('local-cricket.challenges.create', ['opponent' => $team->id], false)]) }}"
-                               class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#22C55E] hover:underline underline-offset-4">
-                                Challenge Team &rarr;
+                               class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition">
+                                <x-cw-icon name="swords" class="h-4 w-4" />
+                                Challenge Team
+                                <x-cw-icon name="arrow-right" class="h-4 w-4" />
                             </a>
                         </div>
                     @endif
+                </div>
+                <div class="team-record text-xs text-slate-700">
+                    <span>Played <strong class="text-slate-900">{{ (int) $team->matches_played }}</strong></span>
+                    <span>Won <strong class="text-emerald-700">{{ (int) $team->matches_won }}</strong></span>
+                    <span>Lost <strong class="text-rose-700">{{ (int) $team->matches_lost }}</strong></span>
                 </div>
             </div>
         </div>
 
         {{-- Team Role Counts --}}
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="team-role-counts grid grid-cols-2 sm:grid-cols-4 gap-3">
+            @php
+                $roleIcons = ['Batsman' => 'swords', 'Bowler' => 'bolt', 'All Rounder' => 'star', 'Wicket Keeper' => 'shield-check'];
+            @endphp
             @foreach ($counts as $label => $count)
                 <div class="rounded-2xl border border-slate-200 bg-white shadow-sm p-4 text-center">
-                    <div class="text-xl font-extrabold text-slate-900">{{ $count }}</div>
-                    <div class="text-xs font-medium text-slate-600 mt-0.5">{{ $label }}</div>
+                    <span class="team-role-icon" aria-hidden="true"><x-cw-icon :name="$roleIcons[$label] ?? 'users'" class="h-4 w-4" /></span>
+                    <div>
+                        <div class="text-xl font-extrabold text-slate-900">{{ $count }}</div>
+                        <div class="text-xs font-medium text-slate-600 mt-0.5">{{ $label }}</div>
+                    </div>
                 </div>
             @endforeach
         </div>
 
         {{-- Player Invite Link --}}
         @if ($team->team_token)
-            <div class="rounded-2xl border border-slate-200 bg-white shadow-sm p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div class="text-xs text-slate-600 break-all">
-                    <strong class="block text-slate-900 font-bold mb-0.5">Player Invite Link</strong>
-                    {{ url('/local-cricket/join-team/' . $team->team_token) }}
+            <div class="team-invite rounded-2xl border border-slate-200 bg-white shadow-sm p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                 x-data="{ copied: false, link: @js(url('/local-cricket/join-team/' . $team->team_token)), copy() { const done = () => { this.copied = true; setTimeout(() => { this.copied = false; }, 1800); }; const fallback = () => { const t = document.createElement('textarea'); t.value = this.link; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0'; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); } catch (e) {} t.remove(); done(); }; if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(this.link).then(done).catch(fallback); } else { fallback(); } } }">
+                <div class="text-xs text-slate-600 break-all min-w-0 flex-1">
+                    <strong class="flex items-center gap-1.5 text-slate-900 font-bold mb-1">
+                        <svg class="h-3.5 w-3.5 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13.19 8.688a4.5 4.5 0 0 1 1.242 7.244l-4.5 4.5a4.5 4.5 0 0 1-6.364-6.364l1.757-1.757m13.35-.622 1.757-1.757a4.5 4.5 0 0 0-6.364-6.364l-4.5 4.5a4.5 4.5 0 0 0 1.242 7.244" /></svg>
+                        Player Invite Link
+                    </strong>
+                    <code class="block rounded-lg bg-slate-50 border border-slate-200 px-2.5 py-2 font-mono text-[11px] text-slate-700">{{ url('/local-cricket/join-team/' . $team->team_token) }}</code>
                 </div>
                 <button type="button"
-                        onclick="navigator.clipboard.writeText('{{ url('/local-cricket/join-team/' . $team->team_token) }}')"
-                        class="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-slate-50 px-4 py-2.5 text-xs font-bold text-slate-900 hover:border-amber-400 hover:bg-amber-50 transition shrink-0">
-                    <svg class="h-4 w-4 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                        x-on:click="copy()"
+                        class="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-slate-50 px-4 py-2.5 text-xs font-medium text-slate-900 hover:border-indigo-400 hover:bg-indigo-50 transition shrink-0">
+                    <svg class="h-4 w-4 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15.666 3.888A2.25 2.25 0 0 0 13.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 0 1-.75.75H9a.75.75 0 0 1-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 0 1-2.25 2.25H6.75A2.25 2.25 0 0 1 4.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 0 1 1.927-.184" />
                     </svg>
-                    Copy Link
+                    <span x-text="copied ? 'Copied!' : 'Copy Link'">Copy Link</span>
                 </button>
             </div>
 
@@ -130,41 +347,44 @@
                     </div>
                     <button type="submit"
                             class="sm:mt-5 inline-flex items-center justify-center rounded-xl bg-amber-500 px-5 py-2.5 text-xs font-extrabold text-slate-950 hover:bg-amber-400 transition shrink-0">
+                        <x-cw-icon name="mail" class="h-4 w-4" />
                         Send Email Invite
                     </button>
                 </div>
                 @if($inviteEmailMessage)
-                    <div class="text-xs font-bold text-emerald-700">{{ $inviteEmailMessage }}</div>
+                    <div class="flex items-center gap-1.5 text-xs font-bold text-emerald-700"><x-cw-icon name="check" class="h-4 w-4" />{{ $inviteEmailMessage }}</div>
                 @endif
                 @if($inviteEmailError)
-                    <div class="text-xs font-bold text-rose-700">{{ $inviteEmailError }}</div>
+                    <div class="flex items-center gap-1.5 text-xs font-bold text-rose-700"><x-cw-icon name="info" class="h-4 w-4" />{{ $inviteEmailError }}</div>
                 @endif
             </form>
         @endif
 
         {{-- Admin / Captain: Add Players --}}
         @if ($this->canManageTeam)
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="team-management grid grid-cols-1 md:grid-cols-2 gap-4">
                 {{-- Add Verified Cricwire Player --}}
                 <div class="rounded-2xl border border-slate-200 bg-white shadow-sm p-5 space-y-3">
-                    <h2 class="text-sm font-extrabold text-slate-900">Add Registered Player (Verified)</h2>
+                    <h2 class="team-section-heading text-sm font-extrabold text-slate-900"><x-cw-icon name="user-plus" class="h-4 w-4 text-indigo-600" />Add Registered Player (Verified)</h2>
                     <div class="flex gap-2">
-                        <input type="text" wire:model="playerSearch" placeholder="@username, User ID, or Email"
+                        <label for="team-player-search" class="sr-only">Search registered player</label>
+                        <input id="team-player-search" type="text" wire:model="playerSearch" placeholder="@username, User ID, or Email"
                                class="flex-1 rounded-xl bg-slate-50 border border-slate-300 px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-500 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 outline-none">
                         <button type="button" wire:click="searchRegisteredPlayer" wire:loading.attr="disabled"
-                                class="cursor-pointer rounded-xl bg-amber-500 px-4 py-2.5 text-xs font-extrabold text-slate-950 hover:bg-amber-400 transition disabled:opacity-50 disabled:cursor-not-allowed">
+                                class="inline-flex items-center gap-1.5 cursor-pointer rounded-xl bg-amber-500 px-4 py-2.5 text-xs font-extrabold text-slate-950 hover:bg-amber-400 transition disabled:opacity-50 disabled:cursor-not-allowed">
+                            <x-cw-icon name="search" class="h-4 w-4" />
                             Search
                         </button>
                     </div>
                     @if ($searchError)
-                        <p class="text-xs text-red-600">{{ $searchError }}</p>
+                        <p class="flex items-center gap-1.5 text-xs text-red-600"><x-cw-icon name="info" class="h-4 w-4 shrink-0" />{{ $searchError }}</p>
                     @endif
                     @if ($previewUser)
                         <div class="p-3.5 rounded-xl border border-emerald-200 bg-emerald-50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                             <div class="text-xs">
                                 <div class="font-bold text-slate-900 flex items-center gap-1.5">
                                     {{ $previewUser->name }}
-                                    <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">Verified</span>
+                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold"><x-cw-icon name="check" class="h-3 w-3" />Verified</span>
                                 </div>
                                 <div class="text-slate-700 mt-0.5">
                                     @if ($previewUser->captain_username) {{ '@' . $previewUser->captain_username }} &bull; @endif
@@ -172,10 +392,12 @@
                                 </div>
                             </div>
                             <div class="flex items-center gap-2">
-                                <input type="number" wire:model="registeredAge" min="10" max="80" placeholder="Age*" required
+                                <label for="team-registered-age" class="sr-only">Age</label>
+                                <input id="team-registered-age" type="number" wire:model="registeredAge" min="10" max="80" placeholder="Age*" required
                                        class="w-20 rounded-xl bg-white border border-slate-300 px-3 py-2 text-xs text-slate-900 focus:border-amber-500 outline-none">
                                 <button type="button" wire:click="addRegisteredPlayer" wire:loading.attr="disabled"
-                                        class="cursor-pointer rounded-xl bg-amber-500 px-4 py-2 text-xs font-extrabold text-slate-950 hover:bg-amber-400 transition disabled:opacity-50 disabled:cursor-not-allowed">
+                                        class="inline-flex items-center gap-1.5 cursor-pointer rounded-xl bg-amber-500 px-4 py-2 text-xs font-extrabold text-slate-950 hover:bg-amber-400 transition disabled:opacity-50 disabled:cursor-not-allowed">
+                                    <x-cw-icon name="plus" class="h-4 w-4" />
                                     Add
                                 </button>
                             </div>
@@ -186,37 +408,47 @@
 
                 {{-- Add Unverified Player by Name --}}
                 <div class="rounded-2xl border border-slate-200 bg-white shadow-sm p-5 space-y-3">
-                    <h2 class="text-sm font-extrabold text-slate-900">Add Unverified Player (Name Only)</h2>
+                    <h2 class="team-section-heading text-sm font-extrabold text-slate-900"><x-cw-icon name="user-plus" class="h-4 w-4 text-indigo-600" />Add Unverified Player (Name Only)</h2>
                     <form wire:submit="addUnverifiedPlayer" class="space-y-3">
                         <div>
-                            <input type="text" wire:model="unverifiedName" placeholder="Player full name" required
+                            <label for="team-unverified-name" class="sr-only">Player full name</label>
+                            <input id="team-unverified-name" type="text" wire:model="unverifiedName" placeholder="Player full name" required
                                    class="w-full rounded-xl bg-slate-50 border border-slate-300 px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-500 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 outline-none">
                             @error('unverifiedName') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
                         </div>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                             <div>
-                                <input type="email" wire:model="unverifiedEmail" placeholder="Email (optional)"
+                                <label for="team-unverified-email" class="sr-only">Email (optional)</label>
+                                <input id="team-unverified-email" type="email" wire:model="unverifiedEmail" placeholder="Email (optional)"
                                        class="w-full rounded-xl bg-slate-50 border border-slate-300 px-3 py-2.5 text-sm text-slate-900 placeholder:text-slate-500 focus:border-amber-500 outline-none">
                                 @error('unverifiedEmail') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
                             </div>
                             <div>
-                                <input type="tel" wire:model="unverifiedContactNumber" maxlength="10" placeholder="Contact number (optional)"
+                                <label for="team-unverified-phone" class="sr-only">Contact number (optional)</label>
+                                <input id="team-unverified-phone" type="tel" wire:model="unverifiedContactNumber" maxlength="10" placeholder="Contact number (optional)"
                                        class="w-full rounded-xl bg-slate-50 border border-slate-300 px-3 py-2.5 text-sm text-slate-900 placeholder:text-slate-500 focus:border-amber-500 outline-none">
                                 @error('unverifiedContactNumber') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
                             </div>
                         </div>
                         <div class="grid grid-cols-1 sm:grid-cols-[5.5rem_1fr_auto] gap-2">
-                            <input type="number" wire:model="unverifiedAge" min="10" max="80" placeholder="Age*" required
-                                   class="w-full rounded-xl bg-slate-50 border border-slate-300 px-3 py-2.5 text-sm text-slate-900 placeholder:text-slate-500 focus:border-amber-500 outline-none">
-                            <select wire:model="unverifiedPlayingRole"
-                                    class="w-full rounded-xl bg-slate-50 border border-slate-300 px-3 py-2.5 text-sm text-slate-900 focus:border-amber-500 outline-none">
-                                <option value="Batsman">Batsman</option>
-                                <option value="Bowler">Bowler</option>
-                                <option value="All Rounder">All Rounder</option>
-                                <option value="Wicket Keeper">Wicket Keeper</option>
-                            </select>
+                            <div>
+                                <label for="team-unverified-age" class="sr-only">Age</label>
+                                <input id="team-unverified-age" type="number" wire:model="unverifiedAge" min="10" max="80" placeholder="Age*" required
+                                       class="w-full rounded-xl bg-slate-50 border border-slate-300 px-3 py-2.5 text-sm text-slate-900 placeholder:text-slate-500 focus:border-amber-500 outline-none">
+                            </div>
+                            <div>
+                                <label for="team-unverified-role" class="sr-only">Playing role</label>
+                                <select id="team-unverified-role" wire:model="unverifiedPlayingRole"
+                                        class="w-full rounded-xl bg-slate-50 border border-slate-300 px-3 py-2.5 text-sm text-slate-900 focus:border-amber-500 outline-none">
+                                    <option value="Batsman">Batsman</option>
+                                    <option value="Bowler">Bowler</option>
+                                    <option value="All Rounder">All Rounder</option>
+                                    <option value="Wicket Keeper">Wicket Keeper</option>
+                                </select>
+                            </div>
                             <button type="submit" wire:loading.attr="disabled"
-                                    class="cursor-pointer rounded-xl bg-amber-500 px-5 py-2.5 text-xs font-extrabold text-slate-950 hover:bg-amber-400 transition shrink-0 disabled:opacity-50 disabled:cursor-not-allowed">
+                                    class="inline-flex items-center justify-center gap-1.5 cursor-pointer rounded-xl bg-amber-500 px-5 py-2.5 text-xs font-extrabold text-slate-950 hover:bg-amber-400 transition shrink-0 disabled:opacity-50 disabled:cursor-not-allowed">
+                                <x-cw-icon name="plus" class="h-4 w-4" />
                                 Add
                             </button>
                         </div>
@@ -228,8 +460,8 @@
 
             {{-- Pending Join Requests --}}
             @if ($pendingRequests->isNotEmpty())
-                <div class="rounded-2xl border border-amber-200 bg-amber-50 p-5 space-y-3">
-                    <h2 class="text-sm font-extrabold text-amber-800">Pending Join Requests ({{ $pendingRequests->count() }})</h2>
+                <div class="team-pending rounded-2xl border border-amber-200 bg-amber-50 p-5 space-y-3">
+                    <h2 class="team-section-heading text-sm font-extrabold text-slate-900"><x-cw-icon name="bell" class="h-4 w-4 text-amber-700" />Pending Join Requests ({{ $pendingRequests->count() }})</h2>
                     <div class="divide-y divide-amber-200">
                         @foreach ($pendingRequests as $req)
                             <div class="py-2.5 flex items-center justify-between gap-3 text-sm">
@@ -238,8 +470,8 @@
                                     <span class="text-xs text-slate-600 ml-2">{{ $req->user?->city ?? '' }}</span>
                                 </div>
                                 <div class="flex gap-2">
-                                    <button type="button" wire:click="approveRequest({{ $req->id }})" class="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-extrabold text-slate-900 hover:bg-emerald-700 transition">Approve</button>
-                                    <button type="button" wire:click="rejectRequest({{ $req->id }})" class="rounded-lg bg-red-50 border border-red-200 px-3 py-1.5 text-xs font-bold text-red-700 hover:bg-red-100 transition">Reject</button>
+                                    <button type="button" wire:click="approveRequest({{ $req->id }})" class="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-extrabold text-slate-900 hover:bg-emerald-700 transition"><x-cw-icon name="check" class="h-3.5 w-3.5" />Approve</button>
+                                    <button type="button" wire:click="rejectRequest({{ $req->id }})" class="inline-flex items-center gap-1 rounded-lg bg-red-50 border border-red-200 px-3 py-1.5 text-xs font-bold text-red-700 hover:bg-red-100 transition"><x-cw-icon name="x" class="h-3.5 w-3.5" />Reject</button>
                                 </div>
                             </div>
                         @endforeach
@@ -249,8 +481,8 @@
         @endif
 
         {{-- Squad List --}}
-        <div class="rounded-2xl border border-slate-200 bg-white shadow-sm p-5 space-y-4">
-            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Squad ({{ $activeMembers->count() }} / 15)</h2>
+        <div class="team-squad rounded-2xl border border-slate-200 bg-white shadow-sm p-5 space-y-4">
+            <h2 class="team-section-heading text-xl sm:text-2xl font-extrabold text-slate-900"><x-cw-icon name="users" class="h-5 w-5 text-indigo-600" />Squad ({{ $activeMembers->count() }} / 15)</h2>
             <div class="divide-y divide-slate-200">
                 @forelse ($activeMembers as $member)
                     @php
@@ -320,12 +552,14 @@
                                         @php($waText = rawurlencode("Hi {$displayName}, you have been added to {$team->name} on Cricwire. Claim your player profile here: {$claimUrl}"))
                                         <a href="https://wa.me/91{{ $member->contact_number }}?text={{ $waText }}"
                                            target="_blank" rel="noopener noreferrer"
-                                           class="inline-flex items-center gap-1 rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-700 hover:bg-emerald-100 transition">
+                                           class="inline-flex items-center gap-1.5 rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-700 hover:bg-emerald-100 transition">
+                                            <x-cw-icon name="phone" class="h-3.5 w-3.5" />
                                             Share invite on WhatsApp
                                         </a>
                                     @else
                                         <button type="button" wire:click="regenerateInviteLink({{ $member->id }})"
-                                                class="cursor-pointer rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-700 hover:bg-emerald-100 transition">
+                                                class="inline-flex items-center gap-1.5 cursor-pointer rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-700 hover:bg-emerald-100 transition">
+                                            <x-cw-icon name="phone" class="h-3.5 w-3.5" />
                                             New WhatsApp Invite
                                         </button>
                                     @endif
@@ -334,7 +568,8 @@
                                     <button type="button" wire:click="makeViceCaptain({{ $member->id }})"
                                             @disabled(! $canLead)
                                             title="{{ $canLead ? 'Assign as Vice Captain' : 'Only OTP-verified players can be assigned as Captain or Vice Captain' }}"
-                                            class="rounded-lg border px-3 py-1.5 text-xs font-bold transition {{ $canLead ? 'cursor-pointer border-slate-300 bg-slate-50 text-slate-900 hover:border-amber-400 hover:bg-amber-50' : 'cursor-not-allowed border-slate-200 bg-slate-100 text-slate-500' }}">
+                                            class="inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-bold transition {{ $canLead ? 'cursor-pointer border-slate-300 bg-slate-50 text-slate-900 hover:border-amber-400 hover:bg-amber-50' : 'cursor-not-allowed border-slate-200 bg-slate-100 text-slate-500' }}">
+                                        <x-cw-icon name="award" class="h-3.5 w-3.5" />
                                         Make Vice Captain
                                     </button>
                                 @endif
@@ -342,13 +577,15 @@
                                         wire:confirm="Assign {{ $displayName }} as Captain?"
                                         @disabled(! $canLead)
                                         title="{{ $canLead ? 'Assign Captain Role' : 'Only OTP-verified players can be assigned as Captain or Vice Captain' }}"
-                                        class="rounded-lg border px-3 py-1.5 text-xs font-bold transition {{ $canLead ? 'cursor-pointer border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100' : 'cursor-not-allowed border-slate-200 bg-slate-100 text-slate-500' }}">
+                                        class="inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-bold transition {{ $canLead ? 'cursor-pointer border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100' : 'cursor-not-allowed border-slate-200 bg-slate-100 text-slate-500' }}">
+                                    <x-cw-icon name="shield-check" class="h-3.5 w-3.5" />
                                     Make Captain
                                 </button>
                                 @if (! $isAdminMember)
                                     <button type="button" wire:click="removeMember({{ $member->id }})"
                                             wire:confirm="Remove {{ $displayName }} from the team?"
-                                            class="cursor-pointer rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-bold text-red-700 hover:bg-red-100 transition">
+                                            class="inline-flex items-center gap-1.5 cursor-pointer rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-bold text-red-700 hover:bg-red-100 transition">
+                                        <x-cw-icon name="x" class="h-3.5 w-3.5" />
                                         Remove
                                     </button>
                                 @endif
@@ -357,6 +594,7 @@
                     </div>
                 @empty
                     <div class="py-8 text-center space-y-2">
+                        <span class="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 text-slate-500" aria-hidden="true"><x-cw-icon name="users" class="h-5 w-5" /></span>
                         <p class="text-sm text-slate-600">No players in this team yet.</p>
                     </div>
                 @endforelse

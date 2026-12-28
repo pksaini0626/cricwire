@@ -269,4 +269,19 @@ class HomeResultStoriesTest extends TestCase
             ->assertStatus(200)
             ->assertDontSee('Last 24h Results');
     }
+
+    public function test_hero_uses_readable_badge_and_keeps_trust_points_inside_section(): void
+    {
+        $html = View::make('partials.home.hero', [
+            'heroCityName' => '',
+            'headerCityName' => '',
+        ])->render();
+
+        $this->assertStringContainsString('text-white/90', $html);
+        $this->assertStringNotContainsString('text-slate-900', $html);
+        $this->assertStringNotContainsString('max-h-[540px]', $html);
+        $this->assertStringContainsString('bg-[var(--cw-lime)]', $html);
+        $this->assertStringContainsString('Free live scoring', $html);
+        $this->assertStringContainsString('Match live in minutes', $html);
+    }
 }
