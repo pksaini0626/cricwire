@@ -25,7 +25,7 @@
                 <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs font-semibold text-slate-400">
                     <a href="{{ route('local-cricket.landing') }}" wire:navigate class="text-[#22C55E] hover:underline underline-offset-4">Local Cricket</a>
                     <span>/</span>
-                    <a href="{{ route('local-cricket.players.index') }}" wire:navigate class="text-slate-300 hover:text-slate-900 hover:underline underline-offset-4">Players</a>
+                    <a href="{{ route('local-cricket.players.index') }}" wire:navigate class="text-slate-600 hover:text-slate-900 hover:underline underline-offset-4">Players</a>
                     <span>/</span>
                     <span class="text-slate-900 truncate">{{ $player->name }}</span>
                 </nav>
@@ -47,7 +47,7 @@
                                     @endif
                                 </div>
 
-                                <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs sm:text-sm text-slate-300">
+                                <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs sm:text-sm text-slate-600">
                                     @if($player->captain_username)
                                         <span class="text-slate-400">{{ '@' . $player->captain_username }}</span>
                                     @endif
@@ -95,13 +95,13 @@
                             @endif
 
                             @if($player->instagram_url)
-                                <a href="{{ $player->instagram_url }}" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-slate-300 hover:text-slate-900 hover:underline underline-offset-4">Instagram</a>
+                                <a href="{{ $player->instagram_url }}" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-slate-600 hover:text-slate-900 hover:underline underline-offset-4">Instagram</a>
                             @endif
                             @if($player->youtube_url)
-                                <a href="{{ $player->youtube_url }}" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-slate-300 hover:text-slate-900 hover:underline underline-offset-4">YouTube</a>
+                                <a href="{{ $player->youtube_url }}" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-slate-600 hover:text-slate-900 hover:underline underline-offset-4">YouTube</a>
                             @endif
                             @if($player->facebook_url)
-                                <a href="{{ $player->facebook_url }}" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-slate-300 hover:text-slate-900 hover:underline underline-offset-4">Facebook</a>
+                                <a href="{{ $player->facebook_url }}" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-slate-600 hover:text-slate-900 hover:underline underline-offset-4">Facebook</a>
                             @endif
                         </div>
                     </div>
@@ -228,7 +228,7 @@
                                             <option value="1">1 Star — Needs Work</option>
                                         </select>
                                     </div>
-                                    <textarea wire:model="ratingReview" rows="2" maxlength="500" placeholder="Optional short review..." class="w-full rounded-lg bg-white border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none"></textarea>
+                                    <textarea wire:model="ratingReview" rows="2" maxlength="500" placeholder="Optional short review..." class="w-full rounded-lg bg-white border border-slate-300 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-500 focus:border-emerald-600 focus:outline-none"></textarea>
                                     @error('ratingReview') <p class="text-xs text-rose-600">{{ $message }}</p> @enderror
                                     <button type="submit" class="min-h-[40px] text-sm font-bold text-emerald-700 hover:underline underline-offset-4 bg-transparent border-0 p-0 cursor-pointer">
                                         Save Rating &rarr;
@@ -356,7 +356,7 @@
                                     <p class="text-xs font-semibold text-slate-500">Access was revoked by the player.</p>
                                 @else
                                     <form wire:submit="requestContactInfo" class="space-y-2.5 pt-1">
-                                        <input type="text" wire:model="contactNote" maxlength="300" placeholder="Short reason (e.g. tournament invite)..." class="w-full rounded-lg bg-slate-50 border border-slate-300 px-3 py-2 text-xs text-slate-900 focus:border-emerald-600 focus:outline-none">
+                                        <input type="text" wire:model="contactNote" maxlength="300" placeholder="Short reason (e.g. tournament invite)..." class="w-full rounded-lg bg-slate-50 border border-slate-300 px-3 py-2 text-xs text-slate-900 placeholder:text-slate-500 focus:border-emerald-600 focus:outline-none">
                                         <button type="submit" class="inline-flex items-center min-h-[40px] text-sm font-semibold text-emerald-700 hover:underline underline-offset-4 bg-transparent border-0 p-0 cursor-pointer">
                                             Request Contact Information &rarr;
                                         </button>
@@ -397,5 +397,4 @@
     </main>
 
     <x-footer />
-    <x-bottom-nav />
 </div>

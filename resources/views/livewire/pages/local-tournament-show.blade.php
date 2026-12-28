@@ -3,7 +3,7 @@
     <main class="max-w-6xl mx-auto px-4 py-6 sm:py-8 space-y-6 sm:space-y-8">
         <x-local-cricket-disclaimer :tournamentId="$tournament->id" :reportedUserId="$tournament->organizer_user_id" />
         <div class="flex flex-wrap items-center justify-between gap-2">
-            <a href="{{ route('local-cricket.landing') }}" wire:navigate class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-400 hover:text-amber-400 transition">
+            <a href="{{ route('local-cricket.landing') }}" wire:navigate class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-400 hover:text-amber-700 transition">
                 ← Back to Local Cricket
             </a>
             <div class="flex items-center gap-2">
@@ -28,7 +28,7 @@
                     <div class="w-full h-full bg-gradient-to-r from-slate-900 via-slate-800 to-amber-950/50"></div>
                 @endif
                 <span class="absolute top-4 right-4 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider
-                    {{ $tournament->status === 'live' ? 'bg-emerald-500 text-slate-950' : 'bg-white/95 text-amber-400 border border-slate-300' }}">
+                    {{ $tournament->status === 'live' ? 'bg-emerald-500 text-slate-950' : 'bg-white/95 text-amber-700 border border-slate-300' }}">
                     {{ $tournament->status }}
                 </span>
             </div>
@@ -37,12 +37,12 @@
                 @if($tournament->logo_path)
                     <img src="{{ asset('storage/' . $tournament->logo_path) }}" class="w-20 h-20 rounded-2xl object-cover border-4 border-slate-900 bg-slate-50" alt="">
                 @else
-                    <div class="w-20 h-20 rounded-2xl border-4 border-slate-900 bg-slate-50 flex items-center justify-center text-amber-400 font-bold text-2xl">
+                    <div class="w-20 h-20 rounded-2xl border-4 border-slate-900 bg-slate-50 flex items-center justify-center text-amber-700 font-bold text-2xl">
                         {{ strtoupper(substr($tournament->name, 0, 1)) }}
                     </div>
                 @endif
                 <div class="flex-1">
-                    <h1 class="text-2xl sm:text-3xl font-bold text-white">{{ $tournament->name }}</h1>
+                    <h1 class="text-2xl sm:text-3xl font-bold text-slate-900">{{ $tournament->name }}</h1>
                     <p class="text-sm text-slate-400 mt-1">
                         {{ $categories[$tournament->category] ?? ucfirst($tournament->category) }} •
                         {{ $matchTypeLabel }}
@@ -56,15 +56,15 @@
             <div class="px-6 pb-6 grid grid-cols-1 md:grid-cols-3 gap-4 border-t border-slate-200/80 pt-4 text-sm">
                 <div>
                     <span class="text-slate-400 block text-xs uppercase">Ground</span>
-                    <span class="text-white">{{ $tournament->ground_name ?: 'TBD' }} @if($tournament->ground_city) ({{ $tournament->ground_city }}) @endif</span>
+                    <span class="text-slate-900">{{ $tournament->ground_name ?: 'TBD' }} @if($tournament->ground_city) ({{ $tournament->ground_city }}) @endif</span>
                 </div>
                 <div>
                     <span class="text-slate-400 block text-xs uppercase">Organisers</span>
-                    <span class="text-white">{{ $tournament->organizer?->name }}@if($tournament->organizer_names), {{ implode(', ', $tournament->organizer_names) }}@endif</span>
+                    <span class="text-slate-900">{{ $tournament->organizer?->name }}@if($tournament->organizer_names), {{ implode(', ', $tournament->organizer_names) }}@endif</span>
                 </div>
                 <div>
                     <span class="text-slate-400 block text-xs uppercase">Umpires</span>
-                    <span class="text-white">{{ $tournament->umpires ? implode(', ', $tournament->umpires) : 'TBD' }}</span>
+                    <span class="text-slate-900">{{ $tournament->umpires ? implode(', ', $tournament->umpires) : 'TBD' }}</span>
                 </div>
             </div>
 
@@ -72,8 +72,8 @@
                 <div class="px-6 pb-6 grid grid-cols-1 md:grid-cols-2 gap-4 border-t border-slate-200/80 pt-4 text-sm">
                     @if($tournament->prizes)
                         <div>
-                            <span class="text-amber-400 font-semibold text-xs uppercase block mb-1">Prizes</span>
-                            <ul class="space-y-1 text-slate-300">
+                            <span class="text-amber-700 font-semibold text-xs uppercase block mb-1">Prizes</span>
+                            <ul class="space-y-1 text-slate-600">
                                 @if(!empty($tournament->prizes['first'])) <li>1st: {{ $tournament->prizes['first'] }}</li> @endif
                                 @if(!empty($tournament->prizes['second'])) <li>2nd: {{ $tournament->prizes['second'] }}</li> @endif
                                 @if(!empty($tournament->prizes['third'])) <li>3rd: {{ $tournament->prizes['third'] }}</li> @endif
@@ -82,8 +82,8 @@
                     @endif
                     @if($tournament->tournament_rules)
                         <div>
-                            <span class="text-amber-400 font-semibold text-xs uppercase block mb-1">Rules</span>
-                            <p class="text-slate-300 whitespace-pre-line">{{ $tournament->tournament_rules }}</p>
+                            <span class="text-amber-700 font-semibold text-xs uppercase block mb-1">Rules</span>
+                            <p class="text-slate-600 whitespace-pre-line">{{ $tournament->tournament_rules }}</p>
                         </div>
                     @endif
                 </div>
@@ -95,9 +95,9 @@
             <div class="rounded-2xl bg-white border border-slate-200 p-6 space-y-5">
                 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                     <div>
-                        <h2 class="text-xl font-bold text-white">Enter This Tournament</h2>
+                        <h2 class="text-xl font-bold text-slate-900">Enter This Tournament</h2>
                         <p class="text-xs text-slate-400">
-                            Players Per Side: <span class="text-amber-400 font-semibold">{{ $this->playersPerSide }}</span>
+                            Players Per Side: <span class="text-amber-700 font-semibold">{{ $this->playersPerSide }}</span>
                         </p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
@@ -120,11 +120,11 @@
 
                 @if($myJoinRequests->isNotEmpty())
                     <div class="space-y-2">
-                        <h3 class="text-sm font-semibold text-slate-300">My Entry Requests</h3>
+                        <h3 class="text-sm font-semibold text-slate-700">My Entry Requests</h3>
                         @foreach($myJoinRequests as $req)
                             <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                                 <div>
-                                    <span class="font-semibold text-white">{{ $req->team?->name }}</span>
+                                    <span class="font-semibold text-slate-900">{{ $req->team?->name }}</span>
                                     <span class="ml-2 text-xs px-2 py-0.5 rounded-full {{ $req->isAccepted() ? 'bg-emerald-500/20 text-emerald-300' : ($req->isPending() ? 'bg-amber-500/20 text-amber-300' : 'bg-rose-500/20 text-rose-300') }}">
                                         {{ ucfirst($req->status) }}
                                     </span>
@@ -150,19 +150,19 @@
                 @if($show_enter_team_panel)
                     <div class="rounded-xl bg-slate-50 border border-slate-200 p-5 space-y-4">
                         <div class="flex items-center justify-between">
-                            <h3 class="text-base font-bold text-white">
+                            <h3 class="text-base font-bold text-slate-900">
                                 {{ $editing_join_request_id ? 'Edit Tournament Squad Selection' : 'Select Team & Tournament Squad' }}
                             </h3>
-                            <button type="button" wire:click="$set('show_enter_team_panel', false)" class="text-xs text-slate-400 hover:text-white">
+                            <button type="button" wire:click="$set('show_enter_team_panel', false)" class="text-xs text-slate-400 hover:text-slate-900">
                                 Close
                             </button>
                         </div>
 
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div>
-                                <label class="block text-xs font-semibold text-slate-300 mb-1">Select Your Team</label>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Select Your Team</label>
                                 <select wire:model.live="entry_team_id" {{ $editing_join_request_id ? 'disabled' : '' }}
-                                        class="w-full rounded-xl bg-white border border-slate-300 px-3 py-2 text-sm text-white">
+                                        class="w-full rounded-xl bg-white border border-slate-300 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-500">
                                     <option value="">-- Choose a team --</option>
                                     @foreach($myTeams as $t)
                                         <option value="{{ $t->id }}">{{ $t->name }} ({{ $t->members->count() }} players)</option>
@@ -172,9 +172,9 @@
                             </div>
 
                             <div>
-                                <label class="block text-xs font-semibold text-slate-300 mb-1">Captain Contact Number</label>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Captain Contact Number</label>
                                 <input type="text" wire:model="captain_contact_number" placeholder="e.g. +91 9876543210"
-                                       class="w-full rounded-xl bg-white border border-slate-300 px-3 py-2 text-sm text-white">
+                                       class="w-full rounded-xl bg-white border border-slate-300 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-500">
                                 @error('captain_contact_number') <p class="text-xs text-rose-400 mt-1">{{ $message }}</p> @enderror
                             </div>
                         </div>
@@ -206,8 +206,8 @@
                             @else
                                 <div class="space-y-3">
                                     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 bg-white rounded-xl p-3 border border-slate-200">
-                                        <div class="text-sm font-bold text-white">
-                                            <span class="{{ $selectedCount === $required ? 'text-emerald-400' : 'text-amber-400' }}">
+                                        <div class="text-sm font-bold text-slate-900">
+                                            <span class="{{ $selectedCount === $required ? 'text-emerald-700' : 'text-amber-700' }}">
                                                 {{ $selectedCount }} / {{ $required }} Selected
                                             </span>
                                             @if($selectedCount < $required)
@@ -218,7 +218,7 @@
                                         </div>
                                         <div class="flex items-center gap-2">
                                             <input type="text" wire:model.live.debounce.200ms="player_search" placeholder="Search player by name..."
-                                                   class="rounded-lg bg-slate-50 border border-slate-300 px-3 py-1.5 text-xs text-white">
+                                                   class="rounded-lg bg-slate-50 border border-slate-300 px-3 py-1.5 text-xs text-slate-900 placeholder:text-slate-500">
                                             @if($teamCount > $required && $selectedCount > 0)
                                                 <button type="button" wire:click="clearSelectedPlayers"
                                                         class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-300">
@@ -243,7 +243,7 @@
                                                 $bowlStyle = $member->user?->bowling_style ?? null;
                                             @endphp
                                             <button type="button" wire:click="togglePlayerSelection({{ $member->id }})"
-                                                    class="text-left rounded-xl p-3 border transition {{ $isChecked ? 'bg-emerald-500/15 border-emerald-500/60 text-white' : 'bg-white border-slate-200 text-slate-300 hover:border-slate-300' }}">
+                                                    class="text-left rounded-xl p-3 border transition {{ $isChecked ? 'bg-emerald-500/15 border-emerald-500/60 text-slate-900' : 'bg-white border-slate-200 text-slate-700 hover:border-slate-300' }}">
                                                 <div class="flex items-center justify-between gap-2">
                                                     <span class="font-semibold text-sm truncate">{{ $member->player_name }}</span>
                                                     <span class="w-4 h-4 rounded border flex items-center justify-center text-[10px] {{ $isChecked ? 'bg-emerald-500 border-emerald-500 text-slate-950 font-bold' : 'border-slate-600' }}">
@@ -277,7 +277,7 @@
         {{-- Organiser Join Requests --}}
         @if($this->isOrganizer && $organiserJoinRequests->isNotEmpty())
             <div class="rounded-2xl bg-white border border-slate-200 p-6 space-y-4">
-                <h2 class="text-xl font-bold text-white">Team Entry Requests ({{ $organiserJoinRequests->count() }})</h2>
+                <h2 class="text-xl font-bold text-slate-900">Team Entry Requests ({{ $organiserJoinRequests->count() }})</h2>
                 <div class="space-y-3">
                     @foreach($organiserJoinRequests as $req)
                         @php
@@ -288,15 +288,15 @@
                             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                                 <div>
                                     <div class="flex items-center gap-2">
-                                        <span class="font-bold text-white">{{ $req->team?->name }}</span>
+                                        <span class="font-bold text-slate-900">{{ $req->team?->name }}</span>
                                         <span class="text-xs px-2 py-0.5 rounded-full {{ $req->isAccepted() ? 'bg-emerald-500/20 text-emerald-300' : ($req->isPending() ? 'bg-amber-500/20 text-amber-300' : 'bg-rose-500/20 text-rose-300') }}">
                                             {{ ucfirst($req->status) }}
                                         </span>
                                     </div>
                                     <p class="text-xs text-slate-400 mt-1">
-                                        Captain: <span class="text-slate-200">{{ $req->user?->name ?? 'N/A' }}</span>
-                                        &middot; Contact: <span class="text-slate-200">{{ $req->captain_contact_number }}</span>
-                                        &middot; <span class="text-amber-400 font-semibold">{{ count($reqSelectedIds) }} / {{ $this->playersPerSide }} Players Selected</span>
+                                        Captain: <span class="text-slate-700">{{ $req->user?->name ?? 'N/A' }}</span>
+                                        &middot; Contact: <span class="text-slate-700">{{ $req->captain_contact_number }}</span>
+                                        &middot; <span class="text-amber-700 font-semibold">{{ count($reqSelectedIds) }} / {{ $this->playersPerSide }} Players Selected</span>
                                     </p>
                                 </div>
                                 <div class="flex flex-wrap items-center gap-2">
@@ -318,10 +318,10 @@
                             </div>
 
                             <div x-show="open" x-cloak class="pt-2 border-t border-slate-200">
-                                <p class="text-xs font-semibold text-slate-300 mb-2">Selected Squad ({{ $reqPlayers->count() }}):</p>
+                                <p class="text-xs font-semibold text-slate-700 mb-2">Selected Squad ({{ $reqPlayers->count() }}):</p>
                                 <div class="flex flex-wrap gap-2">
                                     @foreach($reqPlayers as $p)
-                                        <span class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-xs text-slate-200">
+                                        <span class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-xs text-slate-700">
                                             {{ $p->player_name }}
                                         </span>
                                     @endforeach
@@ -336,10 +336,10 @@
         {{-- Teams Section (STEP 5) --}}
         <div class="rounded-2xl bg-white border border-slate-200 p-6 space-y-5">
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                <h2 class="text-xl font-bold text-white">Teams ({{ $tournament->teams->count() }})</h2>
+                <h2 class="text-xl font-bold text-slate-900">Teams ({{ $tournament->teams->count() }})</h2>
                 @if($this->isOrganizer)
                     <form wire:submit="addTeam" class="flex items-center gap-2">
-                        <select wire:model="selected_team_id" class="rounded-xl bg-slate-50 border border-slate-300 px-3 py-2 text-sm text-white">
+                        <select wire:model="selected_team_id" class="rounded-xl bg-slate-50 border border-slate-300 px-3 py-2 text-sm text-slate-900">
                             <option value="">Select team to add...</option>
                             @foreach($availableTeams as $team)
                                 <option value="{{ $team->id }}">{{ $team->name }} @if($team->city) ({{ $team->city }}) @endif</option>
@@ -370,24 +370,24 @@
                         <div x-data="{ showSquad: false }" class="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-3">
                             @if($selectedSquadMembers->isNotEmpty())
                                 <div class="flex items-center justify-between text-xs bg-white px-3 py-1.5 rounded-lg border border-slate-200">
-                                    <span class="text-emerald-400 font-semibold">
+                                    <span class="text-emerald-700 font-semibold">
                                         Tournament Squad: {{ $selectedSquadMembers->count() }} / {{ $this->playersPerSide }} Players
                                     </span>
-                                    <button type="button" @click="showSquad = !showSquad" class="text-amber-400 hover:underline">
+                                    <button type="button" @click="showSquad = !showSquad" class="text-amber-700 hover:underline">
                                         <span x-text="showSquad ? 'Hide Players' : 'View Players'">View Players</span>
                                     </button>
                                 </div>
                                 <div x-show="showSquad" x-cloak class="flex flex-wrap gap-1.5">
                                     @foreach($selectedSquadMembers as $sm)
-                                        <span class="px-2 py-0.5 rounded bg-white border border-slate-300 text-[11px] text-slate-200">{{ $sm->player_name }}</span>
+                                        <span class="px-2 py-0.5 rounded bg-white border border-slate-300 text-[11px] text-slate-700">{{ $sm->player_name }}</span>
                                     @endforeach
                                 </div>
                             @endif
                             <div class="flex items-center justify-between">
                                 <div>
-                                    <h3 class="font-bold text-white">{{ $team->name }}</h3>
+                                    <h3 class="font-bold text-slate-900">{{ $team->name }}</h3>
                                     @if(!$team->pivot->captain_user_id)
-                                        <span class="inline-block mt-1 px-2 py-0.5 rounded bg-amber-500/20 text-amber-400 text-[11px] font-semibold">
+                                        <span class="inline-block mt-1 px-2 py-0.5 rounded bg-amber-500/20 text-amber-700 text-[11px] font-semibold">
                                             Captain not assigned
                                         </span>
                                     @endif
@@ -400,10 +400,10 @@
                             </div>
 
                             <div class="grid grid-cols-4 gap-2 text-center text-xs bg-white rounded-lg p-2">
-                                <div><span class="block text-slate-400">BAT</span><span class="font-bold text-white">{{ $batsmen }}</span></div>
-                                <div><span class="block text-slate-400">BOWL</span><span class="font-bold text-white">{{ $bowlers }}</span></div>
-                                <div><span class="block text-slate-400">AR</span><span class="font-bold text-white">{{ $allRounders }}</span></div>
-                                <div><span class="block text-slate-400">WK</span><span class="font-bold text-white">{{ $keepers }}</span></div>
+                                <div><span class="block text-slate-400">BAT</span><span class="font-bold text-slate-900">{{ $batsmen }}</span></div>
+                                <div><span class="block text-slate-400">BOWL</span><span class="font-bold text-slate-900">{{ $bowlers }}</span></div>
+                                <div><span class="block text-slate-400">AR</span><span class="font-bold text-slate-900">{{ $allRounders }}</span></div>
+                                <div><span class="block text-slate-400">WK</span><span class="font-bold text-slate-900">{{ $keepers }}</span></div>
                             </div>
 
                             @if($this->isOrganizer)
@@ -411,7 +411,7 @@
                                     <div class="grid grid-cols-2 gap-2">
                                         <div>
                                             <label class="text-slate-400 block mb-1">Captain</label>
-                                            <select wire:model="teamCaptains.{{ $team->id }}" class="w-full rounded-lg bg-white border border-slate-300 px-2 py-1.5 text-white">
+                                            <select wire:model="teamCaptains.{{ $team->id }}" class="w-full rounded-lg bg-white border border-slate-300 px-2 py-1.5 text-slate-900">
                                                 <option value="">-- None --</option>
                                                 @foreach($members as $member)
                                                     <option value="{{ $member->user_id }}">{{ $member->user?->name }}</option>
@@ -420,7 +420,7 @@
                                         </div>
                                         <div>
                                             <label class="text-slate-400 block mb-1">Vice Captain</label>
-                                            <select wire:model="teamViceCaptains.{{ $team->id }}" class="w-full rounded-lg bg-white border border-slate-300 px-2 py-1.5 text-white">
+                                            <select wire:model="teamViceCaptains.{{ $team->id }}" class="w-full rounded-lg bg-white border border-slate-300 px-2 py-1.5 text-slate-900">
                                                 <option value="">-- None --</option>
                                                 @foreach($members as $member)
                                                     <option value="{{ $member->user_id }}">{{ $member->user?->name }}</option>
@@ -429,7 +429,7 @@
                                         </div>
                                     </div>
                                     <div class="flex items-center gap-2">
-                                        <input type="text" wire:model="teamCoaches.{{ $team->id }}" placeholder="Coach Name (optional)" class="flex-1 rounded-lg bg-white border border-slate-300 px-2.5 py-1.5 text-white">
+                                        <input type="text" wire:model="teamCoaches.{{ $team->id }}" placeholder="Coach Name (optional)" class="flex-1 rounded-lg bg-white border border-slate-300 px-2.5 py-1.5 text-slate-900 placeholder:text-slate-500">
                                         <button type="button" wire:click="updateTeamRoles({{ $team->id }})" class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold">
                                             Save
                                         </button>
@@ -546,30 +546,30 @@
 
         {{-- Fixtures Section (STEP 7) --}}
         <div class="rounded-2xl bg-white border border-slate-200 p-6 space-y-5">
-            <h2 class="text-xl font-bold text-white">Fixtures & Matches ({{ $tournament->matches->count() }})</h2>
+            <h2 class="text-xl font-bold text-slate-900">Fixtures & Matches ({{ $tournament->matches->count() }})</h2>
 
             @if($this->isOrganizer && $tournament->teams->count() >= 2)
                 <form wire:submit="createFixture" class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
-                    <h3 class="text-sm font-semibold text-amber-400">Create Tournament Fixture</h3>
+                    <h3 class="text-sm font-semibold text-amber-700">Create Tournament Fixture</h3>
                     <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 text-sm">
-                        <select wire:model="fixture_team_a_id" class="rounded-lg bg-white border border-slate-300 px-3 py-2 text-white">
+                        <select wire:model="fixture_team_a_id" class="rounded-lg bg-white border border-slate-300 px-3 py-2 text-slate-900 placeholder:text-slate-500">
                             <option value="">Team A *</option>
                             @foreach($tournament->teams as $team)
                                 <option value="{{ $team->id }}">{{ $team->name }}</option>
                             @endforeach
                         </select>
-                        <select wire:model="fixture_team_b_id" class="rounded-lg bg-white border border-slate-300 px-3 py-2 text-white">
+                        <select wire:model="fixture_team_b_id" class="rounded-lg bg-white border border-slate-300 px-3 py-2 text-slate-900 placeholder:text-slate-500">
                             <option value="">Team B *</option>
                             @foreach($tournament->teams as $team)
                                 <option value="{{ $team->id }}">{{ $team->name }}</option>
                             @endforeach
                         </select>
-                        <input type="text" wire:model="fixture_scorer_1_username" placeholder="Scorer 1 username *" class="rounded-lg bg-white border border-slate-300 px-3 py-2 text-white">
-                        <input type="text" wire:model="fixture_scorer_2_username" placeholder="Scorer 2 username" class="rounded-lg bg-white border border-slate-300 px-3 py-2 text-white">
+                        <input type="text" wire:model="fixture_scorer_1_username" placeholder="Scorer 1 username *" class="rounded-lg bg-white border border-slate-300 px-3 py-2 text-slate-900 placeholder:text-slate-500">
+                        <input type="text" wire:model="fixture_scorer_2_username" placeholder="Scorer 2 username" class="rounded-lg bg-white border border-slate-300 px-3 py-2 text-slate-900 placeholder:text-slate-500">
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
-                        <input type="text" wire:model="fixture_ground_name" placeholder="Ground Name" class="rounded-lg bg-white border border-slate-300 px-3 py-2 text-white">
-                        <input type="datetime-local" wire:model="fixture_scheduled_at" class="rounded-lg bg-white border border-slate-300 px-3 py-2 text-white">
+                        <input type="text" wire:model="fixture_ground_name" placeholder="Ground Name" class="rounded-lg bg-white border border-slate-300 px-3 py-2 text-slate-900 placeholder:text-slate-500">
+                        <input type="datetime-local" wire:model="fixture_scheduled_at" class="rounded-lg bg-white border border-slate-300 px-3 py-2 text-slate-900 placeholder:text-slate-500">
                         <button type="submit" class="rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold py-2 px-4">
                             Create Fixture
                         </button>
@@ -588,10 +588,10 @@
                     @foreach($tournament->matches as $match)
                         <a href="{{ route('local-cricket.matches.show', $match->id) }}" class="block rounded-xl bg-slate-50 border border-slate-200 hover:border-amber-500/60 p-4 transition">
                             <div class="flex items-center justify-between">
-                                <div class="font-bold text-white">
-                                    {{ $match->teamA?->name ?? 'TBD' }} <span class="text-amber-400 mx-1">vs</span> {{ $match->teamB?->name ?? 'TBD' }}
+                                <div class="font-bold text-slate-900">
+                                    {{ $match->teamA?->name ?? 'TBD' }} <span class="text-amber-700 mx-1">vs</span> {{ $match->teamB?->name ?? 'TBD' }}
                                 </div>
-                                <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-white text-emerald-400 border border-slate-300">
+                                <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-white text-emerald-700 border border-slate-300">
                                     {{ $match->status }}
                                 </span>
                             </div>
@@ -608,12 +608,12 @@
         @if ($this->isOrganizer)
             <div class="bg-white border border-slate-200 rounded-2xl p-6 mt-6 space-y-5">
                 <div>
-                    <h2 class="text-lg font-bold text-white">Team Slot Invites</h2>
+                    <h2 class="text-lg font-bold text-slate-900">Team Slot Invites</h2>
                     <p class="text-xs text-slate-400">Create team slot names and share invite links with Team Creators.</p>
                 </div>
 
                 <div class="flex flex-col sm:flex-row gap-3">
-                    <input type="text" wire:model="slotName" placeholder="e.g. Chandigarh Kings" class="flex-1 rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-sm text-white">
+                    <input type="text" wire:model="slotName" placeholder="e.g. Chandigarh Kings" class="flex-1 rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-500">
                     <button wire:click="createTeamSlot" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-sm">
                         + Add Team Slot
                     </button>
@@ -626,8 +626,8 @@
                             <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-3">
                                 <div class="flex flex-wrap items-center justify-between gap-2">
                                     <div>
-                                        <span class="font-semibold text-white">{{ $invite->team_slot_name }}</span>
-                                        <span class="ml-2 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-white border border-slate-300 text-amber-400 uppercase">
+                                        <span class="font-semibold text-slate-900">{{ $invite->team_slot_name }}</span>
+                                        <span class="ml-2 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-white border border-slate-300 text-amber-700 uppercase">
                                             {{ $invite->status }}
                                         </span>
                                         @if ($invite->invitedCreator)
@@ -636,7 +636,7 @@
                                     </div>
 
                                     <div class="flex items-center gap-2">
-                                        <input type="text" readonly value="{{ route('local-cricket.join-team', $invite->invite_token) }}" class="w-48 sm:w-64 rounded-lg bg-white border border-slate-200 px-2.5 py-1 text-xs text-slate-300">
+                                        <input type="text" readonly value="{{ route('local-cricket.join-team', $invite->invite_token) }}" class="w-48 sm:w-64 rounded-lg bg-white border border-slate-200 px-2.5 py-1 text-xs text-slate-700">
                                         <button type="button" onclick="navigator.clipboard.writeText('{{ route('local-cricket.join-team', $invite->invite_token) }}')" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-white">
                                             Copy Link
                                         </button>
@@ -645,7 +645,7 @@
 
                                 @if ($invite->status === 'pending')
                                     <div class="flex flex-wrap items-center gap-2">
-                                        <input type="text" wire:model="slotCreatorUsernames.{{ $invite->id }}" placeholder="Search creator captain_username..." class="rounded-lg bg-white border border-slate-200 px-3 py-1.5 text-xs text-white">
+                                        <input type="text" wire:model="slotCreatorUsernames.{{ $invite->id }}" placeholder="Search creator captain_username..." class="rounded-lg bg-white border border-slate-200 px-3 py-1.5 text-xs text-slate-900 placeholder:text-slate-500">
                                         <button wire:click="sendSlotInvite({{ $invite->id }})" class="px-3 py-1.5 rounded-lg bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30 text-xs font-semibold">
                                             Assign Creator
                                         </button>
@@ -656,7 +656,7 @@
                                         <button wire:click="approveSubmittedTeam({{ $invite->id }})" class="px-3.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold">
                                             Approve Team
                                         </button>
-                                        <input type="text" wire:model="rejectionReasons.{{ $invite->id }}" placeholder="Rejection reason (optional)" class="rounded-lg bg-white border border-slate-200 px-3 py-1.5 text-xs text-white">
+                                        <input type="text" wire:model="rejectionReasons.{{ $invite->id }}" placeholder="Rejection reason (optional)" class="rounded-lg bg-white border border-slate-200 px-3 py-1.5 text-xs text-slate-900 placeholder:text-slate-500">
                                         <button wire:click="rejectSubmittedTeam({{ $invite->id }})" class="px-3.5 py-1.5 rounded-lg bg-rose-500/20 text-rose-300 hover:bg-rose-500/30 text-xs font-semibold">
                                             Reject
                                         </button>
@@ -674,5 +674,5 @@
         </div>
     </main>
     <x-footer />
-    <x-bottom-nav />
+
 </div>
