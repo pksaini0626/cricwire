@@ -368,26 +368,26 @@
         <main class="max-w-7xl mx-auto w-full px-3 sm:px-6 lg:px-8 py-4 sm:py-8 space-y-6">
             
             <!-- Desktop Breadcrumbs / Title Strip -->
-            <div class="hidden md:flex items-center justify-between pb-6 border-b border-slate-200/80">
+            <div class="hidden md:flex items-center justify-between pb-6 border-b border-slate-300">
                 <div>
-                    <div class="flex items-center space-x-2 text-xs text-slate-400 mb-1">
-                        <a href="/" wire:navigate class="hover:text-amber-400 transition">Home</a>
+                    <div class="flex items-center space-x-2 text-xs text-slate-600 mb-1">
+                        <a href="/" wire:navigate class="hover:text-amber-700 transition font-medium">Home</a>
                         <span>/</span>
-                        <span class="text-amber-400 font-semibold">Player Hub &amp; Settings</span>
+                        <span class="text-amber-800 font-bold">Player Hub &amp; Settings</span>
                     </div>
-                    <h1 class="text-2xl lg:text-3xl font-black text-white tracking-tight flex items-center gap-2.5">
-                        <span class="text-amber-400">⚡</span> Player Hub, CricGems &amp; Settings
+                    <h1 class="text-2xl lg:text-3xl font-black text-slate-900 tracking-tight flex items-center gap-2.5">
+                        <span class="text-amber-600">⚡</span> Player Hub, CricGems &amp; Settings
                     </h1>
                 </div>
 
                 <div class="flex items-center space-x-3">
                     @if($user)
-                        <span class="px-3.5 py-1.5 rounded-full text-xs font-mono font-black bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 flex items-center gap-1.5">
+                        <span class="px-3.5 py-1.5 rounded-full text-xs font-mono font-black bg-emerald-100 text-emerald-900 border border-emerald-300 flex items-center gap-1.5">
                             <span>💎</span>
                             <span>{{ number_format($user->cric_gems) }} CricGems</span>
                         </span>
                     @endif
-                    <span class="px-3 py-1.5 rounded-full text-xs font-mono font-bold bg-amber-500/10 text-amber-400 border border-amber-500/20">
+                    <span class="px-3 py-1.5 rounded-full text-xs font-mono font-bold bg-amber-100 text-amber-900 border border-amber-300">
                         CRICWIRE PRO • v{{ $appVersion }}
                     </span>
                 </div>
@@ -396,42 +396,51 @@
             <!-- PLAYER HUB & GAMING DASHBOARD (Top Section) -->
             @if($user)
                 <section class="space-y-4 max-w-md mx-auto md:max-w-none">
-                    <livewire:components.user-cricket-profile />
-                    <!-- 1. Player Identity + QR Network Hero Card -->
-                    <div class="relative rounded-2xl bg-gradient-to-br from-slate-900 via-slate-900/95 to-emerald-950/30 border border-white/10 p-4 sm:p-6 shadow-2xl overflow-hidden">
-                        <div class="absolute -top-16 -right-16 w-44 h-44 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
-                        <div class="absolute -bottom-16 -left-16 w-44 h-44 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
-
+                    <!-- 1. Primary Profile Card (Top, Outdoor High-Contrast) -->
+                    <div class="relative rounded-2xl bg-white border border-slate-300 p-4 sm:p-6 shadow-sm overflow-hidden">
                         <div class="relative flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
                             <div class="flex items-center gap-4 min-w-0">
-                                <x-user-avatar :user="$user" size="lg" class="shadow-lg glow-gold ring-2 ring-amber-400/30" />
+                                <x-user-avatar :user="$user" size="lg" class="shadow-sm ring-2 ring-amber-400" />
                                 <div class="min-w-0">
                                     <div class="flex flex-wrap items-center gap-2">
-                                        <h2 class="text-lg sm:text-xl font-black text-white truncate">{{ $user->name }}</h2>
-                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                                        <h2 class="text-lg sm:text-xl font-black text-slate-900 truncate">{{ $user->name }}</h2>
+                                        <span class="text-xs font-bold text-slate-700">{{ '@' . ($user->captain_username ?: Str::slug($user->name ?? 'player', '_')) }}</span>
+                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-100 text-emerald-900 border border-emerald-300">
                                             Active Player
                                         </span>
                                     </div>
-                                    <p class="text-xs text-slate-400 truncate mt-0.5">{{ $user->email }}</p>
+                                    <p class="text-xs text-slate-700 truncate mt-0.5">
+                                        {{ $user->email }}
+                                        @if($user->playing_role)
+                                            &bull; <span class="font-bold text-slate-900">{{ Str::of($user->playing_role)->replace('_', ' ')->title() }}</span>
+                                        @endif
+                                        @if($user->city || $user->state)
+                                            &bull; {{ collect([$user->city, $user->state])->filter()->implode(', ') }}
+                                        @endif
+                                    </p>
 
-                                    <!-- Unique Player ID Badge + 1-Tap Copy + Captain Username Editor -->
+                                    <!-- Unique Player ID Badge + Matches Played + 1-Tap Copy + Captain Username Editor -->
                                     <div class="flex flex-wrap items-center gap-2 mt-2.5">
-                                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-white/95 border border-amber-500/40 shadow-inner">
-                                            <span class="text-[10px] uppercase font-bold tracking-wider text-slate-400">Player ID:</span>
-                                            <span class="font-mono text-xs sm:text-sm font-black text-amber-300 tracking-wide">{{ $user->player_code }}</span>
+                                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-slate-100 border border-slate-300">
+                                            <span class="text-[10px] uppercase font-bold tracking-wider text-slate-700">Player ID:</span>
+                                            <span class="font-mono text-xs sm:text-sm font-black text-slate-900 tracking-wide">{{ $user->player_code }}</span>
+                                        </div>
+                                        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-amber-50 border border-amber-300 text-xs font-bold text-slate-900">
+                                            <span>Matches Played:</span>
+                                            <span class="font-mono font-black">{{ (int) $user->battles_played }}</span>
                                         </div>
                                         <button
                                             type="button"
                                             @click="copyPlayerId('{{ $user->player_code }}')"
-                                            class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-300 text-xs font-bold text-slate-200 transition active:scale-95"
+                                            class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-xs font-bold text-slate-900 transition active:scale-95"
                                         >
                                             <span x-show="!copiedId">📋 Copy ID</span>
-                                            <span x-show="copiedId" x-cloak class="text-emerald-400">✓ Copied!</span>
+                                            <span x-show="copiedId" x-cloak class="text-emerald-800">✓ Copied!</span>
                                         </button>
                                         <button
                                             type="button"
                                             wire:click="toggleCaptainUsernameEditor"
-                                            class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-xs font-bold text-amber-300 transition"
+                                            class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-amber-100 hover:bg-amber-200 border border-amber-400 text-xs font-bold text-amber-900 transition"
                                         >
                                             <span>✏️</span>
                                             <span>{{ $user->captain_username ? "Captain {$user->captain_username}" : 'Set Captain Username' }}</span>
@@ -445,46 +454,50 @@
                                                 wire:model="captainUsername"
                                                 placeholder="e.g. KingKohli_99 (3-24 chars)"
                                                 maxlength="24"
-                                                class="flex-1 min-w-[180px] bg-slate-50 border border-amber-500/40 rounded-xl px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-amber-400"
+                                                class="flex-1 min-w-[180px] bg-white border border-slate-400 rounded-xl px-3 py-1.5 text-xs text-slate-900 placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-amber-400"
                                             >
-                                            <button type="submit" class="px-3.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black transition">
+                                            <button type="submit" class="px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black transition">
                                                 Save
                                             </button>
-                                            <button type="button" wire:click="toggleCaptainUsernameEditor" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold">
+                                            <button type="button" wire:click="toggleCaptainUsernameEditor" class="px-3 py-1.5 rounded-xl bg-slate-200 text-slate-900 text-xs font-bold">
                                                 Cancel
                                             </button>
                                         </form>
                                     @endif
 
                                     @if($captainUsernameMessage)
-                                        <div class="mt-1.5 text-[11px] text-emerald-300 font-semibold">{{ $captainUsernameMessage }}</div>
+                                        <div class="mt-1.5 text-[11px] text-emerald-800 font-bold">{{ $captainUsernameMessage }}</div>
                                     @endif
                                     @if($captainUsernameError)
-                                        <div class="mt-1.5 text-[11px] text-rose-300 font-semibold">{{ $captainUsernameError }}</div>
+                                        <div class="mt-1.5 text-[11px] text-rose-800 font-bold">{{ $captainUsernameError }}</div>
                                     @endif
                                 </div>
                             </div>
 
-                            <!-- QR & Invite Actions -->
+                            <!-- Edit Profile & Invite Actions -->
                             <div class="flex flex-wrap sm:flex-nowrap items-center gap-2.5 shrink-0">
                                 <button
                                     type="button"
-                                    @click="showQrModal = true"
-                                    class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-amber-500/40 text-amber-300 text-xs font-black uppercase tracking-wider transition active:scale-95 shadow-lg"
+                                    @click="showProfilePage = !showProfilePage"
+                                    class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-400 text-slate-900 text-xs font-black uppercase tracking-wider transition active:scale-95"
                                 >
-                                    <span>📱</span>
-                                    <span>My Player QR</span>
+                                    <span>✏️</span>
+                                    <span x-text="showProfilePage ? 'Hide Edit Profile' : 'Edit Cricket Profile'">Edit Cricket Profile</span>
                                 </button>
                                 <button
                                     type="button"
                                     @click="shareInviteLink('{{ $inviteUrl }}', '{{ $user->player_code }}')"
-                                    class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-slate-950 text-xs font-black uppercase tracking-wider transition active:scale-95 shadow-lg shadow-emerald-500/20"
+                                    class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-black uppercase tracking-wider transition active:scale-95 shadow-sm"
                                 >
                                     <span x-show="!copiedInvite">🚀 Share Invite &amp; QR Link</span>
                                     <span x-show="copiedInvite" x-cloak>✓ Invite Link Copied!</span>
                                 </button>
                             </div>
                         </div>
+                    </div>
+
+                    <div x-show="showProfilePage" x-cloak>
+                        <livewire:components.user-cricket-profile />
                     </div>
 
                     <!-- 2. User Gaming Stats Dashboard (3-Column Neon Grid) -->
@@ -671,7 +684,7 @@
 
                             <!-- Add New Friend Search Box -->
                             <div class="space-y-2">
-                                <label for="friend-search-input" class="block text-[11px] font-bold text-slate-300">
+                                <label for="friend-search-input" class="block text-[11px] font-bold text-slate-800">
                                     Add New Friend (Player ID, Name or Email)
                                 </label>
                                 <div class="relative">
@@ -680,9 +693,9 @@
                                         type="text"
                                         wire:model.live.debounce.300ms="friendSearch"
                                         placeholder="e.g. CW-104829 or player name..."
-                                        class="w-full bg-slate-50 border border-slate-300 focus:border-amber-400 rounded-xl px-3.5 py-2.5 pl-9 text-xs text-slate-900 placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-amber-400/50 transition"
+                                        class="w-full bg-white border border-slate-400 focus:border-amber-500 rounded-xl px-3.5 py-2.5 pl-9 text-xs text-slate-900 placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-amber-400/50 transition"
                                     >
-                                    <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-xs">🔍</span>
+                                    <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-600 text-xs">🔍</span>
                                 </div>
 
                                 @if(mb_strlen(trim($friendSearch)) >= 2)
@@ -900,20 +913,20 @@
                 <div class="md:col-span-7 lg:col-span-8 space-y-4">
                     
                     <!-- App Preferences & Navigation Settings -->
-                    <div class="bg-white/95 border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-md space-y-3">
-                        <div class="text-[11px] font-bold text-amber-400 uppercase tracking-wider pb-2 border-b border-slate-200/80 flex items-center justify-between">
+                    <div class="bg-white border border-slate-300 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
+                        <div class="text-[11px] font-bold text-amber-800 uppercase tracking-wider pb-2 border-b border-slate-200 flex items-center justify-between">
                             <span>App Features &amp; Push Alerts</span>
                             <span class="text-xs">⚙️</span>
                         </div>
 
-                        <div class="divide-y divide-slate-800/80">
+                        <div class="divide-y divide-slate-200">
                             <!-- Push Notifications Toggle -->
                             <div class="flex items-center justify-between py-3">
                                 <div class="flex items-center space-x-3">
                                     <span class="text-xl">🔔</span>
                                     <div>
-                                        <div class="text-xs sm:text-sm font-bold text-slate-200">Match Push Alerts</div>
-                                        <div class="text-[11px] text-slate-400">Receive instant toss, innings break &amp; wicket alerts</div>
+                                        <div class="text-xs sm:text-sm font-bold text-slate-900">Match Push Alerts</div>
+                                        <div class="text-[11px] text-slate-700">Receive instant toss, innings break &amp; wicket alerts</div>
                                     </div>
                                 </div>
 
@@ -921,7 +934,7 @@
                                     type="button" 
                                     @click="togglePush()" 
                                     class="w-12 h-6 flex items-center rounded-full p-1 transition-colors duration-300 focus:outline-none"
-                                    :class="pushAlerts ? 'bg-amber-500' : 'bg-slate-800'"
+                                    :class="pushAlerts ? 'bg-amber-500' : 'bg-slate-400'"
                                     aria-label="Toggle Push Alerts"
                                 >
                                     <div 
@@ -932,97 +945,97 @@
                             </div>
 
                             <!-- Browse Fixtures -->
-                            <a href="{{ route('schedule') }}" wire:navigate class="flex items-center justify-between py-3.5 hover:bg-slate-800/40 px-2 rounded-xl transition group">
+                            <a href="{{ route('schedule') }}" wire:navigate class="flex items-center justify-between py-3.5 hover:bg-slate-100 px-2 rounded-xl transition group">
                                 <div class="flex items-center space-x-3">
                                     <span class="text-xl">📅</span>
                                     <div>
-                                        <span class="text-xs sm:text-sm font-bold text-slate-200 group-hover:text-amber-300 transition">Tournament Fixtures &amp; Schedules</span>
-                                        <p class="text-[11px] text-slate-400">View upcoming, live, and recently finished series matches</p>
+                                        <span class="text-xs sm:text-sm font-bold text-slate-900 group-hover:text-amber-800 transition">Tournament Fixtures &amp; Schedules</span>
+                                        <p class="text-[11px] text-slate-700">View upcoming, live, and recently finished series matches</p>
                                     </div>
                                 </div>
-                                <span class="text-slate-500 text-sm font-bold group-hover:translate-x-1 transition-transform">→</span>
+                                <span class="text-slate-700 text-sm font-bold group-hover:translate-x-1 transition-transform">→</span>
                             </a>
 
                             <!-- News & Editorials -->
-                            <a href="{{ route('news.index') }}" wire:navigate class="flex items-center justify-between py-3.5 hover:bg-slate-800/40 px-2 rounded-xl transition group">
+                            <a href="{{ route('news.index') }}" wire:navigate class="flex items-center justify-between py-3.5 hover:bg-slate-100 px-2 rounded-xl transition group">
                                 <div class="flex items-center space-x-3">
                                     <span class="text-xl">📰</span>
                                     <div>
-                                        <span class="text-xs sm:text-sm font-bold text-slate-200 group-hover:text-amber-300 transition">Latest News &amp; Cricket Editorials</span>
-                                        <p class="text-[11px] text-slate-400">Match previews, pitch reports, player analysis &amp; viral cricket stories</p>
+                                        <span class="text-xs sm:text-sm font-bold text-slate-900 group-hover:text-amber-800 transition">Latest News &amp; Cricket Editorials</span>
+                                        <p class="text-[11px] text-slate-700">Match previews, pitch reports, player analysis &amp; viral cricket stories</p>
                                     </div>
                                 </div>
-                                <span class="text-slate-500 text-sm font-bold group-hover:translate-x-1 transition-transform">→</span>
+                                <span class="text-slate-700 text-sm font-bold group-hover:translate-x-1 transition-transform">→</span>
                             </a>
 
                             <!-- Write for Us (Guest Contributor) -->
-                            <a href="{{ route('guest-post.create') }}" wire:navigate class="flex items-center justify-between py-3.5 hover:bg-slate-800/40 px-2 rounded-xl transition group">
+                            <a href="{{ route('guest-post.create') }}" wire:navigate class="flex items-center justify-between py-3.5 hover:bg-slate-100 px-2 rounded-xl transition group">
                                 <div class="flex items-center space-x-3">
                                     <span class="text-xl">✍️</span>
                                     <div>
-                                        <span class="text-xs sm:text-sm font-bold text-amber-400 group-hover:text-amber-300 transition">Write for Us • Submit Cricket Article</span>
-                                        <p class="text-[11px] text-slate-400">Publish your match previews, pitch reports &amp; tactical insights on Cricwire</p>
+                                        <span class="text-xs sm:text-sm font-bold text-amber-800 group-hover:text-amber-900 transition">Write for Us • Submit Cricket Article</span>
+                                        <p class="text-[11px] text-slate-700">Publish your match previews, pitch reports &amp; tactical insights on Cricwire</p>
                                     </div>
                                 </div>
-                                <span class="text-amber-400 text-sm font-bold group-hover:translate-x-1 transition-transform">→</span>
+                                <span class="text-amber-800 text-sm font-bold group-hover:translate-x-1 transition-transform">→</span>
                             </a>
 
                             <!-- Fan Polls -->
-                            <a href="{{ route('polls') }}" wire:navigate class="flex items-center justify-between py-3.5 hover:bg-slate-800/40 px-2 rounded-xl transition group">
+                            <a href="{{ route('polls') }}" wire:navigate class="flex items-center justify-between py-3.5 hover:bg-slate-100 px-2 rounded-xl transition group">
                                 <div class="flex items-center space-x-3">
                                     <span class="text-xl">🗳️</span>
                                     <div>
-                                        <span class="text-xs sm:text-sm font-bold text-slate-200 group-hover:text-amber-300 transition">Community Fan Polls</span>
-                                        <p class="text-[11px] text-slate-400">Cast your prediction votes on ongoing matches &amp; tournaments</p>
+                                        <span class="text-xs sm:text-sm font-bold text-slate-900 group-hover:text-amber-800 transition">Community Fan Polls</span>
+                                        <p class="text-[11px] text-slate-700">Cast your prediction votes on ongoing matches &amp; tournaments</p>
                                     </div>
                                 </div>
-                                <span class="text-slate-500 text-sm font-bold group-hover:translate-x-1 transition-transform">→</span>
+                                <span class="text-slate-700 text-sm font-bold group-hover:translate-x-1 transition-transform">→</span>
                             </a>
                         </div>
                     </div>
 
                     <!-- Support, Feedback & Legal Transparency -->
-                    <div class="bg-white/95 border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-md space-y-3">
-                        <div class="text-[11px] font-bold text-amber-400 uppercase tracking-wider pb-2 border-b border-slate-200/80 flex items-center justify-between">
+                    <div class="bg-white border border-slate-300 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
+                        <div class="text-[11px] font-bold text-amber-800 uppercase tracking-wider pb-2 border-b border-slate-200 flex items-center justify-between">
                             <span>Compliance, Support &amp; Policies</span>
                             <span class="text-xs">📜</span>
                         </div>
 
-                        <div class="divide-y divide-slate-800/80">
+                        <div class="divide-y divide-slate-200">
                             <!-- Feedback -->
-                            <a href="mailto:team@cricwire.in?subject=Cricwire App Feedback" class="flex items-center justify-between py-3 hover:bg-slate-800/40 px-2 rounded-xl transition group">
+                            <a href="mailto:team@cricwire.in?subject=Cricwire App Feedback" class="flex items-center justify-between py-3 hover:bg-slate-100 px-2 rounded-xl transition group">
                                 <div class="flex items-center space-x-3">
                                     <span class="text-lg">💬</span>
                                     <div>
-                                        <div class="text-xs sm:text-sm font-bold text-slate-200 group-hover:text-amber-300 transition">Feedback &amp; Grievance Desk</div>
-                                        <div class="text-[11px] text-slate-400">Directly contact our development &amp; editorial team</div>
+                                        <div class="text-xs sm:text-sm font-bold text-slate-900 group-hover:text-amber-800 transition">Feedback &amp; Grievance Desk</div>
+                                        <div class="text-[11px] text-slate-700">Directly contact our development &amp; editorial team</div>
                                     </div>
                                 </div>
-                                <span class="text-slate-500 text-xs font-mono">team@cricwire.in</span>
+                                <span class="text-slate-700 text-xs font-mono font-semibold">team@cricwire.in</span>
                             </a>
 
                             <!-- Privacy Policy & Disclaimers -->
-                            <a href="{{ url('/privacy-policy') }}" wire:navigate class="flex items-center justify-between py-3 hover:bg-slate-800/40 px-2 rounded-xl transition group">
+                            <a href="{{ url('/privacy-policy') }}" wire:navigate class="flex items-center justify-between py-3 hover:bg-slate-100 px-2 rounded-xl transition group">
                                 <div class="flex items-center space-x-3">
                                     <span class="text-lg">🛡️</span>
                                     <div>
-                                        <div class="text-xs sm:text-sm font-bold text-slate-200 group-hover:text-white transition">Privacy Policy &amp; Non-Gambling Disclaimers</div>
-                                        <div class="text-[11px] text-slate-400">Our third-party API data, CricGems virtual policy &amp; privacy rights</div>
+                                        <div class="text-xs sm:text-sm font-bold text-slate-900 group-hover:text-amber-800 transition">Privacy Policy &amp; Non-Gambling Disclaimers</div>
+                                        <div class="text-[11px] text-slate-700">Our third-party API data, CricGems virtual policy &amp; privacy rights</div>
                                     </div>
                                 </div>
-                                <span class="text-slate-500 text-xs">→</span>
+                                <span class="text-slate-700 text-xs font-bold">→</span>
                             </a>
 
                             <!-- Terms & Conditions -->
-                            <a href="{{ url('/terms-and-conditions') }}" wire:navigate class="flex items-center justify-between py-3 hover:bg-slate-800/40 px-2 rounded-xl transition group">
+                            <a href="{{ url('/terms-and-conditions') }}" wire:navigate class="flex items-center justify-between py-3 hover:bg-slate-100 px-2 rounded-xl transition group">
                                 <div class="flex items-center space-x-3">
                                     <span class="text-lg">⚖️</span>
                                     <div>
-                                        <div class="text-xs sm:text-sm font-bold text-slate-200 group-hover:text-white transition">Terms of Service</div>
-                                        <div class="text-[11px] text-slate-400">User conduct guidelines, CricGems rules, and platform terms</div>
+                                        <div class="text-xs sm:text-sm font-bold text-slate-900 group-hover:text-amber-800 transition">Terms of Service</div>
+                                        <div class="text-[11px] text-slate-700">User conduct guidelines, CricGems rules, and platform terms</div>
                                     </div>
                                 </div>
-                                <span class="text-slate-500 text-xs">→</span>
+                                <span class="text-slate-700 text-xs font-bold">→</span>
                             </a>
                         </div>
                     </div>
