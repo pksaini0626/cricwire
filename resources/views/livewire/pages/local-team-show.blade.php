@@ -368,7 +368,7 @@
                     <h2 class="team-section-heading text-sm font-extrabold text-slate-900"><x-cw-icon name="user-plus" class="h-4 w-4 text-indigo-600" />Add Registered Player (Verified)</h2>
                     <div class="flex gap-2">
                         <label for="team-player-search" class="sr-only">Search registered player</label>
-                        <input id="team-player-search" type="text" wire:model="playerSearch" placeholder="@username, User ID, or Email"
+                        <input id="team-player-search" type="text" wire:model="playerSearch" placeholder="@username, User ID, Email, or Phone"
                                class="flex-1 rounded-xl bg-slate-50 border border-slate-300 px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-500 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 outline-none">
                         <button type="button" wire:click="searchRegisteredPlayer" wire:loading.attr="disabled"
                                 class="inline-flex items-center gap-1.5 cursor-pointer rounded-xl bg-amber-500 px-4 py-2.5 text-xs font-extrabold text-slate-950 hover:bg-amber-400 transition disabled:opacity-50 disabled:cursor-not-allowed">

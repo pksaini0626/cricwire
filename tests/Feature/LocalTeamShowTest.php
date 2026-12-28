@@ -168,4 +168,54 @@ class LocalTeamShowTest extends TestCase
             ->assertSee('4')
             ->assertSee(route('local-cricket.teams.show', 'metro-kings'));
     }
+
+    public function test_search_registered_player_by_phone_number(): void
+    {
+        $admin = User::factory()->create();
+        $player = User::factory()->create([
+            'name' => 'Phone Player',
+            'whatsapp_number' => '9876543210',
+        ]);
+
+        $team = LocalTeam::create([
+            'name' => 'Phone Strikers',
+            'slug' => 'phone-strikers',
+            'admin_user_id' => $admin->id,
+            'created_by_user_id' => $admin->id,
+            'team_token' => 'phone-token-1',
+        ]);
+
+        LocalTeamMember::create([
+            'local_team_id' => $team->id,
+            'user_id' => $admin->id,
+            'player_name' => $admin->name,
+            'is_verified' => true,
+            'role_in_team' => 'player',
+            'is_admin' => true,
+            'status' => 'active',
+        ]);
+
+        $this->actingAs($admin);
+
+        Livewire::test(LocalTeamShow::class, ['slug' => $team->slug])
+            ->set('playerSearch', '+91 9876543210')
+            ->call('searchRegisteredPlayer')
+            ->assertSet('searchError', '')
+            ->assertSee('Phone Player')
+            ->set('registeredAge', 23)
+            ->call('addRegisteredPlayer')
+            ->assertHasNoErrors();
+
+        $this->assertDatabaseHas('local_team_members', [
+            'local_team_id' => $team->id,
+            'user_id' => $player->id,
+            'is_verified' => true,
+        ]);
+
+        Livewire::test(LocalTeamShow::class, ['slug' => $team->slug])
+            ->set('playerSearch', '9999988888')
+            ->call('searchRegisteredPlayer')
+            ->assertSee('Not found in our records. Create a new profile.')
+            ->assertSet('unverifiedContactNumber', '9999988888');
+    }
 }

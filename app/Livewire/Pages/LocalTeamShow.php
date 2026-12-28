@@ -91,14 +91,29 @@ class LocalTeamShow extends Component
         $term = trim($this->playerSearch);
 
         if ($term === '') {
-            $this->searchError = 'Enter a username, email, or user ID.';
+            $this->searchError = 'Enter a username, email, user ID, or phone number.';
             return;
         }
 
+        $digits = preg_replace('/\D+/', '', $term) ?? '';
+        $isPhoneSearch = strlen($digits) >= 10;
+        $lastTen = $isPhoneSearch ? substr($digits, -10) : '';
+
         $query = User::query();
-        if (ctype_digit($term)) {
+        if ($isPhoneSearch) {
+            $query->where('whatsapp_number', $term)
+                ->orWhere('whatsapp_number', $digits)
+                ->orWhere('whatsapp_number', $lastTen)
+                ->orWhere('whatsapp_number', '91' . $lastTen)
+                ->orWhere('whatsapp_number', '+91' . $lastTen);
+            if (ctype_digit($term)) {
+                $query->orWhere('id', (int) $term)
+                    ->orWhere('captain_username', $term);
+            }
+        } elseif (ctype_digit($term)) {
             $query->where('id', (int) $term)
-                ->orWhere('captain_username', $term);
+                ->orWhere('captain_username', $term)
+                ->orWhere('whatsapp_number', $term);
         } else {
             $query->where('captain_username', $term)
                 ->orWhere('email', $term);
@@ -106,7 +121,12 @@ class LocalTeamShow extends Component
 
         $user = $query->first();
         if (! $user) {
-            $this->searchError = 'No registered Cricwire user found.';
+            if ($isPhoneSearch) {
+                $this->searchError = 'Not found in our records. Create a new profile.';
+                $this->unverifiedContactNumber = $lastTen;
+            } else {
+                $this->searchError = 'No registered Cricwire user found.';
+            }
             return;
         }
 
