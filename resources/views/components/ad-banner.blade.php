@@ -1,7 +1,7 @@
 @props(['placement' => 'upcoming_match'])
 
 @php
-    $banner = \App\Models\AdBanner::activeSlot($placement)->first();
+    $banner = \App\Models\AdBanner::pickForSlot($placement);
 @endphp
 
 @if($banner)

@@ -55,7 +55,7 @@
                             <a
                                 href="{{ auth()->check() ? route('local-cricket.teams.create') : route('google.redirect', ['intended' => route('local-cricket.teams.create', [], false)]) }}"
                                 @if(auth()->check()) wire:navigate @endif
-                                class="inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-xl bg-brand-navy hover:bg-brand-navy-hover text-sm sm:text-base font-bold text-slate-900 shadow-xs transition"
+                                class="inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-xl bg-brand-lime hover:bg-brand-lime-hover text-sm sm:text-base font-bold text-slate-900 shadow-xs transition"
                             >
                                 <span>Create Your Team</span>
                                 <x-cw-icon name="arrow-right" class="w-4 h-4" />
@@ -635,7 +635,7 @@
                         <div class="flex flex-wrap items-center gap-6 shrink-0">
                             <a
                                 href="{{ route('google.redirect', ['intended' => route('local-cricket.teams.create', [], false)]) }}"
-                                class="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl bg-brand-navy hover:bg-brand-navy-hover text-sm sm:text-base font-bold text-slate-900 transition"
+                                class="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl bg-brand-lime hover:bg-brand-lime-hover text-sm sm:text-base font-bold text-slate-900 transition"
                             >
                                 Create Your Team &rarr;
                             </a>
@@ -1004,7 +1004,7 @@
                     <div>
                         <button
                             type="submit"
-                            class="inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-xl bg-brand-navy hover:bg-brand-navy-hover text-sm sm:text-base font-bold text-slate-900 shadow-xs transition cursor-pointer"
+                            class="inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-xl bg-brand-lime hover:bg-brand-lime-hover text-sm sm:text-base font-bold text-slate-900 shadow-xs transition cursor-pointer"
                         >
                             <span>Send Query</span>
                             <x-cw-icon name="arrow-right" class="w-4 h-4" />

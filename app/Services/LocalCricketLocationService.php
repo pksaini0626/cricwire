@@ -120,13 +120,30 @@ class LocalCricketLocationService
             return null;
         }
 
-        return Cache::remember("lc_ip_geo_{$ip}", 86400, function () use ($ip) {
-            try {
-                $response = Http::timeout(1.5)
-                    ->connectTimeout(1.0)
-                    ->get("http://ip-api.com/json/{$ip}", [
-                        'fields' => 'status,countryCode,regionName,city',
-                    ]);
+        $cacheKey = "lc_ip_geo_{$ip}";
+
+        $cached = Cache::get($cacheKey);
+        if (is_array($cached)) {
+            return empty($cached['_miss']) ? $cached : null;
+        }
+
+        $result = $this->lookupIpGeo($ip);
+
+        // Cache failed lookups too (shorter TTL) so one bad lookup never
+        // re-fires a blocking HTTP call on every page request.
+        Cache::put($cacheKey, $result ?? ['_miss' => true], $result === null ? 3600 : 86400);
+
+        return $result;
+    }
+
+    protected function lookupIpGeo(string $ip): ?array
+    {
+        try {
+            $response = Http::timeout(1.0)
+                ->connectTimeout(0.5)
+                ->get("http://ip-api.com/json/{$ip}", [
+                    'fields' => 'status,countryCode,regionName,city',
+                ]);
 
                 if (!$response->ok()) {
                     return null;
@@ -159,10 +176,9 @@ class LocalCricketLocationService
                     'state_id' => $state?->id,
                     'district_id' => $city?->id,
                 ];
-            } catch (\Throwable $e) {
-                return null;
-            }
-        });
+        } catch (\Throwable $e) {
+            return null;
+        }
     }
 
     private function formatResult(?string $state, ?string $district, ?int $stateId, ?int $districtId, string $source): array

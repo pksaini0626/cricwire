@@ -7,7 +7,7 @@
         default => 'h-8 sm:h-9',
     };
 
-    $logoBase = $variant === 'light' ? 'images/cricwire-logo-light' : 'images/cricwire-logo';
+    $logoBase = $variant === 'light' ? 'images/cricwire-logo-light-v2' : 'images/cricwire-logo-v2';
 @endphp
 
 <picture {{ $attributes->merge(['class' => 'inline-flex items-center select-none group']) }}>

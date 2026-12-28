@@ -1390,7 +1390,7 @@
                                         wire:click="sendFriendRequest({{ $player->id }})"
                                         wire:loading.attr="disabled"
                                         wire:target="sendFriendRequest({{ $player->id }})"
-                                        class="w-full inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg bg-brand-navy hover:bg-brand-navy-hover text-slate-900 text-[11px] font-bold transition disabled:opacity-60"
+                                        class="w-full inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg bg-brand-lime hover:bg-brand-lime-hover text-slate-900 text-[11px] font-bold transition disabled:opacity-60"
                                     >
                                         <span wire:loading.remove wire:target="sendFriendRequest({{ $player->id }})">+ Add Friend</span>
                                         <span wire:loading wire:target="sendFriendRequest({{ $player->id }})">Sending...</span>

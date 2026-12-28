@@ -16,21 +16,24 @@ class TrackPageViews
         $response = $next($request);
 
         if ($this->shouldTrack($request, $response)) {
-            try {
-                AnalyticsEvent::create([
-                    'event_type' => 'page_view',
-                    'url' => Str::limit($request->getPathInfo(), 500, ''),
-                    'route_name' => $request->route()?->getName(),
-                    'user_id' => $request->user()?->id,
-                    'session_id' => $request->hasSession() ? $request->session()->getId() : null,
-                    'ip_address' => $request->ip(),
-                    'referrer' => Str::limit((string) $request->headers->get('referer'), 500, '') ?: null,
-                    'user_agent' => Str::limit((string) $request->userAgent(), 500, '') ?: null,
-                    'created_at' => now(),
-                ]);
-            } catch (Throwable) {
-                // Never let analytics tracking break page responses
-            }
+            // Write after the response has been sent so analytics never adds to TTFB.
+            app()->terminating(function () use ($request, $response): void {
+                try {
+                    AnalyticsEvent::create([
+                        'event_type' => 'page_view',
+                        'url' => Str::limit($request->getPathInfo(), 500, ''),
+                        'route_name' => $request->route()?->getName(),
+                        'user_id' => $request->user()?->id,
+                        'session_id' => $request->hasSession() ? $request->session()->getId() : null,
+                        'ip_address' => $request->ip(),
+                        'referrer' => Str::limit((string) $request->headers->get('referer'), 500, '') ?: null,
+                        'user_agent' => Str::limit((string) $request->userAgent(), 500, '') ?: null,
+                        'created_at' => now(),
+                    ]);
+                } catch (Throwable) {
+                    // Never let analytics tracking break page responses
+                }
+            });
         }
 
         return $response;

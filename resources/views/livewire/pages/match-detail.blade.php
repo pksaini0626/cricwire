@@ -868,7 +868,7 @@
                 <!-- 2. Download App Card -->
                 <section class="rounded-2xl bg-white border border-slate-200 shadow-sm p-4 space-y-3">
                     <div class="flex items-center gap-3">
-                        <img src="{{ asset('images/cricwire-logo.png') }}" alt="Cricwire" class="w-10 h-10 rounded-xl object-contain bg-slate-50 p-1 border border-slate-200 shrink-0" onerror="this.style.display='none'">
+                        <img src="{{ asset('images/cricwire-logo-v2.png') }}" alt="Cricwire" class="w-10 h-10 rounded-xl object-contain bg-slate-50 p-1 border border-slate-200 shrink-0" onerror="this.style.display='none'">
                         <div>
                             <h3 class="text-sm font-bold text-slate-900">Download the App</h3>
                             <p class="text-xs text-slate-600">Live scores, commentary and alerts on the go.</p>

@@ -614,10 +614,195 @@ function createNotificationCenter() {
 window.matchDetailEngine = createMatchDetailEngine;
 window.notificationCenter = createNotificationCenter;
 
+/**
+ * Match Card (shared): the pin/skip/toss behaviour for every match card,
+ * defined once instead of inlined per card.
+ */
+function createMatchCard(config) {
+    const initial = config || {};
+    return {
+        matchId: String(initial.matchId ?? ''),
+        status: String(initial.status ?? ''),
+        isPinned: false,
+        isSkipped: false,
+        teamAScore: String(initial.teamAScore ?? ''),
+        teamAOver: String(initial.teamAOver ?? ''),
+        teamBScore: String(initial.teamBScore ?? ''),
+        teamBOver: String(initial.teamBOver ?? ''),
+        needRunBall: String(initial.needRunBall ?? ''),
+        resultText: String(initial.resultText ?? ''),
+        showTossBanner: Boolean(initial.showTossBanner),
+        tossStatus: String(initial.tossStatus ?? ''),
+        tossText: String(initial.tossText ?? ''),
+        get hasRealScore() {
+            const check = (s) => {
+                if (!s) return false;
+                const l = String(s).trim().toLowerCase();
+                if (l === '' || l === 'yet to bat' || l === 'null' || l === '-' || l === '0/0' || l === '0/0 (0)' || l === '0/0 (0.0 ov)') return false;
+                return /[1-9]/.test(l);
+            };
+            return check(this.teamAScore) || check(this.teamBScore);
+        },
+        get shouldShowTossStrip() {
+            return this.showTossBanner && this.status !== 'finished' && !this.hasRealScore && ['pending', 'delayed', 'decided'].includes(this.tossStatus);
+        },
+        syncPinState() {
+            let pinned = [];
+            let skipped = [];
+            try {
+                const rawPinned = JSON.parse(localStorage.getItem('pinned_matches') || '[]');
+                pinned = Array.isArray(rawPinned) ? rawPinned.map(id => String(id)) : [];
+            } catch (e) { pinned = []; }
+            try {
+                const rawSkipped = JSON.parse(localStorage.getItem('skipped_matches') || '[]');
+                skipped = Array.isArray(rawSkipped) ? rawSkipped.map(id => String(id)) : [];
+            } catch (e) { skipped = []; }
+
+            if (['finished', 'completed', 'abandoned'].includes(this.status)) {
+                const updated = pinned.filter(id => id !== String(this.matchId));
+                if (updated.length !== pinned.length) {
+                    localStorage.setItem('pinned_matches', JSON.stringify(updated));
+                }
+                this.isPinned = false;
+            } else {
+                this.isPinned = pinned.includes(String(this.matchId));
+            }
+            this.isSkipped = skipped.includes(String(this.matchId));
+        },
+        init() {
+            this.syncPinState();
+            window.addEventListener('match-pin-updated', () => this.syncPinState());
+            window.addEventListener('pinned-matches-updated', () => this.syncPinState());
+
+            if (this.status !== 'finished') {
+                window.addEventListener('ticker-score-updated', (event) => {
+                    if (String(event.detail?.matchId) === String(this.matchId)) {
+                        const d = event.detail.data;
+                        const rawA = d.team_a_scores ?? d.score_a ?? d.score;
+                        const rawB = d.team_b_scores ?? d.score_b;
+
+                        const normOv = (ov) => {
+                            if (!ov) return '';
+                            const clean = String(ov).replace(/\s*ov/i, '').trim();
+                            const m = clean.match(/^(\d+)\.6$/);
+                            return m ? String(parseInt(m[1], 10) + 1) : clean;
+                        };
+                        const normSc = (sc) => {
+                            if (!sc) return '';
+                            return String(sc).replace(/\((\d+)\.6(\s*ov)?\)/gi, (m, p1, p2) => '(' + (parseInt(p1, 10) + 1) + (p2 || ' ov') + ')');
+                        };
+
+                        if (rawA !== undefined) {
+                            const strA = normSc(String(rawA));
+                            if (!strA.includes('&')) {
+                                const matchA = strA.match(/^(.*?)\s*\(([0-9.]+(?:\s*ov)?)\)$/i);
+                                if (matchA) {
+                                    this.teamAScore = matchA[1].trim();
+                                    if (d.team_a_over === undefined) this.teamAOver = normOv(matchA[2]);
+                                } else {
+                                    this.teamAScore = strA;
+                                }
+                            } else {
+                                this.teamAScore = strA;
+                                this.teamAOver = '';
+                            }
+                        }
+                        if (d.team_a_over !== undefined && !String(rawA || '').includes('&')) {
+                            this.teamAOver = normOv(d.team_a_over);
+                        }
+
+                        if (rawB !== undefined) {
+                            const strB = normSc(String(rawB));
+                            if (!strB.includes('&')) {
+                                const matchB = strB.match(/^(.*?)\s*\(([0-9.]+(?:\s*ov)?)\)$/i);
+                                if (matchB) {
+                                    this.teamBScore = matchB[1].trim();
+                                    if (d.team_b_over === undefined) this.teamBOver = normOv(matchB[2]);
+                                } else {
+                                    this.teamBScore = strB;
+                                }
+                            } else {
+                                this.teamBScore = strB;
+                                this.teamBOver = '';
+                            }
+                        }
+                        if (d.team_b_over !== undefined && !String(rawB || '').includes('&')) {
+                            this.teamBOver = normOv(d.team_b_over);
+                        }
+
+                        if (d.trail_lead !== undefined && d.trail_lead !== '') {
+                            this.needRunBall = d.trail_lead;
+                        } else if (d.need_run_ball !== undefined) {
+                            this.needRunBall = d.need_run_ball;
+                        }
+                        if (d.show_toss_banner !== undefined) {
+                            this.showTossBanner = Boolean(d.show_toss_banner);
+                        }
+                        if (d.toss_status !== undefined && !(this.tossStatus === 'decided' && d.toss_status !== 'decided')) {
+                            this.tossStatus = String(d.toss_status);
+                        }
+                        if (d.toss_text !== undefined && d.toss_text !== '' && !(this.tossStatus === 'decided' && d.toss_status !== 'decided')) {
+                            this.tossText = String(d.toss_text);
+                        } else if (d.toss !== undefined && d.toss !== '') {
+                            this.tossText = String(d.toss);
+                        }
+                        if (d.result !== undefined && d.result !== '') {
+                            this.resultText = d.result;
+                            this.status = 'finished';
+                        } else {
+                            const hasRealScore = (s) => {
+                                if (!s) return false;
+                                const l = String(s).trim().toLowerCase();
+                                return l !== '' && l !== 'yet to bat' && l !== 'null' && l !== '0/0' && l !== '0/0 (0)' && /[0-9]/.test(l);
+                            };
+                            const st = String(d.state ?? d.status ?? '').trim().toLowerCase();
+                            if (['complete', 'finished', 'completed', 'abandoned'].includes(st)) {
+                                this.status = 'finished';
+                            } else if (hasRealScore(this.teamAScore) || hasRealScore(this.teamBScore) || ['live', 'in progress', 'in_progress', 'inprogress', 'playing', 'innings break', 'innings_break', 'stumps', 'lunch', 'tea', 'drinks'].includes(st)) {
+                                this.status = 'live';
+                            }
+                        }
+                    }
+                });
+            }
+        },
+        togglePin() {
+            if (['finished', 'completed', 'abandoned'].includes(this.status)) {
+                this.isPinned = false;
+                return;
+            }
+            let pinned = (JSON.parse(localStorage.getItem('pinned_matches') || '[]') || []).map(i => String(i)).filter(Boolean);
+            const id = String(this.matchId);
+            if (pinned.includes(id)) {
+                pinned = pinned.filter(i => i !== id);
+                this.isPinned = false;
+            } else {
+                pinned.push(id);
+                this.isPinned = true;
+            }
+            localStorage.setItem('pinned_matches', JSON.stringify(pinned));
+            window.dispatchEvent(new CustomEvent('match-pin-updated'));
+            window.dispatchEvent(new CustomEvent('pinned-matches-updated'));
+        },
+        skipMatch() {
+            let skipped = JSON.parse(localStorage.getItem('skipped_matches') || '[]');
+            if (!skipped.some(id => String(id) === String(this.matchId))) {
+                skipped.push(String(this.matchId));
+                localStorage.setItem('skipped_matches', JSON.stringify(skipped));
+            }
+            this.isSkipped = true;
+            window.dispatchEvent(new CustomEvent('match-skip-updated'));
+        }
+    };
+}
+
 // Alpine.data registration
 document.addEventListener('alpine:init', () => {
     if (window.Alpine) {
         window.Alpine.data('matchDetailEngine', createMatchDetailEngine);
         window.Alpine.data('notificationCenter', createNotificationCenter);
+        window.Alpine.data('matchCard', createMatchCard);
     }
 });
+
+window.matchCard = createMatchCard;

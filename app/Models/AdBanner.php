@@ -5,10 +5,40 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Cache;
 
 class AdBanner extends Model
 {
     use HasFactory;
+
+    public const ACTIVE_CACHE_KEY = 'ad_banners:active:v1';
+
+    protected static function booted(): void
+    {
+        static::saved(static fn () => Cache::forget(self::ACTIVE_CACHE_KEY));
+        static::deleted(static fn () => Cache::forget(self::ACTIVE_CACHE_KEY));
+    }
+
+    /**
+     * Pick a random active banner for a slot from a short-lived cache, so
+     * every ad slot does not run an ORDER BY RAND() scan on every page view.
+     */
+    public static function pickForSlot(string $placement): ?self
+    {
+        $banners = Cache::remember(self::ACTIVE_CACHE_KEY, 300, function () {
+            return static::query()->where('is_active', true)->orderBy('id')->get();
+        });
+
+        $matches = $banners->filter(function (self $banner) use ($placement) {
+            $raw = (string) $banner->getRawOriginal('placement');
+
+            return $raw === $placement
+                || str_contains($raw, '"' . $placement . '"')
+                || str_contains($raw, $placement);
+        })->values();
+
+        return $matches->isEmpty() ? null : $matches->random();
+    }
 
     protected $fillable = [
         'name',

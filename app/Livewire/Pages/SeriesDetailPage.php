@@ -134,7 +134,7 @@ class SeriesDetailPage extends Component
 
         $seriesNews = $seriesNewsQuery->get();
 
-        $sidebarAd = AdBanner::activeSlot('match_sidebar')->first();
+        $sidebarAd = AdBanner::pickForSlot('match_sidebar');
 
         return view('livewire.pages.series-detail-page', [
             'series' => $series,

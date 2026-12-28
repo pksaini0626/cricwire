@@ -37,9 +37,9 @@ class NewsShow extends Component
             ->get();
 
         // 2. Active sidebar ad banner
-        $sidebarBanner = AdBanner::activeSlot('news_sidebar')->first()
-            ?? AdBanner::activeSlot('desktop_right')->first()
-            ?? AdBanner::activeSlot('sidebar')->first();
+        $sidebarBanner = AdBanner::pickForSlot('news_sidebar')
+            ?? AdBanner::pickForSlot('desktop_right')
+            ?? AdBanner::pickForSlot('sidebar');
 
         // 3. Extract tags or fallback top categories
         $rawKeywords = $this->article->seo_keywords ?? '';

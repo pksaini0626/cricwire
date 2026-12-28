@@ -89,9 +89,9 @@ class RankingsPage extends Component
             ->take(3)
             ->get();
 
-        $sidebarBanner = AdBanner::activeSlot('rankings_sidebar')->first()
-            ?? AdBanner::activeSlot('desktop_right')->first()
-            ?? AdBanner::activeSlot('sidebar')->first();
+        $sidebarBanner = AdBanner::pickForSlot('rankings_sidebar')
+            ?? AdBanner::pickForSlot('desktop_right')
+            ?? AdBanner::pickForSlot('sidebar');
 
         $seoData = CricketSeoService::forRankings($this->category, $this->format, $allRankings);
 

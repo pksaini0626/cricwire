@@ -1,5 +1,5 @@
 @php
-    $banner = \App\Models\AdBanner::activeSlot('home_top')->first();
+    $banner = \App\Models\AdBanner::pickForSlot('home_top');
     $bannerImg = ($banner && $banner->resolved_image_url) ? $banner->resolved_image_url : null;
     $targetUrl = $banner?->target_url ?: null;
     $isExternal = $targetUrl && !in_array($targetUrl, ['#', url('/'), 'https://cricwire.in', 'https://cricwire.in/', 'http://cricwire.in', 'http://cricwire.in/']);

@@ -177,9 +177,9 @@ class SchedulePage extends Component
             ->get();
 
         // Active sidebar banner
-        $sidebarBanner = AdBanner::activeSlot('schedule_sidebar')->first()
-            ?? AdBanner::activeSlot('desktop_right')->first()
-            ?? AdBanner::activeSlot('sidebar')->first();
+        $sidebarBanner = AdBanner::pickForSlot('schedule_sidebar')
+            ?? AdBanner::pickForSlot('desktop_right')
+            ?? AdBanner::pickForSlot('sidebar');
 
         $seoData = [
             'title' => 'Cricket Schedule 2026 - International, T20 Leagues & Domestic Fixtures | Cricwire',

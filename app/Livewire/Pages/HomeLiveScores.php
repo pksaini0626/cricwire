@@ -131,7 +131,9 @@ class HomeLiveScores extends Component
 
         $provider = (string) config('services.cricketapi.provider');
 
-        $liveMatches = Cache::remember("home:matches_live:v1:{$provider}", 5, function () use ($provider, $formatList, $liveController, $apiService) {
+        // Stale-while-revalidate: serve the last known list instantly and refresh in the
+        // background, so a slow external cricket API never blocks rendering the homepage.
+        $liveMatches = Cache::flexible("home:matches_live:v1:{$provider}", [8, 300], function () use ($provider, $formatList, $liveController, $apiService) {
             if ($provider === 'api-cricket.com') {
                 $apiCricket = app(\App\Services\Cricket\ApiCricketService::class);
                 $list = $formatList($apiCricket->getLiveScores());
@@ -142,7 +144,7 @@ class HomeLiveScores extends Component
             return $apiService->filterAllowedMatches($list);
         });
 
-        $upcomingBundle = Cache::remember("home:matches_upcoming:v1:{$provider}", 60, function () use ($provider, $formatList, $upcomingController, $apiService) {
+        $upcomingBundle = Cache::flexible("home:matches_upcoming:v1:{$provider}", [60, 900], function () use ($provider, $formatList, $upcomingController, $apiService) {
             if ($provider === 'api-cricket.com') {
                 $apiCricket = app(\App\Services\Cricket\ApiCricketService::class);
                 $events = $apiCricket->getEvents(
@@ -162,7 +164,7 @@ class HomeLiveScores extends Component
             ];
         });
 
-        $finishedMatches = Cache::remember("home:matches_finished:v1:{$provider}", 300, function () use ($provider, $formatList, $finishedController, $apiService) {
+        $finishedMatches = Cache::flexible("home:matches_finished:v1:{$provider}", [300, 3600], function () use ($provider, $formatList, $finishedController, $apiService) {
             if ($provider === 'api-cricket.com') {
                 $apiCricket = app(\App\Services\Cricket\ApiCricketService::class);
                 $events = $apiCricket->getEvents(

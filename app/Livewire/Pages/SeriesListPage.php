@@ -46,7 +46,7 @@ class SeriesListPage extends Component
         $upcomingCount = count(array_filter($allSeries, fn ($s) => empty($s['is_live']) && ($s['upcoming_count'] ?? 0) > 0));
         $totalCount = count($allSeries);
 
-        $sidebarAd = AdBanner::activeSlot('match_sidebar')->first();
+        $sidebarAd = AdBanner::pickForSlot('match_sidebar');
 
         return view('livewire.pages.series-list-page', [
             'seriesList' => $seriesList,

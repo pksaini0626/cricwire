@@ -160,7 +160,7 @@ class MatchReportBannerService
 
     private function drawLogo($img, int $x, int $y, int $targetHeight): void
     {
-        $logoPath = public_path('images/cricwire-logo.png');
+        $logoPath = public_path('images/cricwire-logo-v2.png');
         if (!is_file($logoPath)) {
             $this->drawText($img, 'CRICWIRE', $x, $y + 30, 24, $this->resolveFont(true), imagecolorallocate($img, 248, 250, 252));
             return;

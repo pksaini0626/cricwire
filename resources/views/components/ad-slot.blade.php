@@ -1,7 +1,7 @@
 @props(['slot' => 'news_in_feed'])
 
 @php
-    $banner = \App\Models\AdBanner::activeSlot($slot)->first();
+    $banner = \App\Models\AdBanner::pickForSlot($slot);
 @endphp
 
 @if($banner)
