@@ -105,6 +105,17 @@ class LocalMatchScore extends Component
     public string $matchUpdateType = 'rain_delay';
     public string $matchUpdateMessage = '';
 
+    // Match timing & delay actions (Phase 2B)
+    public bool $showTimingSheet = false;
+    public string $timingForm = '';
+    public string $timingReason = 'rain';
+    public string $timingNote = '';
+    public string $timingExpectedUpdate = '';
+    public string $timingNewOvers = '';
+    public string $timingTargetRuns = '';
+    public string $timingTargetReason = '';
+    public string $timingError = '';
+
     // Broadcast Overlay (PRISM Live / OBS / YouTube)
     public bool $showStreamModal = false;
     public ?string $overlayUrl = null;
@@ -1321,6 +1332,88 @@ class LocalMatchScore extends Component
         app(LocalCricketNoteService::class)->deleteMatchUpdate($this->match, $update, $user, true);
 
         session()->flash('success', 'Match update deleted.');
+    }
+
+    public function openTimingModal(string $form = ''): void
+    {
+        if (! $this->ensureActiveScorer()) {
+            return;
+        }
+        $this->timingError = '';
+        $this->timingForm = $form;
+        $this->showTimingSheet = true;
+        $this->showMoreSheet = false;
+    }
+
+    private function runTiming(callable $callback, string $success): void
+    {
+        $this->timingError = '';
+        try {
+            $callback(app(\App\Services\MatchTimingService::class));
+            $this->match->refresh();
+            $this->showTimingSheet = false;
+            $this->timingForm = '';
+            session()->flash('success', $success);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            $this->timingError = collect($e->errors())->flatten()->first() ?: 'Please check the form.';
+        } catch (\Illuminate\Auth\Access\AuthorizationException $e) {
+            $this->timingError = 'You are not allowed to do this action.';
+        } catch (\Throwable $e) {
+            report($e);
+            $this->timingError = 'Something went wrong. Please try again.';
+        }
+    }
+
+    public function saveTimingDelayUpdate(): void
+    {
+        if (! $this->ensureActiveScorer()) {
+            return;
+        }
+        $this->runTiming(fn ($s) => $s->recordDelayUpdate($this->match, Auth::user(), [
+            'delay_reason' => $this->timingReason,
+            'delay_note' => $this->timingNote,
+            'expected_next_update_at' => $this->timingExpectedUpdate ?: null,
+        ]), 'Delay update saved.');
+        $this->timingNote = '';
+        $this->timingExpectedUpdate = '';
+    }
+
+    public function interruptPlay(): void
+    {
+        if (! $this->ensureActiveScorer()) {
+            return;
+        }
+        $this->runTiming(fn ($s) => $s->interruptMatch($this->match, Auth::user(), $this->timingReason, $this->timingNote, $this->timingExpectedUpdate ?: null), 'Play interrupted.');
+        $this->timingNote = '';
+        $this->timingExpectedUpdate = '';
+    }
+
+    public function resumePlay(): void
+    {
+        if (! $this->ensureActiveScorer()) {
+            return;
+        }
+        $this->runTiming(fn ($s) => $s->resumeMatch($this->match, Auth::user()), 'Play resumed.');
+    }
+
+    public function saveReducedOvers(): void
+    {
+        if (! $this->ensureActiveScorer()) {
+            return;
+        }
+        $this->runTiming(fn ($s) => $s->reduceOvers($this->match, Auth::user(), $this->timingNewOvers, $this->timingNote), 'Overs reduced.');
+        $this->timingNewOvers = '';
+        $this->timingNote = '';
+    }
+
+    public function saveRevisedTarget(): void
+    {
+        if (! $this->ensureActiveScorer()) {
+            return;
+        }
+        $this->runTiming(fn ($s) => $s->setRevisedTarget($this->match, Auth::user(), (int) $this->timingTargetRuns, $this->timingTargetReason), 'Revised target set.');
+        $this->timingTargetRuns = '';
+        $this->timingTargetReason = '';
     }
 
     public function render()

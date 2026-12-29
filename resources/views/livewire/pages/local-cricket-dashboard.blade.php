@@ -55,7 +55,7 @@
 
         @if($pendingChangeRequests->isNotEmpty())
             <div class="rounded-2xl border border-rose-500/40 bg-rose-500/10 p-4 space-y-3">
-                <h2 class="text-sm font-bold text-rose-300 uppercase tracking-wider">Pending Reschedule / Cancel Requests</h2>
+                <h2 class="text-sm font-bold text-rose-300 uppercase tracking-wider">Pending Match Requests</h2>
                 @foreach($pendingChangeRequests as $req)
                     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-white/90 border border-slate-200 rounded-xl p-3">
                         <div>
@@ -77,6 +77,24 @@
                                 Reject
                             </button>
                         </div>
+                    </div>
+                @endforeach
+            </div>
+        @endif
+
+        @if(($actionRequiredMatches ?? collect())->isNotEmpty())
+            <div class="rounded-2xl border border-amber-400 bg-amber-50 p-4 space-y-3">
+                <h2 class="text-sm font-bold text-amber-800 uppercase tracking-wider">Action Required</h2>
+                @foreach($actionRequiredMatches as $arm)
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-white border border-amber-200 rounded-xl p-3">
+                        <div class="min-w-0">
+                            <div class="text-sm font-semibold text-slate-900 truncate">{{ $arm->teamA?->name ?? 'Team A' }} vs {{ $arm->teamB?->name ?? 'Team B' }}</div>
+                            <div class="text-xs text-slate-600">
+                                {{ $arm->displayStatusLabel() }}
+                                @if($arm->scheduled_at) &middot; Scheduled {{ $arm->scheduled_at->copy()->timezone('Asia/Kolkata')->format('d M, h:i A') }} IST @endif
+                            </div>
+                        </div>
+                        <a href="{{ route('local-cricket.matches.show', $arm) }}#match-actions" wire:navigate class="min-h-[44px] inline-flex items-center justify-center px-4 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-sm font-semibold shrink-0">Open Match Actions</a>
                     </div>
                 @endforeach
             </div>
@@ -534,25 +552,12 @@
                         @endforeach
 
                         @foreach ($myMatches as $match)
-                            @php
-                                $status = strtolower((string) ($match->status ?? 'upcoming'));
-                                $badgeClass = match($status) {
-                                    'live' => 'bg-red-500/10 border-red-500/30 text-red-400',
-                                    'completed' => 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400',
-                                    default => 'bg-slate-800 border-slate-300 text-slate-300',
-                                };
-                            @endphp
-                            <a href="{{ route('local-cricket.matches.show', $match) }}" class="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200 hover:border-amber-500/40 transition">
+                            <a href="{{ route('local-cricket.matches.show', $match) }}#match-actions" wire:navigate class="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200 hover:border-amber-500/40 transition">
                                 <div class="min-w-0">
                                     <div class="font-bold text-sm text-slate-900 truncate">Match #{{ $match->id }} ({{ strtoupper($match->match_type) }})</div>
-                                    <div class="text-xs text-slate-400 mt-0.5">Tap to view match</div>
+                                    <div class="text-xs text-slate-500 mt-0.5">Tap to view match and actions</div>
                                 </div>
-                                <span class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-bold uppercase shrink-0 {{ $badgeClass }}">
-                                    @if($status === 'live')
-                                        <span class="h-1.5 w-1.5 rounded-full bg-red-500 animate-pulse"></span>
-                                    @endif
-                                    {{ $status }}
-                                </span>
+                                <span class="{{ $match->displayStatusBadgeClasses() }} shrink-0">{{ $match->displayStatusLabel() }}</span>
                             </a>
                         @endforeach
                     </div>

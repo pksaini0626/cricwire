@@ -53,7 +53,7 @@
                     <span x-show="copied" class="text-emerald-700">Copied!</span>
                 </button>
                 <a
-                    href="https://wa.me/?text={{ urlencode(($match->teamA?->name ?? 'Team A') . ' vs ' . ($match->teamB?->name ?? 'Team B') . ' ' . $canonicalUrl) }}"
+                    href="https://wa.me/?text={{ urlencode($shareText . ' ' . $canonicalUrl) }}"
                     target="_blank"
                     rel="noopener"
                     class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-slate-900 transition"
@@ -63,17 +63,40 @@
             </div>
         </div>
 
+        {{-- Single status label + delay line --}}
+        @php
+            $delayLine = $match->delayPublicLine();
+        @endphp
+        <div class="space-y-1.5">
+            <span class="{{ $match->displayStatusBadgeClasses() }}">{{ $match->displayStatusLabel() }}</span>
+            @if($delayLine)
+                <p class="text-xs sm:text-sm text-slate-700 break-words">{{ $delayLine }}</p>
+            @endif
+        </div>
+
+        @if($this->showUrgentStartBanner)
+            <div class="rounded-xl border border-amber-400 bg-amber-50 p-3 flex flex-col sm:flex-row sm:items-center gap-3">
+                <p class="text-sm text-amber-900 flex-1">This match has not started and there is no recent update. Please post a delay update or start the match.</p>
+                <div class="flex flex-wrap gap-2">
+                    @if($this->timingPermissions['delay_update'] ?? false)
+                        <button type="button" wire:click="toggleActionForm('delay')" class="min-h-[44px] px-4 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-sm font-semibold">Add Delay Update</button>
+                    @endif
+                    @if($this->timingPermissions['start_late'] ?? false)
+                        <button type="button" wire:click="startMatch" wire:loading.attr="disabled" class="min-h-[44px] px-4 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold disabled:opacity-60">Start Match</button>
+                    @endif
+                </div>
+            </div>
+        @endif
+
         {{-- Black Score Box --}}
         <section class="bg-black border border-slate-200 rounded-2xl p-5 shadow-xl space-y-3">
             @if($match->status === \App\Models\LocalMatch::STATUS_CANCELLED)
                 <div class="rounded-xl bg-rose-500/15 border border-rose-500/40 p-4">
-                    <div class="text-xs font-bold uppercase tracking-wider text-rose-700">Cancelled</div>
-                    <p class="text-sm text-rose-200 mt-1">{{ $match->cancellation_reason ?: 'This match has been cancelled.' }}</p>
+                    <p class="text-sm text-rose-200">{{ $match->cancellation_reason ?: 'This match has been cancelled.' }}</p>
                 </div>
             @elseif($match->status === \App\Models\LocalMatch::STATUS_VENUE_PENDING)
                 <div class="text-center py-3 space-y-1">
-                    <div class="inline-block px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-700 text-xs font-semibold">Venue Pending</div>
-                    <p class="text-sm font-medium text-slate-900">Match accepted. Venue and time to be announced.</p>
+                    <p class="text-sm font-medium text-white">Match accepted. Venue and time to be announced.</p>
                     @if($match->city || $match->state)
                         <p class="text-xs text-slate-600">{{ collect([$match->city, $match->state])->filter()->implode(', ') }}</p>
                     @endif
@@ -84,13 +107,17 @@
                 @endphp
                 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                     <div>
-                        <div class="text-xs font-semibold uppercase tracking-wider text-emerald-700">Scheduled</div>
-                        <div class="text-base font-bold text-slate-900 mt-0.5">
+                        <div class="text-base font-bold text-white mt-0.5">
                             {{ $istTime ? $istTime->format('D, d M Y &middot; h:i A') . ' IST' : 'Time TBA' }}
                         </div>
-                        <div class="text-xs text-slate-600 mt-0.5">
+                        <div class="text-xs text-slate-400 mt-0.5">
                             {{ collect([$match->ground_name, $match->city, $match->state])->filter()->implode(', ') }}
                         </div>
+                        @if($match->toss_status === \App\Models\LocalMatch::TOSS_COMPLETED && $match->tossWinner)
+                            <p class="text-sm text-slate-200 mt-1">
+                                {{ $match->tossWinner->name }} won the toss and decided to {{ $match->toss_decision }} first.
+                            </p>
+                        @endif
                     </div>
                     @if($match->starts_at)
                         <div
@@ -116,27 +143,17 @@
                 </div>
             @else
                 <div class="space-y-2">
-                    @php
-                        $statusBadgeClass = match ($match->status) {
-                            \App\Models\LocalMatch::STATUS_COMPLETED => 'bg-emerald-500/20 text-emerald-700 border-emerald-500/40',
-                            \App\Models\LocalMatch::STATUS_PENDING_CONFIRMATION => 'bg-amber-500/20 text-amber-700 border-amber-500/40',
-                            \App\Models\LocalMatch::STATUS_DISPUTED => 'bg-rose-500/20 text-rose-700 border-rose-500/40',
-                            \App\Models\LocalMatch::STATUS_INNINGS_BREAK => 'bg-amber-500/20 text-amber-700 border-amber-500/40',
-                            \App\Models\LocalMatch::STATUS_LIVE => 'bg-rose-500/20 text-rose-700 border-rose-500/40',
-                            default => 'bg-white text-slate-600 border-slate-300',
-                        };
-                        $statusLabel = match ($match->status) {
-                            \App\Models\LocalMatch::STATUS_COMPLETED => 'Completed',
-                            \App\Models\LocalMatch::STATUS_PENDING_CONFIRMATION => 'Result Pending Confirmation',
-                            \App\Models\LocalMatch::STATUS_DISPUTED => 'Disputed',
-                            \App\Models\LocalMatch::STATUS_INNINGS_BREAK => 'Innings Break',
-                            \App\Models\LocalMatch::STATUS_LIVE => 'Live',
-                            default => str_replace('_', ' ', $match->status),
-                        };
-                    @endphp
-                    <span class="inline-block rounded-full border px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider {{ $statusBadgeClass }}">
-                        {{ $statusLabel }}
-                    </span>
+                    @if(in_array($match->status, [\App\Models\LocalMatch::STATUS_ABANDONED, \App\Models\LocalMatch::STATUS_NO_RESULT, \App\Models\LocalMatch::STATUS_WALKOVER, \App\Models\LocalMatch::STATUS_EXPIRED], true))
+                        <p class="text-sm text-amber-100">
+                            {{ $match->status === \App\Models\LocalMatch::STATUS_ABANDONED
+                                ? ($match->abandon_reason ?: 'This match was abandoned.')
+                                : ($match->status === \App\Models\LocalMatch::STATUS_NO_RESULT
+                                    ? ($match->no_result_reason ?: 'This match ended with no result.')
+                                    : ($match->status === \App\Models\LocalMatch::STATUS_WALKOVER
+                                        ? ($match->result_text ?: ($match->walkover_reason ?: 'This match was decided by walkover.'))
+                                        : 'This match has expired.')) }}
+                        </p>
+                    @endif
 
                     @if(!empty($scorecardInnings))
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
@@ -232,6 +249,201 @@
             @endif
         </section>
 
+        {{-- Match Actions (organiser / creator / scorer) --}}
+        @php $perms = $this->timingPermissions; @endphp
+        @if(!empty($perms) && array_filter($perms))
+            <section id="match-actions" class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
+                <div>
+                    <h2 class="text-base font-bold text-slate-900">Match Actions</h2>
+                    <p class="text-xs text-slate-600">Only actions you are allowed to do are shown.</p>
+                </div>
+                @if($actionSuccess)
+                    <div class="rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{{ $actionSuccess }}</div>
+                @endif
+                @if($actionError)
+                    <div class="rounded-lg border border-rose-300 bg-rose-50 px-3 py-2 text-sm text-rose-800">{{ $actionError }}</div>
+                @endif
+
+                <div class="flex flex-wrap gap-2">
+                    @if($perms['start_late'] ?? false)
+                        <button type="button" wire:click="startMatch" wire:loading.attr="disabled" class="min-h-[44px] px-4 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold disabled:opacity-60">Start Match</button>
+                    @endif
+                    @if($perms['delay_update'] ?? false)
+                        <button type="button" wire:click="toggleActionForm('delay')" class="min-h-[44px] px-4 rounded-lg border border-amber-400 bg-amber-50 text-amber-800 text-sm font-semibold">{{ $showActionForm === 'delay' ? 'Close Delay Update' : 'Add Delay Update' }}</button>
+                    @endif
+                    @if($perms['reschedule_direct'] ?? false)
+                        <button type="button" wire:click="toggleActionForm('reschedule')" class="min-h-[44px] px-4 rounded-lg border border-slate-300 text-slate-800 text-sm font-semibold">{{ $showActionForm === 'reschedule' ? 'Close Reschedule' : 'Reschedule Match' }}</button>
+                    @endif
+                    @if($perms['reduce_overs'] ?? false)
+                        <button type="button" wire:click="toggleActionForm('overs')" class="min-h-[44px] px-4 rounded-lg border border-slate-300 text-slate-800 text-sm font-semibold">{{ $showActionForm === 'overs' ? 'Close Reduce Overs' : 'Reduce Overs' }}</button>
+                    @endif
+                    @if($perms['revised_target'] ?? false)
+                        <button type="button" wire:click="toggleActionForm('target')" class="min-h-[44px] px-4 rounded-lg border border-slate-300 text-slate-800 text-sm font-semibold">{{ $showActionForm === 'target' ? 'Close Revised Target' : 'Revised Target' }}</button>
+                    @endif
+                    @if($perms['abandon'] ?? false)
+                        <button type="button" wire:click="toggleActionForm('abandon')" class="min-h-[44px] px-4 rounded-lg border border-amber-400 bg-amber-50 text-amber-800 text-sm font-semibold">Abandon Match</button>
+                    @endif
+                    @if($perms['no_result'] ?? false)
+                        <button type="button" wire:click="toggleActionForm('no_result')" class="min-h-[44px] px-4 rounded-lg border border-slate-300 text-slate-800 text-sm font-semibold">Mark No Result</button>
+                    @endif
+                    @if($perms['walkover'] ?? false)
+                        <button type="button" wire:click="toggleActionForm('walkover')" @disabled(!$this->walkoverAvailable) class="min-h-[44px] px-4 rounded-lg border border-slate-300 text-slate-800 text-sm font-semibold disabled:opacity-50 disabled:cursor-not-allowed">Mark Walkover</button>
+                    @endif
+                    @if($perms['cancel'] ?? false)
+                        <button type="button" wire:click="toggleActionForm('cancel')" class="min-h-[44px] px-4 rounded-lg border border-rose-300 bg-rose-50 text-rose-700 text-sm font-semibold">Cancel Match</button>
+                    @endif
+                </div>
+
+                @if(($perms['walkover'] ?? false) && !$this->walkoverAvailable)
+                    <p class="text-xs text-slate-600">Walkover can be marked after {{ $this->walkoverAvailableAtTime ?? 'the scheduled time' }} (30 minute grace period).</p>
+                @endif
+
+                @if($showActionForm === 'delay')
+                    <form wire:submit.prevent="saveDelayUpdate" class="rounded-xl border border-amber-200 bg-amber-50/50 p-3 space-y-3">
+                        <h3 class="text-sm font-bold text-slate-900">Delay Update</h3>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-700 mb-1">Reason</label>
+                            <select wire:model="delay_reason" class="w-full min-h-[44px] rounded-lg border border-slate-300 bg-white px-3 text-sm">
+                                <option value="rain">Rain</option>
+                                <option value="wet_outfield">Wet outfield</option>
+                                <option value="team_late">Team late</option>
+                                <option value="ground_issue">Ground issue</option>
+                                <option value="light_issue">Bad light</option>
+                                <option value="scorer_late">Scorer late</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-700 mb-1">Note</label>
+                            <textarea wire:model="delay_note" rows="2" placeholder="Short update for players and fans" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-700 mb-1">Next update expected at (optional)</label>
+                            <input type="datetime-local" wire:model="delay_expected_update_at" class="w-full min-h-[44px] rounded-lg border border-slate-300 bg-white px-3 text-sm">
+                        </div>
+                        <button type="submit" wire:loading.attr="disabled" class="w-full min-h-[44px] rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-sm font-semibold disabled:opacity-60">Save Delay Update</button>
+                    </form>
+                @endif
+
+                @if($showActionForm === 'reschedule')
+                    <form wire:submit.prevent="rescheduleMatchAction" class="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-3">
+                        <h3 class="text-sm font-bold text-slate-900">Reschedule Match</h3>
+                        <input type="datetime-local" wire:model="reschedule_at" required class="w-full min-h-[44px] rounded-lg border border-slate-300 bg-white px-3 text-sm">
+                        <textarea wire:model="reschedule_reason" rows="2" placeholder="Reason" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"></textarea>
+                        <button type="submit" wire:loading.attr="disabled" class="w-full min-h-[44px] rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold disabled:opacity-60">{{ $confirmAction === 'reschedule' ? 'Confirm Reschedule' : 'Review Reschedule' }}</button>
+                        @if($confirmAction === 'reschedule')
+                            <div class="rounded-lg border border-amber-300 bg-amber-50 p-3 text-xs text-slate-700 space-y-2">
+                                <p>Reschedule this match to the new date and time? The old time is saved in history.</p>
+                                <button type="button" wire:click="$set('confirmAction', '')" class="min-h-[40px] px-3 rounded-lg border border-slate-300 bg-white text-xs font-semibold">Go Back</button>
+                            </div>
+                        @endif
+                    </form>
+                @endif
+
+                @if($showActionForm === 'overs')
+                    <form wire:submit.prevent="reduceOversAction" class="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-3">
+                        <h3 class="text-sm font-bold text-slate-900">Reduce Overs</h3>
+                        <input type="number" min="1" step="1" wire:model="new_overs" required placeholder="New overs" class="w-full min-h-[44px] rounded-lg border border-slate-300 bg-white px-3 text-sm">
+                        <input type="text" wire:model="overs_reason" placeholder="Reason (optional)" class="w-full min-h-[44px] rounded-lg border border-slate-300 bg-white px-3 text-sm">
+                        <button type="submit" wire:loading.attr="disabled" class="w-full min-h-[44px] rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold disabled:opacity-60">Save Reduced Overs</button>
+                    </form>
+                @endif
+
+                @if($showActionForm === 'target')
+                    <form wire:submit.prevent="revisedTargetAction" class="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-3">
+                        <h3 class="text-sm font-bold text-slate-900">Revised Target (Second Innings)</h3>
+                        <input type="number" min="1" wire:model="revised_target_runs" required placeholder="Target runs" class="w-full min-h-[44px] rounded-lg border border-slate-300 bg-white px-3 text-sm">
+                        <input type="text" wire:model="revised_target_reason" required placeholder="Reason (required)" class="w-full min-h-[44px] rounded-lg border border-slate-300 bg-white px-3 text-sm">
+                        <button type="submit" wire:loading.attr="disabled" class="w-full min-h-[44px] rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold disabled:opacity-60">Save Revised Target</button>
+                    </form>
+                @endif
+
+                @if($showActionForm === 'abandon')
+                    <form wire:submit.prevent="abandonMatch" class="rounded-xl border border-amber-300 bg-amber-50/60 p-3 space-y-3">
+                        <h3 class="text-sm font-bold text-slate-900">Abandon Match</h3>
+                        <textarea wire:model="end_reason" rows="2" required placeholder="Reason for abandoning" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"></textarea>
+                        <button type="submit" wire:loading.attr="disabled" class="w-full min-h-[44px] rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-sm font-semibold disabled:opacity-60">{{ $confirmAction === 'abandon' ? 'Confirm Abandon' : 'Review Abandon' }}</button>
+                        @if($confirmAction === 'abandon')
+                            <div class="text-xs text-slate-700 space-y-2">
+                                <p>Confirm marking this match abandoned? @if($match->tournament_id) Tournament points will be updated using the tournament's points sharing setting. @endif</p>
+                                <button type="button" wire:click="$set('confirmAction', '')" class="min-h-[40px] px-3 rounded-lg border border-slate-300 bg-white text-xs font-semibold">Go Back</button>
+                            </div>
+                        @endif
+                    </form>
+                @endif
+
+                @if($showActionForm === 'no_result')
+                    <form wire:submit.prevent="noResultMatch" class="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-3">
+                        <h3 class="text-sm font-bold text-slate-900">Mark No Result</h3>
+                        <textarea wire:model="end_reason" rows="2" required placeholder="Reason for no result" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"></textarea>
+                        <button type="submit" wire:loading.attr="disabled" class="w-full min-h-[44px] rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold disabled:opacity-60">{{ $confirmAction === 'no_result' ? 'Confirm No Result' : 'Review No Result' }}</button>
+                        @if($confirmAction === 'no_result')
+                            <div class="text-xs text-slate-700 space-y-2">
+                                <p>Confirm marking this match as no result? @if($match->tournament_id) Points will follow the tournament's sharing setting. @endif</p>
+                                <button type="button" wire:click="$set('confirmAction', '')" class="min-h-[40px] px-3 rounded-lg border border-slate-300 bg-white text-xs font-semibold">Go Back</button>
+                            </div>
+                        @endif
+                    </form>
+                @endif
+
+                @if($showActionForm === 'walkover')
+                    <form wire:submit.prevent="walkoverMatch" class="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-3">
+                        <h3 class="text-sm font-bold text-slate-900">Mark Walkover</h3>
+                        <select wire:model="walkover_present_team_id" required class="w-full min-h-[44px] rounded-lg border border-slate-300 bg-white px-3 text-sm">
+                            <option value="">Select the team that was present</option>
+                            @if($match->teamA)<option value="{{ $match->teamA->id }}">{{ $match->teamA->name }}</option>@endif
+                            @if($match->teamB)<option value="{{ $match->teamB->id }}">{{ $match->teamB->name }}</option>@endif
+                        </select>
+                        <textarea wire:model="end_reason" rows="2" required placeholder="Walkover reason" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"></textarea>
+                        <button type="submit" wire:loading.attr="disabled" @disabled(!$this->walkoverAvailable) class="w-full min-h-[44px] rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold disabled:opacity-60">{{ $confirmAction === 'walkover' ? 'Confirm Walkover' : 'Review Walkover' }}</button>
+                        @if($confirmAction === 'walkover')
+                            <div class="text-xs text-slate-700 space-y-2">
+                                <p>Confirm awarding the match by walkover to the selected team?</p>
+                                <button type="button" wire:click="$set('confirmAction', '')" class="min-h-[40px] px-3 rounded-lg border border-slate-300 bg-white text-xs font-semibold">Go Back</button>
+                            </div>
+                        @endif
+                    </form>
+                @endif
+
+                @if($showActionForm === 'cancel')
+                    <form wire:submit.prevent="cancelMatchAction" class="rounded-xl border border-rose-200 bg-rose-50/60 p-3 space-y-3">
+                        <h3 class="text-sm font-bold text-slate-900">Cancel Match</h3>
+                        <textarea wire:model="end_reason" rows="2" required placeholder="Cancellation reason" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"></textarea>
+                        <button type="submit" wire:loading.attr="disabled" class="w-full min-h-[44px] rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-sm font-semibold disabled:opacity-60">{{ $confirmAction === 'cancel' ? 'Confirm Cancel' : 'Review Cancel' }}</button>
+                        @if($confirmAction === 'cancel')
+                            <div class="text-xs text-slate-700 space-y-2">
+                                <p>Confirm cancelling this match? Cancelled matches give no points.</p>
+                                <button type="button" wire:click="$set('confirmAction', '')" class="min-h-[40px] px-3 rounded-lg border border-slate-300 bg-white text-xs font-semibold">Go Back</button>
+                            </div>
+                        @endif
+                    </form>
+                @endif
+            </section>
+        @endif
+
+        {{-- Public Match Timeline --}}
+        @php
+            $timelineEntries = collect();
+            $timelineEntries->push(['at' => $match->created_at, 'text' => 'Match scheduled']);
+            foreach ($match->statusHistories as $historyItem) {
+                $timelineEntries->push(['at' => $historyItem->created_at, 'text' => $historyItem->publicSentence()]);
+            }
+        @endphp
+        <section class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
+            <h2 class="text-sm font-semibold text-slate-900">Match timeline</h2>
+            <ol class="space-y-2.5">
+                @foreach($timelineEntries as $entry)
+                    <li class="flex gap-2.5 text-xs sm:text-sm">
+                        <span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500"></span>
+                        <div class="min-w-0 flex-1">
+                            <div class="font-medium text-slate-800 break-words">{{ $entry['text'] }}</div>
+                            <div class="text-[11px] text-slate-500">{{ $entry['at']?->copy()->timezone('Asia/Kolkata')->format('d M Y, h:i A') }} IST</div>
+                        </div>
+                    </li>
+                @endforeach
+            </ol>
+        </section>
+
         {{-- Toss Timing & Result Panel --}}
         @if($showTossForm && $this->canEditVenue)
             <section class="bg-white border border-indigo-500/40 rounded-2xl p-5 space-y-5">
@@ -318,6 +530,16 @@
                     <input type="checkbox" wire:model="assignSelfAsScorer" wire:click="toggleSelfAsScorer" class="rounded border-slate-600 bg-slate-50 text-emerald-500 focus:ring-emerald-500">
                     <span>Assign yourself as a scorer</span>
                 </label>
+
+                @if($this->timingPermissions['assign_scorer'] ?? false)
+                    <div class="pt-3 border-t border-slate-200 space-y-2">
+                        <label class="block text-xs font-semibold text-slate-700">Assign a scorer by username</label>
+                        <div class="flex flex-col sm:flex-row gap-2">
+                            <input type="text" wire:model="assign_scorer_username" placeholder="Scorer username" class="flex-1 min-h-[44px] rounded-lg bg-slate-50 border border-slate-300 px-3 text-sm text-slate-900">
+                            <button type="button" wire:click="assignScorer" wire:loading.attr="disabled" class="min-h-[44px] px-4 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold disabled:opacity-60">Assign Scorer</button>
+                        </div>
+                    </div>
+                @endif
 
                 <div class="pt-3 border-t border-slate-200 space-y-3">
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
@@ -472,8 +694,11 @@
             <section class="bg-white border border-slate-300 rounded-2xl p-5 space-y-3">
                 <h2 class="text-sm font-bold text-slate-900">Request Reschedule or Cancellation</h2>
                 <form wire:submit.prevent="submitChangeRequest" class="space-y-3">
-                    <div class="flex gap-4 text-sm">
+                    <div class="flex flex-wrap gap-4 text-sm">
                         <label class="flex items-center gap-2"><input type="radio" wire:model.live="request_type" value="reschedule"> Reschedule</label>
+                        <label class="flex items-center gap-2"><input type="radio" wire:model.live="request_type" value="abandon"> Abandon</label>
+                        <label class="flex items-center gap-2"><input type="radio" wire:model.live="request_type" value="no_result"> No Result</label>
+                        <label class="flex items-center gap-2"><input type="radio" wire:model.live="request_type" value="walkover"> Walkover</label>
                         <label class="flex items-center gap-2"><input type="radio" wire:model.live="request_type" value="cancel"> Cancel</label>
                     </div>
                     @if($request_type === 'reschedule')
@@ -481,6 +706,13 @@
                             <input type="date" wire:model="request_proposed_date" class="rounded-lg bg-slate-50 border border-slate-300 px-3 py-2 text-sm text-slate-900">
                             <input type="time" wire:model="request_proposed_time" class="rounded-lg bg-slate-50 border border-slate-300 px-3 py-2 text-sm text-slate-900">
                         </div>
+                    @endif
+                    @if($request_type === 'walkover')
+                        <select wire:model="walkover_present_team_id" class="w-full rounded-lg bg-slate-50 border border-slate-300 px-3 py-2 text-sm text-slate-900">
+                            <option value="">Team that was present</option>
+                            @if($match->teamA)<option value="{{ $match->teamA->id }}">{{ $match->teamA->name }}</option>@endif
+                            @if($match->teamB)<option value="{{ $match->teamB->id }}">{{ $match->teamB->name }}</option>@endif
+                        </select>
                     @endif
                     <textarea wire:model="request_reason" rows="2" placeholder="Reason..." class="w-full rounded-lg bg-slate-50 border border-slate-300 px-3 py-2 text-sm text-slate-900"></textarea>
                     @error('request_reason') <span class="text-xs text-rose-700">{{ $message }}</span> @enderror

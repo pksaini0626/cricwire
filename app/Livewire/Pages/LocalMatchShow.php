@@ -61,6 +61,24 @@ class LocalMatchShow extends Component
     // Man of the Match
     public ?int $man_of_match_member_id = null;
 
+    // Match timing & delay actions (Phase 2B)
+    public string $showActionForm = '';
+    public string $actionError = '';
+    public string $actionSuccess = '';
+    public string $confirmAction = '';
+    public string $delay_reason = 'rain';
+    public string $delay_note = '';
+    public string $delay_expected_update_at = '';
+    public string $reschedule_at = '';
+    public string $reschedule_reason = '';
+    public string $end_reason = '';
+    public string $walkover_present_team_id = '';
+    public string $revised_target_runs = '';
+    public string $revised_target_reason = '';
+    public string $new_overs = '';
+    public string $overs_reason = '';
+    public string $assign_scorer_username = '';
+
     // Direct Cancel & Change Request fields
     public bool $showDirectCancelForm = false;
     public string $direct_cancel_reason = '';
@@ -575,6 +593,241 @@ class LocalMatchShow extends Component
         session()->flash('match_success', 'Venue and match details saved.');
     }
 
+    public function getTimingPermissionsProperty(): array
+    {
+        if (! Auth::check() || ! $this->match) {
+            return [];
+        }
+
+        return app(\App\Services\MatchTimingService::class)->uiPermissions(Auth::user(), $this->match);
+    }
+
+    public function getShowUrgentStartBannerProperty(): bool
+    {
+        if (! $this->match || $this->match->status !== LocalMatch::STATUS_SCHEDULED || $this->match->actual_start_at !== null) {
+            return false;
+        }
+
+        if (! $this->match->scheduled_at || now()->lessThan($this->match->scheduled_at->copy()->addMinutes(30))) {
+            return false;
+        }
+
+        $lastUpdate = $this->match->last_status_updated_at;
+        if ($lastUpdate && $lastUpdate->copy()->addMinutes(30)->isFuture()) {
+            return false;
+        }
+
+        return Auth::check() && (($this->timingPermissions['start_late'] ?? false) || ($this->timingPermissions['delay_update'] ?? false));
+    }
+
+    public function getWalkoverAvailableProperty(): bool
+    {
+        if (! $this->match) {
+            return false;
+        }
+
+        $service = app(\App\Services\MatchTimingService::class);
+
+        return $service->isWalkoverAvailable($this->match);
+    }
+
+    public function getWalkoverAvailableAtTimeProperty(): ?string
+    {
+        if (! $this->match) {
+            return null;
+        }
+
+        return app(\App\Services\MatchTimingService::class)
+            ->walkoverAvailableAt($this->match)
+            ?->copy()->timezone('Asia/Kolkata')
+            ->format('d M, h:i A').' IST';
+    }
+
+    public function toggleActionForm(string $form): void
+    {
+        $this->actionError = '';
+        $this->actionSuccess = '';
+        $this->confirmAction = '';
+        $this->showActionForm = $this->showActionForm === $form ? '' : $form;
+    }
+
+    private function runTimingAction(callable $callback, string $successMessage): void
+    {
+        $this->actionError = '';
+        $this->actionSuccess = '';
+        try {
+            $callback(app(\App\Services\MatchTimingService::class));
+            $this->match = $this->loadMatchQuery()->findOrFail($this->match->id);
+            $this->showActionForm = '';
+            $this->confirmAction = '';
+            $this->actionSuccess = $successMessage;
+            session()->flash('match_success', $successMessage);
+        } catch (ValidationException $e) {
+            $this->actionError = collect($e->errors())->flatten()->first() ?: 'Please check the form.';
+        } catch (\Illuminate\Auth\Access\AuthorizationException $e) {
+            $this->actionError = 'You are not allowed to do this action.';
+        } catch (\Throwable $e) {
+            report($e);
+            $this->actionError = 'Something went wrong. Please try again.';
+        }
+    }
+
+    public function startMatch(): void
+    {
+        $this->runTimingAction(fn ($s) => $s->startMatchLate($this->match, Auth::user()), 'Match started.');
+    }
+
+    public function saveDelayUpdate(): void
+    {
+        $this->runTimingAction(function ($s) {
+            $s->recordDelayUpdate($this->match, Auth::user(), [
+                'delay_reason' => $this->delay_reason,
+                'delay_note' => $this->delay_note,
+                'expected_next_update_at' => $this->delay_expected_update_at ?: null,
+            ]);
+        }, 'Delay update saved.');
+        $this->delay_note = '';
+        $this->delay_expected_update_at = '';
+    }
+
+    public function rescheduleMatchAction(): void
+    {
+        if ($this->confirmAction !== 'reschedule') {
+            $this->confirmAction = 'reschedule';
+            $this->actionError = '';
+            return;
+        }
+        $this->runTimingAction(fn ($s) => $s->rescheduleMatch($this->match, Auth::user(), $this->reschedule_at, $this->reschedule_reason), 'Match rescheduled.');
+        $this->reschedule_at = '';
+        $this->reschedule_reason = '';
+    }
+
+    public function abandonMatch(): void
+    {
+        if ($this->confirmAction !== 'abandon') {
+            $this->confirmAction = 'abandon';
+            $this->actionError = '';
+            return;
+        }
+        $this->runTimingAction(fn ($s) => $s->markAbandoned($this->match, Auth::user(), $this->end_reason), 'Match marked abandoned.');
+        $this->end_reason = '';
+    }
+
+    public function noResultMatch(): void
+    {
+        if ($this->confirmAction !== 'no_result') {
+            $this->confirmAction = 'no_result';
+            $this->actionError = '';
+            return;
+        }
+        $this->runTimingAction(fn ($s) => $s->markNoResult($this->match, Auth::user(), $this->end_reason), 'Match marked no result.');
+        $this->end_reason = '';
+    }
+
+    public function walkoverMatch(): void
+    {
+        if ($this->confirmAction !== 'walkover') {
+            $this->confirmAction = 'walkover';
+            $this->actionError = '';
+            return;
+        }
+        $this->runTimingAction(fn ($s) => $s->markWalkover($this->match, Auth::user(), (int) $this->walkover_present_team_id, $this->end_reason), 'Walkover recorded.');
+        $this->end_reason = '';
+        $this->walkover_present_team_id = '';
+    }
+
+    public function cancelMatchAction(): void
+    {
+        if ($this->confirmAction !== 'cancel') {
+            $this->confirmAction = 'cancel';
+            $this->actionError = '';
+            return;
+        }
+        $isLate = $this->match->starts_at
+            ? now('Asia/Kolkata')->greaterThanOrEqualTo($this->match->starts_at->copy()->subHours(24))
+            : false;
+        $this->runTimingAction(function ($s) use ($isLate) {
+            $s->cancelMatch($this->match, Auth::user(), $this->end_reason);
+            $this->match->refresh();
+            $this->match->forceFill(['is_late_cancellation' => $isLate, 'cancelled_by_user_id' => Auth::id()])->save();
+        }, 'Match cancelled.');
+        $this->end_reason = '';
+    }
+
+    public function reduceOversAction(): void
+    {
+        $this->runTimingAction(fn ($s) => $s->reduceOvers($this->match, Auth::user(), $this->new_overs, $this->overs_reason), 'Overs reduced.');
+        $this->new_overs = '';
+        $this->overs_reason = '';
+    }
+
+    public function revisedTargetAction(): void
+    {
+        $this->runTimingAction(fn ($s) => $s->setRevisedTarget($this->match, Auth::user(), (int) $this->revised_target_runs, $this->revised_target_reason), 'Revised target set.');
+        $this->revised_target_runs = '';
+        $this->revised_target_reason = '';
+    }
+
+    public function assignScorer(): void
+    {
+        $this->actionError = '';
+        $this->actionSuccess = '';
+        $service = app(\App\Services\MatchTimingService::class);
+        if (! Auth::check() || ! ($service->uiPermissions(Auth::user(), $this->match)['assign_scorer'] ?? false)) {
+            $this->actionError = 'You are not allowed to assign a scorer.';
+            return;
+        }
+
+        $this->validate(['assign_scorer_username' => ['required', 'string']]);
+
+        $scorer = User::where('captain_username', trim($this->assign_scorer_username))->first();
+        if (! $scorer || ! $scorer->hasRole('scorer')) {
+            $this->actionError = 'Enter a valid username with the scorer role.';
+            return;
+        }
+
+        if ($this->match->scorers()->where('user_id', $scorer->id)->exists()) {
+            $this->actionError = 'This scorer is already assigned to the match.';
+            return;
+        }
+
+        if ($this->match->scorers()->count() >= 2) {
+            $this->actionError = 'Two scorers are already assigned to this match.';
+            return;
+        }
+
+        $this->match->scorers()->create([
+            'user_id' => $scorer->id,
+            'scorer_role' => $this->match->scorers()->count() === 0 ? 'primary' : 'secondary',
+            'is_active' => true,
+        ]);
+        if (! $this->match->scorer_id) {
+            $this->match->forceFill(['scorer_id' => $scorer->id])->save();
+        }
+
+        $this->assign_scorer_username = '';
+        $this->match = $this->loadMatchQuery()->findOrFail($this->match->id);
+        $this->actionSuccess = 'Scorer assigned.';
+    }
+
+    public function acceptChangeRequest(): void
+    {
+        $pending = $this->match->pendingChangeRequest()->first();
+        if (! $pending) {
+            return;
+        }
+        $this->runTimingAction(fn ($s) => $s->acceptChangeProposal($pending, Auth::user()), 'Request accepted.');
+    }
+
+    public function rejectChangeRequest(): void
+    {
+        $pending = $this->match->pendingChangeRequest()->first();
+        if (! $pending) {
+            return;
+        }
+        $this->runTimingAction(fn ($s) => $s->rejectChangeProposal($pending, Auth::user()), 'Request rejected.');
+    }
+
     public function directCancel(): void
     {
         abort_unless($this->canDirectCancel, 403);
@@ -615,15 +868,10 @@ class LocalMatchShow extends Component
     {
         abort_unless($this->canRequestChange, 403);
 
-        $rules = [
-            'request_type' => ['required', 'in:reschedule,cancel'],
+        $this->validate([
+            'request_type' => ['required', 'in:reschedule,abandon,no_result,walkover,cancel'],
             'request_reason' => ['required', 'string', 'min:3', 'max:500'],
-        ];
-        if ($this->request_type === 'reschedule') {
-            $rules['request_proposed_date'] = ['required', 'date'];
-            $rules['request_proposed_time'] = ['required', 'date_format:H:i'];
-        }
-        $this->validate($rules);
+        ]);
 
         $alreadyPending = LocalMatchChangeRequest::where('local_match_id', $this->match->id)
             ->where('status', LocalMatchChangeRequest::STATUS_PENDING)
@@ -635,21 +883,29 @@ class LocalMatchShow extends Component
             ]);
         }
 
-        LocalMatchChangeRequest::create([
-            'local_match_id' => $this->match->id,
-            'type' => $this->request_type,
-            'proposed_date' => $this->request_type === 'reschedule' ? $this->request_proposed_date : null,
-            'proposed_time' => $this->request_type === 'reschedule' ? $this->request_proposed_time : null,
-            'reason' => trim($this->request_reason),
-            'requested_by' => Auth::id(),
-            'status' => LocalMatchChangeRequest::STATUS_PENDING,
-        ]);
+        if ($this->request_type === 'cancel') {
+            $this->runTimingAction(function () {
+                LocalMatchChangeRequest::create([
+                    'local_match_id' => $this->match->id,
+                    'type' => LocalMatchChangeRequest::TYPE_CANCEL,
+                    'reason' => trim($this->request_reason),
+                    'requested_by' => Auth::id(),
+                    'status' => LocalMatchChangeRequest::STATUS_PENDING,
+                ]);
+            }, 'Your request has been submitted.');
+        } else {
+            $this->runTimingAction(function ($s) {
+                $s->proposeChange($this->match, Auth::user(), $this->request_type, [
+                    'reason' => $this->request_reason,
+                    'proposed_date' => $this->request_type === 'reschedule' ? $this->request_proposed_date : null,
+                    'proposed_time' => $this->request_type === 'reschedule' ? $this->request_proposed_time : null,
+                    'present_team_id' => $this->request_type === 'walkover' ? $this->walkover_present_team_id : null,
+                ]);
+            }, 'Your request has been submitted.');
+        }
 
-        $this->match = $this->loadMatchQuery()->findOrFail($this->match->id);
         $this->showRequestForm = false;
         $this->reset(['request_proposed_date', 'request_proposed_time', 'request_reason']);
-
-        session()->flash('match_success', 'Your request has been submitted.');
     }
 
     public function saveStreamingLink(): void
@@ -933,7 +1189,11 @@ class LocalMatchShow extends Component
         }));
 
         $title = "{$this->match->teamA?->name} vs {$this->match->teamB?->name} | Local Match #{$this->match->public_id} | Cricwire";
-        $description = "Follow {$this->match->teamA?->name} vs {$this->match->teamB?->name} ({$this->match->overs} Overs) local cricket match on Cricwire.";
+        $this->match->loadMissing(['teamA', 'teamB', 'tournament', 'statusHistories', 'scorers']);
+        $description = $this->match->sharePreviewDescription();
+        $statusLabel = $this->match->displayStatusLabel();
+        $title = "{$this->match->teamA?->name} vs {$this->match->teamB?->name} - {$statusLabel} | Local Match #{$this->match->public_id} | Cricwire";
+        $canonical = $this->match->canonicalUrl();
 
         return view('livewire.pages.local-match-show', [
             'teamASquad' => $teamASquad,
@@ -947,8 +1207,23 @@ class LocalMatchShow extends Component
             'momSquadGroups' => $momSquadData['groups'],
             'momUsedLegacyFallback' => $momSquadData['used_legacy_fallback'],
             'momMissingLockedSquad' => $momSquadData['missing_locked_squad'],
-            'canonicalUrl' => $this->match->canonicalUrl(),
+            'canonicalUrl' => $canonical,
             'metaDescription' => $description,
+            'shareText' => $this->match->sharePreviewText(),
+            'seoData' => [
+                'title' => $title,
+                'description' => $description,
+                'canonical' => $canonical,
+                'og_type' => 'website',
+            ],
+        ])->layout('layouts.app', [
+            'seoData' => [
+                'title' => $title,
+                'description' => $description,
+                'canonical' => $canonical,
+                'og_type' => 'website',
+            ],
+            'title' => $title,
         ])->title($title);
     }
 }

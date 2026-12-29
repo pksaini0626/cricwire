@@ -448,9 +448,30 @@
                             x-ref="matchCarousel"
                             class="flex gap-4 overflow-x-auto snap-x snap-mandatory pb-2 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
                         >
+                            @if(($delayedMatches ?? collect())->isNotEmpty())
+                                <div class="shrink-0 w-full space-y-2 pb-3">
+                                    <div class="flex items-center gap-2">
+                                        <h3 class="text-xs font-bold uppercase tracking-wider text-amber-700">Delayed matches</h3>
+                                        <span class="text-[11px] text-slate-500">{{ $delayedMatches->count() }} awaiting update</span>
+                                    </div>
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                                        @foreach($delayedMatches as $dm)
+                                            <a href="{{ $dm->canonicalUrl() }}" wire:navigate class="rounded-xl border border-amber-300 bg-amber-50/70 p-3 space-y-1.5 hover:border-amber-500 transition">
+                                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                                    <span class="{{ $dm->displayStatusBadgeClasses() }}">{{ $dm->displayStatusLabel() }}</span>
+                                                    <span class="text-[11px] text-slate-600">{{ $dm->scheduled_at?->copy()->timezone('Asia/Kolkata')->format('d M, h:i A') }}</span>
+                                                </div>
+                                                <div class="text-xs sm:text-sm font-semibold text-slate-900 leading-snug truncate">{{ $dm->teamA?->name ?? 'Team A' }} <span class="text-slate-400 font-normal">vs</span> {{ $dm->teamB?->name ?? 'Team B' }}</div>
+                                                @if($dm->delayPublicLine())
+                                                    <p class="text-[11px] text-slate-700 break-words">{{ $dm->delayPublicLine() }}</p>
+                                                @endif
+                                            </a>
+                                        @endforeach
+                                    </div>
+                                </div>
+                            @endif
                             @foreach($activeMatchList as $lm)
                                 @php
-                                    $isLive = in_array($lm->status, [\App\Models\LocalMatch::STATUS_LIVE, \App\Models\LocalMatch::STATUS_INNINGS_BREAK], true);
                                     $innA = $lm->innings->firstWhere('batting_team_id', $lm->team_a_id);
                                     $innB = $lm->innings->firstWhere('batting_team_id', $lm->team_b_id);
                                     $ballLabel = $lm->ball_type ? ucfirst($lm->ball_type) . ' Ball' : 'Local Match';
@@ -462,16 +483,7 @@
                                     class="snap-start shrink-0 w-[85%] sm:w-[48%] lg:w-[31.5%] block rounded-2xl bg-white border border-slate-200 hover:border-emerald-500 p-4 shadow-sm hover:shadow-md transition space-y-3"
                                 >
                                     <div class="flex items-center justify-between gap-2 text-xs">
-                                        @if($isLive)
-                                            <span class="inline-flex items-center gap-1.5 font-bold text-emerald-700">
-                                                <span class="w-2 h-2 rounded-full bg-[#22C55E] animate-ping"></span>
-                                                LIVE
-                                            </span>
-                                        @elseif($matchTab === 'upcoming')
-                                            <span class="font-bold text-amber-700 uppercase">Upcoming</span>
-                                        @else
-                                            <span class="font-bold text-slate-600 uppercase">{{ $lm->status === 'cancelled' ? 'Cancelled' : 'Result' }}</span>
-                                        @endif
+                                        <span class="{{ $lm->displayStatusBadgeClasses() }}">{{ $lm->displayStatusLabel() }}</span>
 
                                         <span class="text-slate-500 font-medium">
                                             {{ $ballLabel }}@if($oversLabel) &bull; {{ $oversLabel }}@endif

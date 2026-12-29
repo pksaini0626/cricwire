@@ -544,9 +544,29 @@ class LocalCricketLanding extends Component
 
         // 1. Matches Near You (same district -> same state -> All India)
         $matchesScopeNote = null;
-        $liveMatches = $this->queryMatchesByStatus([LocalMatch::STATUS_LIVE, LocalMatch::STATUS_INNINGS_BREAK], $district, $state);
+        $liveMatches = $this->queryMatchesByStatus([LocalMatch::STATUS_LIVE, LocalMatch::STATUS_INNINGS_BREAK, LocalMatch::STATUS_INTERRUPTED], $district, $state, 'desc', function ($w) {
+            $w->orWhere(function ($q) {
+                $q->where('status', LocalMatch::STATUS_SCHEDULED)
+                    ->where('toss_status', LocalMatch::TOSS_COMPLETED)
+                    ->whereNull('actual_start_at');
+            });
+        });
         $upcomingMatches = $this->queryMatchesByStatus([LocalMatch::STATUS_SCHEDULED, LocalMatch::STATUS_VENUE_PENDING, 'upcoming'], $district, $state, 'asc');
-        $recentMatches = $this->queryMatchesByStatus([LocalMatch::STATUS_COMPLETED, LocalMatch::STATUS_CANCELLED], $district, $state);
+        $upcomingMatches['items'] = collect($upcomingMatches['items'])
+            ->reject(fn ($m) => $m->isTossDoneStartPending() || $m->isDelayedAwaitingUpdate() || $m->isHiddenFromListings())
+            ->values();
+        $delayedMatches = $this->queryMatchesByStatus([LocalMatch::STATUS_SCHEDULED], $district, $state);
+        $delayedMatches['items'] = collect($delayedMatches['items'])
+            ->filter(fn ($m) => $m->isDelayedAwaitingUpdate() && ! $m->isHiddenFromListings())
+            ->values();
+        $recentMatches = $this->queryMatchesByStatus([
+            LocalMatch::STATUS_COMPLETED,
+            LocalMatch::STATUS_CANCELLED,
+            LocalMatch::STATUS_WALKOVER,
+            LocalMatch::STATUS_NO_RESULT,
+            LocalMatch::STATUS_ABANDONED,
+            LocalMatch::STATUS_EXPIRED,
+        ], $district, $state);
 
         $totalDistrictCount = $liveMatches['exact_count'] + $upcomingMatches['exact_count'] + $recentMatches['exact_count'];
         if ($district && $totalDistrictCount === 0) {
@@ -749,6 +769,7 @@ class LocalCricketLanding extends Component
             'seoData' => $seoData,
             'liveMatches' => $liveMatches['items'],
             'upcomingMatches' => $upcomingMatches['items'],
+            'delayedMatches' => $delayedMatches['items'],
             'recentMatches' => $recentMatches['items'],
             'matchesScopeNote' => $matchesScopeNote,
             'players' => $playersData['players'],
@@ -761,10 +782,15 @@ class LocalCricketLanding extends Component
         ])->layoutData(['seoData' => $seoData]);
     }
 
-    private function queryMatchesByStatus(array $statuses, ?string $district, ?string $state, string $dir = 'desc'): array
+    private function queryMatchesByStatus(array $statuses, ?string $district, ?string $state, string $dir = 'desc', ?callable $extraWhere = null): array
     {
         $base = LocalMatch::with(['teamA', 'teamB', 'tournament', 'innings'])
-            ->whereIn('status', $statuses);
+            ->where(function ($w) use ($statuses, $extraWhere) {
+                $w->whereIn('status', $statuses);
+                if ($extraWhere) {
+                    $extraWhere($w);
+                }
+            });
 
         $orderCol = in_array(LocalMatch::STATUS_COMPLETED, $statuses, true) ? 'ended_at' : 'starts_at';
         $exactCount = 0;

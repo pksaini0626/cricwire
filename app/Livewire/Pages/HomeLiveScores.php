@@ -312,6 +312,12 @@ class HomeLiveScores extends Component
         $liveLocalQuery = \App\Models\LocalMatch::liveLocal();
         $allLiveLocal = $liveLocalQuery->take(12)->get();
 
+        $delayedLocalMatches = \App\Models\LocalMatch::upcomingLocal()
+            ->get()
+            ->filter(fn ($m) => $m->isDelayedAwaitingUpdate() && ! $m->isHiddenFromListings())
+            ->take(3)
+            ->values();
+
         if ($allLiveLocal->isNotEmpty()) {
             $localMatchesMode = 'live';
             if ($user && ($user->city || $user->state)) {
@@ -333,7 +339,11 @@ class HomeLiveScores extends Component
                 $localMatches = $allLiveLocal->take(4);
             }
         } else {
-            $upcomingLocal = \App\Models\LocalMatch::upcomingLocal()->take(3)->get();
+            $upcomingLocal = \App\Models\LocalMatch::upcomingLocal()
+                ->get()
+                ->reject(fn ($m) => $m->isTossDoneStartPending() || $m->isDelayedAwaitingUpdate() || $m->isHiddenFromListings())
+                ->take(3)
+                ->values();
             if ($upcomingLocal->isNotEmpty()) {
                 $localMatchesMode = 'upcoming';
                 $localMatches = $upcomingLocal;
@@ -592,6 +602,7 @@ class HomeLiveScores extends Component
             'matches' => $currentMatches,
             'localMatches' => $localMatches,
             'localMatchesMode' => $localMatchesMode,
+            'delayedLocalMatches' => $delayedLocalMatches,
             'featuredNews' => $featuredNews,
             'recentNews' => $recentNews,
             'activePoll' => $activePoll,

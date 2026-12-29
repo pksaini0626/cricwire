@@ -699,8 +699,16 @@
                         })->values()
                         : $localCollection->values();
 
-                    $liveLocalMatch = $cityLocalMatches->first(fn ($lm) => in_array($lm->status, [\App\Models\LocalMatch::STATUS_LIVE, \App\Models\LocalMatch::STATUS_INNINGS_BREAK], true));
-                    $upcomingLocalMatches = $cityLocalMatches->reject(fn ($lm) => in_array($lm->status, [\App\Models\LocalMatch::STATUS_LIVE, \App\Models\LocalMatch::STATUS_INNINGS_BREAK], true))->take(3)->values();
+                    $liveLocalMatch = $cityLocalMatches->first(fn ($lm) => $lm->isLiveSectionMatch());
+                    $upcomingLocalMatches = $cityLocalMatches->reject(fn ($lm) => $lm->isLiveSectionMatch() || $lm->isDelayedAwaitingUpdate() || $lm->isHiddenFromListings())->take(3)->values();
+                    $delayedCityMatches = collect($delayedLocalMatches ?? [])->filter(function ($lm) use ($hasDistrict, $activeDistrict, $normalizeCity) {
+                        if (! $hasDistrict) {
+                            return true;
+                        }
+                        $mCity = $normalizeCity($lm->city ?: ($lm->ground_city ?: ''));
+
+                        return $mCity !== '' && strcasecmp($mCity, $activeDistrict) === 0;
+                    })->values();
 
                     $featuredMatch = $liveLocalMatch ?? $upcomingLocalMatches->first();
 
@@ -824,6 +832,28 @@
 
                         <!-- Right Panel (~7 cols): Featured Match Card / Multi-Card Grid -->
                         <div class="lg:col-span-7 min-w-0 order-1 lg:order-2">
+                            @if($delayedCityMatches->isNotEmpty())
+                                <div class="rounded-2xl bg-white border border-amber-300 p-4 space-y-3">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <h3 class="text-sm font-bold text-slate-900">Delayed matches</h3>
+                                        <span class="text-[11px] text-slate-500">{{ $delayedCityMatches->count() }} awaiting update</span>
+                                    </div>
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                        @foreach($delayedCityMatches as $dm)
+                                            <a href="{{ $dm->canonicalUrl() }}" wire:navigate class="rounded-xl border border-amber-200 bg-amber-50/60 p-3 space-y-1.5 hover:border-amber-400 transition-colors">
+                                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                                    <span class="{{ $dm->displayStatusBadgeClasses() }}">{{ $dm->displayStatusLabel() }}</span>
+                                                    <span class="text-[11px] text-slate-600">{{ $dm->scheduled_at?->copy()->timezone('Asia/Kolkata')->format('d M, h:i A') }}</span>
+                                                </div>
+                                                <div class="text-sm font-semibold text-slate-900 leading-snug">{{ $dm->teamA?->name ?? 'Team A' }} <span class="text-slate-400 font-normal">vs</span> {{ $dm->teamB?->name ?? 'Team B' }}</div>
+                                                @if($dm->delayPublicLine())
+                                                    <p class="text-[11px] text-slate-700 break-words">{{ $dm->delayPublicLine() }}</p>
+                                                @endif
+                                            </a>
+                                        @endforeach
+                                    </div>
+                                </div>
+                            @endif
                             @if($liveLocalMatch)
                                 @php
                                     $cityLabel = $normalizeCity($liveLocalMatch->city ?: ($liveLocalMatch->ground_city ?: 'Yamunanagar'));
@@ -849,11 +879,8 @@
                                                     {{ $liveLocalMatch->overs }} Overs
                                                 </span>
                                             @endif
-                                            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-rose-500/15 border border-rose-500/30 text-rose-300 text-[11px] font-semibold">
-                                                <svg class="w-2 h-2 shrink-0" viewBox="0 0 8 8" fill="currentColor" aria-hidden="true">
-                                                    <circle cx="4" cy="4" r="4" />
-                                                </svg>
-                                                <span>Live</span>
+                                            <span class="{{ $liveLocalMatch->displayStatusBadgeClasses() }}">
+                                                {{ $liveLocalMatch->displayStatusLabel() }}
                                             </span>
                                         </div>
                                     </div>
@@ -929,8 +956,8 @@
                                                     <span class="px-2 py-0.5 rounded-full bg-slate-800/90 border border-slate-300 text-slate-800 text-[11px] font-medium">
                                                         {{ $lm->overs }} Overs
                                                     </span>
-                                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 text-[11px] font-medium">
-                                                        Upcoming
+                                                    <span class="{{ $lm->displayStatusBadgeClasses() }}">
+                                                        {{ $lm->displayStatusLabel() }}
                                                     </span>
                                                 </div>
                                             </div>
@@ -1027,12 +1054,8 @@
                                             <span class="px-2.5 py-1 rounded-full bg-slate-800/90 border border-slate-300 text-slate-800 text-[11px] font-medium">
                                                 {{ $cardOvers }} Overs
                                             </span>
-                                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/12 border border-emerald-500/30 text-emerald-300 text-[11px] font-semibold">
-                                                <svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                    <circle cx="12" cy="12" r="9" />
-                                                    <path d="M12 7v5l3 2" />
-                                                </svg>
-                                                <span>Upcoming</span>
+                                            <span class="{{ $singleMatch ? $singleMatch->displayStatusBadgeClasses() : 'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold border-emerald-500/40 bg-emerald-500/15 text-emerald-700' }}">
+                                                {{ $singleMatch ? $singleMatch->displayStatusLabel() : 'Upcoming' }}
                                             </span>
                                         </div>
                                     </div>

@@ -24,6 +24,7 @@ class LocalTournamentManage extends Component
     public string $contactName = '';
     public string $contactNumber = '';
     public string $contactVisibility = 'logged_in';
+    public bool $shareAbandonedPoints = true;
     public ?string $flashMessage = null;
     public ?string $errorMessage = null;
 
@@ -39,6 +40,7 @@ class LocalTournamentManage extends Component
         $this->contactName = (string) ($this->tournament->organizer_contact_name ?? '');
         $this->contactNumber = (string) ($this->tournament->organizer_contact_number ?? '');
         $this->contactVisibility = $this->tournament->organizer_contact_visibility ?: 'logged_in';
+        $this->shareAbandonedPoints = (bool) ($this->tournament->share_abandoned_no_result_points ?? true);
     }
 
     public function approveRequest(int $requestId): void
@@ -162,6 +164,7 @@ class LocalTournamentManage extends Component
             'organizer_contact_name' => $this->contactName ?: null,
             'organizer_contact_number' => $this->contactNumber ?: null,
             'organizer_contact_visibility' => $this->contactVisibility,
+            'share_abandoned_no_result_points' => $this->shareAbandonedPoints,
         ]);
         $this->flashMessage = 'Tournament settings updated.';
         $this->refreshData();

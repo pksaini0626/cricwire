@@ -9,6 +9,9 @@ class LocalMatchChangeRequest extends Model
 {
     public const TYPE_RESCHEDULE = 'reschedule';
     public const TYPE_CANCEL = 'cancel';
+    public const TYPE_ABANDON = 'abandon';
+    public const TYPE_NO_RESULT = 'no_result';
+    public const TYPE_WALKOVER = 'walkover';
 
     public const STATUS_PENDING = 'pending';
     public const STATUS_APPROVED = 'approved';
@@ -19,6 +22,7 @@ class LocalMatchChangeRequest extends Model
         'type',
         'proposed_date',
         'proposed_time',
+        'proposed_present_team_id',
         'reason',
         'requested_by',
         'status',

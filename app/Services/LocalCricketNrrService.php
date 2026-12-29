@@ -144,14 +144,23 @@ class LocalCricketNrrService
                 $resolution = $hasResultResolution ? strtolower((string) ($match->result_resolution ?? 'normal')) : 'normal';
                 $winnerId = $match->winner_team_id ? (int) $match->winner_team_id : null;
 
-                // No Result / Abandoned / Cancelled -> NR points, 0 NRR impact
-                if (in_array($status, ['no_result', 'abandoned', 'cancelled'], true) || in_array($resolution, ['no_result', 'abandoned', 'cancelled'], true)) {
+                // Cancelled -> no points for anyone, excluded from standings counts
+                if ($status === 'cancelled' || $resolution === 'cancelled') {
+                    continue;
+                }
+
+                // No Result / Abandoned -> shared NR points by default, 0 NRR impact;
+                // tournament setting can turn sharing off (no points, match still counted)
+                if (in_array($status, ['no_result', 'abandoned'], true) || in_array($resolution, ['no_result', 'abandoned'], true)) {
+                    $sharePoints = $tournament->share_abandoned_no_result_points ?? true;
                     $stats[$teamAId]['matches_played']++;
                     $stats[$teamAId]['no_results']++;
-                    $stats[$teamAId]['points'] += $ptsNr;
                     $stats[$teamBId]['matches_played']++;
                     $stats[$teamBId]['no_results']++;
-                    $stats[$teamBId]['points'] += $ptsNr;
+                    if ($sharePoints) {
+                        $stats[$teamAId]['points'] += $ptsNr;
+                        $stats[$teamBId]['points'] += $ptsNr;
+                    }
                     continue;
                 }
 

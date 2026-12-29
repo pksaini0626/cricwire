@@ -567,7 +567,31 @@
                     </button>
 
                     <button type="button" wire:click="setLiveBreakStatus('rain_delay')" class="w-full text-left px-4 py-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-sm font-bold text-sky-700 transition">
-                        ðŸŒ§ï¸ Rain Delay
+                        Rain Delay
+                    </button>
+
+                    <button type="button" wire:click="openTimingModal('delay')" class="w-full text-left px-4 py-3 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-sm font-bold text-amber-800 transition">
+                        Add Delay Update
+                        <span class="block text-[11px] font-normal text-slate-600">Reason, note and next update time for players and fans</span>
+                    </button>
+
+                    @if ($match->status === \App\Models\LocalMatch::STATUS_LIVE)
+                        <button type="button" wire:click="openTimingModal('interrupt')" class="w-full text-left px-4 py-3 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-300 text-sm font-bold text-rose-700 transition">
+                            Interrupt Play
+                            <span class="block text-[11px] font-normal text-slate-600">Pause play for rain, bad light or ground issues</span>
+                        </button>
+                    @elseif ($match->status === \App\Models\LocalMatch::STATUS_INTERRUPTED)
+                        <button type="button" wire:click="resumePlay" class="w-full text-left px-4 py-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-sm font-bold text-emerald-700 transition">
+                            Resume Play
+                        </button>
+                    @endif
+
+                    <button type="button" wire:click="openTimingModal('overs')" class="w-full text-left px-4 py-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-sm font-bold text-slate-800 transition">
+                        Reduce Overs
+                    </button>
+
+                    <button type="button" wire:click="openTimingModal('target')" class="w-full text-left px-4 py-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-sm font-bold text-slate-800 transition">
+                        Revised Target
                     </button>
 
                     <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-2">
@@ -584,6 +608,63 @@
                         @endif
                     </div>
                 </div>
+            </div>
+        </div>
+    @endif
+
+    {{-- Match Timing Bottom-Sheet --}}
+    @if ($showTimingSheet)
+        <div class="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 p-0 sm:p-4" wire:click.self="$set('showTimingSheet', false)">
+            <div class="w-full max-w-md max-h-[88dvh] overflow-y-auto rounded-t-2xl sm:rounded-2xl border border-slate-200 bg-white p-5 space-y-3">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-base font-bold text-slate-900">
+                        {{ $timingForm === 'interrupt' ? 'Interrupt Play' : ($timingForm === 'overs' ? 'Reduce Overs' : ($timingForm === 'target' ? 'Revised Target' : 'Add Delay Update')) }}
+                    </h3>
+                    <button type="button" wire:click="$set('showTimingSheet', false)" class="text-slate-600 text-sm font-bold">Close</button>
+                </div>
+                @if ($timingError)
+                    <div class="rounded-lg border border-rose-300 bg-rose-50 px-3 py-2 text-sm text-rose-800">{{ $timingError }}</div>
+                @endif
+
+                @if ($timingForm === 'delay' || $timingForm === 'interrupt')
+                    <form wire:submit.prevent="{{ $timingForm === 'interrupt' ? 'interruptPlay' : 'saveTimingDelayUpdate' }}" class="space-y-3">
+                        <div>
+                            <label class="block text-xs font-medium text-slate-700 mb-1">Reason</label>
+                            <select wire:model="timingReason" class="w-full min-h-[44px] rounded-xl border border-slate-300 bg-slate-50 px-3 text-sm text-slate-900">
+                                <option value="rain">Rain</option>
+                                <option value="wet_outfield">Wet outfield</option>
+                                <option value="team_late">Team late</option>
+                                <option value="ground_issue">Ground issue</option>
+                                <option value="light_issue">Bad light</option>
+                                <option value="scorer_late">Scorer late</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-700 mb-1">Note</label>
+                            <textarea wire:model="timingNote" rows="2" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-900" placeholder="Short update"></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-700 mb-1">Next update expected at (optional)</label>
+                            <input type="datetime-local" wire:model="timingExpectedUpdate" class="w-full min-h-[44px] rounded-xl border border-slate-300 bg-slate-50 px-3 text-sm text-slate-900">
+                        </div>
+                        <button type="submit" wire:loading.attr="disabled" class="w-full min-h-[48px] rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-sm font-bold disabled:opacity-60">
+                            {{ $timingForm === 'interrupt' ? 'Interrupt Play' : 'Save Delay Update' }}
+                        </button>
+                    </form>
+                @elseif ($timingForm === 'overs')
+                    <form wire:submit.prevent="saveReducedOvers" class="space-y-3">
+                        <input type="number" min="1" step="1" wire:model="timingNewOvers" required placeholder="New overs" class="w-full min-h-[44px] rounded-xl border border-slate-300 bg-slate-50 px-3 text-sm text-slate-900">
+                        <input type="text" wire:model="timingNote" placeholder="Reason (optional)" class="w-full min-h-[44px] rounded-xl border border-slate-300 bg-slate-50 px-3 text-sm text-slate-900">
+                        <button type="submit" wire:loading.attr="disabled" class="w-full min-h-[48px] rounded-xl bg-slate-900 text-white text-sm font-bold disabled:opacity-60">Save Reduced Overs</button>
+                    </form>
+                @elseif ($timingForm === 'target')
+                    <form wire:submit.prevent="saveRevisedTarget" class="space-y-3">
+                        <input type="number" min="1" wire:model="timingTargetRuns" required placeholder="Target runs" class="w-full min-h-[44px] rounded-xl border border-slate-300 bg-slate-50 px-3 text-sm text-slate-900">
+                        <input type="text" wire:model="timingTargetReason" required placeholder="Reason (required)" class="w-full min-h-[44px] rounded-xl border border-slate-300 bg-slate-50 px-3 text-sm text-slate-900">
+                        <button type="submit" wire:loading.attr="disabled" class="w-full min-h-[48px] rounded-xl bg-slate-900 text-white text-sm font-bold disabled:opacity-60">Save Revised Target</button>
+                    </form>
+                @endif
             </div>
         </div>
     @endif

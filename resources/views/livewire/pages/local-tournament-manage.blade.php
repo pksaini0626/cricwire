@@ -138,6 +138,13 @@
                 <input type="text" wire:model="contactNumber" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
             </div>
         </div>
+        <label class="flex items-start gap-2 pt-2 text-sm text-slate-800">
+            <input type="checkbox" wire:model="shareAbandonedPoints" class="mt-1 h-4 w-4 rounded border-slate-300">
+            <span>
+                Share points when a match is abandoned or has no result
+                <span class="block text-xs text-slate-600">When off, both teams get 0 points for abandoned and no-result matches. Cancelled matches never give points.</span>
+            </span>
+        </label>
         <div class="flex justify-between items-center pt-2">
             <button wire:click="saveSettings" class="px-4 py-2 rounded-lg bg-emerald-600 text-white text-sm font-semibold">Save Settings</button>
             @if($tournament->status !== 'cancelled')

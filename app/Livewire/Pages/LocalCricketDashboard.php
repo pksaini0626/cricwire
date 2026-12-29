@@ -273,8 +273,35 @@ class LocalCricketDashboard extends Component
             ->take(10)
             ->get();
 
+        $timingService = app(\App\Services\MatchTimingService::class);
+        $actionRequiredMatches = $baseFeedQuery()
+            ->where(function ($w) {
+                $w->where(function ($q) {
+                    $q->where('status', LocalMatch::STATUS_SCHEDULED)
+                        ->whereNull('actual_start_at')
+                        ->where('scheduled_at', '<=', now()->subMinutes(30));
+                })->orWhere('status', LocalMatch::STATUS_INTERRUPTED);
+            })
+            ->orderBy('scheduled_at')
+            ->take(20)
+            ->get()
+            ->filter(function ($m) use ($timingService, $user) {
+                if ($m->status === LocalMatch::STATUS_INTERRUPTED) {
+                    return $timingService->canInterruptOrResume($user, $m);
+                }
+
+                if ($m->last_status_updated_at && $m->last_status_updated_at->gt(now()->subMinutes(30))) {
+                    return false;
+                }
+
+                return $timingService->canDelayUpdate($user, $m) || $timingService->canStartLate($user, $m);
+            })
+            ->take(5)
+            ->values();
+
         return view('livewire.pages.local-cricket-dashboard', [
             'user' => $user,
+            'actionRequiredMatches' => $actionRequiredMatches,
             'isCreator' => $isCreator,
             'isOrganizer' => $isOrganizer,
             'isScorer' => $isScorer,
@@ -309,54 +336,24 @@ class LocalCricketDashboard extends Component
             return;
         }
 
-        if (in_array($match->status, [LocalMatch::STATUS_LIVE, LocalMatch::STATUS_INNINGS_BREAK, LocalMatch::STATUS_COMPLETED], true)) {
-            session()->flash('error', 'Cannot approve request after match has started.');
+        try {
+            if ($req->type === LocalMatchChangeRequest::TYPE_CANCEL) {
+                app(\App\Services\MatchTimingService::class)->cancelMatch($match, $user, $req->reason ?: 'Cancelled by organiser');
+                $req->update([
+                    'status' => LocalMatchChangeRequest::STATUS_APPROVED,
+                    'reviewed_by' => $user->id,
+                    'reviewed_at' => now(),
+                ]);
+            } else {
+                app(\App\Services\MatchTimingService::class)->acceptChangeProposal($req, $user);
+            }
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            session()->flash('error', collect($e->errors())->flatten()->first() ?: 'Could not approve this request.');
+            return;
+        } catch (\Illuminate\Auth\Access\AuthorizationException $e) {
+            session()->flash('error', 'You are not allowed to approve this request.');
             return;
         }
-
-        DB::transaction(function () use ($req, $match, $user) {
-            $lockedReq = LocalMatchChangeRequest::lockForUpdate()->findOrFail($req->id);
-            if ($lockedReq->status !== LocalMatchChangeRequest::STATUS_PENDING) {
-                return;
-            }
-
-            $lockedReq->update([
-                'status' => LocalMatchChangeRequest::STATUS_APPROVED,
-                'reviewed_by' => $user->id,
-                'reviewed_at' => now(),
-            ]);
-
-            if ($lockedReq->type === LocalMatchChangeRequest::TYPE_RESCHEDULE && $lockedReq->proposed_date && $lockedReq->proposed_time) {
-                $startsAt = Carbon::parse(
-                    $lockedReq->proposed_date->format('Y-m-d') . ' ' . $lockedReq->proposed_time,
-                    'Asia/Kolkata'
-                );
-
-                $match->update([
-                    'starts_at' => $startsAt,
-                    'scheduled_at' => $startsAt,
-                    'status' => LocalMatch::STATUS_SCHEDULED,
-                ]);
-            } elseif ($lockedReq->type === LocalMatchChangeRequest::TYPE_CANCEL) {
-                $match->update([
-                    'status' => LocalMatch::STATUS_CANCELLED,
-                    'cancellation_reason' => $lockedReq->reason,
-                    'cancelled_by_user_id' => $user->id,
-                    'cancelled_at' => now(),
-                ]);
-            }
-        });
-
-        $service = app(LocalMatchService::class);
-        $label = $req->type === LocalMatchChangeRequest::TYPE_CANCEL ? 'Match Cancelled' : 'Match Rescheduled';
-        $service->notifyUsers(
-            $service->matchStakeholders($match->fresh()),
-            'local_match_request_approved',
-            $label,
-            "The {$req->type} request for {$match->teamA?->name} vs {$match->teamB?->name} has been approved.",
-            $match->canonicalUrl(),
-            ['local_match_id' => $match->id]
-        );
 
         session()->flash('local_role_saved', 'Request approved.');
     }
@@ -373,11 +370,15 @@ class LocalCricketDashboard extends Component
             return;
         }
 
-        $req->update([
-            'status' => LocalMatchChangeRequest::STATUS_REJECTED,
-            'reviewed_by' => $user->id,
-            'reviewed_at' => now(),
-        ]);
+        try {
+            app(\App\Services\MatchTimingService::class)->rejectChangeProposal($req, $user);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            session()->flash('error', collect($e->errors())->flatten()->first() ?: 'Could not reject this request.');
+            return;
+        } catch (\Illuminate\Auth\Access\AuthorizationException $e) {
+            session()->flash('error', 'You are not allowed to reject this request.');
+            return;
+        }
 
         session()->flash('local_role_saved', 'Request rejected.');
     }

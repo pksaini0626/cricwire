@@ -21,6 +21,13 @@ class LocalMatch extends Model
     public const STATUS_DISPUTED = 'disputed';
     public const STATUS_COMPLETED = 'completed';
     public const STATUS_CANCELLED = 'cancelled';
+    public const STATUS_INTERRUPTED = 'interrupted';
+    public const STATUS_ABANDONED = 'abandoned';
+    public const STATUS_NO_RESULT = 'no_result';
+    public const STATUS_WALKOVER = 'walkover';
+    public const STATUS_EXPIRED = 'expired';
+
+    public const DELAY_REASONS = ['rain', 'wet_outfield', 'team_late', 'ground_issue', 'light_issue', 'scorer_late', 'other'];
 
     public const TOSS_PENDING = 'pending';
     public const TOSS_COMPLETED = 'completed';
@@ -83,6 +90,20 @@ class LocalMatch extends Model
         'overlay_token_rotated_at',
         'overlay_version',
         'scheduled_at',
+        'reporting_at',
+        'actual_start_at',
+        'delay_reason',
+        'delay_note',
+        'expected_next_update_at',
+        'last_status_updated_by_user_id',
+        'last_status_updated_at',
+        'abandon_reason',
+        'no_result_reason',
+        'abandoned_at',
+        'walkover_reason',
+        'walkover_present_team_id',
+        'reschedule_count',
+        'revised_target_runs',
         'captain_reminder_sent_at',
         'starts_at',
         'match_timing',
@@ -142,7 +163,267 @@ class LocalMatch extends Model
             'overlay_version' => 'integer',
             'prizes' => 'array',
             'prize_winners' => 'array',
+            'reporting_at' => 'datetime',
+            'actual_start_at' => 'datetime',
+            'expected_next_update_at' => 'datetime',
+            'last_status_updated_at' => 'datetime',
+            'abandoned_at' => 'datetime',
+            'reschedule_count' => 'integer',
+            'revised_target_runs' => 'integer',
         ];
+    }
+
+    public function statusHistories(): HasMany
+    {
+        return $this->hasMany(LocalMatchStatusHistory::class, 'local_match_id')->orderBy('id');
+    }
+
+    public function lastStatusUpdatedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'last_status_updated_by_user_id');
+    }
+
+    public function isDelayedAwaitingUpdate(): bool
+    {
+        if ($this->status !== self::STATUS_SCHEDULED || $this->actual_start_at !== null) {
+            return false;
+        }
+
+        if ($this->toss_status === self::TOSS_COMPLETED) {
+            return false;
+        }
+
+        if ($this->scheduled_at === null) {
+            return false;
+        }
+
+        return $this->scheduled_at->copy()->addMinutes(15)->isPast();
+    }
+
+    public function isTossDoneStartPending(): bool
+    {
+        return $this->status === self::STATUS_SCHEDULED
+            && $this->actual_start_at === null
+            && $this->toss_status === self::TOSS_COMPLETED;
+    }
+
+    public function isLiveSectionMatch(): bool
+    {
+        return in_array($this->status, [self::STATUS_LIVE, self::STATUS_INNINGS_BREAK, self::STATUS_INTERRUPTED], true)
+            || $this->isTossDoneStartPending();
+    }
+
+    public function isHiddenFromListings(): bool
+    {
+        if ($this->actual_start_at !== null || $this->isTossDoneStartPending()) {
+            return false;
+        }
+
+        if (! in_array($this->status, [self::STATUS_SCHEDULED, self::STATUS_VENUE_PENDING, 'upcoming'], true)) {
+            return false;
+        }
+
+        $candidates = array_filter([$this->scheduled_at, $this->starts_at, $this->last_status_updated_at]);
+        if (! $candidates) {
+            return false;
+        }
+
+        $latest = collect($candidates)->sortByDesc(fn ($dt) => $dt->timestamp)->first();
+
+        return $latest->copy()->addHours(2)->isPast();
+    }
+
+    public function delayReasonText(?string $reason = null): ?string
+    {
+        $reason = $reason ?? $this->delay_reason;
+
+        return match ($reason) {
+            'rain' => 'rain',
+            'wet_outfield' => 'wet outfield',
+            'team_late' => 'team late',
+            'ground_issue' => 'ground issue',
+            'light_issue' => 'bad light',
+            'scorer_late' => 'scorer late',
+            'other' => 'other reason',
+            default => null,
+        };
+    }
+
+    public function displayStatusKey(): string
+    {
+        if (in_array($this->status, [
+            self::STATUS_COMPLETED,
+            self::STATUS_ABANDONED,
+            self::STATUS_NO_RESULT,
+            self::STATUS_WALKOVER,
+            self::STATUS_CANCELLED,
+            self::STATUS_EXPIRED,
+            self::STATUS_PENDING_CONFIRMATION,
+            self::STATUS_DISPUTED,
+        ], true)) {
+            return $this->status;
+        }
+
+        if ($this->status === self::STATUS_LIVE) {
+            return 'live';
+        }
+
+        if ($this->status === self::STATUS_INTERRUPTED) {
+            return 'interrupted';
+        }
+
+        if ($this->isDelayedAwaitingUpdate()) {
+            return 'delayed';
+        }
+
+        if ($this->isTossDoneStartPending()) {
+            return 'toss_done';
+        }
+
+        if (in_array($this->status, [self::STATUS_SCHEDULED, 'upcoming'], true)
+            && $this->actual_start_at === null
+            && (int) ($this->reschedule_count ?? 0) > 0) {
+            return 'rescheduled';
+        }
+
+        if (in_array($this->status, [self::STATUS_SCHEDULED, 'upcoming'], true)
+            && $this->actual_start_at === null
+            && $this->scheduled_at !== null
+            && $this->scheduled_at->isPast()) {
+            return 'toss_pending';
+        }
+
+        if ($this->status === self::STATUS_INNINGS_BREAK) {
+            return 'innings_break';
+        }
+
+        return 'upcoming';
+    }
+
+    public function displayStatusLabel(): string
+    {
+        $teamName = null;
+        if ($this->status === self::STATUS_WALKOVER) {
+            $winningId = $this->winner_team_id ?: $this->walkover_present_team_id;
+            if ((int) $winningId === (int) $this->team_a_id) {
+                $teamName = $this->teamA?->name;
+            } elseif ((int) $winningId === (int) $this->team_b_id) {
+                $teamName = $this->teamB?->name;
+            }
+        }
+
+        return match ($this->displayStatusKey()) {
+            'completed' => 'Completed',
+            'abandoned' => trim('Abandoned'.($this->abandon_reason ? ' - '.$this->abandon_reason : '')),
+            'no_result' => 'No result',
+            'walkover' => trim('Walkover'.($teamName ? ' - '.$teamName : '')),
+            'cancelled' => trim('Cancelled'.($this->cancellation_reason ? ' - '.$this->cancellation_reason : '')),
+            'expired' => 'Expired',
+            'pending_confirmation' => 'Result pending confirmation',
+            'disputed' => 'Disputed',
+            'live' => 'Live',
+            'interrupted' => $this->delay_reason
+                ? 'Play interrupted - '.$this->delayReasonText()
+                : 'Play interrupted',
+            'delayed' => $this->delay_reason
+                ? 'Delayed due to '.$this->delayReasonText()
+                : 'Delayed awaiting update',
+            'toss_done' => 'Toss done - start pending',
+            'rescheduled' => 'Rescheduled to '.($this->scheduled_at?->copy()->timezone('Asia/Kolkata')->format('d M Y, h:i A') ?? 'a new time'),
+            'toss_pending' => 'Toss pending',
+            'innings_break' => 'Live - innings break',
+            default => 'Upcoming',
+        };
+    }
+
+    public function displayStatusBadgeClasses(): string
+    {
+        $color = match ($this->displayStatusKey()) {
+            'live', 'completed', 'innings_break', 'upcoming' => 'border-emerald-500/40 bg-emerald-500/15 text-emerald-700',
+            'abandoned', 'no_result', 'walkover', 'pending_confirmation', 'delayed' => 'border-amber-500/40 bg-amber-500/15 text-amber-700',
+            'interrupted', 'cancelled', 'disputed' => 'border-rose-500/40 bg-rose-500/15 text-rose-700',
+            default => 'border-slate-300 bg-slate-100 text-slate-700',
+        };
+
+        return 'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold '.$color;
+    }
+
+    public function lastStatusUpdatedRoleLabel(): ?string
+    {
+        $userId = $this->last_status_updated_by_user_id;
+        if (! $userId) {
+            return null;
+        }
+
+        $userId = (int) $userId;
+        $scorerIds = $this->scorers()->pluck('user_id')->map(fn ($id) => (int) $id)->push((int) $this->scorer_id);
+        if ($scorerIds->contains($userId)) {
+            return 'Scorer';
+        }
+
+        $organizerIds = array_filter([(int) $this->organizer_id, (int) $this->tournament?->organizer_id]);
+        if (in_array($userId, $organizerIds, true)) {
+            return 'Organiser';
+        }
+
+        if ((int) $this->creator_id === $userId) {
+            return 'Creator';
+        }
+
+        $captainIds = array_filter([
+            (int) $this->team_a_captain_id,
+            (int) $this->team_b_captain_id,
+            (int) $this->teamACaptain?->id,
+            (int) $this->teamBCaptain?->id,
+        ]);
+        if (in_array($userId, $captainIds, true)) {
+            return 'Captain';
+        }
+
+        return 'Match staff';
+    }
+
+    public function delayPublicLine(): ?string
+    {
+        $hasDelayInfo = $this->delay_reason !== null || $this->delay_note !== null || $this->expected_next_update_at !== null;
+
+        if (! $hasDelayInfo && $this->status !== self::STATUS_INTERRUPTED) {
+            return null;
+        }
+
+        $parts = [];
+        if ($this->delay_reason) {
+            $parts[] = 'Reason: '.$this->delayReasonText();
+        }
+        if ($this->delay_note) {
+            $parts[] = $this->delay_note;
+        }
+        if ($this->expected_next_update_at) {
+            $parts[] = 'Next update by '.$this->expected_next_update_at->copy()->timezone('Asia/Kolkata')->format('d M, h:i A').' IST';
+        }
+        if ($this->last_status_updated_at) {
+            $role = $this->lastStatusUpdatedRoleLabel();
+            $parts[] = 'Last updated '.$this->last_status_updated_at->copy()->timezone('Asia/Kolkata')->format('d M, h:i A').' IST'
+                .($role ? ' by '.$role : '');
+        }
+
+        return $parts ? implode(' - ', $parts) : null;
+    }
+
+    public function sharePreviewText(): string
+    {
+        $teamA = $this->teamA?->name ?? 'Team A';
+        $teamB = $this->teamB?->name ?? 'Team B';
+
+        return "{$teamA} vs {$teamB} - {$this->displayStatusLabel()}";
+    }
+
+    public function sharePreviewDescription(): string
+    {
+        $extra = $this->overs ? " {$this->overs}-over local cricket match" : ' Local cricket match';
+        $place = collect([$this->ground_name, $this->city, $this->state])->filter()->implode(', ');
+
+        return $this->sharePreviewText().'.'.$extra.($place ? " at {$place}" : '').' on Cricwire.';
     }
 
     public function organizer(): BelongsTo
@@ -439,7 +720,14 @@ class LocalMatch extends Model
     public function scopeLiveLocal($query)
     {
         return $query->with(['teamA', 'teamB', 'tournament', 'innings'])
-            ->whereIn('status', [self::STATUS_LIVE, self::STATUS_INNINGS_BREAK])
+            ->where(function ($w) {
+                $w->whereIn('status', [self::STATUS_LIVE, self::STATUS_INNINGS_BREAK, self::STATUS_INTERRUPTED])
+                    ->orWhere(function ($q) {
+                        $q->where('status', self::STATUS_SCHEDULED)
+                            ->where('toss_status', self::TOSS_COMPLETED)
+                            ->whereNull('actual_start_at');
+                    });
+            })
             ->orderByDesc('starts_at')
             ->orderByDesc('updated_at');
     }
@@ -447,11 +735,7 @@ class LocalMatch extends Model
     public function scopeUpcomingLocal($query)
     {
         return $query->with(['teamA', 'teamB', 'tournament', 'innings'])
-            ->whereIn('status', [self::STATUS_SCHEDULED, 'upcoming'])
-            ->where(function ($w) {
-                $w->whereNull('starts_at')
-                    ->orWhere('starts_at', '>=', now()->subHours(2));
-            })
+            ->whereIn('status', [self::STATUS_SCHEDULED, self::STATUS_VENUE_PENDING, 'upcoming'])
             ->orderBy('starts_at');
     }
 
