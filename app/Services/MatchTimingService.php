@@ -628,6 +628,54 @@ class MatchTimingService
         });
     }
 
+    /**
+     * Matches with no ball bowled are closed 7 days after their scheduled time.
+     * Friendly/challenge matches expire; tournament matches stay in closure pending for the organiser.
+     *
+     * @return array{expired: int, closure_pending: int}
+     */
+    public function closeStaleMatches(): array
+    {
+        $cutoff = now()->subDays(7);
+        $result = ['expired' => 0, 'closure_pending' => 0];
+
+        $matches = LocalMatch::query()
+            ->whereIn('status', self::PRE_START_STATUSES)
+            ->whereNull('actual_start_at')
+            ->whereNull('ended_at')
+            ->whereNotNull('scheduled_at')
+            ->where('scheduled_at', '<', $cutoff)
+            ->whereDoesntHave('innings')
+            ->orderBy('id')
+            ->get();
+
+        foreach ($matches as $match) {
+            try {
+                if ($match->isTournament()) {
+                    if ($match->closure_pending_at === null) {
+                        $match->forceFill(['closure_pending_at' => now()])->save();
+                        $result['closure_pending']++;
+                    }
+                    continue;
+                }
+
+                if ($match->closure_pending_at !== null) {
+                    continue;
+                }
+
+                $this->expireMatch($match, null, 'No ball bowled within 7 days of the scheduled start time.');
+                $result['expired']++;
+            } catch (\Throwable $e) {
+                \Illuminate\Support\Facades\Log::warning('Match auto-close skipped', [
+                    'match_id' => $match->id,
+                    'error' => $e->getMessage(),
+                ]);
+            }
+        }
+
+        return $result;
+    }
+
     public function proposeChange(LocalMatch $match, User $actor, string $type, array $data = []): LocalMatchChangeRequest
     {
         if (! $match->isChallenge()) {
@@ -829,6 +877,8 @@ class MatchTimingService
         $updates = [
             'scheduled_at' => $newAt,
             'starts_at' => $newAt,
+            'closure_pending_at' => null,
+            'captain_reminder_sent_at' => null,
             'reschedule_count' => (int) ($locked->reschedule_count ?? 0) + 1,
             'last_status_updated_by_user_id' => $actor->id,
             'last_status_updated_at' => now(),
@@ -865,6 +915,9 @@ class MatchTimingService
             'status' => LocalMatch::STATUS_ABANDONED,
             'abandon_reason' => $reason,
             'abandoned_at' => now(),
+            'share_points_snapshot' => $locked->tournament_id
+                ? (bool) (LocalMatch::find($locked->id)?->tournament?->share_abandoned_no_result_points ?? true)
+                : null,
             'ended_at' => now(),
             'last_status_updated_by_user_id' => $actor->id,
             'last_status_updated_at' => now(),
@@ -885,6 +938,9 @@ class MatchTimingService
         $locked->fill([
             'status' => LocalMatch::STATUS_NO_RESULT,
             'no_result_reason' => $reason,
+            'share_points_snapshot' => $locked->tournament_id
+                ? (bool) (LocalMatch::find($locked->id)?->tournament?->share_abandoned_no_result_points ?? true)
+                : null,
             'ended_at' => now(),
             'last_status_updated_by_user_id' => $actor->id,
             'last_status_updated_at' => now(),
@@ -900,6 +956,13 @@ class MatchTimingService
 
     private function applyWalkover(LocalMatch $locked, User $actor, int $presentTeamId, string $reason, ?string $note): LocalMatchStatusHistory
     {
+        if (! $this->isWalkoverAvailable($locked)) {
+            $availableAt = $this->walkoverAvailableAt($locked);
+            throw ValidationException::withMessages([
+                'walkover' => 'A walkover can only be recorded 30 minutes after the scheduled start time'.($availableAt ? ' (from '.$availableAt->format('d M Y, h:i A').')' : '').'.',
+            ]);
+        }
+
         $oldStatus = $locked->status;
         $teamName = match ($presentTeamId) {
             (int) $locked->team_a_id => $locked->teamA?->name ?? 'Team A',

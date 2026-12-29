@@ -30,12 +30,18 @@ class LocalTeam extends Model
         'matches_played',
         'matches_won',
         'matches_lost',
+        'is_blocked',
+        'blocked_reason',
+        'blocked_at',
+        'blocked_by',
     ];
 
     protected $casts = [
         'matches_played' => 'integer',
         'matches_won' => 'integer',
         'matches_lost' => 'integer',
+        'is_blocked' => 'boolean',
+        'blocked_at' => 'datetime',
     ];
 
     public function creator(): BelongsTo
@@ -84,5 +90,20 @@ class LocalTeam extends Model
     public function isCaptainUserId(?int $userId): bool
     {
         return $userId !== null && $this->captain_user_id !== null && (int) $this->captain_user_id === (int) $userId;
+    }
+
+    public function isBlocked(): bool
+    {
+        return (bool) $this->is_blocked;
+    }
+
+    public function stateRecord(): BelongsTo
+    {
+        return $this->belongsTo(State::class, 'state_id');
+    }
+
+    public function cityRecord(): BelongsTo
+    {
+        return $this->belongsTo(City::class, 'city_id');
     }
 }

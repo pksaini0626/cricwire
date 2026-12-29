@@ -36,6 +36,7 @@ Schedule::command('cricket:lifecycle-tick')->everyMinute()->withoutOverlapping(2
 
 // Send 1-hour-before email reminders to both team captains for scheduled local matches
 Schedule::command('local-matches:remind-captains')->everyFiveMinutes()->withoutOverlapping();
+Schedule::command('local-matches:close-stale')->everyFifteenMinutes()->withoutOverlapping();
 
 // Auto-confirm local match results after 6 hours if neither captain disputes
 Schedule::command('local-matches:auto-confirm')->everyFifteenMinutes()->withoutOverlapping();

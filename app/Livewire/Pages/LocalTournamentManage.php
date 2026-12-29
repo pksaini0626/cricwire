@@ -159,6 +159,15 @@ class LocalTournamentManage extends Component
             'contactVisibility' => ['required', 'in:everyone,logged_in,hidden'],
         ]);
 
+        $oldShare = (bool) ($this->tournament->share_abandoned_no_result_points ?? true);
+        if ($oldShare !== $this->shareAbandonedPoints) {
+            \App\Models\LocalMatch::query()
+                ->where('tournament_id', $this->tournament->id)
+                ->whereIn('status', ['abandoned', 'no_result'])
+                ->whereNull('share_points_snapshot')
+                ->update(['share_points_snapshot' => $oldShare]);
+        }
+
         $this->tournament->update([
             'join_mode' => $this->joinMode,
             'organizer_contact_name' => $this->contactName ?: null,

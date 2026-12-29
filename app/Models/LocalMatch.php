@@ -104,6 +104,8 @@ class LocalMatch extends Model
         'walkover_present_team_id',
         'reschedule_count',
         'revised_target_runs',
+        'closure_pending_at',
+        'share_points_snapshot',
         'captain_reminder_sent_at',
         'starts_at',
         'match_timing',
@@ -149,6 +151,8 @@ class LocalMatch extends Model
             'stats_applied_at' => 'datetime',
             'scheduled_at' => 'datetime',
             'captain_reminder_sent_at' => 'datetime',
+            'closure_pending_at' => 'datetime',
+            'share_points_snapshot' => 'boolean',
             'toss_scheduled_at' => 'datetime',
             'starts_at' => 'datetime',
             'ended_at' => 'datetime',
@@ -272,6 +276,10 @@ class LocalMatch extends Model
             return 'interrupted';
         }
 
+        if ($this->closure_pending_at !== null && in_array($this->status, [self::STATUS_SCHEDULED, 'upcoming'], true) && $this->actual_start_at === null) {
+            return 'closure_pending';
+        }
+
         if ($this->isDelayedAwaitingUpdate()) {
             return 'delayed';
         }
@@ -319,6 +327,7 @@ class LocalMatch extends Model
             'walkover' => trim('Walkover'.($teamName ? ' - '.$teamName : '')),
             'cancelled' => trim('Cancelled'.($this->cancellation_reason ? ' - '.$this->cancellation_reason : '')),
             'expired' => 'Expired',
+            'closure_pending' => 'Closure pending',
             'pending_confirmation' => 'Result pending confirmation',
             'disputed' => 'Disputed',
             'live' => 'Live',
@@ -340,7 +349,7 @@ class LocalMatch extends Model
     {
         $color = match ($this->displayStatusKey()) {
             'live', 'completed', 'innings_break', 'upcoming' => 'border-emerald-500/40 bg-emerald-500/15 text-emerald-700',
-            'abandoned', 'no_result', 'walkover', 'pending_confirmation', 'delayed' => 'border-amber-500/40 bg-amber-500/15 text-amber-700',
+            'abandoned', 'no_result', 'walkover', 'pending_confirmation', 'delayed', 'closure_pending' => 'border-amber-500/40 bg-amber-500/15 text-amber-700',
             'interrupted', 'cancelled', 'disputed' => 'border-rose-500/40 bg-rose-500/15 text-rose-700',
             default => 'border-slate-300 bg-slate-100 text-slate-700',
         };

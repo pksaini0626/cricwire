@@ -152,7 +152,7 @@ class LocalCricketNrrService
                 // No Result / Abandoned -> shared NR points by default, 0 NRR impact;
                 // tournament setting can turn sharing off (no points, match still counted)
                 if (in_array($status, ['no_result', 'abandoned'], true) || in_array($resolution, ['no_result', 'abandoned'], true)) {
-                    $sharePoints = $tournament->share_abandoned_no_result_points ?? true;
+                    $sharePoints = $match->share_points_snapshot ?? ($tournament->share_abandoned_no_result_points ?? true);
                     $stats[$teamAId]['matches_played']++;
                     $stats[$teamAId]['no_results']++;
                     $stats[$teamBId]['matches_played']++;

@@ -22,6 +22,8 @@ class User extends Authenticatable implements FilamentUser
         'name',
         'captain_username',
         'email',
+        'phone',
+        'is_shadow',
         'password',
         'google_id',
         'avatar',
@@ -85,6 +87,7 @@ class User extends Authenticatable implements FilamentUser
             'battles_played' => 'integer',
             'battles_won' => 'integer',
             'age' => 'integer',
+            'is_shadow' => 'boolean',
             'hide_district' => 'boolean',
             'hide_age' => 'boolean',
             'is_verified' => 'boolean',
@@ -256,6 +259,11 @@ class User extends Authenticatable implements FilamentUser
     public function localMatches()
     {
         return $this->hasMany(LocalMatch::class, 'created_by_user_id');
+    }
+
+    public function localTeamMembers()
+    {
+        return $this->hasMany(LocalTeamMember::class, 'user_id');
     }
 
     public function playerRatingsReceived()
