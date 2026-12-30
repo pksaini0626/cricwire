@@ -111,8 +111,9 @@ class LocalChallengeCreate extends Component
             }
         }
 
-        $this->matchDate = now(config('app.timezone'))->format('Y-m-d');
-        $this->startTime = now(config('app.timezone'))->addMinutes(15)->format('H:i');
+        $defaultStart = now(config('app.timezone'))->addMinutes(15);
+        $this->matchDate = $defaultStart->format('Y-m-d');
+        $this->startTime = $defaultStart->format('H:i');
         $this->contactName = (string) ($user->name ?? '');
         $this->contactNumber = (string) ($user->whatsapp_number ?: $user->phone ?: '');
     }
@@ -223,9 +224,9 @@ class LocalChallengeCreate extends Component
     public function submit(TeamChallengeService $service): void
     {
         if ($this->scheduleMode === 'instant') {
-            $now = now(config('app.timezone'));
-            $this->matchDate = $now->format('Y-m-d');
-            $this->startTime = $now->copy()->addMinutes(5)->format('H:i');
+            $instantStart = now(config('app.timezone'))->addMinutes(5);
+            $this->matchDate = $instantStart->format('Y-m-d');
+            $this->startTime = $instantStart->format('H:i');
         }
 
         $this->validate([
