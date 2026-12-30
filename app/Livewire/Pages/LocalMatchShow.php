@@ -485,14 +485,44 @@ class LocalMatchShow extends Component
 
         $token = $this->match->scorer_invite_token ?: Str::random(32);
 
-        $this->match->update([
+        $existingExpiry = $this->match->scorer_pin_expires_at;
+        $expiry = ($existingExpiry && ! $this->match->isScorerPinExpired())
+            ? $existingExpiry
+            : $this->match->scorerPinExpiresAt();
+
+        $pinData = [
             'scorer_invite_token' => $token,
             'scorer_invite_pin' => $pin,
-        ]);
+        ];
+        if (\Illuminate\Support\Facades\Schema::hasColumn('local_matches', 'scorer_pin_expires_at')) {
+            $pinData['scorer_pin_expires_at'] = $expiry;
+        }
+        $this->match->update($pinData);
 
         $this->scorer_invite_pin = $pin;
         $this->match->refresh();
         session()->flash('success', 'Scorer invite link & 4-digit PIN ready.');
+    }
+
+    public function regenerateScorerPin(): void
+    {
+        abort_unless($this->canEditVenue, 403);
+
+        $pin = str_pad((string) random_int(0, 9999), 4, '0', STR_PAD_LEFT);
+        $token = $this->match->scorer_invite_token ?: Str::random(32);
+
+        $pinData = [
+            'scorer_invite_token' => $token,
+            'scorer_invite_pin' => $pin,
+        ];
+        if (\Illuminate\Support\Facades\Schema::hasColumn('local_matches', 'scorer_pin_expires_at')) {
+            $pinData['scorer_pin_expires_at'] = $this->match->scorerPinExpiresAt();
+        }
+        $this->match->update($pinData);
+
+        $this->scorer_invite_pin = $pin;
+        $this->match->refresh();
+        session()->flash('success', 'New PIN generated. The old PIN no longer works.');
     }
 
     public function removeScorer(int $scorerId): void

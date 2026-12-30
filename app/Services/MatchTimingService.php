@@ -1244,6 +1244,13 @@ class MatchTimingService
             if ($tournament) {
                 $this->nrr->recalculateTournamentStandings($tournament);
             }
+            if (\App\Services\LocalTournamentKnockoutService::isKnockout($match->stage_type)) {
+                try {
+                    app(\App\Services\LocalTournamentKnockoutService::class)->syncFromMatch($match);
+                } catch (\Throwable $e) {
+                    \Illuminate\Support\Facades\Log::warning('Knockout advance failed', ['match_id' => $match->id, 'error' => $e->getMessage()]);
+                }
+            }
         }
     }
 }

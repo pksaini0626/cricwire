@@ -121,8 +121,9 @@ class LocalCricketNrrService
             }
 
             $matchesQuery = LocalMatch::query()
+                ->with(['innings' => fn ($q) => $q->whereIn('innings_number', [1, 2])->orderBy('innings_number')])
                 ->where('tournament_id', $tournament->id)
-                ->whereIn('status', ['completed', 'finished', 'no_result', 'abandoned', 'cancelled', 'walkover']);
+                ->whereIn('status', ['completed', 'finished', 'tie', 'tied', 'super_over', 'no_result', 'abandoned', 'cancelled', 'walkover']);
 
             if ($hasStageType) {
                 $matchesQuery->where(function ($q) {
@@ -179,10 +180,7 @@ class LocalCricketNrrService
                 }
 
                 // Completed / Finished / Tie / Super Over -> use ONLY main match innings (1 & 2)
-                $innings = LocalInning::where('local_match_id', $match->id)
-                    ->whereIn('innings_number', [1, 2])
-                    ->orderBy('innings_number')
-                    ->get();
+                $innings = $match->innings;
 
                 $first = $innings->firstWhere('innings_number', 1);
                 $second = $innings->firstWhere('innings_number', 2);
@@ -464,5 +462,234 @@ class LocalCricketNrrService
                 'net_run_rate' => $nrr,
                 'updated_at' => now(),
             ]);
+    }
+
+    public const DEFAULT_TIEBREAKER_ORDER = ['points', 'nrr', 'wins', 'name'];
+
+    public const TIEBREAKER_LABELS = [
+        'points' => 'Points',
+        'nrr' => 'Net Run Rate',
+        'wins' => 'Wins',
+        'losses' => 'Fewer Losses',
+        'h2h' => 'Head-to-Head',
+        'name' => 'Team Name',
+    ];
+
+    public function tiebreakerOrder(LocalTournament $tournament): array
+    {
+        $allowed = array_keys(self::TIEBREAKER_LABELS);
+        $order = is_array($tournament->tiebreaker_order) ? $tournament->tiebreaker_order : [];
+        $order = array_values(array_filter($order, fn ($k) => in_array($k, $allowed, true)));
+        foreach (self::DEFAULT_TIEBREAKER_ORDER as $k) {
+            if (! in_array($k, $order, true)) {
+                $order[] = $k;
+            }
+        }
+
+        return $order;
+    }
+
+    /**
+     * @return \Illuminate\Support\Collection<int, \App\Models\LocalTeam>
+     */
+    public function sortedTeams(LocalTournament $tournament, $teams = null)
+    {
+        $teams = $teams ?? $tournament->teams;
+        $order = $this->tiebreakerOrder($tournament);
+        $h2h = in_array('h2h', $order, true) ? $this->headToHeadMap($tournament) : [];
+
+        return $teams->sort(function ($a, $b) use ($order, $h2h) {
+            foreach ($order as $key) {
+                $cmp = match ($key) {
+                    'points' => ((int) ($b->pivot->points ?? 0)) <=> ((int) ($a->pivot->points ?? 0)),
+                    'wins' => ((int) ($b->pivot->wins ?? 0)) <=> ((int) ($a->pivot->wins ?? 0)),
+                    'losses' => ((int) ($a->pivot->losses ?? 0)) <=> ((int) ($b->pivot->losses ?? 0)),
+                    'nrr' => round((float) ($b->pivot->net_run_rate ?? 0), 3) <=> round((float) ($a->pivot->net_run_rate ?? 0), 3),
+                    'h2h' => ((int) ($h2h[$a->id][$b->id] ?? 0)) <=> ((int) ($h2h[$b->id][$a->id] ?? 0)),
+                    default => 0,
+                };
+                if ($cmp !== 0) {
+                    return $cmp;
+                }
+            }
+
+            return strcasecmp((string) $a->name, (string) $b->name);
+        })->values();
+    }
+
+    /**
+     * Standings split into Overall + per-group tabs (group tabs only when groups exist).
+     *
+     * @return array<int, array{key: string, title: ?string, teams: \Illuminate\Support\Collection}>
+     */
+    public function standingsGroups(LocalTournament $tournament): array
+    {
+        $teams = $tournament->teams;
+        $groups = $tournament->groups()->get();
+
+        if ($groups->isEmpty()) {
+            return [['key' => 'overall', 'title' => null, 'teams' => $this->sortedTeams($tournament, $teams)]];
+        }
+
+        $tabs = [['key' => 'overall', 'title' => 'Overall', 'teams' => $this->sortedTeams($tournament, $teams)]];
+        foreach ($groups as $group) {
+            $tabs[] = [
+                'key' => 'group-'.$group->id,
+                'title' => $group->name,
+                'teams' => $this->sortedTeams(
+                    $tournament,
+                    $teams->filter(fn ($t) => (int) ($t->pivot->group_id ?? 0) === (int) $group->id)
+                ),
+            ];
+        }
+
+        return $tabs;
+    }
+
+    /**
+     * Last N results per team, newest first: [teamId => ['W','L','NR','T',...]].
+     */
+    public function formMap(LocalTournament $tournament, int $limit = 5): array
+    {
+        $matches = $this->finishedLeagueMatches($tournament)
+            ->sortBy(fn ($m) => sprintf(
+                '%s-%010d',
+                optional($m->last_status_updated_at ?? $m->updated_at)->format('YmdHis') ?? '00000000000000',
+                $m->id
+            ))
+            ->values();
+
+        $map = [];
+        foreach ($matches as $match) {
+            foreach ([(int) $match->team_a_id, (int) $match->team_b_id] as $tid) {
+                $outcome = $this->outcomeForTeam($match, $tid, $tournament);
+                if ($outcome !== null) {
+                    $map[$tid][] = $outcome;
+                }
+            }
+        }
+
+        foreach ($map as $tid => $list) {
+            $map[$tid] = array_slice(array_reverse($list), 0, $limit);
+        }
+
+        return $map;
+    }
+
+    /**
+     * Human warnings about matches that are not reflected in the table.
+     *
+     * @return array<int, string>
+     */
+    public function standingsWarnings(LocalTournament $tournament): array
+    {
+        $warnings = [];
+        $teamIds = $tournament->teams->pluck('id')->map(fn ($id) => (int) $id)->all();
+        $missingScores = 0;
+        $foreignTeams = 0;
+
+        foreach ($this->finishedLeagueMatches($tournament) as $match) {
+            $status = strtolower((string) $match->status);
+            $resolution = strtolower((string) ($match->result_resolution ?? 'normal'));
+            if ($status === 'cancelled' || $resolution === 'cancelled') {
+                continue;
+            }
+            if (! in_array((int) $match->team_a_id, $teamIds, true) || ! in_array((int) $match->team_b_id, $teamIds, true)) {
+                $foreignTeams++;
+                continue;
+            }
+            if (in_array($status, ['no_result', 'abandoned', 'walkover'], true) || in_array($resolution, ['no_result', 'abandoned', 'walkover', 'forfeit'], true)) {
+                continue;
+            }
+            $numbers = LocalInning::where('local_match_id', $match->id)->whereIn('innings_number', [1, 2])->pluck('innings_number')->unique();
+            if ($numbers->count() < 2) {
+                $missingScores++;
+            }
+        }
+
+        if ($missingScores > 0) {
+            $warnings[] = $missingScores.' completed match'.($missingScores === 1 ? '' : 'es').' has no full scorecard and is not counted in the table.';
+        }
+        if ($foreignTeams > 0) {
+            $warnings[] = $foreignTeams.' result'.($foreignTeams === 1 ? '' : 's').' involve a team that is not part of this tournament and '.($foreignTeams === 1 ? 'was' : 'were').' ignored.';
+        }
+
+        return $warnings;
+    }
+
+    /**
+     * @return array{teams: int, completed: int, total: int, remaining: int}
+     */
+    public function standingsSummary(LocalTournament $tournament): array
+    {
+        $matches = $this->finishedLeagueMatches($tournament);
+        $completed = $matches->reject(fn ($m) => strtolower((string) $m->status) === 'cancelled' || strtolower((string) ($m->result_resolution ?? '')) === 'cancelled')->count();
+        $total = $this->leagueMatchesQuery($tournament)->count();
+
+        return [
+            'teams' => $tournament->teams->count(),
+            'completed' => $completed,
+            'total' => $total,
+            'remaining' => max(0, $total - $completed),
+        ];
+    }
+
+    protected function finishedLeagueMatches(LocalTournament $tournament)
+    {
+        return $this->leagueMatchesQuery($tournament)
+            ->whereIn('status', ['completed', 'finished', 'tie', 'tied', 'super_over', 'no_result', 'abandoned', 'cancelled', 'walkover'])
+            ->orderBy('id')
+            ->get();
+    }
+
+    protected function leagueMatchesQuery(LocalTournament $tournament)
+    {
+        $query = LocalMatch::query()->where('tournament_id', $tournament->id);
+
+        if (Schema::hasColumn('local_matches', 'stage_type')) {
+            $query->where(function ($q) {
+                $q->whereNull('stage_type')->orWhereIn('stage_type', ['league', 'group']);
+            });
+        }
+
+        return $query;
+    }
+
+    protected function outcomeForTeam(LocalMatch $match, int $teamId, LocalTournament $tournament): ?string
+    {
+        $status = strtolower((string) $match->status);
+        $resolution = strtolower((string) ($match->result_resolution ?? 'normal'));
+        $winnerId = $match->winner_team_id ? (int) $match->winner_team_id : null;
+
+        if ($status === 'cancelled' || $resolution === 'cancelled') {
+            return null;
+        }
+        if (in_array($status, ['no_result', 'abandoned'], true) || in_array($resolution, ['no_result', 'abandoned'], true)) {
+            return 'NR';
+        }
+        if ($status === 'walkover' || in_array($resolution, ['walkover', 'forfeit'], true)) {
+            return $winnerId === null ? 'NR' : ($winnerId === $teamId ? 'W' : 'L');
+        }
+
+        return $winnerId === null ? 'T' : ($winnerId === $teamId ? 'W' : 'L');
+    }
+
+    /**
+     * @return array<int, array<int, int>> wins[a][b] = times a beat b
+     */
+    protected function headToHeadMap(LocalTournament $tournament): array
+    {
+        $map = [];
+        foreach ($this->finishedLeagueMatches($tournament) as $match) {
+            $winnerId = $match->winner_team_id ? (int) $match->winner_team_id : null;
+            if ($winnerId === null) {
+                continue;
+            }
+            $a = (int) $match->team_a_id;
+            $b = (int) $match->team_b_id;
+            $map[$winnerId][$winnerId === $a ? $b : $a] = ($map[$winnerId][$winnerId === $a ? $b : $a] ?? 0) + 1;
+        }
+
+        return $map;
     }
 }

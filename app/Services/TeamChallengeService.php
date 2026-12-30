@@ -574,6 +574,8 @@ class TeamChallengeService
                 'ground_name' => $terms['ground_name'] ?? $locked->ground_name,
                 'ground_address' => $terms['ground_address'] ?? $locked->ground_address,
                 'rules' => $terms['rules'] ?? $locked->rules,
+                'match_fee' => array_key_exists('match_fee', $terms) ? $terms['match_fee'] : $locked->match_fee,
+                'prize' => array_key_exists('prize', $terms) ? $terms['prize'] : $locked->prize,
                 'status' => TeamChallenge::STATUS_ACCEPTED,
                 'accepted_by_user_id' => $user->id,
                 'accepted_at' => now(),

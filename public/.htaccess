@@ -42,9 +42,20 @@
     ExpiresByType font/woff "access plus 1 year"
 </IfModule>
 
+<IfModule mod_mime.c>
+    # Static JSON score files: correct content type with charset
+    AddType application/json .json
+    AddCharset UTF-8 .json
+</IfModule>
+
 <IfModule mod_headers.c>
     <FilesMatch "\.(css|js|webp|avif|png|jpe?g|gif|svg|ico|woff2?)$">
         Header set Cache-Control "public, max-age=31536000"
+    </FilesMatch>
+    # Static JSON score files: short public cache, transform-safe so Cloudflare keeps Brotli on
+    <FilesMatch "\.json$">
+        Header set Cache-Control "public, max-age=60, stale-while-revalidate=30"
+        Header unset Pragma
     </FilesMatch>
     # Immutable cache for Vite hashed build assets
     <If "%{REQUEST_URI} =~ m#^/build/assets/#">
@@ -52,6 +63,12 @@
     </If>
 </IfModule>
 
+# Brotli (preferred) when the server has mod_brotli
+<IfModule mod_brotli.c>
+    AddOutputFilterByType BROTLI_COMPRESS text/html text/plain text/css application/javascript text/javascript application/json image/svg+xml
+</IfModule>
+
+# Gzip fallback when Brotli is unavailable
 <IfModule mod_deflate.c>
     AddOutputFilterByType DEFLATE text/html text/plain text/css application/javascript text/javascript application/json image/svg+xml
 </IfModule>

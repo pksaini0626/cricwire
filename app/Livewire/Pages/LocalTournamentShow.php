@@ -741,6 +741,7 @@ class LocalTournamentShow extends Component
             'selectedEntryTeam' => $selectedEntryTeam,
             'myJoinRequests' => $myJoinRequests,
             'organiserJoinRequests' => $organiserJoinRequests,
+            'knockoutBracket' => app(\App\Services\LocalTournamentKnockoutService::class)->bracketForDisplay($this->tournament),
         ]);
     }
 }

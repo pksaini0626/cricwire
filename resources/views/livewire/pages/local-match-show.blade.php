@@ -181,12 +181,16 @@
                             </p>
                         @endif
                         @if($match->status === \App\Models\LocalMatch::STATUS_PENDING_CONFIRMATION)
+                            <p class="text-xs font-semibold text-amber-700">Result Pending Confirmation</p>
                             <div class="text-xs text-slate-600">
                                 Captain A: {{ $match->captain_a_confirmed_at ? 'Confirmed' : 'Pending' }} &middot;
                                 Captain B: {{ $match->captain_b_confirmed_at ? 'Confirmed' : 'Pending' }}
                             </div>
-                        @elseif($match->status === \App\Models\LocalMatch::STATUS_DISPUTED && $match->dispute_reason)
-                            <p class="text-xs text-rose-700">Dispute reason: {{ $match->dispute_reason }}</p>
+                        @elseif($match->status === \App\Models\LocalMatch::STATUS_DISPUTED)
+                            <p class="text-xs font-semibold text-rose-700">Result Disputed</p>
+                            @if($match->dispute_reason)
+                                <p class="text-xs text-rose-700">Dispute reason: {{ $match->dispute_reason }}</p>
+                            @endif
                         @endif
                     @elseif($match->toss_status === \App\Models\LocalMatch::TOSS_COMPLETED && $match->tossWinner)
                         <p class="text-sm text-slate-700">
@@ -549,9 +553,16 @@
                             @error('scorer_invite_pin') <span class="text-xs text-rose-700">{{ $message }}</span> @enderror
                         </div>
                         <div class="sm:col-span-2">
-                            <button type="button" wire:click="generateScorerInvite" class="w-full sm:w-auto px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-bold transition">
-                                {{ $match->scorer_invite_token ? 'Update PIN / Invite Link' : 'Generate Scorer Invite Link' }}
-                            </button>
+                            <div class="flex flex-wrap gap-2">
+                                <button type="button" wire:click="generateScorerInvite" class="w-full sm:w-auto px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-bold transition">
+                                    {{ $match->scorer_invite_token ? 'Update PIN / Invite Link' : 'Generate Scorer Invite Link' }}
+                                </button>
+                                @if($match->scorer_invite_pin)
+                                    <button type="button" wire:click="regenerateScorerPin" class="w-full sm:w-auto px-4 py-2 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-slate-900 text-sm font-semibold transition">
+                                        Regenerate PIN
+                                    </button>
+                                @endif
+                            </div>
                         </div>
                     </div>
 
@@ -567,6 +578,14 @@
                             <div class="text-xs text-slate-600">
                                 4-Digit Secret PIN: <span class="text-amber-700 font-bold tracking-widest text-sm">{{ $match->scorer_invite_pin }}</span>
                             </div>
+                            @if($match->scorer_pin_expires_at)
+                                <div class="text-xs text-slate-600">
+                                    PIN valid until: <span class="font-semibold text-slate-900">{{ $match->scorer_pin_expires_at->format('d M Y, h:i A') }}</span>
+                                    @if($match->isScorerPinExpired())
+                                        <span class="text-rose-700 font-semibold">(expired — regenerate PIN)</span>
+                                    @endif
+                                </div>
+                            @endif
                             <div class="flex flex-wrap gap-2 pt-1">
                                 <button
                                     type="button"

@@ -27,6 +27,16 @@
         </div>
     @endif
 
+    @auth
+        @php $myOrgProfile = auth()->user()->organizerProfile; @endphp
+        @if(!$myOrgProfile)
+            <div class="mb-4 p-3 rounded-lg bg-amber-50 border border-amber-200 text-sm text-amber-900 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                <span>You have not created an organiser profile yet. Create one before organising tournaments.</span>
+                <a href="{{ route('local-cricket.organizer.create') }}" class="px-3 py-1.5 rounded-lg bg-[#111c2d] text-white text-xs font-medium shadow-sm hover:bg-[#253248] whitespace-nowrap">Create Organiser Profile</a>
+            </div>
+        @endif
+    @endauth
+
     {{-- Summary Chips --}}
     <div class="grid grid-cols-3 gap-2 sm:gap-3 mb-4">
         <button wire:click="switchTab('inbox')" class="p-3 rounded-xl border text-left transition {{ $tab === 'inbox' ? 'bg-amber-50 border-amber-400' : 'bg-white border-slate-200' }}">

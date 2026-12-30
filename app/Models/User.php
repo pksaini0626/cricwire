@@ -207,6 +207,11 @@ class User extends Authenticatable implements FilamentUser
         return 'Captain ' . $this->captainDisplayName();
     }
 
+    public function organizerProfile()
+    {
+        return $this->hasOne(LocalOrganizerProfile::class, 'user_id');
+    }
+
     public function roles()
     {
         return $this->hasMany(LocalUserRole::class);

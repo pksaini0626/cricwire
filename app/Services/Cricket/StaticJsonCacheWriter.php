@@ -16,6 +16,54 @@ class StaticJsonCacheWriter
     }
 
     /**
+     * Apache directives served for public/live-data/*.json.
+     * Content-Type must be application/json; charset=utf-8 and Cache-Control must stay compressible
+     * (no "no-transform", which makes Cloudflare skip Brotli).
+     */
+    public static function headersHtaccess(): string
+    {
+        return <<<'HTACCESS'
+<IfModule mod_mime.c>
+    AddType application/json .json
+    AddCharset UTF-8 .json
+</IfModule>
+
+<IfModule mod_headers.c>
+    Header set Cache-Control "public, max-age=60, stale-while-revalidate=30"
+    Header unset Pragma
+</IfModule>
+
+<IfModule mod_brotli.c>
+    AddOutputFilterByType BROTLI_COMPRESS application/json
+</IfModule>
+
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE application/json
+</IfModule>
+HTACCESS;
+    }
+
+    /**
+     * Ensure public/live-data/.htaccess exists with the JSON headers above.
+     */
+    public static function ensureHeadersFile(): bool
+    {
+        $dir = self::getStorageDir();
+        if (!File::isDirectory($dir)) {
+            File::makeDirectory($dir, 0755, true, true);
+        }
+
+        $path = $dir . DIRECTORY_SEPARATOR . '.htaccess';
+        $contents = self::headersHtaccess() . "\n";
+
+        if (is_file($path) && @file_get_contents($path) === $contents) {
+            return true;
+        }
+
+        return @file_put_contents($path, $contents, LOCK_EX) !== false;
+    }
+
+    /**
      * Atomically write an array payload to a JSON file in public/live-data/
      * using a temp file and rename() to prevent concurrent readers from reading partial writes.
      */
@@ -27,6 +75,8 @@ class StaticJsonCacheWriter
             if (!File::isDirectory($dir)) {
                 File::makeDirectory($dir, 0755, true, true);
             }
+
+            self::ensureHeadersFile();
 
             // Clean filename
             $filename = basename($filename);

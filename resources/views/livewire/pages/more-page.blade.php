@@ -569,6 +569,13 @@
                                 <span class="text-[13px] font-medium text-sig-ink">Create tournament</span>
                                 <svg class="w-4 h-4 text-sig-faint shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ $chevron }}"/></svg>
                             </a>
+                            @auth
+                                @php $orgProfile = auth()->user()->organizerProfile; @endphp
+                                <a href="{{ $orgProfile ? route('local-cricket.organizer.show', ['username' => $orgProfile->username]) : route('local-cricket.organizer.create') }}" wire:navigate class="cw-row">
+                                    <span class="text-[13px] font-medium text-sig-ink">{{ $orgProfile ? 'Organiser profile' : 'Create organiser profile' }}</span>
+                                    <svg class="w-4 h-4 text-sig-faint shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ $chevron }}"/></svg>
+                                </a>
+                            @endauth
                             <a href="{{ route('local-cricket.challenges.open') }}" wire:navigate class="cw-row">
                                 <span class="text-[13px] font-medium text-sig-ink">Open challenges</span>
                                 <svg class="w-4 h-4 text-sig-faint shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ $chevron }}"/></svg>

@@ -60,7 +60,13 @@
                 </div>
                 <div>
                     <span class="text-slate-400 block text-xs uppercase">Organisers</span>
-                    <span class="text-slate-900">{{ $tournament->organizer?->name }}@if($tournament->organizer_names), {{ implode(', ', $tournament->organizer_names) }}@endif</span>
+                    @php $orgProfile = $tournament->organizer?->organizerProfile; @endphp
+                    @if($orgProfile && $orgProfile->is_active)
+                        <a href="{{ route('local-cricket.organizer.show', ['username' => $orgProfile->username]) }}" class="text-amber-700 hover:text-amber-800 font-medium underline-offset-2 hover:underline">{{ $orgProfile->display_name }}</a>
+                        <span class="text-slate-500 text-xs">@{{ $orgProfile->username }}</span>
+                    @else
+                        <span class="text-slate-900">{{ $tournament->organizer?->name }}@if($tournament->organizer_names), {{ implode(', ', $tournament->organizer_names) }}@endif</span>
+                    @endif
                 </div>
                 <div>
                     <span class="text-slate-400 block text-xs uppercase">Umpires</span>
@@ -443,105 +449,63 @@
             @endif
         </div>
 
-        {{-- Daylight Light-Theme Points Table --}}
-        <section class="rounded-2xl bg-white border border-slate-200 shadow-xs p-5 sm:p-6 space-y-5">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                    <h2 class="text-xl font-bold text-slate-900 tracking-tight">Points Table</h2>
-                    <p class="text-xs text-slate-600 mt-0.5">ICC All-Out NRR rule &bull; Updated automatically on match completion</p>
-                </div>
-                @if($this->canManageTournament)
-                    <button type="button" wire:click="recalculateStandings" wire:loading.attr="disabled"
-                        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition disabled:opacity-60">
-                        <span wire:loading.remove wire:target="recalculateStandings">Recalculate Table</span>
-                        <span wire:loading wire:target="recalculateStandings">Recalculating...</span>
-                    </button>
-                @endif
-            </div>
+        {{-- Points Table (Phase 3C) --}}
+        @php
+            $nrrService = app(\App\Services\LocalCricketNrrService::class);
+            $standingsTabs = $nrrService->standingsGroups($tournament);
+            $standingsGroupCount = max(1, $tournament->groups()->count());
+            $standingsPerGroup = (int) ($tournament->qualifiers_per_group ?? 0);
+            foreach ($standingsTabs as $tabIndex => $tabData) {
+                $standingsTabs[$tabIndex]['qualify'] = $tabData['key'] === 'overall'
+                    ? ($standingsPerGroup > 0 ? $standingsPerGroup * $standingsGroupCount : 0)
+                    : $standingsPerGroup;
+            }
+            $standingsForm = $nrrService->formMap($tournament);
+            $standingsTiebreak = collect($nrrService->tiebreakerOrder($tournament))
+                ->map(fn ($k) => \App\Services\LocalCricketNrrService::TIEBREAKER_LABELS[$k] ?? $k)
+                ->implode(' → ');
+        @endphp
+        <section class="rounded-2xl bg-white border border-slate-200 shadow-xs p-4 sm:p-6">
+            <x-points-table
+                :tabs="$standingsTabs"
+                :form="$standingsForm"
+                :summary="$nrrService->standingsSummary($tournament)"
+                :warnings="$this->canManageTournament ? $nrrService->standingsWarnings($tournament) : []"
+                :subtitle="'Tie-break: '.$standingsTiebreak"
+                empty-message="No teams added yet. Standings will appear once teams join."
+            >
+                <x-slot:actions>
+                    @if($this->canManageTournament)
+                        <a href="{{ route('local-cricket.tournaments.manage', $tournament->slug) }}"
+                            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold shadow-xs transition">
+                            Manage
+                        </a>
+                        <button type="button" wire:click="recalculateStandings" wire:loading.attr="disabled"
+                            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition disabled:opacity-60">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v6h6M20 20v-6h-6M20 9A8 8 0 0 0 6.3 5.3L4 7m16 10-2.3 1.7A8 8 0 0 1 4 15"/></svg>
+                            <span wire:loading.remove wire:target="recalculateStandings">Recalculate</span>
+                            <span wire:loading wire:target="recalculateStandings">Recalculating...</span>
+                        </button>
+                    @endif
+                </x-slot:actions>
+            </x-points-table>
+        </section>
 
-            @php
-                $tournamentGroups = \Illuminate\Support\Facades\Schema::hasTable('local_tournament_groups')
-                    ? $tournament->groups()->get()
-                    : collect();
-                $tiebreakerSort = function ($teams) use ($tournament) {
-                    $order = is_array($tournament->tiebreaker_order) && !empty($tournament->tiebreaker_order)
-                        ? $tournament->tiebreaker_order
-                        : ['points', 'wins', 'net_run_rate', 'name'];
-                    return $teams->sort(function ($a, $b) use ($order) {
-                        foreach ($order as $key) {
-                            $cmp = match ($key) {
-                                'points' => ((int) ($b->pivot->points ?? 0)) <=> ((int) ($a->pivot->points ?? 0)),
-                                'wins' => ((int) ($b->pivot->wins ?? 0)) <=> ((int) ($a->pivot->wins ?? 0)),
-                                'net_run_rate' => ((float) ($b->pivot->net_run_rate ?? 0)) <=> ((float) ($a->pivot->net_run_rate ?? 0)),
-                                default => strcasecmp((string) $a->name, (string) $b->name),
-                            };
-                            if ($cmp !== 0) return $cmp;
-                        }
-                        return 0;
-                    })->values();
-                };
-                $tableGroups = $tournamentGroups->isNotEmpty()
-                    ? $tournamentGroups->map(fn ($g) => ['title' => $g->name, 'teams' => $tiebreakerSort($tournament->teams->filter(fn ($t) => (int) ($t->pivot->group_id ?? 0) === (int) $g->id))])
-                    : collect([['title' => null, 'teams' => $tiebreakerSort($tournament->teams)]]);
-            @endphp
+        @if(!empty($knockoutBracket['rounds'] ?? []))
+            <section class="rounded-2xl bg-white border border-slate-200 shadow-xs p-4 sm:p-6 space-y-4" id="knockout">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h2 class="text-xl font-bold text-slate-900">Knockout Bracket</h2>
+                    @if($tournament->canManage(auth()->user()))
+                        <a href="{{ route('local-cricket.tournaments.manage', $tournament->slug) }}#knockout-bracket" class="text-xs font-medium text-emerald-700 hover:underline">Manage bracket</a>
+                    @endif
+                </div>
+                <x-knockout-bracket :bracket="$knockoutBracket" />
+            </section>
+        @endif
 
-            @if($tournament->teams->isEmpty())
-                <div class="rounded-xl bg-slate-50 border border-slate-200 p-6 text-center text-sm text-slate-600">
-                    No teams added yet. Standings will appear once teams join.
-                </div>
-            @else
-                <div class="space-y-6">
-                    @foreach($tableGroups as $grp)
-                        <div class="space-y-2">
-                            @if($grp['title'])
-                                <h3 class="text-sm font-bold text-slate-800 uppercase tracking-wider">{{ $grp['title'] }}</h3>
-                            @endif
-                            <div class="overflow-x-auto rounded-xl border border-slate-200">
-                                <table class="min-w-full divide-y divide-slate-200 text-sm">
-                                    <thead class="bg-slate-50 text-slate-600 text-xs uppercase tracking-wider">
-                                        <tr>
-                                            <th class="px-3 py-2.5 text-left font-semibold w-10">#</th>
-                                            <th class="px-3 py-2.5 text-left font-semibold">Team</th>
-                                            <th class="px-3 py-2.5 text-center font-semibold">M</th>
-                                            <th class="px-3 py-2.5 text-center font-semibold">W</th>
-                                            <th class="px-3 py-2.5 text-center font-semibold">L</th>
-                                            <th class="px-3 py-2.5 text-center font-semibold">T</th>
-                                            <th class="px-3 py-2.5 text-center font-semibold">NR</th>
-                                            <th class="px-3 py-2.5 text-center font-semibold">Pts</th>
-                                            <th class="px-3 py-2.5 text-right font-semibold">NRR</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody class="divide-y divide-slate-100 bg-white">
-                                        @forelse($grp['teams'] as $idx => $team)
-                                            @php
-                                                $nrrVal = (float) ($team->pivot->net_run_rate ?? 0);
-                                                $nrrFormatted = \App\Services\LocalCricketNrrService::formatNrr($nrrVal);
-                                            @endphp
-                                            <tr class="hover:bg-slate-50/80 transition">
-                                                <td class="px-3 py-2.5 font-semibold text-slate-500 tabular-nums">{{ $idx + 1 }}</td>
-                                                <td class="px-3 py-2.5 font-bold text-slate-900">{{ $team->name }}</td>
-                                                <td class="px-3 py-2.5 text-center text-slate-700 tabular-nums">{{ (int) ($team->pivot->matches_played ?? 0) }}</td>
-                                                <td class="px-3 py-2.5 text-center text-emerald-700 font-semibold tabular-nums">{{ (int) ($team->pivot->wins ?? 0) }}</td>
-                                                <td class="px-3 py-2.5 text-center text-slate-600 tabular-nums">{{ (int) ($team->pivot->losses ?? 0) }}</td>
-                                                <td class="px-3 py-2.5 text-center text-amber-700 tabular-nums">{{ (int) ($team->pivot->ties ?? 0) }}</td>
-                                                <td class="px-3 py-2.5 text-center text-slate-600 tabular-nums">{{ (int) ($team->pivot->no_results ?? 0) }}</td>
-                                                <td class="px-3 py-2.5 text-center font-bold text-slate-900 tabular-nums">{{ (int) ($team->pivot->points ?? 0) }}</td>
-                                                <td class="px-3 py-2.5 text-right font-bold tabular-nums {{ $nrrVal > 0 ? 'text-emerald-700' : ($nrrVal < 0 ? 'text-red-600' : 'text-slate-600') }}">
-                                                    {{ $nrrFormatted }}
-                                                </td>
-                                            </tr>
-                                        @empty
-                                            <tr>
-                                                <td colspan="9" class="px-3 py-4 text-center text-xs text-slate-500">No teams assigned to this group yet.</td>
-                                            </tr>
-                                        @endforelse
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    @endforeach
-                </div>
-            @endif
+        {{-- Tournament Leaderboard (Phase 3E) --}}
+        <section id="leaderboard" aria-label="Tournament Leaderboard">
+            <x-tournament-leaderboard :tournament="$tournament" />
         </section>
 
         {{-- Fixtures Section (STEP 7) --}}

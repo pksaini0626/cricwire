@@ -202,6 +202,8 @@
                                 <input type="date" wire:model="counterDate" class="rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-xs text-slate-900">
                                 <input type="time" wire:model="counterTime" class="rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-xs text-slate-900">
                                 <input type="number" wire:model="counterOvers" placeholder="Overs" class="rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-xs text-slate-900">
+                                <input type="text" wire:model="counterMatchFee" placeholder="Match Fee (optional)" class="rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-xs text-slate-900">
+                                <input type="text" wire:model="counterAward" placeholder="Prize (optional)" class="rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-xs text-slate-900">
                             </div>
                             <textarea wire:model="actionMessage" rows="2" placeholder="Message (optional)" class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-xs text-slate-900"></textarea>
                             <button type="button" wire:click="sendCounter" class="px-5 py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-bold shadow-sm shadow-amber-500/30">Submit Counter</button>
@@ -223,6 +225,15 @@
                         </div>
                         @if($resp->message)
                             <p class="text-slate-600">{{ $resp->message }}</p>
+                        @endif
+                        @php
+                            $respTerms = $resp->proposed_terms ?? [];
+                        @endphp
+                        @if(array_key_exists('match_fee', $respTerms))
+                            <div class="text-slate-600">Match Fee: <span class="font-semibold text-slate-900">{{ filled($respTerms['match_fee']) ? $respTerms['match_fee'] : 'Not set' }}</span></div>
+                        @endif
+                        @if(array_key_exists('prize', $respTerms))
+                            <div class="text-slate-600">Prize: <span class="font-semibold text-slate-900">{{ filled($respTerms['prize']) ? $respTerms['prize'] : 'Not set' }}</span></div>
                         @endif
                         @if($resp->status === 'pending' && $challenge->status === 'countered')
                             @php

@@ -141,9 +141,26 @@ Route::get('/local-cricket/intent/{intent}', function (string $intent) {
 
     if (auth()->check()) {
         $user = auth()->user();
-        if (empty($user->state) || empty($user->city) || empty($user->playing_role)) {
+        $roles = \App\Models\LocalUserRole::where('user_id', $user->id)->pluck('role')->all();
+        $hasOrganizer = in_array(\App\Models\LocalUserRole::ROLE_ORGANIZER, $roles, true) || in_array(\App\Models\LocalUserRole::ROLE_CREATOR, $roles, true);
+        $hasScorer = in_array(\App\Models\LocalUserRole::ROLE_SCORER, $roles, true);
+        $intentGroup = str_starts_with($intent, 'score') || str_contains($intent, 'scor')
+            ? 'scorer'
+            : ((str_starts_with($intent, 'organi') || str_contains($intent, 'tournament') || str_starts_with($intent, 'create_match')) ? 'organizer' : 'player');
+        $profileComplete = ! empty($user->state) && ! empty($user->city) && ! empty($user->playing_role);
+
+        if ($intentGroup === 'scorer') {
+            if (! $hasScorer && ! $hasOrganizer && ! $profileComplete) {
+                return redirect()->route('more', ['tab' => 'cricket-profile', 'next' => $targetUrl]);
+            }
+        } elseif ($intentGroup === 'organizer') {
+            if (! $hasOrganizer && ! $profileComplete) {
+                return redirect()->route('more', ['tab' => 'cricket-profile', 'next' => $targetUrl]);
+            }
+        } elseif (! $hasOrganizer && ! $hasScorer && ! $profileComplete) {
             return redirect()->route('more', ['tab' => 'cricket-profile', 'next' => $targetUrl]);
         }
+
         session()->forget('local_cricket_intended_url');
         return redirect()->to($targetUrl);
     }
@@ -215,6 +232,17 @@ Route::get('/local-cricket/tournament/{slug}/manage', App\Livewire\Pages\LocalTo
 
 Route::get('/local-cricket/tournament/{slug}', App\Livewire\Pages\LocalTournamentShow::class)
     ->name('local-cricket.tournaments.show');
+
+Route::get('/local-cricket/organizer/create', App\Livewire\Pages\LocalOrganizerProfileForm::class)
+    ->middleware('auth')
+    ->name('local-cricket.organizer.create');
+
+Route::get('/local-cricket/organizer/edit', App\Livewire\Pages\LocalOrganizerProfileForm::class)
+    ->middleware('auth')
+    ->name('local-cricket.organizer.edit');
+
+Route::get('/local-cricket/organizer/{username}', App\Livewire\Pages\LocalOrganizerShow::class)
+    ->name('local-cricket.organizer.show');
 
 Route::get('/local-cricket/join-team/{token}', App\Livewire\Pages\LocalTeamJoin::class)
     ->middleware('auth')

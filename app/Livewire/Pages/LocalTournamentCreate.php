@@ -108,7 +108,14 @@ class LocalTournamentCreate extends Component
             return;
         }
 
-        abort_unless(auth()->user()?->hasRole('organizer'), 403, 'Only organizers can create tournaments.');
+        if (!auth()->user()?->hasRole('organizer')) {
+            session()->flash('error', 'Only organizers can create tournaments. Create your organiser profile first.');
+            $this->redirect(
+                route(auth()->user()?->organizerProfile ? 'local-cricket.organizer.edit' : 'local-cricket.organizer.create'),
+                navigate: true
+            );
+            return;
+        }
     }
 
     public function updatedMatchType(string $value): void

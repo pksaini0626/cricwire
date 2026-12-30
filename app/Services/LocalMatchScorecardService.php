@@ -103,6 +103,13 @@ class LocalMatchScorecardService
         }
 
         $fresh = $match->fresh();
+        if ($fresh->winner_team_id || \App\Services\LocalTournamentKnockoutService::isKnockout($fresh->stage_type)) {
+            try {
+                app(\App\Services\LocalTournamentKnockoutService::class)->syncFromMatch($fresh);
+            } catch (\Throwable $e) {
+                \Illuminate\Support\Facades\Log::warning('Knockout advance failed', ['match_id' => $fresh->id, 'error' => $e->getMessage()]);
+            }
+        }
         app(OverlaySnapshotPublisher::class)->publish($fresh);
 
         return $fresh;

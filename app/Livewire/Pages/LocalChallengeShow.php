@@ -35,6 +35,8 @@ class LocalChallengeShow extends Component
     public string $counterGroundChoice = 'we_need_ground';
     public string $counterGroundName = '';
     public string $counterGroundAddress = '';
+    public string $counterMatchFee = '';
+    public string $counterAward = '';
 
     // Open interest team selection
     public ?int $interestTeamId = null;
@@ -76,6 +78,8 @@ class LocalChallengeShow extends Component
         $this->counterGroundChoice = (string) $this->challenge->ground_choice;
         $this->counterGroundName = (string) ($this->challenge->ground_name ?? '');
         $this->counterGroundAddress = (string) ($this->challenge->ground_address ?? '');
+        $this->counterMatchFee = (string) ($this->challenge->match_fee ?? '');
+        $this->counterAward = (string) ($this->challenge->prize ?? '');
 
         $myLedTeams = $this->getMyLedTeams();
         $requestedTeamId = (int) request()->query('team_id', 0);
@@ -182,6 +186,8 @@ class LocalChallengeShow extends Component
             'actionContactNumber' => ['required', 'regex:/^[0-9+\-\s]{10,15}$/'],
             'counterDate' => ['required', 'date', 'after_or_equal:today'],
             'counterTime' => ['required'],
+            'counterMatchFee' => ['nullable', 'string', 'max:100'],
+            'counterAward' => ['nullable', 'string', 'max:150'],
         ]);
 
         $myTeam = $this->getMyMatchTeam();
@@ -202,6 +208,8 @@ class LocalChallengeShow extends Component
                 'ground_choice' => $this->counterGroundChoice,
                 'ground_name' => $this->counterGroundName,
                 'ground_address' => $this->counterGroundAddress,
+                'match_fee' => $this->counterMatchFee !== '' ? $this->counterMatchFee : null,
+                'prize' => $this->counterAward !== '' ? $this->counterAward : null,
             ],
             $this->actionContactName,
             $this->actionContactNumber,

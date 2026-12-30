@@ -40,8 +40,17 @@ class LocalMatch extends Model
         'organizer_id',
         'creator_id',
         'tournament_id',
+        'group_id',
+        'stage_type',
+        'round_number',
+        'match_number',
+        'bracket_label',
+        'next_match_id',
+        'next_match_slot',
         'team_a_id',
         'team_b_id',
+        'team_a_source_label',
+        'team_b_source_label',
         'team_a_captain_id',
         'team_a_vice_captain_id',
         'team_b_captain_id',
@@ -86,6 +95,7 @@ class LocalMatch extends Model
         'scorer_id',
         'scorer_invite_token',
         'scorer_invite_pin',
+        'scorer_pin_expires_at',
         'overlay_token',
         'overlay_token_rotated_at',
         'overlay_version',
@@ -143,6 +153,9 @@ class LocalMatch extends Model
             'pairs_count' => 'integer',
             'overs_per_pair' => 'integer',
             'winner_team_id' => 'integer',
+            'next_match_id' => 'integer',
+            'round_number' => 'integer',
+            'match_number' => 'integer',
             'margin_value' => 'integer',
             'balls_remaining' => 'integer',
             'captain_a_confirmed_at' => 'datetime',
@@ -172,9 +185,22 @@ class LocalMatch extends Model
             'expected_next_update_at' => 'datetime',
             'last_status_updated_at' => 'datetime',
             'abandoned_at' => 'datetime',
+            'scorer_pin_expires_at' => 'datetime',
             'reschedule_count' => 'integer',
             'revised_target_runs' => 'integer',
         ];
+    }
+
+    public function scorerPinExpiresAt(): \Carbon\Carbon
+    {
+        $matchDate = $this->scheduled_at ?: $this->starts_at;
+
+        return $matchDate ? $matchDate->copy()->addDays(2) : now()->addDays(7);
+    }
+
+    public function isScorerPinExpired(): bool
+    {
+        return $this->scorer_pin_expires_at !== null && $this->scorer_pin_expires_at->isPast();
     }
 
     public function statusHistories(): HasMany
@@ -448,6 +474,11 @@ class LocalMatch extends Model
     public function teamA(): BelongsTo
     {
         return $this->belongsTo(LocalTeam::class, 'team_a_id');
+    }
+
+    public function nextMatch(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'next_match_id');
     }
 
     public function teamB(): BelongsTo

@@ -27,12 +27,27 @@ class LocalScorerInvite extends Component
 
     public function verifyPin(): void
     {
+        $this->pin = trim($this->pin);
+
         $this->validate([
             'pin' => ['required', 'digits:4'],
         ]);
 
-        if (! $this->match->scorer_invite_pin || ! hash_equals((string) $this->match->scorer_invite_pin, $this->pin)) {
-            $this->addError('pin', 'Invalid 4-digit secret PIN.');
+        $fresh = LocalMatch::find($this->match->id);
+        $expectedPin = $fresh ? (string) ($fresh->scorer_invite_pin ?? '') : '';
+        $token = $fresh ? (string) ($fresh->scorer_invite_token ?? '') : '';
+
+        if ($expectedPin === '' || ! hash_equals($expectedPin, (string) $this->pin)) {
+            $this->addError('pin', 'Invalid 4-digit secret PIN. Ask the organiser for the latest PIN.');
+            return;
+        }
+
+        $this->match = LocalMatch::with(['teamA', 'teamB', 'scorers'])
+            ->where('scorer_invite_token', $token)
+            ->firstOrFail();
+
+        if ($this->match->isScorerPinExpired()) {
+            $this->addError('pin', 'This scorer link has expired. Ask match admin to regenerate PIN.');
             return;
         }
 
@@ -59,6 +74,8 @@ class LocalScorerInvite extends Component
             if (! $this->match->scorer_id) {
                 $this->match->update(['scorer_id' => $userId]);
             }
+        } elseif (! $existing->is_active && ! LocalMatchScorer::where('local_match_id', $this->match->id)->where('is_active', true)->exists()) {
+            $existing->update(['is_active' => true, 'last_seen_at' => now()]);
         }
 
         $this->redirect(route('local-cricket.matches.score', $this->match->id), navigate: false);

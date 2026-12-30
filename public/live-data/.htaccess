@@ -1,0 +1,17 @@
+<IfModule mod_mime.c>
+    AddType application/json .json
+    AddCharset UTF-8 .json
+</IfModule>
+
+<IfModule mod_headers.c>
+    Header set Cache-Control "public, max-age=60, stale-while-revalidate=30"
+    Header unset Pragma
+</IfModule>
+
+<IfModule mod_brotli.c>
+    AddOutputFilterByType BROTLI_COMPRESS application/json
+</IfModule>
+
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE application/json
+</IfModule>

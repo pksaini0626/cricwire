@@ -96,6 +96,7 @@ class LocalTournament extends Model
         'points_config',
         'share_abandoned_no_result_points',
         'tiebreaker_order',
+        'qualifiers_per_group',
         'entry_fee_amount',
         'entry_fee_upi_id',
         'entry_fee_qr_path',
@@ -126,6 +127,7 @@ class LocalTournament extends Model
             'overs_per_pair' => 'integer',
             'entry_fee_amount' => 'integer',
             'default_scoring_delay_seconds' => 'integer',
+            'qualifiers_per_group' => 'integer',
         ];
     }
 
@@ -280,6 +282,8 @@ class LocalTournament extends Model
     {
         return $this->hasMany(LocalTournamentJoinRequest::class, 'local_tournament_id');
     }
+
+
 
     public function teams(): BelongsToMany
     {
