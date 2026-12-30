@@ -230,6 +230,10 @@ Route::get('/local-cricket/tournament/{slug}/manage', App\Livewire\Pages\LocalTo
     ->middleware('auth')
     ->name('local-cricket.tournaments.manage');
 
+Route::get('/local-cricket/tournament/{slug}/invite-teams', App\Livewire\Pages\LocalTournamentInviteTeams::class)
+    ->middleware('auth')
+    ->name('local-cricket.tournaments.invite-teams');
+
 Route::get('/local-cricket/tournament/{slug}', App\Livewire\Pages\LocalTournamentShow::class)
     ->name('local-cricket.tournaments.show');
 

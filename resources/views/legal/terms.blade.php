@@ -109,7 +109,21 @@
 
                 <section class="space-y-2 bg-white border border-slate-200 shadow-sm rounded-2xl p-5">
                     <h2 class="text-base font-semibold text-slate-900">
-                        <span class="text-amber-700">7.</span> Modifications &amp; Governing Law
+                        <span class="text-amber-700">7.</span> Local Tournaments and Payments
+                    </h2>
+                    <p>
+                        CricWire is solely a platform where organisers list local cricket tournaments and teams can discover and join them.
+                    </p>
+                    <ul class="list-disc pl-5 space-y-1.5 text-xs sm:text-sm text-slate-700">
+                        <li>Any entry fee shown for a tournament is collected directly by the organiser. CricWire does not collect any payment, and the tournament feature is completely free to use.</li>
+                        <li>Before making any payment, teams should independently confirm all tournament details directly with the organiser.</li>
+                        <li>CricWire is not responsible for any payment made to an organiser, any refund, or any financial dispute or fraud. All payment disputes must be resolved directly with the organiser.</li>
+                    </ul>
+                </section>
+
+                <section class="space-y-2 bg-white border border-slate-200 shadow-sm rounded-2xl p-5">
+                    <h2 class="text-base font-semibold text-slate-900">
+                        <span class="text-amber-700">8.</span> Modifications &amp; Governing Law
                     </h2>
                     <p>
                         We reserve the right to amend these Terms and Conditions at any time. Any changes will be posted on this page with an updated effective date. Continued usage of Cricwire following modifications signifies your acceptance of the revised terms.

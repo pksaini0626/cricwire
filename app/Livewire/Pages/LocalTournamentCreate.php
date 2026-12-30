@@ -44,7 +44,7 @@ class LocalTournamentCreate extends Component
     public ?int $custom_players_per_side = null;
     public ?int $max_teams = null;
     public string $join_mode = 'public';
-    public int $entry_fee_amount = 0;
+    public ?int $entry_fee_amount = null;
     public string $organizer_contact_name = '';
     public string $organizer_contact_number = '';
     public string $organizer_contact_visibility = 'logged_in';
@@ -93,7 +93,7 @@ class LocalTournamentCreate extends Component
             $this->entry_deadline = $tournament->entry_deadline?->format('Y-m-d\TH:i');
             $this->max_teams = $tournament->max_teams;
             $this->join_mode = $tournament->join_mode ?: 'public';
-            $this->entry_fee_amount = (int) ($tournament->entry_fee_amount ?? 0);
+            $this->entry_fee_amount = $tournament->entry_fee_amount > 0 ? (int) $tournament->entry_fee_amount : null;
             $this->organizer_contact_name = (string) ($tournament->organizer_contact_name ?? '');
             $this->organizer_contact_number = (string) ($tournament->organizer_contact_number ?? '');
             $this->organizer_contact_visibility = $tournament->organizer_contact_visibility ?: 'logged_in';
@@ -178,7 +178,7 @@ class LocalTournamentCreate extends Component
             'entry_deadline' => ['nullable', 'date'],
             'max_teams' => ['nullable', 'integer', 'min:2', 'max:256'],
             'join_mode' => ['nullable', Rule::in(['public', 'invite_only', 'both'])],
-            'entry_fee_amount' => ['nullable', 'integer', 'min:0'],
+            'entry_fee_amount' => ['required', 'integer', 'min:1'],
             'organizer_contact_name' => ['nullable', 'string', 'max:120'],
             'organizer_contact_number' => ['nullable', 'string', 'max:30'],
             'organizer_contact_visibility' => ['nullable', Rule::in(['everyone', 'logged_in', 'hidden'])],
@@ -190,8 +190,16 @@ class LocalTournamentCreate extends Component
                 'min:2',
                 'max:25',
             ],
-            'banner' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:200'],
+            'banner' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:300'],
             'logo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:100'],
+        ];
+
+        $messages = [
+            'entry_fee_amount.required' => 'Entry fee mandatory hai. Kam se kam ₹1 enter karo.',
+            'entry_fee_amount.min' => 'Entry fee kam se kam ₹1 hona chahiye.',
+            'banner.max' => 'Banner 300 KB se chota rakho.',
+            'banner.image' => 'Banner sirf image file (JPG, PNG ya WebP) hona chahiye.',
+            'banner.mimes' => 'Banner sirf JPG, PNG ya WebP format me upload karo.',
         ];
 
         $type = LocalMatchType::from($this->match_type);
@@ -204,7 +212,7 @@ class LocalTournamentCreate extends Component
             $rules['overs_per_pair'] = ['required', 'integer', 'min:2', 'max:5'];
         }
 
-        $this->validate($rules);
+        $this->validate($rules, $messages);
 
         $slug = null;
         if (!$this->editingTournament) {

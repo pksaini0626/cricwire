@@ -63,7 +63,9 @@
                     @php $orgProfile = $tournament->organizer?->organizerProfile; @endphp
                     @if($orgProfile && $orgProfile->is_active)
                         <a href="{{ route('local-cricket.organizer.show', ['username' => $orgProfile->username]) }}" class="text-amber-700 hover:text-amber-800 font-medium underline-offset-2 hover:underline">{{ $orgProfile->display_name }}</a>
-                        <span class="text-slate-500 text-xs">@{{ $orgProfile->username }}</span>
+                        @if(!empty($orgProfile->username))
+                            <span class="text-slate-500 text-xs">&#64;{{ $orgProfile->username }}</span>
+                        @endif
                     @else
                         <span class="text-slate-900">{{ $tournament->organizer?->name }}@if($tournament->organizer_names), {{ implode(', ', $tournament->organizer_names) }}@endif</span>
                     @endif
@@ -95,6 +97,59 @@
                 </div>
             @endif
         </div>
+
+        {{-- Open for Entry Card & Disclaimer --}}
+        @if(!$tournament->isEntryClosed())
+            @php
+                $pubContact = trim((string) ($tournament->organizer_contact_number ?: ($tournament->organizer?->organizerProfile?->contact_number ?? '')));
+                $pubTel = $pubContact !== '' ? \App\Models\LocalTournament::formatTelLink($pubContact) : null;
+                $pubWaMsg = "Hi, mujhe {$tournament->name} me apni team join karani hai. Entry fee aur details bata dijiye.";
+                $pubWa = $pubContact !== '' ? \App\Models\LocalTournament::formatWhatsAppLink($pubContact, $pubWaMsg) : null;
+                $pubSlotsLeft = $tournament->slotsLeft();
+            @endphp
+            <div class="rounded-2xl bg-white border border-emerald-200 p-5 sm:p-6 space-y-4 shadow-sm">
+                <div class="space-y-1">
+                    <span class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold uppercase tracking-wide">Open for Entry</span>
+                    <h2 class="text-lg sm:text-xl font-bold text-slate-900">This tournament is open for entry.</h2>
+                    <p class="text-sm text-slate-600">Would you like to join the tournament?</p>
+                </div>
+
+                <div class="flex flex-wrap gap-x-6 gap-y-2 text-xs sm:text-sm text-slate-700">
+                    @if($tournament->entry_fee_amount > 0)
+                        <span>Entry Fee <strong class="text-slate-900">₹{{ number_format($tournament->entry_fee_amount) }} per team</strong></span>
+                    @endif
+                    @if($tournament->entry_deadline)
+                        <span>Last Date: <strong class="text-slate-900">{{ $tournament->entry_deadline->format('d M Y, h:i A') }}</strong></span>
+                    @endif
+                    @if($pubSlotsLeft !== null)
+                        <span>Slots Left: <strong class="text-slate-900">{{ $pubSlotsLeft }}</strong></span>
+                    @endif
+                </div>
+
+                @if($pubTel || $pubWa)
+                    <div class="flex flex-wrap gap-3 pt-1">
+                        @if($pubTel)
+                            <a href="{{ $pubTel }}" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold transition">
+                                Call Organiser
+                            </a>
+                        @endif
+                        @if($pubWa)
+                            <a href="{{ $pubWa }}" target="_blank" rel="noopener" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold transition">
+                                WhatsApp Organiser
+                            </a>
+                        @endif
+                    </div>
+                @endif
+
+                <p class="text-[11px] text-slate-500 leading-relaxed pt-2 border-t border-slate-100">
+                    CricWire does not charge any fee for tournaments. This feature is completely free. To avoid financial fraud, please confirm all details with the organiser before making any payment. CricWire is not responsible for any payment made to the organiser.
+                </p>
+            </div>
+        @else
+            <div class="rounded-xl bg-slate-100 border border-slate-200 px-4 py-2.5 text-xs font-semibold text-slate-600 inline-block">
+                Entries Closed
+            </div>
+        @endif
 
         {{-- Tournament Entry & Squad Selection --}}
         @auth

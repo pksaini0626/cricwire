@@ -13,6 +13,7 @@ class LocalTournamentTeamInvitation extends Model
         'group_id',
         'invited_by_user_id',
         'message',
+        'entry_fee_snapshot',
         'status',
         'active_invite_key',
         'responded_by_user_id',
@@ -22,6 +23,7 @@ class LocalTournamentTeamInvitation extends Model
     protected function casts(): array
     {
         return [
+            'entry_fee_snapshot' => 'integer',
             'responded_at' => 'datetime',
         ];
     }

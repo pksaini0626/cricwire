@@ -173,6 +173,20 @@
                 </div>
             </div>
 
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-2">Entry Fee (₹ per team) *</label>
+                    <input type="number" min="1" step="1" wire:model="entry_fee_amount" placeholder="e.g. 500" class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-500 focus:border-amber-500 focus:outline-none">
+                    <p class="text-[11px] text-slate-500 mt-1">Payment site par nahi liya jayega, ye sirf dikhane ke liye hai.</p>
+                    @error('entry_fee_amount') <p class="text-xs text-rose-600 mt-1">{{ $message }}</p> @enderror
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-2">Max Teams (Optional)</label>
+                    <input type="number" min="2" max="256" wire:model="max_teams" placeholder="e.g. 16" class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-500 focus:border-amber-500 focus:outline-none">
+                    @error('max_teams') <p class="text-xs text-rose-600 mt-1">{{ $message }}</p> @enderror
+                </div>
+            </div>
+
             <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
                 <div>
                     <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-2">Start Date</label>
@@ -197,12 +211,31 @@
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                 <div>
-                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-2">Banner (max 200KB)</label>
-                    <input type="file" wire:model="banner" accept="image/*" class="text-xs text-slate-600">
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-2">Tournament Banner</label>
+                    <label class="flex flex-col items-center justify-center w-full min-h-[140px] rounded-xl border-2 border-dashed border-slate-700 bg-slate-900 hover:bg-slate-800 text-white cursor-pointer transition p-4 text-center">
+                        <svg class="w-9 h-9 text-amber-400 mb-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5m-13.5-9L12 3m0 0 4.5 4.5M12 3v13.5"/>
+                        </svg>
+                        <span class="text-sm font-bold">Upload Tournament Banner</span>
+                        <span class="text-[11px] text-slate-300 mt-1">Click to choose image</span>
+                        <input type="file" wire:model="banner" accept="image/jpeg,image/png,image/webp" class="hidden">
+                    </label>
+                    <p class="text-[11px] text-slate-600 mt-1.5">Banner size: 900 x 350 px recommended. Max file size: 300 KB. JPG, PNG ya WebP.</p>
                     @if($banner)
-                        <img src="{{ $banner->temporaryUrl() }}" class="mt-2 h-24 w-full object-cover rounded-lg border border-slate-300" alt="Banner preview">
+                        <div class="mt-2 space-y-1.5">
+                            <div class="relative w-full aspect-[900/350] rounded-lg overflow-hidden border border-slate-300 bg-slate-900">
+                                <img src="{{ $banner->temporaryUrl() }}" class="w-full h-full object-cover" alt="Banner preview">
+                                <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
+                                <span class="absolute bottom-2 left-3 text-xs font-bold text-white drop-shadow">{{ $name ?: 'Tournament Preview' }}</span>
+                            </div>
+                            <button type="button" wire:click="$set('banner', null)" class="text-xs font-semibold text-rose-600 hover:underline">Remove Banner</button>
+                        </div>
+                    @elseif($editingTournament?->banner_path)
+                        <div class="mt-2 relative w-full aspect-[900/350] rounded-lg overflow-hidden border border-slate-300 bg-slate-900">
+                            <img src="{{ asset('storage/' . $editingTournament->banner_path) }}" class="w-full h-full object-cover" alt="Current banner">
+                        </div>
                     @endif
-                    @error('banner') <p class="text-xs text-rose-600 mt-1">{{ $message }}</p> @enderror
+                    @error('banner') <p class="text-xs text-rose-600 mt-1 font-medium">{{ $message }}</p> @enderror
                 </div>
                 <div>
                     <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-2">Logo (max 100KB)</label>
@@ -212,6 +245,10 @@
                     @endif
                     @error('logo') <p class="text-xs text-rose-600 mt-1">{{ $message }}</p> @enderror
                 </div>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 leading-relaxed">
+                CricWire does not charge any fee for tournaments. This feature is completely free. To avoid financial fraud, please confirm all details with the organiser before making any payment. CricWire is not responsible for any payment made to the organiser.
             </div>
 
             <div class="flex justify-end pt-2">

@@ -194,9 +194,14 @@ class LocalTournamentManage extends Component
         if (!$this->organiserTeamId) {
             return;
         }
+        $user = auth()->user();
         $team = LocalTeam::findOrFail($this->organiserTeamId);
+        if (!$team->isAdmin($user) && !$team->isCaptainUserId($user?->id)) {
+            $this->errorMessage = 'Direct add band hai. Baki teams ko Browse and Invite Teams page se invite bhejo.';
+            return;
+        }
         try {
-            app(LocalTournamentJoinService::class)->addOrganiserTeam($this->tournament, $team, auth()->user());
+            app(LocalTournamentJoinService::class)->addOrganiserTeam($this->tournament, $team, $user);
             $this->flashMessage = "{$team->name} added as Organiser Team.";
             $this->organiserTeamId = null;
             $this->refreshData();

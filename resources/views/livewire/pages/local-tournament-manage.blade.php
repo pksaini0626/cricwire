@@ -60,21 +60,27 @@
         @endforelse
     </div>
 
+    @php
+        $orgContact = trim((string) ($tournament->organizer_contact_number ?: ($tournament->organizer?->organizerProfile?->contact_number ?? '')));
+    @endphp
+    @if($orgContact === '')
+        <div class="p-3 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-sm">
+            Apna contact number <a href="{{ route('local-cricket.organizer.edit') }}" class="font-bold underline">organiser profile</a> me add karo, warna teams contact nahi kar payegi aur invite bhejna band rahega.
+        </div>
+    @endif
+
     {{-- Approved Teams --}}
     <div class="bg-white rounded-xl border border-slate-200 p-4 space-y-3">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-            <h2 class="text-lg font-bold text-slate-900">Approved Teams ({{ $approvedTeams->count() }})</h2>
-            @if($myTeams->isNotEmpty())
-                <div class="flex gap-2">
-                    <select wire:model="organiserTeamId" class="text-xs border border-slate-300 rounded-lg px-2 py-1.5">
-                        <option value="">Add My Team...</option>
-                        @foreach($myTeams as $mt)
-                            <option value="{{ $mt->id }}">{{ $mt->name }}</option>
-                        @endforeach
-                    </select>
-                    <button wire:click="addMyTeam" class="px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 hover:bg-amber-400 text-xs font-medium shadow-sm transition">Add</button>
-                </div>
-            @endif
+            <div>
+                <h2 class="text-lg font-bold text-slate-900">Approved Teams ({{ $approvedTeams->count() }})</h2>
+                @if($tournament->entry_fee_amount > 0)
+                    <p class="text-xs text-slate-600">Entry Fee <strong>₹{{ number_format($tournament->entry_fee_amount) }} per team</strong></p>
+                @endif
+            </div>
+            <a href="{{ route('local-cricket.tournaments.invite-teams', $tournament->slug) }}" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-sm font-bold shadow-sm transition">
+                Browse and Invite Teams
+            </a>
         </div>
         @forelse($approvedTeams as $team)
             <div class="border border-slate-200 rounded-lg p-3 flex items-center justify-between">
