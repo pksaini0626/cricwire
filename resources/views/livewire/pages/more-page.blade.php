@@ -329,7 +329,7 @@
                                             <span class="text-[12px] font-semibold text-sig-accent shrink-0">Open →</span>
                                         </a>
                                     @else
-                                        <a href="{{ route('local-cricket.organizer.profile') }}"
+                                        <a href="{{ route('local-cricket.organizer.create') }}"
                                            class="p-3 rounded-sig bg-sig-subtle hover:bg-sig-surface border border-dashed border-sig-line-strong flex items-center justify-between gap-3 transition">
                                             <div class="flex items-center gap-3 min-w-0">
                                                 <div class="w-9 h-9 rounded-full bg-amber-500/15 text-amber-700 flex items-center justify-center shrink-0">
