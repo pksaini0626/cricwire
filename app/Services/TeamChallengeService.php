@@ -65,6 +65,10 @@ class TeamChallengeService
         $fortyEightHours = $now->copy()->addHours(48);
         $twelveHoursBeforeMatch = $matchStart->copy()->subHours(12);
 
+        if ($twelveHoursBeforeMatch->lessThanOrEqualTo($now)) {
+            return $now->copy()->addHours(24);
+        }
+
         return $fortyEightHours->lessThan($twelveHoursBeforeMatch)
             ? $fortyEightHours
             : $twelveHoursBeforeMatch;

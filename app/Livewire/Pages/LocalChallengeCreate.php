@@ -39,6 +39,7 @@ class LocalChallengeCreate extends Component
     public int $perPage = 10;
 
     // Step 3
+    public string $scheduleMode = 'schedule'; // instant | schedule
     public string $matchDate = '';
     public string $startTime = '07:00';
     public string $formatChoice = 'limited_10';
@@ -220,6 +221,12 @@ class LocalChallengeCreate extends Component
 
     public function submit(TeamChallengeService $service): void
     {
+        if ($this->scheduleMode === 'instant') {
+            $now = now(config('app.timezone'));
+            $this->matchDate = $now->format('Y-m-d');
+            $this->startTime = $now->copy()->addMinutes(5)->format('H:i');
+        }
+
         $this->validate([
             'challengerTeamId' => ['required', 'integer', 'exists:local_teams,id'],
             'matchDate' => ['required', 'date', 'after_or_equal:today'],

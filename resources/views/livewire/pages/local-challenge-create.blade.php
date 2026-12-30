@@ -275,12 +275,32 @@
                             Next Sunday
                         </button>
                     </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <input type="date" wire:model="matchDate"
-                               class="w-full rounded-xl bg-slate-50 border border-slate-300 px-3.5 py-2.5 text-xs text-slate-900 focus:border-amber-400 focus:outline-none [color-scheme:light]">
-                        <input type="time" wire:model="startTime"
-                               class="w-full rounded-xl bg-slate-50 border border-slate-300 px-3.5 py-2.5 text-xs text-slate-900 focus:border-amber-400 focus:outline-none [color-scheme:light]">
+                    <div class="grid grid-cols-2 gap-1.5 rounded-xl bg-slate-100 p-1 border border-slate-200 mb-3">
+                        <button type="button"
+                                wire:click="$set('scheduleMode', 'instant')"
+                                class="py-2 px-3 rounded-lg text-xs font-bold text-center transition {{ $scheduleMode === 'instant' ? 'bg-emerald-600 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900' }}">
+                            Instant Match
+                        </button>
+                        <button type="button"
+                                wire:click="$set('scheduleMode', 'schedule')"
+                                class="py-2 px-3 rounded-lg text-xs font-bold text-center transition {{ $scheduleMode === 'schedule' ? 'bg-emerald-600 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900' }}">
+                            Schedule
+                        </button>
                     </div>
+
+                    @if($scheduleMode === 'instant')
+                        <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-3 text-xs text-emerald-800 font-medium">
+                            Instant challenge abhi ke time se start hoga aur agle <strong>24 ghante</strong> tak accept ho sakta hai.
+                        </div>
+                    @else
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <input type="date" wire:model="matchDate"
+                                   min="{{ now(config('app.timezone'))->format('Y-m-d') }}"
+                                   class="w-full rounded-xl bg-slate-50 border border-slate-300 px-3.5 py-2.5 text-xs text-slate-900 focus:border-amber-400 focus:outline-none [color-scheme:light]">
+                            <input type="time" wire:model="startTime"
+                                   class="w-full rounded-xl bg-slate-50 border border-slate-300 px-3.5 py-2.5 text-xs text-slate-900 focus:border-amber-400 focus:outline-none [color-scheme:light]">
+                        </div>
+                    @endif
                     @error('matchDate') <p class="text-xs font-medium text-rose-600">{{ $message }}</p> @enderror
                 </div>
 
@@ -437,6 +457,17 @@
                     <div class="text-slate-700"><strong class="text-slate-600 font-semibold">Ground:</strong> {{ $groundChoices[$groundChoice] ?? $groundChoice }}</div>
                 </div>
 
+                @if($errors->any())
+                    <div class="rounded-xl bg-rose-50 border border-rose-300 p-3.5 text-xs text-rose-800 space-y-1">
+                        <div class="font-bold">Please fix these fields before continuing:</div>
+                        <ul class="list-disc list-inside space-y-0.5">
+                            @foreach($errors->all() as $err)
+                                <li>{{ $err }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
+
                 <div class="flex flex-col-reverse sm:flex-row sm:justify-between gap-2.5 pt-2">
                     <button type="button" wire:click="previousStep"
                             class="w-full sm:w-auto px-5 py-3.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 text-xs font-bold transition">
@@ -456,4 +487,18 @@
             </section>
         @endif
     </main>
+
+    <script>
+        document.addEventListener('livewire:init', () => {
+            Livewire.hook('morph.updated', () => {
+                const firstErr = document.querySelector('.text-rose-600');
+                if (firstErr && firstErr.offsetParent !== null) {
+                    firstErr.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    const container = firstErr.closest('div');
+                    const field = container ? container.querySelector('input, select, textarea') : null;
+                    if (field) field.focus({ preventScroll: true });
+                }
+            });
+        });
+    </script>
 </div>
