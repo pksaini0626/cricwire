@@ -1,5 +1,22 @@
 <div class="min-h-screen bg-slate-50 text-slate-900">
     <div class="max-w-4xl mx-auto px-4 py-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+            <a href="{{ url()->previous() !== url()->current() ? url()->previous() : route('local-cricket.landing') }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" /></svg>
+                Back
+            </a>
+            <div class="flex items-center gap-2">
+                <a href="{{ route('local-cricket.landing') }}" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-600 hover:bg-slate-50">
+                    Local Cricket
+                </a>
+                @if($isOwner)
+                    <a href="{{ route('local-cricket.organizer.dashboard') }}" class="px-3 py-1.5 rounded-lg bg-[#111c2d] text-white text-xs font-medium hover:bg-[#253248]">
+                        Organizer Panel
+                    </a>
+                @endif
+            </div>
+        </div>
+
         @if(session('success'))
             <div class="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
                 {{ session('success') }}
@@ -17,7 +34,7 @@
                 @endif
                 <div class="flex-1 min-w-0">
                     <h1 class="text-xl font-semibold text-slate-900 truncate">{{ $profile->display_name }}</h1>
-                    <div class="text-sm text-amber-700 font-medium">@{{ $profile->username }}</div>
+                    <div class="text-sm text-amber-700 font-medium">{{ '@' . $profile->username }}</div>
                     <div class="text-sm text-slate-600 mt-1">
                         {{ $profile->state?->name }}
                         @if($profile->show_district && $profile->city)

@@ -258,7 +258,7 @@ class User extends Authenticatable implements FilamentUser
 
     public function localTournaments()
     {
-        return $this->hasMany(LocalTournament::class, 'organizer_user_id');
+        return $this->hasMany(LocalTournament::class, 'organizer_id');
     }
 
     public function localMatches()

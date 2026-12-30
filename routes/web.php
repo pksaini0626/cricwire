@@ -233,6 +233,10 @@ Route::get('/local-cricket/tournament/{slug}/manage', App\Livewire\Pages\LocalTo
 Route::get('/local-cricket/tournament/{slug}', App\Livewire\Pages\LocalTournamentShow::class)
     ->name('local-cricket.tournaments.show');
 
+Route::get('/local-cricket/organizer/dashboard', App\Livewire\Pages\LocalOrganizerDashboard::class)
+    ->middleware('auth')
+    ->name('local-cricket.organizer.dashboard');
+
 Route::get('/local-cricket/organizer/create', App\Livewire\Pages\LocalOrganizerProfileForm::class)
     ->middleware('auth')
     ->name('local-cricket.organizer.create');

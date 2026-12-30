@@ -34,8 +34,8 @@ class LocalOrganiserResource extends Resource
             ->whereHas('localUserRoles', function (Builder $q) {
                 $q->whereIn('role', ['organizer', 'creator', 'scorer']);
             })
-            ->with(['localUserRoles'])
-            ->withCount(['localTournaments', 'localMatches']);
+            ->with(['localUserRoles', 'organizerProfile'])
+            ->withCount(['localTournaments']);
     }
 
     public static function table(Table $table): Table
@@ -50,7 +50,15 @@ class LocalOrganiserResource extends Resource
                     ->searchable()
                     ->formatStateUsing(fn (?string $state) => $state ? '@' . $state : '—'),
                 Tables\Columns\TextColumn::make('email')
+                    ->label('Email ID')
                     ->searchable(),
+                Tables\Columns\TextColumn::make('contact_number')
+                    ->label('Contact Number')
+                    ->getStateUsing(fn (User $record) => $record->organizerProfile?->contact_number ?: ($record->phone ?: '—')),
+                Tables\Columns\TextColumn::make('whatsapp_number')
+                    ->label('WhatsApp')
+                    ->getStateUsing(fn (User $record) => $record->organizerProfile?->whatsapp_number ?: '—')
+                    ->toggleable(isToggledHiddenByDefault: true),
                 Tables\Columns\TextColumn::make('localUserRoles.role')
                     ->label('Roles')
                     ->badge()
@@ -58,11 +66,12 @@ class LocalOrganiserResource extends Resource
                 Tables\Columns\TextColumn::make('location')
                     ->label('State / City')
                     ->getStateUsing(fn (User $record) => trim(($record->city ?? '') . ', ' . ($record->state ?? ''), ', ') ?: '—'),
-                Tables\Columns\TextColumn::make('local_tournaments_count')
-                    ->label('Tournaments')
+                Tables\Columns\TextColumn::make('created_at')
+                    ->label('Registered Date')
+                    ->dateTime('d M Y')
                     ->sortable(),
-                Tables\Columns\TextColumn::make('local_matches_count')
-                    ->label('Matches')
+                Tables\Columns\TextColumn::make('local_tournaments_count')
+                    ->label('Organized Tournaments')
                     ->sortable(),
                 Tables\Columns\IconColumn::make('is_local_blocked')
                     ->label('Blocked')
@@ -87,6 +96,11 @@ class LocalOrganiserResource extends Resource
                     ->options(fn () => User::whereNotNull('state')->where('state', '!=', '')->distinct()->pluck('state', 'state')->toArray()),
             ])
             ->actions([
+                Tables\Actions\Action::make('view')
+                    ->label('View')
+                    ->icon('heroicon-o-eye')
+                    ->color('info')
+                    ->url(fn (User $record) => UserResource::getUrl('view', ['record' => $record])),
                 Tables\Actions\Action::make('block')
                     ->label('Block')
                     ->icon('heroicon-o-no-symbol')
@@ -111,7 +125,7 @@ class LocalOrganiserResource extends Resource
                         ]);
 
                         if (!empty($data['cancel_tournaments'])) {
-                            LocalTournament::where('organizer_user_id', $record->id)
+                            LocalTournament::where('organizer_id', $record->id)
                                 ->where('status', 'upcoming')
                                 ->update(['status' => 'cancelled']);
                         }
