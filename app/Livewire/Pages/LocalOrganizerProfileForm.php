@@ -145,7 +145,7 @@ class LocalOrganizerProfileForm extends Component
         }
 
         session()->flash('success', 'Organiser profile saved successfully.');
-        $this->redirectRoute('local-cricket.organizer.show', ['username' => $profile->username], navigate: true);
+        $this->redirectRoute('local-cricket.organizer.dashboard', navigate: true);
     }
 
     public function render()
