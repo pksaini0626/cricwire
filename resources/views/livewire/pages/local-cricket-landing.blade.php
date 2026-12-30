@@ -70,6 +70,15 @@
                             </a>
 
                             <a
+                                href="{{ auth()->check() ? route('local-cricket.challenges.create') : route('google.redirect', ['intended' => route('local-cricket.challenges.create', [], false)]) }}"
+                                @if(auth()->check()) wire:navigate @endif
+                                class="inline-flex items-center gap-2 min-h-[44px] text-sm sm:text-base font-bold text-emerald-700 hover:underline underline-offset-4 transition"
+                            >
+                                <span>Challenge a Team</span>
+                                <x-cw-icon name="arrow-right" class="w-4 h-4" />
+                            </a>
+
+                            <a
                                 href="{{ auth()->check() ? route('local-cricket.tournaments.create') : route('google.redirect', ['intended' => route('local-cricket.tournaments.create', [], false)]) }}"
                                 @if(auth()->check()) wire:navigate @endif
                                 class="inline-flex items-center gap-2 min-h-[44px] text-sm sm:text-base font-bold text-amber-700 hover:underline underline-offset-4 transition"
@@ -858,6 +867,15 @@
                             <button type="button" wire:click="openLocationModal" class="min-h-[40px] text-sm font-bold text-emerald-700 hover:underline underline-offset-4 bg-transparent border-0 p-0 cursor-pointer">
                                 Change Location &rarr;
                             </button>
+                            <a
+                                href="{{ auth()->check() ? route('local-cricket.challenges.create') : route('google.redirect', ['intended' => route('local-cricket.challenges.create', [], false)]) }}"
+                                @if(auth()->check()) wire:navigate @endif
+                                class="inline-flex items-center gap-2 min-h-[44px] text-sm sm:text-base font-bold text-emerald-700 hover:underline underline-offset-4 transition"
+                            >
+                                <span>Challenge a Team</span>
+                                <x-cw-icon name="arrow-right" class="w-4 h-4" />
+                            </a>
+
                             <a
                                 href="{{ auth()->check() ? route('local-cricket.tournaments.create') : route('google.redirect', ['intended' => route('local-cricket.tournaments.create', [], false)]) }}"
                                 @if(auth()->check()) wire:navigate @endif

@@ -191,6 +191,21 @@
                     </a>
 
                     <a
+                        href="{{ route('local-cricket.challenges.create') }}"
+                        @click="quickCreateOpen = false"
+                        role="menuitem"
+                        class="flex items-center gap-3 px-3.5 py-2.5 hover:bg-slate-50 transition"
+                    >
+                        <span class="w-8 h-8 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center shrink-0">
+                            <x-cw-icon name="shield-check" class="w-4 h-4" />
+                        </span>
+                        <span class="min-w-0">
+                            <span class="block text-sm font-semibold text-slate-900 leading-tight">Challenge</span>
+                            <span class="block text-[11px] text-slate-500 truncate">Send a direct match challenge</span>
+                        </span>
+                    </a>
+
+                    <a
                         href="{{ route('local-cricket.quick-create', ['type' => 'team']) }}"
                         @click="quickCreateOpen = false"
                         role="menuitem"

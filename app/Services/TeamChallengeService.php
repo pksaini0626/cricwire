@@ -97,7 +97,9 @@ class TeamChallengeService
         $mode = $data['mode'] ?? TeamChallenge::MODE_DIRECT;
         $opponentTeam = null;
         $matchStart = Carbon::parse("{$data['match_date']} {$data['start_time']}", config('app.timezone'));
-        $this->guardMatchInFuture($matchStart);
+        if ($mode === TeamChallenge::MODE_DIRECT) {
+            $this->guardMatchInFuture($matchStart);
+        }
 
         if ($mode === TeamChallenge::MODE_DIRECT) {
             $opponentTeam = LocalTeam::findOrFail($data['opponent_team_id']);
@@ -144,9 +146,9 @@ class TeamChallengeService
             }
 
             $now = now(config('app.timezone'));
-            if ($this->calculateOpenMatchExpiry($matchStart)->lessThanOrEqualTo($now)) {
+            if ($matchStart->toDateString() < $now->toDateString()) {
                 throw ValidationException::withMessages([
-                    'match_date' => 'Match date and time must be more than 24 hours in the future (Open Matches expire 24 hours before match start).',
+                    'match_date' => 'Match ki date aaj ya aage ki rakho.',
                 ]);
             }
 

@@ -208,7 +208,13 @@ class LocalMatchCreate extends Component
         }
 
         try {
-            return Carbon::parse("{$this->matchDate} {$this->startTime}", config('app.timezone'))->subHours(24);
+            $now = now(config('app.timezone'));
+            $expiry = Carbon::parse("{$this->matchDate} {$this->startTime}", config('app.timezone'))->subHours(24);
+            if ($expiry->lessThanOrEqualTo($now)) {
+                return $now->copy()->addHours(2);
+            }
+
+            return $expiry;
         } catch (\Throwable) {
             return null;
         }
