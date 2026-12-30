@@ -502,14 +502,14 @@
                                             type="button"
                                             x-show="!viewAll"
                                             @click="$refs.carousel.scrollBy({ left: -340, behavior: 'smooth' })"
-                                            class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-700 text-xs font-semibold flex items-center justify-center transition"
+                                            class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700 text-xs font-semibold flex items-center justify-center transition"
                                             aria-label="Previous"
                                         >‹</button>
                                         <button
                                             type="button"
                                             x-show="!viewAll"
                                             @click="$refs.carousel.scrollBy({ left: 340, behavior: 'smooth' })"
-                                            class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-700 text-xs font-semibold flex items-center justify-center transition"
+                                            class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700 text-xs font-semibold flex items-center justify-center transition"
                                             aria-label="Next"
                                         >›</button>
                                         <button
@@ -590,14 +590,14 @@
                                             type="button"
                                             x-show="!viewAll"
                                             @click="$refs.carousel.scrollBy({ left: -340, behavior: 'smooth' })"
-                                            class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-700 text-xs font-semibold flex items-center justify-center transition"
+                                            class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700 text-xs font-semibold flex items-center justify-center transition"
                                             aria-label="Previous"
                                         >‹</button>
                                         <button
                                             type="button"
                                             x-show="!viewAll"
                                             @click="$refs.carousel.scrollBy({ left: 340, behavior: 'smooth' })"
-                                            class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-700 text-xs font-semibold flex items-center justify-center transition"
+                                            class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700 text-xs font-semibold flex items-center justify-center transition"
                                             aria-label="Next"
                                         >›</button>
                                         <button
@@ -875,7 +875,7 @@
                                         </div>
                                         <div class="flex items-center gap-2">
                                             @if($liveLocalMatch->overs)
-                                                <span class="px-2.5 py-0.5 rounded-full bg-slate-800/90 border border-slate-300 text-slate-800 text-[11px] font-medium">
+                                                <span class="px-2.5 py-0.5 rounded-full bg-slate-100 border border-slate-300 text-slate-800 text-[11px] font-medium">
                                                     {{ $liveLocalMatch->overs }} Overs
                                                 </span>
                                             @endif
@@ -904,7 +904,7 @@
 
                                         <div class="flex items-center justify-between gap-3">
                                             <div class="flex items-center gap-2.5 min-w-0">
-                                                <span class="w-9 h-9 rounded-full bg-slate-800 border border-slate-300 text-slate-800 text-xs font-bold flex items-center justify-center shrink-0" aria-hidden="true">
+                                                <span class="w-9 h-9 rounded-full bg-slate-100 border border-slate-300 text-slate-800 text-xs font-bold flex items-center justify-center shrink-0" aria-hidden="true">
                                                     {{ $teamInitials($teamBName) }}
                                                 </span>
                                                 <span class="text-sm sm:text-base font-semibold text-slate-900 truncate">{{ $teamBName }}</span>
@@ -953,7 +953,7 @@
                                                     {{ $cityLabel }}
                                                 </span>
                                                 <div class="flex items-center gap-1.5">
-                                                    <span class="px-2 py-0.5 rounded-full bg-slate-800/90 border border-slate-300 text-slate-800 text-[11px] font-medium">
+                                                    <span class="px-2 py-0.5 rounded-full bg-slate-100 border border-slate-300 text-slate-800 text-[11px] font-medium">
                                                         {{ $lm->overs }} Overs
                                                     </span>
                                                     <span class="{{ $lm->displayStatusBadgeClasses() }}">
@@ -1051,7 +1051,7 @@
                                             </div>
                                         </div>
                                         <div class="flex items-center gap-2 shrink-0">
-                                            <span class="px-2.5 py-1 rounded-full bg-slate-800/90 border border-slate-300 text-slate-800 text-[11px] font-medium">
+                                            <span class="px-2.5 py-1 rounded-full bg-slate-100 border border-slate-300 text-slate-800 text-[11px] font-medium">
                                                 {{ $cardOvers }} Overs
                                             </span>
                                             <span class="{{ $singleMatch ? $singleMatch->displayStatusBadgeClasses() : 'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold border-emerald-500/40 bg-emerald-500/15 text-emerald-700' }}">
@@ -1073,12 +1073,12 @@
                                                 </span>
                                             </div>
 
-                                            <span class="shrink-0 px-2.5 py-1 rounded-full bg-slate-800/90 border border-slate-300 text-[11px] font-bold uppercase tracking-wider text-slate-700">
+                                            <span class="shrink-0 px-2.5 py-1 rounded-full bg-slate-100 border border-slate-300 text-[11px] font-bold uppercase tracking-wider text-slate-700">
                                                 VS
                                             </span>
 
                                             <div class="flex flex-col sm:flex-row-reverse items-center gap-2.5 flex-1 min-w-0 text-center sm:text-right">
-                                                <span class="w-11 h-11 rounded-full bg-slate-800 border border-slate-300 text-slate-800 text-sm font-bold flex items-center justify-center shrink-0" aria-hidden="true">
+                                                <span class="w-11 h-11 rounded-full bg-slate-100 border border-slate-300 text-slate-800 text-sm font-bold flex items-center justify-center shrink-0" aria-hidden="true">
                                                     {{ $teamInitials($cardTeamB) }}
                                                 </span>
                                                 <span class="text-sm sm:text-base font-bold text-slate-900 leading-snug break-words">
