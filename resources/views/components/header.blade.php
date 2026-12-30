@@ -238,18 +238,93 @@
             </div>
 
             {{-- Notification Bell --}}
-            <a
-                href="{{ $notificationsUrl }}"
-                class="relative w-10 h-10 inline-flex items-center justify-center rounded-xl text-slate-700 hover:text-slate-900 hover:bg-slate-100 transition"
-                aria-label="Notifications"
-            >
-                <x-cw-icon name="bell" class="w-5 h-5" />
-                @if(auth()->check() && $lcPendingNotificationsCount > 0)
-                    <span class="absolute top-1.5 right-1.5 min-w-[16px] h-4 px-1 rounded-full bg-red-600 text-white text-[10px] font-bold flex items-center justify-center leading-none tabular-nums">
-                        {{ $lcPendingNotificationsCount > 9 ? '9+' : $lcPendingNotificationsCount }}
-                    </span>
-                @endif
-            </a>
+            @auth
+                <div x-data="notificationCenter()" class="relative" @click.outside="open = false">
+                    <button
+                        type="button"
+                        @click="quickCreateOpen = false; toggle()"
+                        class="relative w-10 h-10 inline-flex items-center justify-center rounded-xl text-slate-700 hover:text-slate-900 hover:bg-slate-100 transition cursor-pointer"
+                        aria-label="Notifications"
+                        :aria-expanded="open.toString()"
+                    >
+                        <x-cw-icon name="bell" class="w-5 h-5" />
+                        <template x-if="hasUnread || {{ $lcPendingNotificationsCount > 0 ? 'true' : 'false' }}">
+                            <span class="absolute top-1.5 right-1.5 min-w-[16px] h-4 px-1 rounded-full bg-red-600 text-white text-[10px] font-bold flex items-center justify-center leading-none tabular-nums">
+                                {{ $lcPendingNotificationsCount > 9 ? '9+' : ($lcPendingNotificationsCount > 0 ? $lcPendingNotificationsCount : '') }}
+                            </span>
+                        </template>
+                    </button>
+
+                    {{-- Mobile Notification Dropdown --}}
+                    <div
+                        x-show="open"
+                        x-transition:enter="transition ease-out duration-150"
+                        x-transition:enter-start="opacity-0 scale-95 translate-y-1"
+                        x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+                        x-transition:leave="transition ease-in duration-100"
+                        x-transition:leave-start="opacity-100 scale-100 translate-y-0"
+                        x-transition:leave-end="opacity-0 scale-95 translate-y-1"
+                        style="display: none;"
+                        class="fixed sm:absolute right-3 sm:right-0 top-14 sm:top-auto sm:mt-2 w-[calc(100vw-1.5rem)] sm:w-80 max-w-sm rounded-2xl bg-white border border-slate-200 shadow-2xl z-50 overflow-hidden"
+                    >
+                        <div class="px-4 py-3 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+                            <h3 class="text-xs sm:text-sm font-bold text-slate-900 tracking-wide">Notifications</h3>
+                            <button
+                                @click="markAsSeen()"
+                                type="button"
+                                class="text-[11px] font-semibold text-amber-700 hover:text-amber-800 transition cursor-pointer"
+                            >
+                                Mark all read
+                            </button>
+                        </div>
+
+                        <div class="max-h-[65vh] overflow-y-auto divide-y divide-slate-100">
+                            <template x-if="notifications.length === 0">
+                                <div class="p-8 text-center text-slate-500">
+                                    <p class="text-xs font-medium text-slate-700">No notifications right now</p>
+                                    <p class="text-[10px] text-slate-500 mt-0.5">Match challenges, live alerts, and updates will appear here.</p>
+                                </div>
+                            </template>
+
+                            <template x-for="item in notifications" :key="item.uid || item.id">
+                                <a
+                                    :href="item.target_url && item.target_url !== '#' ? item.target_url : '{{ route('home') }}'"
+                                    @click="open = false"
+                                    class="block p-3.5 hover:bg-slate-50 transition"
+                                    :class="{'bg-amber-50/60': item.is_unread || (item.source !== 'user' && item.id > lastSeenId)}"
+                                >
+                                    <div class="flex items-start space-x-3">
+                                        <div class="w-8 h-8 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center shrink-0">
+                                            <span class="text-sm" x-text="getIcon(item.type)"></span>
+                                        </div>
+                                        <div class="flex-1 min-w-0">
+                                            <div class="flex items-center justify-between gap-1 mb-0.5">
+                                                <h4 class="text-xs font-bold text-slate-900 truncate" x-text="item.title"></h4>
+                                                <span class="text-[10px] text-slate-500 shrink-0" x-text="timeAgo(item.sent_at || item.created_at)"></span>
+                                            </div>
+                                            <p class="text-[11px] text-slate-600 line-clamp-2 leading-relaxed" x-text="item.body"></p>
+                                        </div>
+                                    </div>
+                                </a>
+                            </template>
+                        </div>
+
+                        <div class="p-2.5 bg-slate-50 border-t border-slate-200 text-center">
+                            <a href="{{ route('more') }}" wire:navigate @click="open = false" class="text-[11px] font-semibold text-slate-600 hover:text-amber-700 transition">
+                                Notification Settings
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            @else
+                <a
+                    href="{{ route('google.redirect', ['intended' => url()->current()]) }}"
+                    class="relative w-10 h-10 inline-flex items-center justify-center rounded-xl text-slate-700 hover:text-slate-900 hover:bg-slate-100 transition"
+                    aria-label="Notifications"
+                >
+                    <x-cw-icon name="bell" class="w-5 h-5" />
+                </a>
+            @endauth
         </div>
     </div>
 

@@ -9,7 +9,7 @@
     <div class="flex items-center justify-between gap-2 px-4 py-3 border-b border-slate-100 bg-slate-50/70">
         <h2 class="text-sm font-extrabold text-brand-navy tracking-tight">My Cricket</h2>
         @if($user && $team)
-            <a href="{{ route('local-cricket.teams.show', ['slug' => $team->slug]) }}" wire:navigate class="text-xs font-semibold text-brand-navy hover:text-amber-600 transition-colors">
+            <a href="{{ filled($team->slug) ? route('local-cricket.teams.show', ['slug' => $team->slug]) : route('local-cricket.teams.index') }}" wire:navigate class="text-xs font-semibold text-brand-navy hover:text-amber-600 transition-colors">
                 View Team
             </a>
         @endif

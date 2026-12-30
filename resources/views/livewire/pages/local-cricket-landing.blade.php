@@ -601,7 +601,7 @@
                     <div class="flex gap-4 overflow-x-auto snap-x snap-mandatory pb-2 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                         @foreach($personal['myTeams'] as $team)
                             <a
-                                href="{{ route('local-cricket.teams.show', $team->slug) }}"
+                                href="{{ filled($team->slug) ? route('local-cricket.teams.show', $team->slug) : route('local-cricket.teams.index') }}"
                                 wire:navigate
                                 class="snap-start shrink-0 w-[85%] sm:w-[48%] lg:w-[31.5%] block rounded-2xl bg-white border border-slate-200 hover:border-brand-navy/40 shadow-xs overflow-hidden transition"
                             >
