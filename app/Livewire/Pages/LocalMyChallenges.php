@@ -30,6 +30,8 @@ class LocalMyChallenges extends Component
         $requestedTab = request()->query('tab');
         if (is_string($requestedTab) && in_array($requestedTab, ['open_matches', 'inbox', 'sent', 'accepted', 'history'], true)) {
             $this->tab = $requestedTab;
+        } else {
+            $this->tab = 'inbox';
         }
     }
 
@@ -54,11 +56,37 @@ class LocalMyChallenges extends Component
         session()->flash('challenge_status', 'Proposal rejected.');
     }
 
+    public function acceptChallenge(int $challengeId, TeamChallengeService $service): void
+    {
+        $user = Auth::user();
+        $contactName = trim((string) ($user->name ?? ''));
+        $contactNumber = trim((string) ($user->whatsapp_number ?: $user->phone ?: ''));
+
+        if ($contactNumber === '') {
+            session()->flash('challenge_error', 'Please add your mobile number on the challenge page before accepting.');
+            $this->redirect(route('local-cricket.challenges.show', $challengeId), navigate: true);
+            return;
+        }
+
+        try {
+            $challenge = TeamChallenge::findOrFail($challengeId);
+            $service->acceptDirectChallenge($challenge, $user, $contactName ?: 'Captain', $contactNumber);
+            session()->flash('challenge_status', 'Challenge accepted! Match is ready in Accepted tab.');
+            $this->tab = 'accepted';
+        } catch (ValidationException $e) {
+            session()->flash('challenge_error', collect($e->errors())->flatten()->first() ?? 'Could not accept challenge.');
+        }
+    }
+
     public function declineChallenge(int $challengeId, TeamChallengeService $service): void
     {
-        $challenge = TeamChallenge::findOrFail($challengeId);
-        $service->declineDirectChallenge($challenge, Auth::user());
-        session()->flash('challenge_status', 'Challenge declined.');
+        try {
+            $challenge = TeamChallenge::findOrFail($challengeId);
+            $service->declineDirectChallenge($challenge, Auth::user());
+            session()->flash('challenge_status', 'Challenge declined.');
+        } catch (ValidationException $e) {
+            session()->flash('challenge_error', collect($e->errors())->flatten()->first() ?? 'Could not decline challenge.');
+        }
     }
 
     public function startCancel(int $challengeId): void

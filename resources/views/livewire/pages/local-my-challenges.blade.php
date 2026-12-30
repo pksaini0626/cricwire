@@ -1,69 +1,74 @@
-<div class="mx-auto max-w-5xl px-4 py-6 sm:px-6 lg:px-8">
-    <div class="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-            <h1 class="text-2xl font-bold text-slate-900 dark:text-slate-900">My Challenges</h1>
-            <p class="text-sm text-slate-600 dark:text-slate-400">
-                Manage incoming requests, team proposals, sent challenges, and upcoming matches.
-            </p>
+<div class="min-h-screen bg-slate-50 text-slate-900 pb-24">
+    <x-header />
+    <main class="mx-auto max-w-5xl px-4 py-5 sm:px-6 lg:px-8 space-y-5">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+                <a href="{{ route('local-cricket.landing') }}" wire:navigate class="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-emerald-700 mb-1">
+                    ← Local Cricket
+                </a>
+                <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">Challenges</h1>
+                <p class="text-xs sm:text-sm text-slate-600">
+                    Accept incoming requests, track sent challenges, and manage open matches.
+                </p>
+            </div>
+            <div class="grid grid-cols-2 sm:flex gap-2">
+                <a href="{{ route('local-cricket.challenges.open') }}"
+                   class="inline-flex items-center justify-center min-h-[42px] rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs sm:text-sm font-bold text-slate-700 hover:bg-slate-50 transition">
+                    Browse Open
+                </a>
+                <a href="{{ route('local-cricket.challenges.create') }}"
+                   class="inline-flex items-center justify-center min-h-[42px] rounded-xl bg-emerald-600 px-4 py-2 text-xs sm:text-sm font-bold text-white hover:bg-emerald-700 shadow-sm transition">
+                    + New Challenge
+                </a>
+            </div>
         </div>
-        <div class="flex flex-wrap gap-2">
-            <a href="{{ route('local-cricket.challenges.open') }}"
-               class="inline-flex items-center rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-300 dark:bg-slate-800 dark:text-slate-200">
-                Open Challenges
-            </a>
-            <a href="{{ route('local-cricket.challenges.create') }}"
-               class="inline-flex items-center rounded-lg bg-emerald-600 px-3 py-2 text-sm font-semibold text-white hover:bg-emerald-700">
-                + New Challenge
-            </a>
+
+        @if (session('challenge_status'))
+            <div class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs sm:text-sm font-semibold text-emerald-800">
+                {{ session('challenge_status') }}
+            </div>
+        @endif
+
+        @if (session('challenge_error'))
+            <div class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs sm:text-sm font-semibold text-rose-800">
+                {{ session('challenge_error') }}
+            </div>
+        @endif
+
+        @error('status')
+            <div class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs sm:text-sm font-semibold text-rose-800">{{ $message }}</div>
+        @enderror
+        @error('auth')
+            <div class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs sm:text-sm font-semibold text-rose-800">{{ $message }}</div>
+        @enderror
+        @error('opponent_team_id')
+            <div class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs sm:text-sm font-semibold text-rose-800">{{ $message }}</div>
+        @enderror
+        @error('challenger_team_id')
+            <div class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs sm:text-sm font-semibold text-rose-800">{{ $message }}</div>
+        @enderror
+
+        {{-- Tabs --}}
+        <div class="flex gap-1.5 overflow-x-auto pb-1 -mx-4 px-4 sm:mx-0 sm:px-0">
+            @php
+                $tabs = [
+                    'inbox' => ['label' => 'Requests', 'count' => $inboxChallenges->count()],
+                    'accepted' => ['label' => 'Accepted', 'count' => $acceptedChallenges->count()],
+                    'sent' => ['label' => 'Sent', 'count' => $sentChallenges->count()],
+                    'open_matches' => ['label' => 'My Open', 'count' => $myOpenMatches->count()],
+                    'history' => ['label' => 'History', 'count' => $historyChallenges->count()],
+                ];
+            @endphp
+            @foreach ($tabs as $key => $info)
+                <button type="button" wire:click="setTab('{{ $key }}')"
+                        class="shrink-0 inline-flex items-center gap-1.5 min-h-[40px] whitespace-nowrap rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold border transition {{ $tab === $key ? 'bg-emerald-600 border-emerald-600 text-white shadow-sm' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50' }}">
+                    {{ $info['label'] }}
+                    <span class="rounded-full px-1.5 py-0.5 text-[11px] font-bold tabular-nums {{ $tab === $key ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600' }}">
+                        {{ $info['count'] }}
+                    </span>
+                </button>
+            @endforeach
         </div>
-    </div>
-
-    @if (session('challenge_status'))
-        <div class="mb-4 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-200">
-            {{ session('challenge_status') }}
-        </div>
-    @endif
-
-    @if (session('challenge_error'))
-        <div class="mb-4 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
-            {{ session('challenge_error') }}
-        </div>
-    @endif
-
-    @error('status')
-        <div class="mb-4 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">{{ $message }}</div>
-    @enderror
-    @error('auth')
-        <div class="mb-4 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">{{ $message }}</div>
-    @enderror
-    @error('opponent_team_id')
-        <div class="mb-4 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">{{ $message }}</div>
-    @enderror
-    @error('challenger_team_id')
-        <div class="mb-4 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">{{ $message }}</div>
-    @enderror
-
-    {{-- Tabs --}}
-    <div class="mb-6 flex gap-2 overflow-x-auto border-b border-slate-200 pb-2 dark:border-slate-300">
-        @php
-            $tabs = [
-                'open_matches' => ['label' => 'My Open Matches', 'count' => $myOpenMatches->count()],
-                'inbox' => ['label' => 'Inbox', 'count' => $inboxChallenges->count()],
-                'sent' => ['label' => 'Sent', 'count' => $sentChallenges->count()],
-                'accepted' => ['label' => 'Accepted', 'count' => $acceptedChallenges->count()],
-                'history' => ['label' => 'History', 'count' => $historyChallenges->count()],
-            ];
-        @endphp
-        @foreach ($tabs as $key => $info)
-            <button type="button" wire:click="setTab('{{ $key }}')"
-                    class="whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold transition {{ $tab === $key ? 'bg-emerald-600 text-white' : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800' }}">
-                {{ $info['label'] }}
-                <span class="ml-1 rounded-full px-1.5 py-0.5 text-xs {{ $tab === $key ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200' }}">
-                    {{ $info['count'] }}
-                </span>
-            </button>
-        @endforeach
-    </div>
 
     {{-- Cancel Modal --}}
     @if ($cancellingChallengeId)
@@ -319,82 +324,98 @@
     @endphp
 
     @if ($items->isEmpty())
-        <div class="rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center dark:border-slate-300 dark:bg-white">
-            <p class="text-sm font-medium text-slate-700 dark:text-slate-300">No challenges in {{ ucfirst($tab) }} yet.</p>
+        <div class="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center shadow-sm">
+            <p class="text-sm font-bold text-slate-800">No challenges in {{ ucfirst($tab) }} yet.</p>
             <p class="mt-1 text-xs text-slate-500">Create a new challenge or browse open challenges near you.</p>
+            <a href="{{ route('local-cricket.challenges.create') }}"
+               class="mt-4 inline-flex items-center justify-center min-h-[42px] rounded-xl bg-emerald-600 px-5 py-2 text-xs font-bold text-white hover:bg-emerald-700">
+                + New Challenge
+            </a>
         </div>
     @else
         <div class="space-y-3">
             @foreach ($items as $ch)
-                <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-300 dark:bg-white">
+                <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm space-y-3">
                     <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                        <div class="min-w-0">
+                        <div class="min-w-0 space-y-1">
                             <div class="flex flex-wrap items-center gap-2">
                                 @if ($ch->status === \App\Models\TeamChallenge::STATUS_PENDING_CAPTAIN_APPROVAL)
-                                    <span class="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-800">
-                                        Team Member Proposal
+                                    <span class="rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-bold text-amber-800">
+                                        Captain Approval
+                                    </span>
+                                @elseif ($ch->status === \App\Models\TeamChallenge::STATUS_ACCEPTED)
+                                    <span class="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800">
+                                        Accepted
+                                    </span>
+                                @elseif ($ch->status === \App\Models\TeamChallenge::STATUS_EXPIRED)
+                                    <span class="rounded-full bg-rose-100 px-2.5 py-0.5 text-[11px] font-bold text-rose-700">
+                                        Expired
                                     </span>
                                 @else
-                                    <span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                                    <span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-bold text-slate-700">
                                         {{ $ch->statusLabel() }}
                                     </span>
                                 @endif
-                                <span class="text-xs text-slate-500">
-                                    {{ $ch->match_date?->format('d M Y') }} · {{ $ch->start_time }}
+                                <span class="text-xs font-medium text-slate-500">
+                                    {{ $ch->match_date?->format('d M Y') }} · {{ $ch->start_time ? \Carbon\Carbon::parse($ch->start_time)->format('h:i A') : '' }}
                                 </span>
                             </div>
 
-                            <h3 class="mt-1.5 text-base font-bold text-slate-900 dark:text-slate-900">
+                            <h3 class="text-sm sm:text-base font-extrabold text-slate-900 leading-snug">
                                 {{ $ch->challengerTeam?->name ?? 'Team' }}
                                 @if ($ch->opponentTeam)
                                     <span class="font-normal text-slate-400">vs</span> {{ $ch->opponentTeam->name }}
                                 @else
-                                    <span class="font-normal text-emerald-600">(Open Challenge)</span>
+                                    <span class="font-normal text-emerald-600">(Open Match)</span>
                                 @endif
                             </h3>
 
-                            <p class="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
-                                {{ $ch->players_per_side }} a side
-                                @if ($ch->overs) · {{ $ch->overs }} overs @endif
+                            <p class="text-xs text-slate-600">
+                                {{ $ch->players_per_side }}v{{ $ch->players_per_side }}
+                                @if ($ch->overs) · {{ $ch->overs }} Ov @endif
                                 · {{ ucfirst(str_replace('_', ' ', (string) $ch->ball_type)) }}
                                 @if ($ch->target_district) · {{ $ch->target_district }} @endif
                             </p>
                         </div>
 
-                        <div class="flex flex-wrap items-center gap-2">
-                            <a href="{{ route('local-cricket.challenges.show', $ch->id) }}"
-                               class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200">
-                                View Details
-                            </a>
-
+                        <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 shrink-0">
                             @if ($tab === 'inbox' && $ch->status === \App\Models\TeamChallenge::STATUS_PENDING_CAPTAIN_APPROVAL && in_array($ch->challenger_team_id, $ledTeamIds, true))
                                 <button type="button" wire:click="approveProposal({{ $ch->id }})"
-                                        class="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700">
-                                    Approve and Send
+                                        class="min-h-[40px] rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-emerald-700">
+                                    Approve
                                 </button>
                                 <button type="button" wire:click="rejectProposal({{ $ch->id }})"
-                                        class="rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-700">
+                                        class="min-h-[40px] rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-bold text-rose-700 hover:bg-rose-100">
                                     Reject
                                 </button>
                             @endif
 
                             @if ($tab === 'inbox' && $ch->status === \App\Models\TeamChallenge::STATUS_PENDING && in_array($ch->opponent_team_id, $ledTeamIds, true))
+                                <button type="button" wire:click="acceptChallenge({{ $ch->id }})"
+                                        class="min-h-[40px] rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-700 shadow-sm">
+                                    Accept
+                                </button>
                                 <button type="button" wire:click="declineChallenge({{ $ch->id }})"
-                                        class="rounded-lg border border-rose-300 px-3 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-50">
+                                        class="min-h-[40px] rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-bold text-rose-700 hover:bg-rose-100">
                                     Decline
                                 </button>
                             @endif
 
                             @if ($tab === 'accepted' && isset($matchLinks[$ch->id]))
                                 <a href="{{ route('local-cricket.matches.show', $matchLinks[$ch->id]) }}"
-                                   class="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700">
+                                   class="min-h-[40px] inline-flex items-center justify-center rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-700">
                                     Open Match
                                 </a>
                             @endif
 
+                            <a href="{{ route('local-cricket.challenges.show', $ch->id) }}"
+                               class="min-h-[40px] inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50">
+                                Details
+                            </a>
+
                             @if (in_array($tab, ['sent', 'accepted'], true) && in_array($ch->challenger_team_id, $ledTeamIds, true))
                                 <button type="button" wire:click="startCancel({{ $ch->id }})"
-                                        class="rounded-lg border border-rose-200 px-3 py-1.5 text-xs font-medium text-rose-700 hover:bg-rose-50">
+                                        class="min-h-[40px] rounded-xl border border-rose-200 bg-white px-3.5 py-2 text-xs font-bold text-rose-700 hover:bg-rose-50">
                                     Cancel
                                 </button>
                             @endif
@@ -405,4 +426,5 @@
         </div>
     @endif
     @endif
+    </main>
 </div>

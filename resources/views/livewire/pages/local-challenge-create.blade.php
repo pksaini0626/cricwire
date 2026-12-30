@@ -1,4 +1,5 @@
 <div class="min-h-screen bg-slate-50 text-slate-900 pb-28 relative overflow-x-clip">
+    <x-header />
     {{-- Soft Day-Light Tint Washes --}}
     <div class="pointer-events-none fixed inset-0 overflow-hidden" aria-hidden="true">
         <div class="absolute -top-24 -left-24 w-72 h-72 rounded-full bg-emerald-400/15 blur-3xl"></div>

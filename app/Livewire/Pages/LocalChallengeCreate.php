@@ -111,9 +111,10 @@ class LocalChallengeCreate extends Component
             }
         }
 
-        $this->matchDate = now(config('app.timezone'))->addDay()->format('Y-m-d');
+        $this->matchDate = now(config('app.timezone'))->format('Y-m-d');
+        $this->startTime = now(config('app.timezone'))->addMinutes(15)->format('H:i');
         $this->contactName = (string) ($user->name ?? '');
-        $this->contactNumber = (string) ($user->whatsapp_number ?? '');
+        $this->contactNumber = (string) ($user->whatsapp_number ?: $user->phone ?: '');
     }
 
     #[On('location-updated')]

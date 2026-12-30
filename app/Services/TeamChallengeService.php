@@ -23,6 +23,10 @@ class TeamChallengeService
         $fortyEightHours = $now->copy()->addHours(48);
         $twoHoursBeforeMatch = $matchStart->copy()->subHours(2);
 
+        if ($twoHoursBeforeMatch->lessThanOrEqualTo($now)) {
+            return $now->copy()->addHours(24);
+        }
+
         return $fortyEightHours->lessThan($twoHoursBeforeMatch)
             ? $fortyEightHours
             : $twoHoursBeforeMatch;
@@ -30,7 +34,14 @@ class TeamChallengeService
 
     public function calculateOpenMatchExpiry(Carbon $matchStart): Carbon
     {
-        return $matchStart->copy()->subHours(24);
+        $now = now(config('app.timezone'));
+        $expiry = $matchStart->copy()->subHours(24);
+
+        if ($expiry->lessThanOrEqualTo($now)) {
+            return $now->copy()->addHours(24);
+        }
+
+        return $expiry;
     }
 
     private function guardNotExpired(TeamChallenge $locked): void
@@ -52,9 +63,9 @@ class TeamChallengeService
 
     private function guardMatchInFuture(Carbon $matchStart, string $field = 'match_date'): void
     {
-        if ($matchStart->lessThanOrEqualTo(now(config('app.timezone')))) {
+        if ($matchStart->lessThan(now(config('app.timezone'))->subMinutes(30))) {
             throw ValidationException::withMessages([
-                $field => 'Match date and start time must be in the future.',
+                $field => 'Match date and start time must be within the last 30 minutes or in the future.',
             ]);
         }
     }
@@ -859,15 +870,13 @@ class TeamChallengeService
             }
 
             $matchStart = Carbon::parse("{$data['match_date']} {$data['start_time']}", config('app.timezone'));
-            $this->guardMatchInFuture($matchStart);
-
             $now = now(config('app.timezone'));
-            $expiresAt = $this->calculateOpenMatchExpiry($matchStart);
-            if ($expiresAt->lessThanOrEqualTo($now)) {
+            if ($matchStart->toDateString() < $now->toDateString()) {
                 throw ValidationException::withMessages([
-                    'match_date' => 'Match date and time must be more than 24 hours in the future (Open Matches expire 24 hours before match start).',
+                    'match_date' => 'Match ki date aaj ya aage ki rakho.',
                 ]);
             }
+            $expiresAt = $this->calculateOpenMatchExpiry($matchStart);
 
             $duplicateOpen = TeamChallenge::query()
                 ->where('id', '!=', $locked->id)

@@ -1,11 +1,20 @@
 <div class="min-h-screen bg-slate-50 text-slate-900 pb-24">
-    <main class="max-w-4xl mx-auto px-4 py-6 space-y-6">
-        <div class="flex items-center justify-between">
-            <a href="{{ route('local-cricket.landing') }}" class="text-xs font-semibold text-slate-600 hover:text-emerald-700 transition">← Back to Local Cricket</a>
-            <span class="px-3 py-1 rounded-full bg-amber-50 border border-amber-300 text-amber-800 text-xs font-bold shadow-sm">
+    <x-header />
+    <main class="max-w-4xl mx-auto px-4 py-5 space-y-5">
+        <div class="flex items-center justify-between gap-2">
+            <a href="{{ auth()->check() ? route('local-cricket.challenges.my') : route('local-cricket.landing') }}" class="inline-flex items-center gap-1 text-xs font-bold text-slate-600 hover:text-emerald-700 transition">
+                ← {{ auth()->check() ? 'My Challenges' : 'Local Cricket' }}
+            </a>
+            <span class="px-3 py-1 rounded-full border text-xs font-bold shadow-sm {{ $challenge->status === 'expired' ? 'bg-rose-50 border-rose-200 text-rose-700' : ($challenge->status === 'accepted' ? 'bg-emerald-50 border-emerald-200 text-emerald-700' : 'bg-amber-50 border-amber-300 text-amber-800') }}">
                 {{ $challenge->statusLabel() }}
             </span>
         </div>
+
+        @error('status')
+            <div class="rounded-xl bg-rose-50 border border-rose-200 p-3.5 text-xs sm:text-sm text-rose-700 font-semibold shadow-sm">
+                {{ $message }}
+            </div>
+        @enderror
 
         @if(session('challenge_status'))
             <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-3.5 text-xs text-emerald-800 font-semibold shadow-sm">
@@ -183,15 +192,15 @@
                         <input type="text" wire:model="actionContactNumber" placeholder="Your Mobile / WhatsApp *" class="rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-xs text-slate-900">
                     </div>
 
-                    <div class="flex flex-wrap gap-2">
+                    <div class="grid grid-cols-1 sm:flex sm:flex-wrap gap-2">
                         @if($challenge->status === 'pending' && $isOpponentLeader)
-                            <button type="button" wire:click="acceptDirect" class="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 text-xs font-bold shadow-sm shadow-emerald-500/30">Accept Challenge</button>
+                            <button type="button" wire:click="acceptDirect" class="min-h-[44px] px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm">Accept Challenge</button>
                         @endif
-                        <button type="button" wire:click="$toggle('showCounterForm')" class="px-4 py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-bold shadow-sm shadow-amber-500/30">
+                        <button type="button" wire:click="$toggle('showCounterForm')" class="min-h-[44px] px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs sm:text-sm font-bold shadow-sm">
                             {{ $showCounterForm ? 'Hide Counter Form' : 'Send Counter Proposal' }}
                         </button>
                         @if($isOpponentLeader)
-                            <button type="button" wire:click="declineDirect" class="px-4 py-2 rounded-xl bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold">Decline</button>
+                            <button type="button" wire:click="declineDirect" class="min-h-[44px] px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs sm:text-sm font-bold">Decline</button>
                         @endif
                     </div>
 
@@ -469,9 +478,9 @@
                                     <div class="flex items-center gap-2 min-w-0">
                                         <span class="font-semibold text-slate-900 truncate">{{ $member->player_name }}</span>
                                         @if($isCaptain)
-                                            <span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-700 text-[9px] font-bold shrink-0">C ðŸ”’</span>
+                                            <span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-700 text-[9px] font-bold shrink-0">C &#128274;</span>
                                         @elseif($isViceCaptain)
-                                            <span class="px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700 text-[9px] font-bold shrink-0">VC ðŸ”’</span>
+                                            <span class="px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700 text-[9px] font-bold shrink-0">VC &#128274;</span>
                                         @endif
                                     </div>
 
@@ -548,4 +557,15 @@
             </section>
         @endcan
     </main>
+
+    <script>
+        document.addEventListener('livewire:init', () => {
+            Livewire.hook('morph.updated', () => {
+                const firstErr = document.querySelector('.text-rose-700, .text-rose-600');
+                if (firstErr && firstErr.offsetParent !== null) {
+                    firstErr.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            });
+        });
+    </script>
 </div>
