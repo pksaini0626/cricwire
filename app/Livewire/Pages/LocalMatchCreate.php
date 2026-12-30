@@ -34,6 +34,7 @@ class LocalMatchCreate extends Component
     public bool $showCreateTeamModal = false;
 
     // Step 2: Match details
+    public string $scheduleMode = 'now'; // now | later
     public string $matchDate = '';
     public string $startTime = '08:00';
     public ?int $stateId = null;
@@ -142,7 +143,9 @@ class LocalMatchCreate extends Component
             }
         }
 
-        $this->matchDate = now(config('app.timezone'))->addDays(2)->format('Y-m-d');
+        $nowIst = now(config('app.timezone'));
+        $this->matchDate = $nowIst->format('Y-m-d');
+        $this->startTime = $nowIst->copy()->addHour()->format('H:i');
     }
 
     private function prefillFromChallenge(TeamChallenge $challenge, bool $blankDate): void
@@ -372,9 +375,14 @@ class LocalMatchCreate extends Component
 
     private function validateStepTwo(): void
     {
-        $this->validate([
-            'matchDate' => ['required', 'date', 'after:today'],
-            'startTime' => ['required', 'date_format:H:i'],
+        $now = now(config('app.timezone'));
+
+        if ($this->scheduleMode === 'now') {
+            $this->matchDate = $now->format('Y-m-d');
+            $this->startTime = $now->format('H:i');
+        }
+
+        $rules = [
             'targetState' => ['required', 'string', 'max:100'],
             'targetDistrict' => ['required', 'string', 'max:100'],
             'groundName' => ['required', 'string', 'max:150'],
@@ -384,25 +392,19 @@ class LocalMatchCreate extends Component
             'matchFee' => ['nullable', 'string', 'max:100'],
             'prize' => ['nullable', 'string', 'max:150'],
             'rulesNote' => ['nullable', 'string', 'max:1000'],
-        ], [
+        ];
+
+        if ($this->scheduleMode === 'later') {
+            $rules['matchDate'] = ['required', 'date', 'after_or_equal:today'];
+            $rules['startTime'] = ['required', 'date_format:H:i'];
+        }
+
+        $this->validate($rules, [
+            'matchDate.after_or_equal' => 'Match ki date aaj ya aage ki rakho. Abhi start karna hai to Start Now select karo.',
             'targetState.required' => 'Please select a state.',
             'targetDistrict.required' => 'Please select a city.',
             'groundName.required' => 'Please enter the ground name.',
         ]);
-
-        $matchStart = Carbon::parse("{$this->matchDate} {$this->startTime}", config('app.timezone'));
-        $now = now(config('app.timezone'));
-
-        if ($matchStart->lessThanOrEqualTo($now)) {
-            $this->addError('matchDate', 'Match date and time must be in the future.');
-            throw ValidationException::withMessages(['matchDate' => 'Match date and time must be in the future.']);
-        }
-
-        if ($matchStart->copy()->subHours(24)->lessThanOrEqualTo($now)) {
-            $msg = 'Match date and time must be more than 24 hours in the future (Open Matches expire 24 hours before match start).';
-            $this->addError('matchDate', $msg);
-            throw ValidationException::withMessages(['matchDate' => $msg]);
-        }
     }
 
     public function render()

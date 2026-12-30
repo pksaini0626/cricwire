@@ -184,21 +184,38 @@
                     <div class="rounded-xl bg-rose-50 border border-rose-200 p-3.5 text-xs font-semibold text-rose-700">{{ $message }}</div>
                 @enderror
 
-                {{-- Date & Time --}}
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                    <div>
-                        <label for="match-date" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1.5">Match Date *</label>
-                        <input id="match-date" type="date" wire:model.live="matchDate"
-                               class="w-full rounded-xl bg-slate-50 border border-slate-300 px-3.5 py-2.5 text-xs sm:text-sm text-slate-900 focus:border-emerald-500 focus:outline-none [color-scheme:light]">
-                        @error('matchDate') <p class="text-xs font-medium text-rose-600 mt-1">{{ $message }}</p> @enderror
-                    </div>
-                    <div>
-                        <label for="start-time" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1.5">Match Time *</label>
-                        <input id="start-time" type="time" wire:model.live="startTime"
-                               class="w-full rounded-xl bg-slate-50 border border-slate-300 px-3.5 py-2.5 text-xs sm:text-sm text-slate-900 focus:border-emerald-500 focus:outline-none [color-scheme:light]">
-                        @error('startTime') <p class="text-xs font-medium text-rose-600 mt-1">{{ $message }}</p> @enderror
-                    </div>
+                {{-- Schedule Mode Toggle: Start Now / Schedule for Later --}}
+                <div class="grid grid-cols-2 gap-1.5 rounded-xl bg-slate-100 p-1 border border-slate-200">
+                    <button type="button"
+                            wire:click="$set('scheduleMode', 'now')"
+                            class="py-2.5 px-3 rounded-lg text-xs sm:text-sm font-bold text-center transition {{ $scheduleMode === 'now' ? 'bg-emerald-600 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900' }}">
+                        Start Now
+                    </button>
+                    <button type="button"
+                            wire:click="$set('scheduleMode', 'later')"
+                            class="py-2.5 px-3 rounded-lg text-xs sm:text-sm font-bold text-center transition {{ $scheduleMode === 'later' ? 'bg-emerald-600 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900' }}">
+                        Schedule for Later
+                    </button>
                 </div>
+
+                @if($scheduleMode === 'later')
+                    {{-- Date & Time --}}
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <div>
+                            <label for="match-date" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1.5">Match Date *</label>
+                            <input id="match-date" type="date" wire:model.live="matchDate"
+                                   min="{{ now(config('app.timezone'))->format('Y-m-d') }}"
+                                   class="w-full rounded-xl bg-slate-50 border border-slate-300 px-3.5 py-2.5 text-xs sm:text-sm text-slate-900 focus:border-emerald-500 focus:outline-none [color-scheme:light]">
+                            @error('matchDate') <p class="text-xs font-medium text-rose-600 mt-1">{{ $message }}</p> @enderror
+                        </div>
+                        <div>
+                            <label for="start-time" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1.5">Match Time *</label>
+                            <input id="start-time" type="time" wire:model.live="startTime"
+                                   class="w-full rounded-xl bg-slate-50 border border-slate-300 px-3.5 py-2.5 text-xs sm:text-sm text-slate-900 focus:border-emerald-500 focus:outline-none [color-scheme:light]">
+                            @error('startTime') <p class="text-xs font-medium text-rose-600 mt-1">{{ $message }}</p> @enderror
+                        </div>
+                    </div>
+                @endif
 
                 {{-- Expiry Notice --}}
                 <div class="rounded-xl bg-amber-50 border border-amber-200 p-3.5 text-xs text-amber-900 space-y-1">

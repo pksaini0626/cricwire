@@ -1,24 +1,96 @@
-<div class="min-h-screen bg-[#F8FAFC] text-slate-900 pb-24">
+<div x-data="{ sidebarOpen: false }" class="min-h-screen bg-[#F8FAFC] text-slate-900 pb-24">
     <x-header />
-    <main class="max-w-6xl mx-auto px-4 py-6 sm:py-8 space-y-6 sm:space-y-8">
-        <x-local-cricket-disclaimer :tournamentId="$tournament->id" :reportedUserId="$tournament->organizer_user_id" />
-        <div class="flex flex-wrap items-center justify-between gap-2">
-            <a href="{{ route('local-cricket.landing') }}" wire:navigate class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-400 hover:text-amber-700 transition">
-                ← Back to Local Cricket
-            </a>
-            <div class="flex items-center gap-2">
-                @if($this->isOrganizer)
-                    <a href="{{ route('local-cricket.tournaments.edit', $tournament->slug) }}"
-                       class="inline-flex items-center gap-1.5 rounded-xl border border-amber-500/40 bg-amber-500/15 px-3.5 py-2 text-xs font-bold text-amber-300 hover:bg-amber-500/25 transition">
-                        Edit Tournament
+
+    {{-- Mobile Sidebar Overlay --}}
+    <div x-show="sidebarOpen" x-transition.opacity @click="sidebarOpen = false" class="fixed inset-0 z-[55] bg-slate-900/50 backdrop-blur-sm lg:hidden" style="display: none;"></div>
+
+    <div class="max-w-7xl mx-auto px-4 py-4 sm:py-6 flex gap-6 items-start">
+        {{-- Left Sidebar (matches Organizer Panel aesthetic) --}}
+        <aside :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'"
+               class="fixed inset-y-0 left-0 z-[60] w-64 bg-[#111c2d] text-slate-100 flex flex-col transition-transform duration-200 ease-in-out lg:static lg:z-auto lg:rounded-2xl lg:sticky lg:top-6 shadow-xl shrink-0">
+            <div class="px-5 py-4 flex items-center justify-between border-b border-white/10">
+                <div class="flex items-center gap-3 min-w-0">
+                    @if($tournament->logo_path)
+                        <img src="{{ asset('storage/' . $tournament->logo_path) }}" alt="" class="w-9 h-9 rounded-lg object-cover ring-2 ring-amber-500/40 shrink-0">
+                    @else
+                        <div class="w-9 h-9 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center font-bold text-sm shrink-0">
+                            {{ strtoupper(substr($tournament->name, 0, 1)) }}
+                        </div>
+                    @endif
+                    <div class="min-w-0">
+                        <div class="text-sm font-semibold text-white truncate">{{ $tournament->name }}</div>
+                        <div class="text-[11px] text-amber-400 uppercase tracking-wide">{{ $tournament->status }}</div>
+                    </div>
+                </div>
+                <button type="button" @click="sidebarOpen = false" class="lg:hidden text-slate-400 hover:text-white p-1">
+                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+                </button>
+            </div>
+
+            <nav class="p-3 space-y-1 text-sm">
+                <div class="px-3 pb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400">Navigation</div>
+                <a href="{{ route('local-cricket.landing') }}" wire:navigate @click="sidebarOpen = false"
+                   class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white transition">
+                    <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" /></svg>
+                    <span>All Tournaments</span>
+                </a>
+                @php $sidebarOrgProfile = $tournament->organizer?->organizerProfile; @endphp
+                @if($sidebarOrgProfile && $sidebarOrgProfile->is_active)
+                    <a href="{{ route('local-cricket.organizer.show', ['username' => $sidebarOrgProfile->username]) }}" @click="sidebarOpen = false"
+                       class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white transition">
+                        <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>
+                        <span class="truncate">{{ $sidebarOrgProfile->display_name }}</span>
                     </a>
                 @endif
-                <a href="{{ route('local-cricket.report', ['tournament_id' => $tournament->id, 'reported_user_id' => $tournament->organizer_user_id]) }}"
-                   class="inline-flex items-center gap-1.5 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2 text-xs font-bold text-rose-300 hover:bg-rose-500/20 transition">
-                    Report Organiser / Fraud
-                </a>
+                @if($this->isOrganizer)
+                    <div class="px-3 pt-3 pb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400">Organizer</div>
+                    <a href="{{ route('local-cricket.organizer.dashboard') }}" @click="sidebarOpen = false"
+                       class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white transition">
+                        <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" /></svg>
+                        <span>Organizer Panel</span>
+                    </a>
+                    <a href="{{ route('local-cricket.tournaments.edit', $tournament->slug) }}" @click="sidebarOpen = false"
+                       class="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-amber-500/20 text-amber-300 hover:bg-amber-500/30 font-medium transition">
+                        <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
+                        <span>Edit Tournament</span>
+                    </a>
+                @endif
+                <div class="pt-3 border-t border-white/10 mt-3">
+                    <a href="{{ route('local-cricket.report', ['tournament_id' => $tournament->id, 'reported_user_id' => $tournament->organizer_user_id]) }}"
+                       class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-rose-300 hover:bg-rose-500/15 transition text-xs font-semibold">
+                        <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" /></svg>
+                        <span>Report Organiser / Fraud</span>
+                    </a>
+                </div>
+            </nav>
+        </aside>
+
+        <main class="flex-1 min-w-0 space-y-6 sm:space-y-8">
+            <x-local-cricket-disclaimer :tournamentId="$tournament->id" :reportedUserId="$tournament->organizer_user_id" />
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                    <button type="button" @click="sidebarOpen = true"
+                            class="lg:hidden inline-flex items-center gap-1.5 rounded-xl bg-[#111c2d] text-white px-3 py-2 text-xs font-semibold shadow-sm">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" /></svg>
+                        Menu
+                    </button>
+                    <a href="{{ route('local-cricket.landing') }}" wire:navigate class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-400 hover:text-amber-700 transition">
+                        ← Back to Local Cricket
+                    </a>
+                </div>
+                <div class="flex items-center gap-2">
+                    @if($this->isOrganizer)
+                        <a href="{{ route('local-cricket.tournaments.edit', $tournament->slug) }}"
+                           class="inline-flex items-center gap-1.5 rounded-xl border border-amber-500/40 bg-amber-500/15 px-3.5 py-2 text-xs font-bold text-amber-700 hover:bg-amber-500/25 transition">
+                            Edit Tournament
+                        </a>
+                    @endif
+                    <a href="{{ route('local-cricket.report', ['tournament_id' => $tournament->id, 'reported_user_id' => $tournament->organizer_user_id]) }}"
+                       class="inline-flex items-center gap-1.5 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2 text-xs font-bold text-rose-700 hover:bg-rose-500/20 transition">
+                        Report Organiser / Fraud
+                    </a>
+                </div>
             </div>
-        </div>
         {{-- Banner & Header --}}
         <div class="rounded-2xl bg-white border border-slate-200 overflow-hidden">
             <div class="h-44 sm:h-56 bg-slate-800 relative">
@@ -89,9 +161,29 @@
                         </div>
                     @endif
                     @if($tournament->tournament_rules)
-                        <div>
+                        @php
+                            $rulesText = trim((string) $tournament->tournament_rules);
+                            $rulesNeedsCollapse = mb_strlen($rulesText) > 220 || substr_count($rulesText, "\n") >= 4;
+                        @endphp
+                        <div x-data="{ expanded: false }">
                             <span class="text-amber-700 font-semibold text-xs uppercase block mb-1">Rules</span>
-                            <p class="text-slate-600 whitespace-pre-line">{{ $tournament->tournament_rules }}</p>
+                            <div class="relative">
+                                <p class="text-slate-600 whitespace-pre-line transition-all duration-200"
+                                   @if($rulesNeedsCollapse) :class="expanded ? '' : 'max-h-24 overflow-hidden'" @endif>{{ $rulesText }}</p>
+                                @if($rulesNeedsCollapse)
+                                    <div x-show="!expanded" class="pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-white to-transparent"></div>
+                                @endif
+                            </div>
+                            @if($rulesNeedsCollapse)
+                                <button type="button"
+                                        @click="expanded = !expanded"
+                                        class="mt-1.5 inline-flex items-center gap-1 text-xs font-semibold text-amber-700 hover:text-amber-800 transition">
+                                    <span x-text="expanded ? 'View less' : 'View more'">View more</span>
+                                    <svg class="w-3.5 h-3.5 transition-transform" :class="expanded ? 'rotate-180' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                                    </svg>
+                                </button>
+                            @endif
                         </div>
                     @endif
                 </div>
@@ -692,6 +784,7 @@
             CricWire is a free platform. CricWire does not charge any fees for creating tournaments, teams, or live scoring. Scores and commentary are entered by the Scorer / Organizer. CricWire is not responsible for any incorrect score, wrong player entry, or dispute between teams. In case of dispute, Organizer and teams will resolve it among themselves.
         </div>
     </main>
+    </div>
     <x-footer />
 
 </div>

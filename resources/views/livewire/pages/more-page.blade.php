@@ -242,97 +242,112 @@
                         </div>
                     </section>
 
-                    <!-- Stats panel -->
-                    <section class="space-y-2">
-                        <div class="cw-label px-1">Cricket wallet &amp; form</div>
-                        <div class="grid grid-cols-3 gap-2">
-                            <div class="cw-card p-3 flex flex-col justify-between min-w-0">
-                                <div class="text-[11px] font-medium text-sig-muted leading-tight">CricGems Balance</div>
-                                <div class="mt-2">
-                                    <div class="text-[20px] leading-none font-semibold font-mono text-sig-heading tabular-nums truncate">{{ number_format($user->cric_gems) }}</div>
-                                    <div class="text-[10px] text-sig-faint mt-1">Free points</div>
+                    <!-- Switch Profile -->
+                    @php
+                        $switchOrgProfile = $user->organizerProfile ?? \App\Models\LocalOrganizerProfile::where('user_id', $user->id)->first();
+                    @endphp
+                    <section x-data="{ showProfileSwitchModal: false }">
+                        <button
+                            type="button"
+                            @click="showProfileSwitchModal = true"
+                            class="cw-card w-full p-4 flex items-center justify-between gap-3 hover:border-sig-accent/50 transition text-left"
+                        >
+                            <div class="flex items-center gap-3 min-w-0">
+                                <div class="w-10 h-10 rounded-full bg-sig-accent-soft text-sig-accent flex items-center justify-center shrink-0">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+                                    </svg>
                                 </div>
-                            </div>
-                            <div class="cw-card p-3 flex flex-col justify-between min-w-0">
-                                <div class="text-[11px] font-medium text-sig-muted leading-tight">Daily Login Streak</div>
-                                <div class="mt-2">
-                                    <div class="text-[20px] leading-none font-semibold font-mono text-sig-heading tabular-nums">Day {{ (int) $user->login_streak }}</div>
-                                    <div class="text-[10px] text-sig-faint mt-1">IST check-in</div>
-                                </div>
-                            </div>
-                            <div class="cw-card p-3 flex flex-col justify-between min-w-0">
-                                <div class="text-[11px] font-medium text-sig-muted leading-tight">Total Winnings</div>
-                                <div class="mt-2">
-                                    <div class="text-[20px] leading-none font-semibold font-mono text-sig-heading tabular-nums truncate">{{ number_format((int) $user->battles_won) }} <span class="text-[12px] font-medium text-sig-muted">Wins</span></div>
-                                    <div class="text-[10px] text-sig-faint mt-1 tabular-nums">{{ $winRate }}% win rate · {{ (int) $user->battles_played }} played</div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Streak progress + passbook toggle -->
-                        <div class="cw-card px-3 py-2.5">
-                            <div class="grid grid-cols-5 gap-1.5">
-                                @php $streakVal = (int) $user->login_streak; @endphp
-                                @foreach([1 => 5, 2 => 10, 3 => 15, 4 => 20, 5 => 25] as $dayNum => $gemsReward)
-                                    @php
-                                        $isDone = $streakVal >= $dayNum;
-                                    @endphp
-                                    <div
-                                        class="rounded-sig px-1 py-1 text-center border transition-colors {{ $isDone ? 'bg-sig-accent-soft border-sig-accent/40 text-sig-accent' : 'bg-sig-subtle border-sig-line text-sig-faint' }}"
-                                        title="Day {{ $dayNum }}{{ $dayNum === 5 ? '+' : '' }}: +{{ $gemsReward }} CricGems"
-                                    >
-                                        <div class="text-[9px] font-semibold uppercase tracking-wide">D{{ $dayNum }}{{ $dayNum === 5 ? '+' : '' }}</div>
-                                        <div class="text-[10px] font-mono font-semibold tabular-nums">+{{ $gemsReward }}</div>
+                                <div class="min-w-0">
+                                    <div class="text-[13px] font-semibold text-sig-heading">Switch Profile</div>
+                                    <div class="text-[11px] text-sig-muted truncate">
+                                        @if($switchOrgProfile)
+                                            Cricketer Profile · Organizer Panel
+                                        @else
+                                            Cricketer Profile · Create Organizer Profile
+                                        @endif
                                     </div>
-                                @endforeach
+                                </div>
                             </div>
-                            <button
-                                type="button"
-                                wire:click="togglePassbook"
-                                class="mt-2.5 w-full min-h-[40px] rounded-sig bg-sig-subtle hover:bg-sig-line text-sig-heading border border-sig-line text-[12px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sig-accent flex items-center justify-center gap-1.5"
-                            >
-                                <span>{{ $showPassbook ? 'Hide passbook' : 'View CricGems passbook' }}</span>
-                                <span class="text-[10px] text-sig-muted">{{ $showPassbook ? '▲' : '▼' }}</span>
-                            </button>
-                        </div>
+                            <span class="inline-flex items-center gap-1 rounded-full bg-sig-accent text-white px-3 py-1.5 text-[12px] font-semibold shrink-0">
+                                Switch
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                                </svg>
+                            </span>
+                        </button>
 
-                        @if($showPassbook)
-                            <div class="cw-card p-4 space-y-3">
-                                <div class="flex items-start justify-between gap-2 pb-2.5 border-b border-sig-line">
-                                    <div>
-                                        <h3 class="text-[13px] font-semibold text-sig-heading">CricGems Passbook (Latest 15 Entries)</h3>
-                                        <p class="text-[11px] text-sig-muted mt-0.5 leading-relaxed">
-                                            CricGems are free virtual loyalty points. Non-redeemable, non-transferable, and hold no cash value.
-                                        </p>
-                                    </div>
-                                    <button type="button" wire:click="togglePassbook" class="shrink-0 min-h-[32px] px-2.5 rounded-sig bg-sig-subtle hover:bg-sig-line text-[11px] font-semibold text-sig-heading transition-colors">Close</button>
+                        {{-- Switch Profile Modal --}}
+                        <div
+                            x-show="showProfileSwitchModal"
+                            x-transition.opacity
+                            @keydown.escape.window="showProfileSwitchModal = false"
+                            class="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/50 backdrop-blur-sm p-0 sm:p-4"
+                            style="display: none;"
+                            role="dialog"
+                            aria-modal="true"
+                            aria-label="Switch profile"
+                        >
+                            <div @click.outside="showProfileSwitchModal = false" class="w-full sm:max-w-md bg-white rounded-t-2xl sm:rounded-2xl shadow-xl border border-sig-line overflow-hidden">
+                                <div class="flex items-center justify-between gap-2 px-4 py-3.5 border-b border-sig-line">
+                                    <h4 class="text-[14px] font-semibold text-sig-heading">Switch Profile</h4>
+                                    <button type="button" @click="showProfileSwitchModal = false" class="p-1 text-sig-muted hover:text-sig-heading rounded-lg" aria-label="Close">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                                        </svg>
+                                    </button>
                                 </div>
 
-                                @if($transactions->isEmpty())
-                                    <div class="py-6 text-center">
-                                        <p class="text-[12px] font-medium text-sig-muted">No CricGems transactions yet.</p>
-                                        <p class="text-[11px] text-sig-faint mt-1">Claim your daily streak to earn your first entries.</p>
+                                <div class="p-4 space-y-2.5">
+                                    {{-- Cricketer Profile (Current) --}}
+                                    <div class="p-3 rounded-sig bg-sig-accent-soft/60 border border-sig-accent/30 flex items-center justify-between gap-3">
+                                        <div class="flex items-center gap-3 min-w-0">
+                                            <x-user-avatar :user="$user" size="sm" />
+                                            <div class="min-w-0">
+                                                <div class="text-[13px] font-semibold text-sig-heading truncate">{{ $user->name }}</div>
+                                                <div class="text-[11px] text-sig-muted truncate">Cricketer Profile · {{ $user->player_code }}</div>
+                                            </div>
+                                        </div>
+                                        <span class="cw-chip bg-sig-ok-soft text-sig-ok border border-sig-ok-line shrink-0">Active</span>
                                     </div>
-                                @else
-                                    <div class="divide-y divide-sig-line max-h-80 overflow-y-auto">
-                                        @foreach($transactions as $tx)
-                                            @php $isCredit = (int) $tx->amount >= 0; @endphp
-                                            <div class="py-2.5 flex items-center justify-between gap-3">
+
+                                    {{-- Organizer Profile --}}
+                                    @if($switchOrgProfile)
+                                        <a href="{{ route('local-cricket.organizer.dashboard') }}"
+                                           class="p-3 rounded-sig bg-sig-subtle hover:bg-sig-surface border border-sig-line hover:border-sig-accent/40 flex items-center justify-between gap-3 transition">
+                                            <div class="flex items-center gap-3 min-w-0">
+                                                <div class="w-9 h-9 rounded-full bg-[#111c2d] text-amber-400 flex items-center justify-center font-bold text-sm shrink-0">
+                                                    {{ strtoupper(substr($switchOrgProfile->display_name ?? $user->name, 0, 1)) }}
+                                                </div>
                                                 <div class="min-w-0">
-                                                    <div class="text-[12px] font-medium text-sig-ink truncate">{{ $tx->description }}</div>
-                                                    <div class="text-[10px] text-sig-faint font-mono mt-0.5">
-                                                        {{ $tx->created_at?->timezone('Asia/Kolkata')->format('d M Y, h:i A') }} IST · Bal: {{ number_format($tx->balance_after) }}
+                                                    <div class="text-[13px] font-semibold text-sig-heading truncate">{{ $switchOrgProfile->display_name ?? $user->name }}</div>
+                                                    <div class="text-[11px] text-sig-muted truncate">
+                                                        Organizer Panel @if(!empty($switchOrgProfile->username)) · &#64;{{ $switchOrgProfile->username }} @endif
                                                     </div>
                                                 </div>
-                                                <span class="cw-chip shrink-0 font-mono tabular-nums {{ $isCredit ? 'bg-sig-ok-soft text-sig-ok border border-sig-ok-line' : 'bg-sig-danger-soft text-sig-danger border border-sig-danger-line' }}">
-                                                    {{ $isCredit ? '+' : '' }}{{ number_format($tx->amount) }}
-                                                </span>
                                             </div>
-                                        @endforeach
-                                    </div>
-                                @endif
+                                            <span class="text-[12px] font-semibold text-sig-accent shrink-0">Open →</span>
+                                        </a>
+                                    @else
+                                        <a href="{{ route('local-cricket.organizer.profile') }}"
+                                           class="p-3 rounded-sig bg-sig-subtle hover:bg-sig-surface border border-dashed border-sig-line-strong flex items-center justify-between gap-3 transition">
+                                            <div class="flex items-center gap-3 min-w-0">
+                                                <div class="w-9 h-9 rounded-full bg-amber-500/15 text-amber-700 flex items-center justify-center shrink-0">
+                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                                                    </svg>
+                                                </div>
+                                                <div class="min-w-0">
+                                                    <div class="text-[13px] font-semibold text-sig-heading">Create Organizer Profile</div>
+                                                    <div class="text-[11px] text-sig-muted truncate">Host &amp; manage local tournaments</div>
+                                                </div>
+                                            </div>
+                                            <span class="text-[12px] font-semibold text-sig-accent shrink-0">Create →</span>
+                                        </a>
+                                    @endif
+                                </div>
                             </div>
-                        @endif
+                        </div>
                     </section>
 
                     <!-- Player network / friends -->
@@ -417,42 +432,85 @@
                                 </div>
                             @endif
 
-                            <div class="space-y-1.5 pt-3 border-t border-sig-line">
-                                <div class="cw-label">All friends</div>
-                                @if($friendsList->isEmpty())
-                                    <div class="p-4 rounded-sig bg-sig-subtle border border-dashed border-sig-line-strong text-center">
-                                        <p class="text-[12px] font-medium text-sig-ink">No friends connected yet</p>
-                                        <p class="text-[11px] text-sig-muted mt-1">Search a CW Player ID above or share your invite link to add your first teammate.</p>
-                                    </div>
-                                @else
-                                    <div class="space-y-1.5 max-h-80 overflow-y-auto pr-0.5">
-                                        @foreach($friendsList as $item)
-                                            @php $friend = $item['user']; @endphp
-                                            <div class="p-2.5 rounded-sig bg-sig-subtle border border-sig-line flex items-center justify-between gap-2.5">
-                                                <div class="flex items-center gap-2.5 min-w-0">
-                                                    <x-user-avatar :user="$friend" size="sm" />
-                                                    <div class="min-w-0">
-                                                        <div class="text-[12px] font-medium text-sig-heading truncate">{{ $friend->name }}</div>
-                                                        <div class="text-[11px] font-mono text-sig-muted truncate">
-                                                            {{ $friend->player_code }} · {{ (int) $friend->battles_won }} wins
-                                                        </div>
-                                                        <div class="text-[11px] font-medium text-sig-accent mt-0.5 truncate tabular-nums">
-                                                            Head-to-head: You {{ $item['my_wins'] }} – {{ $item['friend_wins'] }} {{ \Illuminate\Support\Str::words($friend->name, 1, '') }}
-                                                        </div>
-                                                    </div>
+                            <div x-data="{ showFriendsModal: false }" class="pt-3 border-t border-sig-line">
+                                <button
+                                    type="button"
+                                    @click="showFriendsModal = true"
+                                    class="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-sig bg-sig-subtle hover:bg-sig-surface border border-sig-line transition text-left"
+                                >
+                                    <span class="flex items-center gap-2">
+                                        <span class="text-[13px] font-semibold text-sig-heading">Friends</span>
+                                        <span class="text-[13px] font-bold text-sig-accent tabular-nums">{{ $friendsList->count() }}</span>
+                                    </span>
+                                    <span class="inline-flex items-center gap-1 text-[12px] font-medium text-sig-muted">
+                                        Manage
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                                        </svg>
+                                    </span>
+                                </button>
+
+                                {{-- Manage All Friends Modal --}}
+                                <div
+                                    x-show="showFriendsModal"
+                                    x-transition.opacity
+                                    @keydown.escape.window="showFriendsModal = false"
+                                    class="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/50 backdrop-blur-sm p-0 sm:p-4"
+                                    style="display: none;"
+                                    role="dialog"
+                                    aria-modal="true"
+                                    aria-label="Manage friends"
+                                >
+                                    <div @click.outside="showFriendsModal = false" class="w-full sm:max-w-md bg-white rounded-t-2xl sm:rounded-2xl shadow-xl border border-sig-line overflow-hidden max-h-[85vh] flex flex-col">
+                                        <div class="flex items-center justify-between gap-2 px-4 py-3.5 border-b border-sig-line shrink-0">
+                                            <h4 class="text-[14px] font-semibold text-sig-heading">
+                                                Friends <span class="text-sig-muted font-normal tabular-nums">({{ $friendsList->count() }})</span>
+                                            </h4>
+                                            <button type="button" @click="showFriendsModal = false" class="p-1 text-sig-muted hover:text-sig-heading rounded-lg" aria-label="Close">
+                                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                                                </svg>
+                                            </button>
+                                        </div>
+
+                                        <div class="p-4 overflow-y-auto flex-1">
+                                            @if($friendsList->isEmpty())
+                                                <div class="p-4 rounded-sig bg-sig-subtle border border-dashed border-sig-line-strong text-center">
+                                                    <p class="text-[12px] font-medium text-sig-ink">No friends connected yet</p>
+                                                    <p class="text-[11px] text-sig-muted mt-1">Search a CW Player ID above or share your invite link to add your first teammate.</p>
                                                 </div>
-                                                @if($confirmRemoveFriendId === $friend->id)
-                                                    <div class="flex items-center gap-1.5 shrink-0">
-                                                        <button type="button" wire:click="removeFriend({{ $friend->id }})" class="cw-btn-danger min-h-[36px] px-2.5 text-[12px]">Confirm</button>
-                                                        <button type="button" wire:click="cancelRemoveFriend" class="cw-btn-quiet min-h-[36px] px-2.5 text-[12px]">Cancel</button>
-                                                    </div>
-                                                @else
-                                                    <button type="button" wire:click="confirmRemoveFriend({{ $friend->id }})" class="cw-btn-danger-outline min-h-[36px] px-2.5 text-[12px] shrink-0">Remove</button>
-                                                @endif
-                                            </div>
-                                        @endforeach
+                                            @else
+                                                <div class="space-y-1.5">
+                                                    @foreach($friendsList as $item)
+                                                        @php $friend = $item['user']; @endphp
+                                                        <div class="p-2.5 rounded-sig bg-sig-subtle border border-sig-line flex items-center justify-between gap-2.5">
+                                                            <div class="flex items-center gap-2.5 min-w-0">
+                                                                <x-user-avatar :user="$friend" size="sm" />
+                                                                <div class="min-w-0">
+                                                                    <div class="text-[12px] font-medium text-sig-heading truncate">{{ $friend->name }}</div>
+                                                                    <div class="text-[11px] font-mono text-sig-muted truncate">
+                                                                        {{ $friend->player_code }} · {{ (int) $friend->battles_won }} wins
+                                                                    </div>
+                                                                    <div class="text-[11px] font-medium text-sig-accent mt-0.5 truncate tabular-nums">
+                                                                        Head-to-head: You {{ $item['my_wins'] }} – {{ $item['friend_wins'] }} {{ \Illuminate\Support\Str::words($friend->name, 1, '') }}
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            @if($confirmRemoveFriendId === $friend->id)
+                                                                <div class="flex items-center gap-1.5 shrink-0">
+                                                                    <button type="button" wire:click="removeFriend({{ $friend->id }})" class="cw-btn-danger min-h-[36px] px-2.5 text-[12px]">Confirm</button>
+                                                                    <button type="button" wire:click="cancelRemoveFriend" class="cw-btn-quiet min-h-[36px] px-2.5 text-[12px]">Cancel</button>
+                                                                </div>
+                                                            @else
+                                                                <button type="button" wire:click="confirmRemoveFriend({{ $friend->id }})" class="cw-btn-danger-outline min-h-[36px] px-2.5 text-[12px] shrink-0">Remove</button>
+                                                            @endif
+                                                        </div>
+                                                    @endforeach
+                                                </div>
+                                            @endif
+                                        </div>
                                     </div>
-                                @endif
+                                </div>
                             </div>
                         </div>
                     </section>
