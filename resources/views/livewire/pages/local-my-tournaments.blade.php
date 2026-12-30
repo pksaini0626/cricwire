@@ -1,4 +1,5 @@
 <div class="max-w-6xl mx-auto px-4 py-6 pb-24">
+    <x-organizer-nav />
     {{-- Header --}}
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5">
         <div>

@@ -1,5 +1,6 @@
 <div class="min-h-screen bg-slate-50 text-slate-900">
     <div class="max-w-3xl mx-auto px-4 py-6 space-y-5">
+        <x-organizer-nav />
         <div>
             <h1 class="text-xl font-semibold text-slate-900">{{ $isEdit ? 'Edit Organiser Profile' : 'Create Organiser Profile' }}</h1>
             <p class="text-sm text-slate-600 mt-1">Separate from your player profile. This is shown publicly with your tournaments.</p>

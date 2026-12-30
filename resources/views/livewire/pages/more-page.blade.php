@@ -110,6 +110,23 @@
     </header>
 
     <main class="max-w-5xl mx-auto w-full px-3 sm:px-6 py-4 sm:py-6">
+        @if(auth()->check() && (auth()->user()->hasRole('organizer') || auth()->user()->organizerProfile))
+            <div class="mb-4">
+                <a href="{{ route('local-cricket.organizer.dashboard') }}"
+                    class="flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-[#111c2d] hover:bg-[#1a2942] text-white shadow-sm transition">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <span class="w-9 h-9 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0">
+                            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" /></svg>
+                        </span>
+                        <div class="min-w-0">
+                            <div class="text-sm font-bold text-white truncate">Switch to Organizer Panel</div>
+                            <div class="text-[11px] text-amber-300 truncate">Manage tournaments, invites &amp; profile</div>
+                        </div>
+                    </div>
+                    <svg class="w-4 h-4 text-slate-300 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+                </a>
+            </div>
+        @endif
         <!-- Desktop title strip -->
         <div class="hidden md:flex items-end justify-between gap-4 pb-4 mb-5 border-b border-sig-line">
             <div>

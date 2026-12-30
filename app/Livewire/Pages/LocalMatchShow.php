@@ -1160,21 +1160,50 @@ class LocalMatchShow extends Component
 
     public function render()
     {
-        $teamASquad = $this->buildTeamSquadData($this->match->team_a_id, $this->match->teamA);
-        $teamBSquad = $this->buildTeamSquadData($this->match->team_b_id, $this->match->teamB);
+        $teamASquad = in_array($this->activeTab, ['squads', 'scorecard'], true)
+            ? $this->buildTeamSquadData($this->match->team_a_id, $this->match->teamA)
+            : [];
+        $teamBSquad = in_array($this->activeTab, ['squads', 'scorecard'], true)
+            ? $this->buildTeamSquadData($this->match->team_b_id, $this->match->teamB)
+            : [];
         $autoAwards = app(LocalMatchService::class)->autoAwards($this->match);
-        $scorecardInnings = app(LocalMatchScorecardService::class)->buildScorecard($this->match);
 
-        $states = State::orderBy('name')->pluck('name')->all();
+        $liveSnapshotService = app(\App\Services\LocalMatchLiveSnapshotService::class);
+        $liveSnapshot = $liveSnapshotService->getSnapshot($this->match);
+
+        $scorecardInnings = [];
+        if ($this->activeTab === 'scorecard') {
+            $version = (int) ($liveSnapshot['version'] ?? 0);
+            $scorecardKey = "local_match:{$this->match->id}:scorecard:v{$version}";
+            $scorecardTtl = $this->match->status === LocalMatch::STATUS_COMPLETED ? 604800 : 3600;
+            try {
+                $scorecardInnings = Cache::store('redis')->remember(
+                    $scorecardKey,
+                    $scorecardTtl,
+                    fn () => app(LocalMatchScorecardService::class)->buildScorecard($this->match)
+                );
+            } catch (\Throwable $e) {
+                $scorecardInnings = app(LocalMatchScorecardService::class)->buildScorecard($this->match);
+            }
+        }
+
+        $states = Cache::remember('local_cricket_states', 86400, fn () => State::orderBy('name')->pluck('name')->all());
         $cities = $this->venue_state
-            ? City::whereHas('state', fn ($q) => $q->where('name', $this->venue_state))->orderBy('name')->pluck('name')->all()
+            ? Cache::remember(
+                'local_cricket_cities:' . md5($this->venue_state),
+                86400,
+                fn () => City::whereHas('state', fn ($q) => $q->where('name', $this->venue_state))->orderBy('name')->pluck('name')->all()
+            )
             : [];
 
-        $momSquadData = app(LocalMatchScorecardService::class)->manOfMatchEligibleSquadGroups($this->match);
+        $momSquadData = $this->activeTab === 'info'
+            ? app(LocalMatchScorecardService::class)->manOfMatchEligibleSquadGroups($this->match)
+            : ['groups' => [], 'used_legacy_fallback' => false, 'missing_locked_squad' => false];
 
         $balls = LocalBall::with('inning')
             ->where('local_match_id', $this->match->id)
             ->orderByDesc('id')
+            ->limit(30)
             ->get();
 
         $updates = LocalMatchUpdate::where('local_match_id', $this->match->id)
@@ -1230,6 +1259,7 @@ class LocalMatchShow extends Component
             'teamBSquad' => $teamBSquad,
             'autoAwards' => $autoAwards,
             'scorecardInnings' => $scorecardInnings,
+            'liveSnapshot' => $liveSnapshot,
             'livePreviewTimeline' => $livePreviewTimeline,
             'filteredTimeline' => $filteredTimeline,
             'states' => $states,

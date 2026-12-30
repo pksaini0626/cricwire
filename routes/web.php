@@ -266,6 +266,10 @@ Route::get('/local-cricket/match/create', App\Livewire\Pages\LocalMatchCreate::c
 Route::get('/local-cricket/match/{id}', App\Livewire\Pages\LocalMatchShow::class)
     ->whereNumber('id')
     ->name('local-cricket.matches.show');
+Route::get('/local-cricket/match/{match}/live-snapshot', [\App\Http\Controllers\LocalMatchLiveSnapshotController::class, 'show'])
+    ->whereNumber('match')
+    ->middleware('throttle:60,1')
+    ->name('local-cricket.matches.live-snapshot');
 Route::get('/local-match/{slugAndId}/{state}/{city}', App\Livewire\Pages\LocalMatchShow::class)
     ->name('local-match.public');
 Route::get('/local-cricket/score/{match}', App\Livewire\Pages\LocalMatchScore::class)

@@ -43,6 +43,29 @@ class LocalTournamentStatsService
 
     public function forTournament(LocalTournament $tournament): array
     {
+        $cacheKey = "local_tournament:{$tournament->id}:leaderboard";
+        try {
+            $cached = \Illuminate\Support\Facades\Cache::store('redis')->get($cacheKey);
+            if (is_array($cached)) {
+                return $cached;
+            }
+        } catch (\Throwable $e) {
+            // Fall through to DB calculation if Redis is unavailable.
+        }
+
+        $result = $this->computeForTournament($tournament);
+
+        try {
+            \Illuminate\Support\Facades\Cache::store('redis')->put($cacheKey, $result, 60);
+        } catch (\Throwable $e) {
+            // Best-effort cache write.
+        }
+
+        return $result;
+    }
+
+    private function computeForTournament(LocalTournament $tournament): array
+    {
         $matches = LocalMatch::query()
             ->where('tournament_id', $tournament->id)
             ->whereIn('status', self::COUNTED_STATUSES)

@@ -1,4 +1,5 @@
 <div class="max-w-5xl mx-auto px-4 py-6 pb-24 space-y-6">
+    <x-organizer-nav :tournament="$tournament" />
     {{-- Header / Tournament Summary --}}
     <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-3">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
@@ -83,8 +84,11 @@
 
     {{-- Team Cards --}}
     @if($teams->isEmpty())
-        <div class="bg-white rounded-2xl border border-slate-200 p-8 text-center">
-            <p class="text-sm text-slate-600 font-medium">Is area me abhi koi team listed nahi hai. Filter badal ke dekho.</p>
+        <div class="bg-white rounded-2xl border border-slate-200 p-8 text-center space-y-4">
+            <p class="text-sm text-slate-600 font-medium">No teams are listed in this area yet. Try changing the filters.</p>
+            <a href="{{ route('local-cricket.teams.create', ['tournament' => $tournament->slug]) }}" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-sm font-bold shadow-sm transition">
+                + Create Team
+            </a>
         </div>
     @else
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">

@@ -245,7 +245,9 @@ class LocalMatchScore extends Component
             return null;
         }
 
-        $myScorer->update(['last_seen_at' => now()]);
+        if (! $myScorer->last_seen_at || $myScorer->last_seen_at->lt(now()->subSeconds(60))) {
+            $myScorer->update(['last_seen_at' => now()]);
+        }
         return $myScorer;
     }
 
@@ -740,7 +742,9 @@ class LocalMatchScore extends Component
 
         $this->manualCommentary = '';
         $this->inning->refresh();
-        app(\App\Services\OverlaySnapshotPublisher::class)->publish($this->match->fresh());
+        $freshMatch = $this->match->fresh();
+        app(\App\Services\OverlaySnapshotPublisher::class)->publish($freshMatch);
+        app(\App\Services\LocalMatchLiveSnapshotService::class)->publishLiveUpdate($freshMatch, 'ball');
         $this->dispatch('ball-scored');
 
         // Auto strike rotation on odd runs
@@ -783,6 +787,7 @@ class LocalMatchScore extends Component
             $this->match->update(['status' => LocalMatch::STATUS_INNINGS_BREAK]);
             $this->match->refresh();
             $this->loadInnings();
+            app(\App\Services\LocalMatchLiveSnapshotService::class)->publishLiveUpdate($this->match, 'innings_end');
             session()->flash('success', '1st Innings completed! Ready for 2nd Innings.');
             return;
         }
@@ -795,6 +800,7 @@ class LocalMatchScore extends Component
         Cache::forget("local_match_live_status:{$this->match->id}");
         $this->match = app(LocalMatchScorecardService::class)->calculateAndStoreResult($this->match, true);
         $this->loadInnings();
+        app(\App\Services\LocalMatchLiveSnapshotService::class)->publishLiveUpdate($this->match, 'match_complete');
 
         $matchService = app(LocalMatchService::class);
         $matchService->notifyUsers(

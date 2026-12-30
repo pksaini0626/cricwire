@@ -2,6 +2,7 @@
     <x-header />
     <main class="max-w-6xl mx-auto px-4 py-6 sm:py-8 space-y-6 sm:space-y-8">
     <div class="max-w-4xl mx-auto">
+        <x-organizer-nav />
         <div class="mb-4">
             <a href="{{ route('local-cricket.landing') }}" wire:navigate class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-amber-700 transition">
                 ← Back to Local Cricket

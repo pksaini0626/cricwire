@@ -1,4 +1,5 @@
 <div class="max-w-5xl mx-auto px-4 py-6 pb-24 space-y-6">
+    <x-organizer-nav :tournament="$tournament" />
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
             <a href="{{ route('local-cricket.my-tournaments') }}" class="text-xs text-slate-500 hover:underline">&larr; Back to My Tournaments</a>

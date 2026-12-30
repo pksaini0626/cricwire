@@ -4,7 +4,80 @@
 @endpush
 
 <div class="min-h-screen bg-slate-50 text-slate-900 pb-24"
-     @if(in_array($match->status, [\App\Models\LocalMatch::STATUS_LIVE, \App\Models\LocalMatch::STATUS_INNINGS_BREAK, \App\Models\LocalMatch::STATUS_PENDING_CONFIRMATION], true)) wire:poll.10s @endif>
+     x-data="{
+         matchId: {{ (int) $match->id }},
+         snapshotUrl: '{{ route('local-cricket.matches.live-snapshot', ['match' => $match->id]) }}',
+         isLiveStatus: {{ in_array($match->status, [\App\Models\LocalMatch::STATUS_LIVE, \App\Models\LocalMatch::STATUS_INNINGS_BREAK, \App\Models\LocalMatch::STATUS_PENDING_CONFIRMATION], true) ? 'true' : 'false' }},
+         snap: @js($liveSnapshot ?? []),
+         wsConnected: false,
+         fallbackTimer: null,
+         applySnapshot(next) {
+             if (!next || typeof next.version === 'undefined') return;
+             const curVer = Number(this.snap?.version || 0);
+             const newVer = Number(next.version || 0);
+             if (newVer <= curVer) return;
+             if (curVer > 0 && newVer > curVer + 1) {
+                 this.fetchSnapshot();
+                 return;
+             }
+             this.snap = next;
+             if (next.status && !['live', 'innings_break', 'pending_confirmation'].includes(next.status)) {
+                 this.isLiveStatus = false;
+                 this.stopFallback();
+             }
+         },
+         async fetchSnapshot() {
+             try {
+                 const res = await fetch(this.snapshotUrl, { headers: { 'Accept': 'application/json' } });
+                 if (!res.ok) return;
+                 const data = await res.json();
+                 if (data && Number(data.version || 0) > Number(this.snap?.version || 0)) {
+                     this.snap = data;
+                 }
+             } catch (e) {}
+         },
+         startFallback() {
+             if (this.fallbackTimer || !this.isLiveStatus) return;
+             this.fallbackTimer = setInterval(() => {
+                 if (!this.wsConnected && this.isLiveStatus) this.fetchSnapshot();
+             }, 30000);
+         },
+         stopFallback() {
+             if (this.fallbackTimer) {
+                 clearInterval(this.fallbackTimer);
+                 this.fallbackTimer = null;
+             }
+         },
+         init() {
+             if (!this.isLiveStatus) return;
+             if (window.Echo && typeof window.Echo.channel === 'function') {
+                 try {
+                     window.Echo.channel('local-match.' + this.matchId)
+                         .listen('.local-match.updated', (payload) => this.applySnapshot(payload));
+                     const conn = window.Echo.connector?.pusher?.connection;
+                     if (conn) {
+                         conn.bind('connected', () => {
+                             this.wsConnected = true;
+                             this.stopFallback();
+                             this.fetchSnapshot();
+                         });
+                         conn.bind('disconnected', () => {
+                             this.wsConnected = false;
+                             this.startFallback();
+                         });
+                         conn.bind('unavailable', () => {
+                             this.wsConnected = false;
+                             this.startFallback();
+                         });
+                         this.wsConnected = conn.state === 'connected';
+                     }
+                 } catch (e) {
+                     this.wsConnected = false;
+                 }
+             }
+             if (!this.wsConnected) this.startFallback();
+         }
+     }">
     <x-header />
 
     <main class="max-w-4xl mx-auto px-4 py-6 space-y-5">
