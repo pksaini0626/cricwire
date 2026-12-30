@@ -229,11 +229,6 @@ class LocalPlayerResource extends Resource
                             ->success()
                             ->send();
 
-                        if (isset($livewire->mountedTableActionsData[0])) {
-                            $livewire->mountedTableActionsData[0]['name'] = '';
-                            $livewire->mountedTableActionsData[0]['captain_username'] = '';
-                        }
-
                         $action->halt();
                     }),
             ])
