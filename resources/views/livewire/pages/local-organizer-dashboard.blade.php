@@ -1,11 +1,11 @@
 <div x-data="{ sidebarOpen: false, switchModalOpen: false }" class="min-h-screen bg-slate-100/80 text-slate-900">
     {{-- Mobile Sidebar Overlay --}}
-    <div x-show="sidebarOpen" x-transition.opacity @click="sidebarOpen = false" class="fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-sm lg:hidden" style="display: none;"></div>
+    <div x-show="sidebarOpen" x-transition.opacity @click="sidebarOpen = false" class="fixed inset-0 z-[55] bg-slate-900/50 backdrop-blur-sm lg:hidden" style="display: none;"></div>
 
     <div class="flex min-h-screen">
         {{-- Sidebar --}}
         <aside :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'"
-            class="fixed inset-y-0 left-0 z-50 w-64 bg-[#111c2d] text-slate-100 flex flex-col transition-transform duration-200 ease-in-out lg:static lg:z-auto shadow-xl">
+            class="fixed inset-y-0 left-0 z-[60] w-64 bg-[#111c2d] text-slate-100 flex flex-col transition-transform duration-200 ease-in-out lg:static lg:z-auto shadow-xl">
             {{-- Brand / Profile Header --}}
             <div class="h-16 px-5 flex items-center justify-between border-b border-white/10 shrink-0">
                 <div class="flex items-center gap-3 min-w-0">
@@ -38,12 +38,12 @@
                 </button>
 
                 <button type="button" wire:click="setSection('matches')" @click="sidebarOpen = false"
-                    class="w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition {{ $section === 'matches' ? 'bg-amber-500 text-slate-950 shadow-sm' : 'text-slate-300 hover:bg-white/10 hover:text-white' }}">
-                    <span class="flex items-center gap-3">
+                    class="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-lg text-[13px] font-medium transition {{ $section === 'matches' ? 'bg-amber-500 text-slate-950 shadow-sm' : 'text-slate-300 hover:bg-white/10 hover:text-white' }}">
+                    <span class="flex items-center gap-3 min-w-0">
                         <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
-                        <span>Organized Matches</span>
+                        <span class="truncate">Organized Matches</span>
                     </span>
-                    <span class="text-[11px] px-2 py-0.5 rounded-full {{ $section === 'matches' ? 'bg-slate-950/15 text-slate-950' : 'bg-white/10 text-slate-300' }}">{{ $totalMatches }}</span>
+                    <span class="text-[11px] px-2 py-0.5 rounded-full shrink-0 {{ $section === 'matches' ? 'bg-slate-950/15 text-slate-950' : 'bg-white/10 text-slate-300' }}">{{ $totalMatches }}</span>
                 </button>
 
                 <div class="px-3 pt-4 pb-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">Tournaments</div>
@@ -91,7 +91,7 @@
             </nav>
 
             {{-- Bottom Switch Profile Button --}}
-            <div class="p-3 border-t border-white/10 space-y-2 shrink-0">
+            <div class="p-3 pb-24 lg:pb-3 border-t border-white/10 space-y-2 shrink-0">
                 <button type="button" @click="switchModalOpen = true"
                     class="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-medium transition">
                     <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" /></svg>

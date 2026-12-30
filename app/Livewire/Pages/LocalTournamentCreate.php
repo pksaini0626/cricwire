@@ -147,7 +147,12 @@ class LocalTournamentCreate extends Component
 
     public function save(): void
     {
-        abort_unless(auth()->user()?->hasRole('organizer'), 403);
+        $user = auth()->user();
+        if ($this->editingTournament) {
+            abort_unless((int) $this->editingTournament->organizer_id === (int) $user?->id, 403, 'Only the tournament organizer can edit this tournament.');
+        } else {
+            abort_unless($user?->hasRole('organizer') || $user?->organizerProfile, 403, 'Only organizers can create tournaments.');
+        }
 
         $rules = [
             'category' => ['required', Rule::in(array_keys(LocalTournament::CATEGORIES))],
