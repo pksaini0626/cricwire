@@ -144,6 +144,13 @@ class LocalOrganizerProfileForm extends Component
             $profile = LocalOrganizerProfile::create($data + ['user_id' => $user->id]);
         }
 
+        if (! $user->hasRole(\App\Models\LocalUserRole::ROLE_ORGANIZER)) {
+            \App\Models\LocalUserRole::firstOrCreate([
+                'user_id' => $user->id,
+                'role' => \App\Models\LocalUserRole::ROLE_ORGANIZER,
+            ]);
+        }
+
         session()->flash('success', 'Organiser profile saved successfully.');
         $this->redirectRoute('local-cricket.organizer.dashboard', navigate: true);
     }
