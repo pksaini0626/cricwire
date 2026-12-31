@@ -8,7 +8,6 @@ use App\Http\Controllers\Cricket\CompletedMatchController;
 use App\Models\CompletedMatchScorecard;
 use App\Models\FinishedMatch;
 use App\Models\ManagedMatch;
-use App\Models\SquadBattle;
 use App\Services\Cricket\CricketLiveApiService;
 use App\Services\Cricket\MatchStateNormalizer;
 use App\Services\CricGemsService;
@@ -263,47 +262,6 @@ class HomeLiveScores extends Component
                 'title' => 'Live Cricket Scores & Ball-by-Ball Commentary | CricWire',
                 'description' => 'Fastest live cricket score updates, ball-by-ball commentary, and match schedules.',
             ];
-
-        // Pending / Live Draft / Pre-Lock Playing XI Captain Battles for Top Sliding Bar (logged-in users)
-        $captainAlertBattles = collect();
-        if (Auth::check()) {
-            $uid = Auth::id();
-            $captainAlertBattles = SquadBattle::with(['challenger', 'opponent'])
-                ->where(function ($q) use ($uid) {
-                    $q->where(function ($sub) use ($uid) {
-                        $sub->where('opponent_id', $uid)
-                            ->where('status', SquadBattle::STATUS_PENDING_ACCEPT);
-                    })->orWhere(function ($sub) use ($uid) {
-                        $sub->where(function ($p) use ($uid) {
-                            $p->where('challenger_id', $uid)->orWhere('opponent_id', $uid);
-                        })->where('status', SquadBattle::STATUS_DRAFTING);
-                    })->orWhere(function ($sub) use ($uid) {
-                        $sub->where(function ($p) use ($uid) {
-                            $p->where('challenger_id', $uid)->orWhere('opponent_id', $uid);
-                        })->where('status', SquadBattle::STATUS_LOCKED_LIVE)
-                          ->whereNotNull('playing_xi_notified_at');
-                    });
-                })
-                ->where(function ($q) {
-                    $q->whereNull('locks_at')->orWhere('locks_at', '>', now());
-                })
-                ->latest('id')
-                ->take(5)
-                ->get();
-        }
-
-        // Bottom Homepage Slider: Live, Upcoming Draft, & Recent Settled Captain Battles
-        $recentSquadBattles = Cache::flexible('home:recent_squad_battles:v1', [30, 120], function () {
-            return SquadBattle::with(['challenger', 'opponent', 'winner'])
-                ->whereIn('status', [
-                    SquadBattle::STATUS_DRAFTING,
-                    SquadBattle::STATUS_LOCKED_LIVE,
-                    SquadBattle::STATUS_SETTLED,
-                ])
-                ->latest('id')
-                ->take(10)
-                ->get();
-        });
 
         $localMatches = collect();
         $localMatchesMode = 'empty';
@@ -607,8 +565,6 @@ class HomeLiveScores extends Component
             'recentNews' => $recentNews,
             'activePoll' => $activePoll,
             'seoData' => $seoData,
-            'captainAlertBattles' => $captainAlertBattles,
-            'recentSquadBattles' => $recentSquadBattles,
             'sidebarUserTeam' => $sidebarUserTeam,
             'sidebarNextMatch' => $sidebarNextMatch,
             'sidebarPendingChallenges' => $sidebarPendingChallenges,

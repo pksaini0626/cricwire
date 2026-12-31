@@ -274,15 +274,9 @@ class MatchReportGeneratorService
         $seriesUrl = url('/cricket-series');
         $html .= '<p><strong>Full Match Coverage:</strong> <a href="' . e($scorecardUrl) . '">View Full Scorecard &amp; Ball-by-Ball Commentary</a> | <a href="' . e($seriesUrl) . '">Explore ' . e($d['series_name']) . ' Schedule &amp; Standings</a></p>';
 
-        // Editorial Footer & Cricwire Games Promo Block
-        $gamesUrl = url('/games');
+        // Editorial Footer
         $html .= '<hr>';
         $html .= '<p><em>Covered by Cricwire Editorial Team.</em></p>';
-        $html .= '<div style="background:#0f172a;color:#f8fafc;padding:16px 20px;border-radius:10px;border:1px solid #334155;margin-top:16px;">';
-        $html .= '<h4 style="margin:0 0 8px 0;color:#fbbf24;">Play 1v1 Captain vs Captain Squad Runs Battle on Cricwire!</h4>';
-        $html .= '<p style="margin:0 0 10px 0;color:#cbd5e1;">Think you can outpick your friends? Build your <strong>5v5 or 3v3</strong> squad, challenge rivals in live <strong>Squad Runs Battles</strong>, and follow ultra-fast live cricket scores on Cricwire.</p>';
-        $html .= '<p style="margin:0;"><a href="' . e($gamesUrl) . '" style="color:#34d399;font-weight:bold;text-decoration:underline;">Play Squad Battles Now on /games &rarr;</a></p>';
-        $html .= '</div>';
 
         return $html;
     }

@@ -9,7 +9,6 @@
         ['key' => 'live', 'label' => 'Live Scores', 'url' => url('/'), 'active' => request()->is('/') || $currentRoute === 'home'],
         ['key' => 'local', 'label' => 'Local Cricket', 'url' => route('local-cricket.landing'), 'active' => $isLocalCricketContext],
         ['key' => 'schedule', 'label' => 'Schedule', 'url' => route('schedule'), 'active' => str_starts_with($currentPath, 'cricket-schedule') || $currentRoute === 'schedule'],
-        ['key' => 'games', 'label' => 'Games', 'url' => route('games.index'), 'active' => str_starts_with($currentPath, 'games') || $currentRoute === 'games.index' || $currentRoute === 'games.battle.show'],
         ['key' => 'news', 'label' => 'News', 'url' => route('news.index'), 'active' => str_starts_with($currentPath, 'cricket-news') || $currentRoute === 'news.index'],
     ];
 
@@ -884,7 +883,7 @@
                                                 </div>
                                             @empty
                                                 <div class="py-6 text-center text-xs text-slate-500">
-                                                    No CricGems transactions yet. Play games or keep your daily streak!
+                                                    No CricGems transactions yet. Keep your daily streak to earn gems!
                                                 </div>
                                             @endforelse
                                         </div>
@@ -893,15 +892,7 @@
                                     <p class="px-4 pt-2 text-[10px] text-slate-500 text-center">
                                         CricGems are free virtual loyalty points with no real-world monetary value.
                                     </p>
-                                    <div class="p-3 grid grid-cols-2 gap-2 border-t border-slate-200 mt-2 bg-slate-50">
-                                        <a
-                                            href="{{ url('/games') }}"
-                                            wire:navigate
-                                            @click="walletOpen = false"
-                                            class="flex items-center justify-center px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-[11px] font-bold text-amber-900 transition text-center"
-                                        >
-                                            Play &amp; Earn Gems
-                                        </a>
+                                    <div class="p-3 border-t border-slate-200 mt-2 bg-slate-50">
                                         <a
                                             href="{{ url('/more') }}"
                                             wire:navigate

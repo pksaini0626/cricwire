@@ -87,12 +87,6 @@ Route::get('/cricket-news/{article:slug}', App\Livewire\Pages\NewsShow::class)->
 Route::get('/write-for-us', \App\Livewire\Pages\WriteForUsPage::class)->name('guest-post.create');
 Route::get('/polls', App\Livewire\Pages\PollsPage::class)->name('polls');
 
-// Games Hub & Captain vs Captain Squad Battles
-Route::get('/games', App\Livewire\Pages\GamesHub::class)->name('games.index');
-Route::get('/games/toss-prediction', App\Livewire\Pages\TossPredictionPage::class)->name('games.toss');
-Route::get('/games/captain-battle', App\Livewire\Pages\CaptainBattlePage::class)->name('games.captain-battle');
-Route::get('/games/battle/{slug}', App\Livewire\Pages\BattleRoom::class)->name('games.battle.show');
-
 // User Settings & More Hub (Formerly Profile)
 Route::get('/more', App\Livewire\Pages\MorePage::class)->name('more');
 Route::get('/profile', fn () => redirect()->route('more', [], 301))->name('profile');

@@ -8,7 +8,6 @@
     $active = $activeTab ?: match(true) {
         $currentRoute === 'more' || $currentPath === 'more' || $currentPath === 'profile' => 'more',
         $currentRoute === 'schedule' || str_starts_with($currentPath, 'cricket-schedule') => 'matches',
-        $currentRoute === 'games.index' || $currentRoute === 'games.battle.show' || str_starts_with($currentPath, 'games') => 'more',
         $currentRoute === 'news.index' || $currentRoute === 'news.show' || str_starts_with($currentPath, 'cricket-news') => 'news',
         str_starts_with((string) $currentRoute, 'local-cricket.') || str_starts_with($currentPath, 'local-cricket') => 'local-cricket',
         default => 'live',

@@ -2,7 +2,6 @@
 
 namespace App\Livewire\Pages;
 
-use App\Models\Battle;
 use App\Models\CricGemTransaction;
 use App\Models\Friendship;
 use App\Models\User;
@@ -429,38 +428,6 @@ class MorePage extends Component
      */
     protected function computeHeadToHeadStats(int $currentUserId, array $friendIds): array
     {
-        $stats = [];
-        if (empty($friendIds)) {
-            return $stats;
-        }
-
-        $settledBattles = Battle::where('status', Battle::STATUS_SETTLED)
-            ->where(function ($q) use ($currentUserId, $friendIds) {
-                $q->where(function ($pair) use ($currentUserId, $friendIds) {
-                    $pair->where('creator_id', $currentUserId)->whereIn('opponent_id', $friendIds);
-                })->orWhere(function ($pair) use ($currentUserId, $friendIds) {
-                    $pair->where('opponent_id', $currentUserId)->whereIn('creator_id', $friendIds);
-                });
-            })
-            ->select(['creator_id', 'opponent_id', 'winner_id'])
-            ->get();
-
-        foreach ($settledBattles as $battle) {
-            $friendId = ((int) $battle->creator_id === $currentUserId)
-                ? (int) $battle->opponent_id
-                : (int) $battle->creator_id;
-
-            if (!isset($stats[$friendId])) {
-                $stats[$friendId] = ['me' => 0, 'them' => 0];
-            }
-
-            if ((int) $battle->winner_id === $currentUserId) {
-                $stats[$friendId]['me']++;
-            } elseif ((int) $battle->winner_id === $friendId) {
-                $stats[$friendId]['them']++;
-            }
-        }
-
-        return $stats;
+        return [];
     }
 }

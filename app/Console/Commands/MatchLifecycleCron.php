@@ -4,10 +4,7 @@ namespace App\Console\Commands;
 
 use App\Models\ManagedMatch;
 use App\Models\SkippedSeries;
-use App\Models\SquadBattle;
 use App\Services\Cricket\CricketLiveApiService;
-use App\Services\SquadBattleService;
-use App\Services\TossPredictionService;
 use Carbon\Carbon;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Cache;
@@ -120,32 +117,6 @@ class MatchLifecycleCron extends Command
             }
         }
 
-        // 3. Squad Battles: Expire incomplete drafts past lock deadline & sync live/final runs (0 API calls)
-        try {
-            $battleService = app(SquadBattleService::class);
-            $activeBattles = SquadBattle::whereIn('status', [
-                SquadBattle::STATUS_PENDING_ACCEPT,
-                SquadBattle::STATUS_DRAFTING,
-                SquadBattle::STATUS_LOCKED_LIVE,
-            ])->get();
-
-            foreach ($activeBattles as $battle) {
-                $battleService->syncLiveAndFinalScores($battle);
-            }
-        } catch (\Throwable $e) {
-            Log::error('MatchLifecycleCron: SquadBattle sync error: ' . $e->getMessage());
-        }
-
-        // 4. Solo Toss Predictions: Auto-settle any pending predictions from local/cached toss data (0 API calls)
-        try {
-            $settledTossCount = app(TossPredictionService::class)->settleAllPendingFromLocalData();
-            if ($settledTossCount > 0) {
-                $this->info("Settled {$settledTossCount} pending Toss Prediction(s).");
-            }
-        } catch (\Throwable $e) {
-            Log::error('MatchLifecycleCron: TossPrediction settle error: ' . $e->getMessage());
-        }
-
         return Command::SUCCESS;
     }
 
@@ -182,12 +153,6 @@ class MatchLifecycleCron extends Command
             }
 
             $this->info("Toss fetched for Match #{$matchId}: {$toss}");
-
-            try {
-                app(TossPredictionService::class)->settleMatchToss($matchId, $toss);
-            } catch (\Throwable $tossEx) {
-                Log::warning("Failed settling Toss Predictions for match {$matchId}: " . $tossEx->getMessage());
-            }
         } elseif (CricketLiveApiService::isDelayToss($toss)) {
             $match->update([
                 'toss_text' => $toss,
@@ -230,12 +195,6 @@ class MatchLifecycleCron extends Command
                     'playing_xi_fetched' => true,
                     'lifecycle_stage' => 'xi_ready',
                 ]);
-
-                try {
-                    app(SquadBattleService::class)->syncPlayingXiForMatch($matchId);
-                } catch (\Throwable $battleEx) {
-                    Log::warning("Failed syncing battle Playing XI for match {$matchId}: " . $battleEx->getMessage());
-                }
 
                 $this->info("Playing XI saved for Match #{$matchId}");
             } catch (\Throwable $e) {

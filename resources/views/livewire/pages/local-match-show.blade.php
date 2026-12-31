@@ -625,25 +625,37 @@
 
         {{-- Toss is now declared only inside the Scorer Panel --}}
 
-        {{-- Scorer Assignment & Invite Modal --}}
+        {{-- Scorer Assignment & Invite Modal (Mobile bottom-sheet + sticky header/footer + smooth inner scroll) --}}
         @if($showScorerPanel && $this->canEditVenue)
-            <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4" @keydown.escape.window="$wire.set('showScorerPanel', false)">
-                <section class="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto bg-white border border-emerald-500/40 rounded-2xl p-5 shadow-2xl space-y-4">
-                    <div class="flex items-start justify-between gap-3 border-b border-slate-200 pb-3">
-                        <div>
+            <div
+                x-data="{
+                    init() { document.body.classList.add('overflow-hidden'); },
+                    destroy() { document.body.classList.remove('overflow-hidden'); }
+                }"
+                wire:click.self="$set('showScorerPanel', false)"
+                @keydown.escape.window="$wire.set('showScorerPanel', false)"
+                class="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/60 backdrop-blur-xs p-0 sm:p-4"
+            >
+                <section class="flex flex-col w-full max-w-2xl max-h-[85dvh] sm:max-h-[90dvh] bg-white border border-emerald-500/40 rounded-t-2xl sm:rounded-2xl shadow-2xl overflow-hidden">
+                    {{-- Sticky Header (Close button always reachable on mobile) --}}
+                    <div class="shrink-0 flex items-start justify-between gap-3 px-4 sm:px-5 py-3.5 border-b border-slate-200 bg-white">
+                        <div class="min-w-0">
                             <h2 class="text-base font-bold text-slate-900">Assign Match Scorers (Max 2)</h2>
-                            <p class="text-xs text-slate-600">Assign yourself or invite a scorer using a secret 4-digit PIN link. The scorer declares the toss and starts live scoring.</p>
+                            <p class="text-xs text-slate-600 mt-0.5">Assign yourself or invite a scorer using a secret 4-digit PIN link. The scorer declares the toss and starts live scoring.</p>
                         </div>
                         <div class="flex items-center gap-2 shrink-0">
                             <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700">
                                 {{ $match->scorers->count() }} / 2
                             </span>
                             <button type="button" wire:click="$set('showScorerPanel', false)" aria-label="Close"
-                                    class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center font-bold cursor-pointer">
+                                    class="w-9 h-9 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 flex items-center justify-center text-lg font-bold cursor-pointer">
                                 ×
                             </button>
                         </div>
                     </div>
+
+                    {{-- Scrollable Body --}}
+                    <div class="flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 sm:px-5 py-4 space-y-4">
 
                 @if($match->scorers->isNotEmpty())
                     <div class="space-y-2">
@@ -738,22 +750,40 @@
                         </div>
                     @endif
                 </div>
+                    </div>
+
+                    {{-- Sticky Footer (Always visible Close button on mobile) --}}
+                    <div class="shrink-0 flex items-center justify-end gap-2 px-4 sm:px-5 py-3 border-t border-slate-200 bg-slate-50">
+                        <button type="button" wire:click="$set('showScorerPanel', false)"
+                                class="min-h-[40px] px-5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition cursor-pointer">
+                            Done
+                        </button>
+                    </div>
                 </section>
             </div>
         @endif
 
-        {{-- Venue Setup Modal --}}
+        {{-- Venue Setup Modal (Mobile bottom-sheet + sticky header + smooth inner scroll) --}}
         @if($showVenueForm && $this->canEditVenue)
-            <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4" @keydown.escape.window="$wire.set('showVenueForm', false)">
-                <section class="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto bg-white border border-amber-500/40 rounded-2xl p-5 shadow-2xl space-y-4">
-                    <div class="flex items-center justify-between gap-3 border-b border-slate-200 pb-3">
+            <div
+                x-data="{
+                    init() { document.body.classList.add('overflow-hidden'); },
+                    destroy() { document.body.classList.remove('overflow-hidden'); }
+                }"
+                wire:click.self="$set('showVenueForm', false)"
+                @keydown.escape.window="$wire.set('showVenueForm', false)"
+                class="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/60 backdrop-blur-xs p-0 sm:p-4"
+            >
+                <section class="flex flex-col w-full max-w-2xl max-h-[85dvh] sm:max-h-[90dvh] bg-white border border-amber-500/40 rounded-t-2xl sm:rounded-2xl shadow-2xl overflow-hidden">
+                    <div class="shrink-0 flex items-center justify-between gap-3 px-4 sm:px-5 py-3.5 border-b border-slate-200 bg-white">
                         <h2 class="text-base font-bold text-slate-900">Step 1: Venue &amp; Match Setup</h2>
                         <button type="button" wire:click="$set('showVenueForm', false)" aria-label="Close"
-                                class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center font-bold cursor-pointer">
+                                class="w-9 h-9 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 flex items-center justify-center text-lg font-bold cursor-pointer">
                             ×
                         </button>
                     </div>
-                    <form wire:submit.prevent="saveVenue" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <form wire:submit.prevent="saveVenue" class="flex-1 min-h-0 flex flex-col overflow-hidden">
+                        <div class="flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 sm:px-5 py-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label class="block text-xs text-slate-600 mb-1">Match Date (IST) *</label>
                         <input type="date" wire:model="venue_date" class="w-full rounded-lg bg-slate-50 border border-slate-300 px-3 py-2 text-sm text-slate-900">
@@ -824,15 +854,16 @@
                             <input type="text" wire:model="sponsor_name" class="w-full rounded-lg bg-slate-50 border border-slate-300 px-3 py-2 text-sm text-slate-900">
                         </div>
                     @endif
-                    <div class="sm:col-span-2 flex justify-end gap-2">
-                        <button type="button" wire:click="$set('showVenueForm', false)" class="px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition cursor-pointer">
-                            Cancel
-                        </button>
-                        <button type="submit" class="px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-sm font-bold transition cursor-pointer">
-                            Save &amp; Lock Venue
-                        </button>
-                    </div>
-                </form>
+                        </div>
+                        <div class="shrink-0 flex justify-end gap-2 px-4 sm:px-5 py-3 border-t border-slate-200 bg-slate-50">
+                            <button type="button" wire:click="$set('showVenueForm', false)" class="min-h-[40px] px-4 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 text-sm font-semibold transition cursor-pointer">
+                                Cancel
+                            </button>
+                            <button type="submit" class="min-h-[40px] px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-sm font-bold transition cursor-pointer">
+                                Save &amp; Lock Venue
+                            </button>
+                        </div>
+                    </form>
                 </section>
             </div>
         @endif

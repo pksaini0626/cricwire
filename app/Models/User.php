@@ -137,44 +137,9 @@ class User extends Authenticatable implements FilamentUser
         return $this->hasMany(Friendship::class, 'receiver_id');
     }
 
-    public function createdBattles()
-    {
-        return $this->hasMany(Battle::class, 'creator_id');
-    }
-
-    public function joinedBattles()
-    {
-        return $this->hasMany(Battle::class, 'opponent_id');
-    }
-
-    public function wonBattles()
-    {
-        return $this->hasMany(Battle::class, 'winner_id');
-    }
-
-    public function squadBattlesAsChallenger()
-    {
-        return $this->hasMany(SquadBattle::class, 'challenger_id');
-    }
-
-    public function squadBattlesAsOpponent()
-    {
-        return $this->hasMany(SquadBattle::class, 'opponent_id');
-    }
-
-    public function squadBattlePicks()
-    {
-        return $this->hasMany(SquadBattlePick::class);
-    }
-
     public function userNotifications()
     {
         return $this->hasMany(UserNotification::class);
-    }
-
-    public function tossPredictions()
-    {
-        return $this->hasMany(TossPrediction::class);
     }
 
     public function articleComments()

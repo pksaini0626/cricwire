@@ -207,7 +207,6 @@
                     <li><a href="{{ url('/cricket-rankings') }}">Rankings</a></li>
                     <li><a href="{{ url('/cricket-news') }}">Cricket News</a></li>
                     <li><a href="{{ url('/local-cricket') }}">Local Cricket</a></li>
-                    <li><a href="{{ url('/games') }}">Games</a></li>
                 </ul>
             </div>
         </div>

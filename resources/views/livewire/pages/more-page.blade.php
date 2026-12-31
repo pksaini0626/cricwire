@@ -683,10 +683,6 @@
                     <div class="cw-card overflow-hidden">
                         <div class="px-4 pt-3 pb-1 text-[12px] font-semibold text-sig-heading">Explore</div>
                         <div class="divide-y divide-sig-line">
-                            <a href="{{ route('games.index') }}" wire:navigate class="cw-row">
-                                <span class="text-[13px] font-medium text-sig-ink">Games</span>
-                                <svg class="w-4 h-4 text-sig-faint shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ $chevron }}"/></svg>
-                            </a>
                             <a href="{{ route('polls') }}" wire:navigate class="cw-row">
                                 <span class="text-[13px] font-medium text-sig-ink">Fan polls</span>
                                 <svg class="w-4 h-4 text-sig-faint shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ $chevron }}"/></svg>

@@ -32,7 +32,7 @@ class FriendRequestReceivedMail extends Mailable
             with: [
                 'recipient' => $this->recipient,
                 'sender' => $this->sender,
-                'actionUrl' => route('games.index'),
+                'actionUrl' => route('more'),
             ],
         );
     }

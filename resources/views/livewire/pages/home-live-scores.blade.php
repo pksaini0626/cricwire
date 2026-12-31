@@ -249,39 +249,6 @@
     <!-- Top Global App Bar -->
     <x-header />
 
-    <!-- Homepage Top Sliding Battle Challenge Alert Bar (Logged-in Captains) -->
-    @if(($captainAlertBattles ?? collect())->isNotEmpty())
-        <div class="bg-gradient-to-r from-amber-500/20 via-emerald-500/15 to-amber-500/20 border-b border-amber-400/40 overflow-hidden">
-            <div class="max-w-[1480px] mx-auto px-3 sm:px-6 py-2 flex items-center gap-3 overflow-x-auto no-scrollbar">
-                <span class="px-2 py-0.5 rounded-md bg-amber-400 text-slate-950 text-[10px] font-black uppercase tracking-wider shrink-0 animate-pulse">
-                    LIVE ARENA
-                </span>
-                <div class="flex items-center gap-4 min-w-0 animate-none">
-                    @foreach($captainAlertBattles as $ab)
-                        @php
-                            $isPendingInvite = $ab->status === 'pending_accept';
-                            $isXiReady = $ab->playing_xi_notified_at !== null && $ab->status === 'locked_live';
-                            $challengerTag = $ab->challenger?->captainTitle() ?? 'Captain';
-                            $bannerMsg = $isPendingInvite
-                                ? "⚔️ {$challengerTag} challenged you for {$ab->match_title} ({$ab->modeLabel()})! Tap to Accept & Enter Draft Room"
-                                : ($isXiReady
-                                    ? "🏏 Playing XI Out: {$ab->match_title} ({$ab->modeLabel()})! Review & swap any benched player before lock"
-                                    : "⚡ Live Draft Room Active: {$ab->match_title} ({$ab->modeLabel()})! Tap to Pick Your Squad →");
-                        @endphp
-                        <a
-                            href="{{ route('games.battle.show', $ab->slug) }}"
-                            wire:navigate
-                            class="inline-flex items-center gap-2 text-xs font-semibold text-amber-200 hover:text-slate-900 whitespace-nowrap transition shrink-0"
-                        >
-                            <span>{{ $bannerMsg }}</span>
-                            <span class="px-2 py-0.5 rounded bg-emerald-500 text-slate-950 text-[10px] font-black">Join →</span>
-                        </a>
-                    @endforeach
-                </div>
-            </div>
-        </div>
-    @endif
-
     @php
         $allCurrentMatches = match($activeTab) {
             'upcoming' => $upcomingMatches,
