@@ -284,6 +284,8 @@ class TeamChallengeService
                 $challenge,
                 true
             );
+        } elseif ($mode === TeamChallenge::MODE_OPEN && $status === TeamChallenge::STATUS_OPEN) {
+            $this->notifySameDistrictTeamsForOpenChallenge($challenge, $challengerTeam, $user);
         }
 
         return $challenge;
@@ -365,6 +367,8 @@ class TeamChallengeService
                     $locked,
                     true
                 );
+            } elseif ($newStatus === TeamChallenge::STATUS_OPEN && $locked->challengerTeam) {
+                $this->notifySameDistrictTeamsForOpenChallenge($locked, $locked->challengerTeam, $captain);
             }
 
             return $locked->fresh();
@@ -992,16 +996,12 @@ class TeamChallengeService
             throw ValidationException::withMessages(['auth' => 'Only team captain or vice-captain can lock the playing squad.']);
         }
 
-        $linkedMatch = LocalMatch::where('source_type', LocalMatch::SOURCE_CHALLENGE)
-            ->where('source_id', $challenge->id)
-            ->first();
-
-        if ($linkedMatch && $linkedMatch->toss_status === LocalMatch::TOSS_COMPLETED) {
-            throw ValidationException::withMessages(['squad' => 'Locked playing squad cannot be changed after toss is completed.']);
+        if ($challenge->isMatchStarted()) {
+            throw ValidationException::withMessages(['squad' => "Scorer has started the match and squad can't be changed now."]);
         }
 
         if (!$challenge->canEditFinalSquad()) {
-            throw ValidationException::withMessages(['squad' => 'Final squad editing window has closed.']);
+            throw ValidationException::withMessages(['squad' => 'Squad locks 30 minutes before a scheduled match.']);
         }
 
         $validMemberIds = $team->members()->where('status', 'active')->pluck('id')->map(fn ($id) => (int) $id)->all();
@@ -1046,16 +1046,12 @@ class TeamChallengeService
             throw ValidationException::withMessages(['auth' => 'Only team captain or vice-captain can unlock the playing squad.']);
         }
 
-        $linkedMatch = LocalMatch::where('source_type', LocalMatch::SOURCE_CHALLENGE)
-            ->where('source_id', $challenge->id)
-            ->first();
-
-        if ($linkedMatch && $linkedMatch->toss_status === LocalMatch::TOSS_COMPLETED) {
-            throw ValidationException::withMessages(['squad' => 'Locked playing squad cannot be changed after toss is completed.']);
+        if ($challenge->isMatchStarted()) {
+            throw ValidationException::withMessages(['squad' => "Scorer has started the match and squad can't be changed now."]);
         }
 
         if (!$challenge->canEditFinalSquad()) {
-            throw ValidationException::withMessages(['squad' => 'Final squad editing window has closed.']);
+            throw ValidationException::withMessages(['squad' => 'Squad locks 30 minutes before a scheduled match.']);
         }
 
         $column = (int) $team->id === (int) $challenge->challenger_team_id
@@ -1285,6 +1281,59 @@ class TeamChallengeService
 
         $ids = array_unique(array_merge($memberUserIds, $leaderIds));
         return empty($ids) ? collect() : User::whereIn('id', $ids)->get();
+    }
+
+    private function notifySameDistrictTeamsForOpenChallenge(
+        TeamChallenge $challenge,
+        LocalTeam $challengerTeam,
+        User $creator
+    ): void {
+        $district = trim((string) ($challenge->target_district ?: $challengerTeam->city));
+        if ($district === '') {
+            return;
+        }
+
+        $teamsQuery = LocalTeam::query()
+            ->where('id', '!=', $challengerTeam->id)
+            ->whereRaw('LOWER(city) = ?', [mb_strtolower($district)]);
+
+        if (! empty($challenge->target_state)) {
+            $stateLower = mb_strtolower(trim((string) $challenge->target_state));
+            $teamsQuery->whereRaw('LOWER(state) = ?', [$stateLower]);
+        }
+
+        $teams = $teamsQuery->get(['id', 'admin_user_id', 'created_by_user_id', 'created_by', 'captain_user_id']);
+
+        $recipientIds = $teams
+            ->flatMap(fn (LocalTeam $team) => array_filter([
+                $team->admin_user_id,
+                $team->created_by_user_id,
+                $team->created_by,
+                $team->captain_user_id,
+            ]))
+            ->map(fn ($id) => (int) $id)
+            ->reject(fn (int $id) => $id === (int) $creator->id)
+            ->unique()
+            ->values()
+            ->all();
+
+        if (empty($recipientIds)) {
+            return;
+        }
+
+        $recipients = User::whereIn('id', $recipientIds)->get();
+        $dateLabel = $challenge->match_date ? $challenge->match_date->format('d M Y') : 'soon';
+        $oversLabel = $challenge->overs ? "{$challenge->overs} overs" : ucfirst(str_replace('_', ' ', (string) $challenge->match_type));
+
+        $this->notifyUsers(
+            $recipients,
+            'open_challenge_posted',
+            "New Open Challenge in {$district}",
+            "{$challengerTeam->name} posted an open {$oversLabel} challenge ({$challenge->players_per_side}v{$challenge->players_per_side}) for {$dateLabel}.",
+            route('local-cricket.challenges.show', $challenge->id),
+            $challenge,
+            false
+        );
     }
 
     private function notifyUsers(

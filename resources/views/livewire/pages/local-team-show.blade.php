@@ -475,7 +475,7 @@
                                     <span class="text-xs text-slate-600 ml-2">{{ $req->user?->city ?? '' }}</span>
                                 </div>
                                 <div class="flex gap-2">
-                                    <button type="button" wire:click="approveRequest({{ $req->id }})" class="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-extrabold text-slate-900 hover:bg-emerald-700 transition"><x-cw-icon name="check" class="h-3.5 w-3.5" />Approve</button>
+                                    <button type="button" wire:click="approveRequest({{ $req->id }})" class="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-extrabold text-white hover:bg-emerald-700 transition"><x-cw-icon name="check" class="h-3.5 w-3.5" />Approve</button>
                                     <button type="button" wire:click="rejectRequest({{ $req->id }})" class="inline-flex items-center gap-1 rounded-lg bg-red-50 border border-red-200 px-3 py-1.5 text-xs font-bold text-red-700 hover:bg-red-100 transition"><x-cw-icon name="x" class="h-3.5 w-3.5" />Reject</button>
                                 </div>
                             </div>

@@ -71,7 +71,7 @@
                         @error('contact_info') <p class="mt-1 text-xs text-rose-700">{{ $message }}</p> @enderror
                     </div>
 
-                    <button type="submit" class="w-full rounded-xl bg-rose-500 px-5 py-3 text-sm font-bold text-slate-900 hover:bg-rose-400 transition">
+                    <button type="submit" class="w-full rounded-xl bg-rose-600 px-5 py-3 text-sm font-bold text-white hover:bg-rose-700 transition cursor-pointer">
                         Submit Fraud Report
                     </button>
                 </form>

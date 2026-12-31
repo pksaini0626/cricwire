@@ -10,7 +10,7 @@
             <a href="{{ route('local-cricket.tournaments.index') }}" class="px-4 py-2 rounded-lg border border-slate-300 text-slate-700 text-sm font-medium hover:bg-slate-50">
                 Discover Tournaments
             </a>
-            <a href="{{ route('local-cricket.tournaments.create') }}" class="px-4 py-2 rounded-lg bg-emerald-600 text-slate-900 text-sm font-semibold hover:bg-emerald-700">
+            <a href="{{ route('local-cricket.tournaments.create') }}" class="px-4 py-2 rounded-lg bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700">
                 Create Tournament
             </a>
         </div>
@@ -118,7 +118,7 @@
                         </div>
                         <div class="flex flex-col gap-2 sm:items-end min-w-[210px]">
                             <div class="flex gap-2">
-                                <button wire:click="approveRequest({{ $req->id }})" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-slate-900 text-sm font-semibold hover:bg-emerald-700">
+                                <button wire:click="approveRequest({{ $req->id }})" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700">
                                     Approve
                                 </button>
                                 <button wire:click="rejectRequest({{ $req->id }})" class="px-3 py-1.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-sm font-medium hover:bg-rose-100">
@@ -190,7 +190,7 @@
                         @endif
                     </div>
                     <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-100">
-                        <a href="{{ route('local-cricket.tournaments.manage', $t->slug) }}" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-slate-900 text-xs font-semibold hover:bg-emerald-700">Manage</a>
+                        <a href="{{ route('local-cricket.tournaments.manage', $t->slug) }}" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700">Manage</a>
                         <a href="{{ route('local-cricket.tournaments.show', $t->slug) }}" class="px-3 py-1.5 rounded-lg border border-slate-300 text-slate-700 text-xs font-medium hover:bg-slate-50">View Public</a>
                         <a href="{{ route('local-cricket.tournaments.edit', $t->slug) }}" class="px-3 py-1.5 rounded-lg border border-slate-300 text-slate-700 text-xs font-medium hover:bg-slate-50">Edit</a>
                     </div>
@@ -198,7 +198,7 @@
             @empty
                 <div class="col-span-full bg-white rounded-xl border border-slate-200 p-8 text-center">
                     <p class="text-slate-600 text-sm mb-3">You have not created any tournament yet.</p>
-                    <a href="{{ route('local-cricket.tournaments.create') }}" class="inline-block px-4 py-2 rounded-lg bg-emerald-600 text-slate-900 text-sm font-semibold">Create Tournament</a>
+                    <a href="{{ route('local-cricket.tournaments.create') }}" class="inline-block px-4 py-2 rounded-lg bg-emerald-600 text-white text-sm font-semibold">Create Tournament</a>
                 </div>
             @endforelse
         </div>
@@ -256,7 +256,7 @@
             @empty
                 <div class="bg-white rounded-xl border border-slate-200 p-8 text-center">
                     <p class="text-slate-600 text-sm mb-3">Your team has not joined any tournament yet.</p>
-                    <a href="{{ route('local-cricket.tournaments.index') }}" class="inline-block px-4 py-2 rounded-lg bg-emerald-600 text-slate-900 text-sm font-semibold">Discover Tournaments</a>
+                    <a href="{{ route('local-cricket.tournaments.index') }}" class="inline-block px-4 py-2 rounded-lg bg-emerald-600 text-white text-sm font-semibold">Discover Tournaments</a>
                 </div>
             @endforelse
         </div>
@@ -277,7 +277,7 @@
                     <div class="flex gap-2">
                         <a href="{{ route('local-cricket.tournaments.show', $req->tournament->slug) }}" class="px-3 py-1.5 rounded-lg border border-slate-300 text-slate-700 text-xs">View Tournament</a>
                         @if($req->status === 'rejected' && $req->tournament && !$req->tournament->isEntryClosed() && ($req->attempt_number ?? 1) < 3)
-                            <a href="{{ route('local-cricket.tournaments.show', $req->tournament->slug) }}" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-slate-900 text-xs font-semibold">Reapply</a>
+                            <a href="{{ route('local-cricket.tournaments.show', $req->tournament->slug) }}" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold">Reapply</a>
                         @endif
                     </div>
                 </div>

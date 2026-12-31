@@ -163,8 +163,9 @@
                         <select wire:model.live="minPlayers"
                                 class="w-full rounded-xl bg-slate-50 border border-slate-300 px-3.5 py-2.5 text-xs text-slate-900 focus:border-amber-400 focus:outline-none">
                             <option value="0">All Squad Sizes</option>
-                            <option value="7">7+ Players</option>
-                            <option value="11">11+ Players</option>
+                            @foreach(range(5, 11) as $size)
+                                <option value="{{ $size }}">{{ $size }}+ Players</option>
+                            @endforeach
                         </select>
                     </div>
 
@@ -291,7 +292,7 @@
 
                     @if($scheduleMode === 'instant')
                         <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-3 text-xs text-emerald-800 font-medium">
-                            Instant challenge abhi ke time se start hoga aur agle <strong>24 ghante</strong> tak accept ho sakta hai.
+                            Instant challenge starts right away and can be accepted within the next <strong>24 hours</strong>.
                         </div>
                     @else
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">

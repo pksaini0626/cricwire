@@ -338,37 +338,56 @@ class TeamChallenge extends Model
         return false;
     }
 
+    public function isMatchStarted(): bool
+    {
+        $linkedMatch = LocalMatch::where('source_type', LocalMatch::SOURCE_CHALLENGE)
+            ->where('source_id', $this->id)
+            ->first();
+
+        if (! $linkedMatch) {
+            return false;
+        }
+
+        if ($linkedMatch->actual_start_at !== null) {
+            return true;
+        }
+
+        return ! in_array($linkedMatch->status, [LocalMatch::STATUS_VENUE_PENDING, LocalMatch::STATUS_SCHEDULED], true);
+    }
+
+    public function isInstantChallenge(): bool
+    {
+        $anchor = $this->accepted_at ?: $this->created_at;
+        if (! $anchor) {
+            return false;
+        }
+
+        $matchStart = $this->matchDateTime();
+
+        // Instant matches start right away or within 24h of creation/acceptance
+        return $anchor->diffInHours($matchStart, false) <= 24;
+    }
+
     public function canEditFinalSquad(): bool
     {
         if ($this->status !== self::STATUS_ACCEPTED) {
             return false;
         }
 
-        $linkedMatch = LocalMatch::where('source_type', LocalMatch::SOURCE_CHALLENGE)
-            ->where('source_id', $this->id)
-            ->first();
-
-        if ($linkedMatch) {
-            if ($linkedMatch->toss_status === LocalMatch::TOSS_COMPLETED) {
-                return false;
-            }
-            if (! in_array($linkedMatch->status, [LocalMatch::STATUS_VENUE_PENDING, LocalMatch::STATUS_SCHEDULED], true)) {
-                return false;
-            }
-        }
-
-        $matchStart = $this->matchDateTime();
-        $now = now(config('app.timezone'));
-
-        if ($now->greaterThanOrEqualTo($matchStart)) {
+        // Only block if scorer has actually started the match
+        if ($this->isMatchStarted()) {
             return false;
         }
 
-        // If accepted within 2 hours of match start, allow editing until start time
-        if ($this->accepted_at && $this->accepted_at->diffInMinutes($matchStart, false) <= 120) {
+        // Instant match: NO time cutoff before scorer starts the match
+        if ($this->isInstantChallenge()) {
             return true;
         }
 
-        return $now->lessThan($matchStart->copy()->subHours(2));
+        // Scheduled matches / tournaments: lock 30 minutes before match start
+        $matchStart = $this->matchDateTime();
+        $now = now(config('app.timezone'));
+
+        return $now->lessThan($matchStart->copy()->subMinutes(30));
     }
 }

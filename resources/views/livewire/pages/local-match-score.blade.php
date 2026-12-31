@@ -54,9 +54,9 @@
                     @php
                         $chip = $ball->is_wicket ? 'W' : ($ball->extra_type ? strtoupper(substr($ball->extra_type, 0, 2)) . ($ball->runs > 0 ? '+' . $ball->runs : '') : ($ball->runs === 0 ? '•' : (string) $ball->runs));
                         $chipClass = $ball->is_wicket
-                            ? 'bg-red-500/25 border-red-500/50 text-red-300'
-                            : ($ball->runs === 4 ? 'bg-emerald-500/25 border-emerald-500/50 text-emerald-700'
-                            : ($ball->runs === 6 ? 'bg-amber-500/25 border-amber-500/50 text-amber-700'
+                            ? 'bg-rose-50 border-rose-300 text-rose-700'
+                            : ($ball->runs === 4 ? 'bg-emerald-50 border-emerald-300 text-emerald-700'
+                            : ($ball->runs === 6 ? 'bg-amber-50 border-amber-300 text-amber-800'
                             : 'bg-white border-slate-300 text-slate-700'));
                     @endphp
                     <span class="inline-flex h-6 min-w-6 items-center justify-center rounded-full border px-1.5 text-[11px] font-black {{ $chipClass }}">
@@ -67,14 +67,20 @@
         @endif
     </header>
 
-    {{-- Flash Messages --}}
+    {{-- Flash Messages (High-contrast & sticky so errors are never missed) --}}
     @if (session()->has('success') || session()->has('error'))
-        <div class="mx-auto w-full max-w-6xl px-3 pt-2 sm:px-5">
+        <div class="sticky top-0 z-40 mx-auto w-full max-w-6xl px-3 pt-2 sm:px-5">
             @if (session('success'))
-                <div class="rounded-lg border border-emerald-500/40 bg-emerald-500/15 px-3 py-2 text-xs font-semibold text-emerald-200">{{ session('success') }}</div>
+                <div role="status" class="rounded-xl border border-emerald-700 bg-emerald-600 px-4 py-3 text-xs sm:text-sm font-bold text-white shadow-md flex items-center gap-2">
+                    <span>✓</span>
+                    <span>{{ session('success') }}</span>
+                </div>
             @endif
             @if (session('error'))
-                <div class="rounded-lg border border-red-500/40 bg-red-500/15 px-3 py-2 text-xs font-semibold text-red-200">{{ session('error') }}</div>
+                <div role="alert" class="rounded-xl border border-rose-700 bg-rose-600 px-4 py-3 text-xs sm:text-sm font-bold text-white shadow-md flex items-center gap-2">
+                    <span>⚠</span>
+                    <span>{{ session('error') }}</span>
+                </div>
             @endif
         </div>
     @endif
@@ -189,7 +195,7 @@
                             @if ($canManageNotes)
                                 <button type="button"
                                         wire:click="openBallNoteModal({{ $lastBall->id }})"
-                                        :class="highlight ? 'ring-2 ring-amber-400/60 bg-amber-500/15 border-amber-400/60 text-amber-200' : '{{ filled($lastBall->scorer_note) ? 'border-emerald-500/50 bg-emerald-500/10 text-emerald-700' : 'border-slate-600 bg-slate-50 text-slate-700 hover:border-slate-400' }}'"
+                                        :class="highlight ? 'ring-2 ring-amber-400 bg-amber-50 border-amber-400 text-amber-800' : '{{ filled($lastBall->scorer_note) ? 'border-emerald-300 bg-emerald-50 text-emerald-800' : 'border-slate-300 bg-slate-50 text-slate-700 hover:border-slate-400' }}'"
                                         class="shrink-0 cursor-pointer rounded-full border px-2.5 py-1 text-[11px] font-bold transition">
                                     {{ filled($lastBall->scorer_note) ? 'Note added' : '+ Note' }}
                                 </button>
@@ -199,8 +205,8 @@
                         {{-- Compact / Collapsible Mobile Commentary Preview --}}
                         <div class="md:hidden">
                             @if (filled($lastBall->scorer_note))
-                                <div class="flex items-center justify-between gap-2 text-[11px] text-amber-200 bg-white/90 border border-slate-200 rounded-lg px-2.5 py-1">
-                                    <span class="truncate"><span class="font-bold text-amber-400">Note:</span> {{ $lastBall->scorer_note }}</span>
+                                <div class="flex items-center justify-between gap-2 text-[11px] text-amber-900 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1">
+                                    <span class="truncate"><span class="font-bold text-amber-700">Note:</span> {{ $lastBall->scorer_note }}</span>
                                     <button type="button" wire:click="$toggle('showMobileCommentaryPreview')" class="shrink-0 text-[10px] font-bold text-slate-600 hover:text-slate-900">
                                         {{ $showMobileCommentaryPreview ? 'Hide' : 'Recent' }}
                                     </button>
@@ -208,7 +214,7 @@
                             @else
                                 <div class="flex justify-end">
                                     <button type="button" wire:click="$toggle('showMobileCommentaryPreview')" class="text-[10px] font-bold text-slate-600 hover:text-slate-900">
-                                        {{ $showMobileCommentaryPreview ? 'Hide Recent Balls â–²' : 'Recent Balls â–¼' }}
+                                        {{ $showMobileCommentaryPreview ? 'Hide Recent Balls ▲' : 'Recent Balls ▼' }}
                                     </button>
                                 </div>
                             @endif
@@ -292,7 +298,7 @@
                         <button type="button" wire:click="openExtrasModal('noball')" wire:loading.attr="disabled" class="cursor-pointer min-h-[52px] rounded-xl border border-sky-500/40 bg-sky-500/15 text-sm font-black text-sky-700 hover:bg-sky-500/25">NB</button>
 
                         <button type="button" wire:click="openExtrasModal('bye')" wire:loading.attr="disabled" class="cursor-pointer min-h-[52px] rounded-xl border border-slate-300 bg-white text-xs font-black text-slate-700 hover:bg-slate-100">B / LB</button>
-                        <button type="button" wire:click="openWicketModal" wire:loading.attr="disabled" class="cursor-pointer min-h-[52px] rounded-xl bg-red-600 text-base font-black text-slate-900 hover:bg-red-500">W</button>
+                        <button type="button" wire:click="openWicketModal" wire:loading.attr="disabled" class="cursor-pointer min-h-[52px] rounded-xl bg-red-600 text-base font-black text-white hover:bg-red-700">W</button>
                         <button type="button" wire:click="swapStrike" wire:loading.attr="disabled" class="cursor-pointer min-h-[52px] rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-700 hover:bg-slate-100">Swap</button>
                         <button type="button" wire:click="openUndoModal" wire:loading.attr="disabled" class="cursor-pointer min-h-[52px] rounded-xl border border-amber-500/40 bg-amber-500/10 text-xs font-black text-amber-700 hover:bg-amber-500/20">Undo</button>
                     </div>
@@ -300,7 +306,7 @@
                     <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
                         <div class="flex items-center gap-2">
                             <button type="button" wire:click="openRetireModal" wire:loading.attr="disabled" class="cursor-pointer rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-[11px] font-bold text-slate-600 hover:text-slate-900">Retire Hurt</button>
-                            <button type="button" wire:click="$set('showMoreSheet', true)" class="cursor-pointer rounded-lg border border-indigo-500/40 bg-indigo-500/15 px-2.5 py-1.5 text-[11px] font-bold text-indigo-300 hover:bg-indigo-500/25">More â‹¯</button>
+                            <button type="button" wire:click="$set('showMoreSheet', true)" class="cursor-pointer rounded-lg border border-indigo-300 bg-indigo-50 px-2.5 py-1.5 text-[11px] font-bold text-indigo-700 hover:bg-indigo-100">More ⋯</button>
                             @if ($match->status === \App\Models\LocalMatch::STATUS_LIVE && \Illuminate\Support\Facades\Cache::has("local_match_live_status:{$match->id}"))
                                 <button type="button" wire:click="resumeMatch" wire:loading.attr="disabled" class="cursor-pointer rounded-lg bg-emerald-500 px-3 py-1.5 text-[11px] font-black text-slate-950 hover:bg-emerald-400">Resume Match</button>
                             @elseif ($match->status === \App\Models\LocalMatch::STATUS_LIVE)
@@ -308,7 +314,7 @@
                             @endif
                         </div>
                         <button type="button" wire:click="completeMatch" wire:confirm="End this match now?" wire:loading.attr="disabled"
-                                class="cursor-pointer rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-1.5 text-[11px] font-bold text-red-300 hover:bg-red-500/20">
+                                class="cursor-pointer rounded-lg border border-rose-300 bg-rose-50 px-3 py-1.5 text-[11px] font-bold text-rose-700 hover:bg-rose-100">
                             End Match
                         </button>
                     </div>
@@ -457,7 +463,7 @@
                         type="button"
                         wire:click="confirmWicket"
                         @if(!$willBeAllOutModal && empty($newBatsmanMemberId)) disabled @endif
-                        class="rounded-xl bg-red-600 px-4 py-2 text-xs font-black text-slate-900 disabled:opacity-40 disabled:cursor-not-allowed"
+                        class="rounded-xl bg-red-600 hover:bg-red-700 px-4 py-2 text-xs font-black text-white disabled:opacity-40 disabled:cursor-not-allowed"
                     >Confirm Wicket</button>
                 </div>
             </div>
@@ -595,9 +601,9 @@
                     </button>
 
                     <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-2">
-                        <button type="button" wire:click="$toggle('showInjuryOptions')" class="w-full text-left text-sm font-bold text-rose-300 flex items-center justify-between">
-                            <span>ðŸ©¹ Injury Break</span>
-                            <span class="text-xs text-slate-600">{{ $showInjuryOptions ? 'â–²' : 'â–¼' }}</span>
+                        <button type="button" wire:click="$toggle('showInjuryOptions')" class="w-full text-left text-sm font-bold text-rose-700 flex items-center justify-between cursor-pointer">
+                            <span>Injury Break</span>
+                            <span class="text-xs text-slate-500">{{ $showInjuryOptions ? '▲' : '▼' }}</span>
                         </button>
                         @if ($showInjuryOptions)
                             <div class="grid grid-cols-3 gap-2 pt-1">
@@ -739,7 +745,7 @@
                     <div>
                         @if ($noteHasExisting)
                             <button type="button" wire:click="deleteBallNote" wire:loading.attr="disabled"
-                                    class="cursor-pointer rounded-xl border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs font-bold text-rose-300 hover:bg-rose-500/20">
+                                    class="cursor-pointer rounded-xl border border-rose-300 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-700 hover:bg-rose-100">
                                 Delete Note
                             </button>
                         @endif
@@ -871,7 +877,7 @@
                     @if ($canRotateOverlayToken)
                         <button type="button"
                                 wire:click="regenerateOverlayToken"
-                                class="cursor-pointer rounded-xl border border-amber-500/40 bg-amber-500/15 px-3 py-2 text-xs font-bold text-amber-200 hover:bg-amber-500/25">
+                                class="cursor-pointer rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-bold text-amber-800 hover:bg-amber-100">
                             Regenerate Token
                         </button>
                     @else

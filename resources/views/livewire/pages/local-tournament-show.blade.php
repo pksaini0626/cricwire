@@ -266,7 +266,7 @@
                 </div>
 
                 @if($entry_success_message)
-                    <div class="rounded-xl bg-emerald-500/10 border border-emerald-500/30 p-3 text-sm text-emerald-300">
+                    <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-3 text-sm text-emerald-800 font-medium">
                         {{ $entry_success_message }}
                     </div>
                 @endif
@@ -278,7 +278,7 @@
                             <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                                 <div>
                                     <span class="font-semibold text-slate-900">{{ $req->team?->name }}</span>
-                                    <span class="ml-2 text-xs px-2 py-0.5 rounded-full {{ $req->isAccepted() ? 'bg-emerald-500/20 text-emerald-300' : ($req->isPending() ? 'bg-amber-500/20 text-amber-300' : 'bg-rose-500/20 text-rose-300') }}">
+                                    <span class="ml-2 text-xs px-2 py-0.5 rounded-full font-semibold {{ $req->isAccepted() ? 'bg-emerald-50 border border-emerald-200 text-emerald-700' : ($req->isPending() ? 'bg-amber-50 border border-amber-200 text-amber-800' : 'bg-rose-50 border border-rose-200 text-rose-700') }}">
                                         {{ ucfirst($req->status) }}
                                     </span>
                                     <span class="ml-2 text-xs text-slate-400">
@@ -347,8 +347,8 @@
                             @endphp
 
                             @if($teamCount < $required)
-                                <div class="rounded-xl bg-rose-500/10 border border-rose-500/40 p-4 space-y-3">
-                                    <p class="text-sm font-semibold text-rose-300">
+                                <div class="rounded-xl bg-rose-50 border border-rose-200 p-4 space-y-3">
+                                    <p class="text-sm font-semibold text-rose-800">
                                         Your team has {{ $teamCount }} players. This tournament needs {{ $required }} players. Add {{ $required - $teamCount }} more players to become eligible.
                                     </p>
                                     <a href="{{ route('local-cricket.teams.show', $selectedEntryTeam->slug) }}"
@@ -364,7 +364,7 @@
                                                 {{ $selectedCount }} / {{ $required }} Selected
                                             </span>
                                             @if($selectedCount < $required)
-                                                <span class="ml-2 text-xs font-normal text-amber-300">
+                                                <span class="ml-2 text-xs font-normal text-amber-700">
                                                     Select {{ $required - $selectedCount }} more players
                                                 </span>
                                             @endif
@@ -374,7 +374,7 @@
                                                    class="rounded-lg bg-slate-50 border border-slate-300 px-3 py-1.5 text-xs text-slate-900 placeholder:text-slate-500">
                                             @if($teamCount > $required && $selectedCount > 0)
                                                 <button type="button" wire:click="clearSelectedPlayers"
-                                                        class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-300">
+                                                        class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-300 text-xs font-semibold text-slate-700 cursor-pointer">
                                                     Clear All
                                                 </button>
                                             @endif
@@ -382,7 +382,7 @@
                                     </div>
 
                                     @if($squad_selection_error)
-                                        <div class="rounded-xl bg-rose-500/10 border border-rose-500/30 p-3 text-xs text-rose-300">
+                                        <div class="rounded-xl bg-rose-50 border border-rose-200 p-3 text-xs text-rose-800 font-medium">
                                             {{ $squad_selection_error }}
                                         </div>
                                     @endif
@@ -415,7 +415,7 @@
                                     <div class="pt-2 flex justify-end">
                                         <button type="button" wire:click="submitJoinRequest"
                                                 @disabled($selectedCount !== $required)
-                                                class="px-5 py-2.5 rounded-xl font-bold text-sm transition {{ $selectedCount === $required ? 'bg-emerald-500 hover:bg-emerald-400 text-slate-950' : 'bg-slate-800 text-slate-500 cursor-not-allowed' }}">
+                                                class="px-5 py-2.5 rounded-xl font-bold text-sm transition {{ $selectedCount === $required ? 'bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer' : 'bg-slate-200 text-slate-500 cursor-not-allowed' }}">
                                             {{ $editing_join_request_id ? 'Update Squad Selection' : 'Submit Tournament Entry' }}
                                         </button>
                                     </div>
@@ -442,7 +442,7 @@
                                 <div>
                                     <div class="flex items-center gap-2">
                                         <span class="font-bold text-slate-900">{{ $req->team?->name }}</span>
-                                        <span class="text-xs px-2 py-0.5 rounded-full {{ $req->isAccepted() ? 'bg-emerald-500/20 text-emerald-300' : ($req->isPending() ? 'bg-amber-500/20 text-amber-300' : 'bg-rose-500/20 text-rose-300') }}">
+                                        <span class="text-xs px-2 py-0.5 rounded-full font-semibold {{ $req->isAccepted() ? 'bg-emerald-50 border border-emerald-200 text-emerald-700' : ($req->isPending() ? 'bg-amber-50 border border-amber-200 text-amber-800' : 'bg-rose-50 border border-rose-200 text-rose-700') }}">
                                             {{ ucfirst($req->status) }}
                                         </span>
                                     </div>
@@ -757,7 +757,7 @@
                                 @if ($invite->status === 'pending')
                                     <div class="flex flex-wrap items-center gap-2">
                                         <input type="text" wire:model="slotCreatorUsernames.{{ $invite->id }}" placeholder="Search creator captain_username..." class="rounded-lg bg-white border border-slate-200 px-3 py-1.5 text-xs text-slate-900 placeholder:text-slate-500">
-                                        <button wire:click="sendSlotInvite({{ $invite->id }})" class="px-3 py-1.5 rounded-lg bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30 text-xs font-semibold">
+                                        <button wire:click="sendSlotInvite({{ $invite->id }})" class="px-3 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 hover:bg-emerald-100 text-xs font-semibold cursor-pointer">
                                             Assign Creator
                                         </button>
                                         @error('slotCreator_' . $invite->id) <span class="text-xs text-rose-400">{{ $message }}</span> @enderror
@@ -768,7 +768,7 @@
                                             Approve Team
                                         </button>
                                         <input type="text" wire:model="rejectionReasons.{{ $invite->id }}" placeholder="Rejection reason (optional)" class="rounded-lg bg-white border border-slate-200 px-3 py-1.5 text-xs text-slate-900 placeholder:text-slate-500">
-                                        <button wire:click="rejectSubmittedTeam({{ $invite->id }})" class="px-3.5 py-1.5 rounded-lg bg-rose-500/20 text-rose-300 hover:bg-rose-500/30 text-xs font-semibold">
+                                        <button wire:click="rejectSubmittedTeam({{ $invite->id }})" class="px-3.5 py-1.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 hover:bg-rose-100 text-xs font-semibold cursor-pointer">
                                             Reject
                                         </button>
                                     </div>

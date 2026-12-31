@@ -111,50 +111,50 @@
         {{-- SECTION 2: PERSONAL HUB STRIP (Logged In Only, #071626) --}}
         @auth
             @if($personal)
-                <section id="personal-hub" aria-labelledby="personal-hub-heading" class="bg-[#071626] border-y border-white/10 text-slate-900">
+                <section id="personal-hub" aria-labelledby="personal-hub-heading" class="bg-white border-y border-slate-200 text-slate-900 shadow-xs">
                     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 space-y-4">
                         <div class="flex flex-wrap items-center justify-between gap-4">
                             <div class="flex flex-wrap items-center gap-x-6 gap-y-2">
                                 <h2 id="personal-hub-heading" class="text-sm sm:text-base font-bold text-slate-900">
-                                    Welcome back, <span class="text-[#22C55E]">{{ auth()->user()->name }}</span>
+                                    Welcome back, <span class="text-emerald-700">{{ auth()->user()->name }}</span>
                                 </h2>
 
                                 <nav aria-label="Personal Cricket Hub" class="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs sm:text-sm">
                                     @if($personal['myTeams']->isNotEmpty())
-                                        <a href="#my-teams" class="inline-flex items-center gap-1 min-h-[40px] font-semibold text-slate-200 hover:text-[#22C55E] hover:underline underline-offset-4">
-                                            My Teams <span class="text-[#FACC15]">({{ $personal['myTeams']->count() }})</span>
+                                        <a href="#my-teams" class="inline-flex items-center gap-1 min-h-[40px] font-semibold text-slate-700 hover:text-emerald-700 hover:underline underline-offset-4">
+                                            My Teams <span class="text-amber-700">({{ $personal['myTeams']->count() }})</span>
                                         </a>
                                     @endif
 
                                     @if($personal['myUpcomingMatchesCount'] > 0)
-                                        <a href="#matches-near-you" wire:click="setMatchTab('upcoming')" class="inline-flex items-center gap-1 min-h-[40px] font-semibold text-slate-200 hover:text-[#22C55E] hover:underline underline-offset-4">
-                                            My Upcoming Matches <span class="text-[#FACC15]">({{ $personal['myUpcomingMatchesCount'] }})</span>
+                                        <a href="#matches-near-you" wire:click="setMatchTab('upcoming')" class="inline-flex items-center gap-1 min-h-[40px] font-semibold text-slate-700 hover:text-emerald-700 hover:underline underline-offset-4">
+                                            My Upcoming Matches <span class="text-amber-700">({{ $personal['myUpcomingMatchesCount'] }})</span>
                                         </a>
                                     @endif
 
                                     @if($personal['isScorer'] || $personal['myScoringMatches']->isNotEmpty())
-                                        <button type="button" wire:click="$toggle('showPersonalDetails')" class="inline-flex items-center gap-1 min-h-[40px] font-semibold text-[#22C55E] hover:underline underline-offset-4 bg-transparent border-0 p-0 cursor-pointer">
+                                        <button type="button" wire:click="$toggle('showPersonalDetails')" class="inline-flex items-center gap-1 min-h-[40px] font-semibold text-emerald-700 hover:underline underline-offset-4 bg-transparent border-0 p-0 cursor-pointer">
                                             Matches to Score @if($personal['myScoringMatches']->isNotEmpty())<span>({{ $personal['myScoringMatches']->count() }})</span>@endif
                                         </button>
                                     @endif
 
                                     @if($personal['isOrganizer'] || $personal['myTournaments']->isNotEmpty())
-                                        <a href="#tournaments-near-you" class="inline-flex items-center gap-1 min-h-[40px] font-semibold text-slate-200 hover:text-[#FACC15] hover:underline underline-offset-4">
+                                        <a href="#tournaments-near-you" class="inline-flex items-center gap-1 min-h-[40px] font-semibold text-slate-700 hover:text-amber-700 hover:underline underline-offset-4">
                                             My Tournaments @if($personal['myTournaments']->isNotEmpty())<span>({{ $personal['myTournaments']->count() }})</span>@endif
                                         </a>
                                     @endif
 
                                     @if($personal['pendingRequestsCount'] > 0)
-                                        <button type="button" wire:click="$toggle('showPersonalDetails')" class="inline-flex items-center gap-1 min-h-[40px] font-semibold text-[#FACC15] hover:underline underline-offset-4 bg-transparent border-0 p-0 cursor-pointer">
+                                        <button type="button" wire:click="$toggle('showPersonalDetails')" class="inline-flex items-center gap-1 min-h-[40px] font-semibold text-amber-700 hover:underline underline-offset-4 bg-transparent border-0 p-0 cursor-pointer">
                                             Pending Requests <span>({{ $personal['pendingRequestsCount'] }})</span>
                                         </button>
                                     @endif
 
-                                    <a href="{{ route('local-cricket.teams.create') }}" wire:navigate class="inline-flex items-center gap-1 min-h-[40px] font-semibold text-[#22C55E] hover:underline underline-offset-4">
+                                    <a href="{{ route('local-cricket.teams.create') }}" wire:navigate class="inline-flex items-center gap-1 min-h-[40px] font-semibold text-emerald-700 hover:underline underline-offset-4">
                                         Create Team &rarr;
                                     </a>
 
-                                    <a href="{{ route('local-cricket.tournaments.create') }}" wire:navigate class="inline-flex items-center gap-1 min-h-[40px] font-semibold text-slate-200 hover:text-[#FACC15] hover:underline underline-offset-4">
+                                    <a href="{{ route('local-cricket.tournaments.create') }}" wire:navigate class="inline-flex items-center gap-1 min-h-[40px] font-semibold text-slate-700 hover:text-amber-700 hover:underline underline-offset-4">
                                         Organise Tournament &rarr;
                                     </a>
                                 </nav>
@@ -163,7 +163,7 @@
                             <button
                                 type="button"
                                 wire:click="$toggle('showPersonalDetails')"
-                                class="inline-flex items-center gap-1.5 min-h-[40px] text-xs font-semibold text-slate-300 hover:text-slate-900 hover:underline underline-offset-4 bg-transparent border-0 p-0 cursor-pointer"
+                                class="inline-flex items-center gap-1.5 min-h-[40px] text-xs font-semibold text-slate-600 hover:text-slate-900 hover:underline underline-offset-4 bg-transparent border-0 p-0 cursor-pointer"
                             >
                                 <span>{{ $showPersonalDetails ? 'Hide Activity & Roles' : 'Manage Activity & Roles' }}</span>
                                 <x-cw-icon name="chevron-down" class="w-4 h-4 transition-transform {{ $showPersonalDetails ? 'rotate-180' : '' }}" />
@@ -171,46 +171,46 @@
                         </div>
 
                         @if($actionFeedback)
-                            <div class="text-xs font-semibold text-[#22C55E] py-1">
+                            <div class="text-xs font-semibold text-emerald-700 py-1">
                                 {{ $actionFeedback }}
                             </div>
                         @endif
 
                         {{-- Expanded Personal Hub (Migrated Dashboard Features: Roles, Requests, Challenges, Venue/Change Requests, Scoring Matches) --}}
                         @if($showPersonalDetails || $personal['pendingRequestsCount'] > 0)
-                            <div class="pt-4 border-t border-white/10 space-y-6">
+                            <div class="pt-4 border-t border-slate-200 space-y-6">
                                 {{-- Venue Pending & Change Requests --}}
                                 @if($personal['venuePendingCreatorMatches']->isNotEmpty() || $personal['venuePendingOpponentMatches']->isNotEmpty() || $personal['pendingChangeRequests']->isNotEmpty())
                                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                                         @foreach($personal['venuePendingCreatorMatches'] as $vm)
-                                            <div class="rounded-xl bg-[#050E1A] border border-amber-500/30 p-3.5 flex items-center justify-between gap-3">
+                                            <div class="rounded-xl bg-amber-50 border border-amber-200 p-3.5 flex items-center justify-between gap-3">
                                                 <div>
-                                                    <p class="text-xs font-bold text-[#FACC15]">Complete match venue &amp; time</p>
+                                                    <p class="text-xs font-bold text-amber-800">Complete match venue &amp; time</p>
                                                     <p class="text-sm font-semibold text-slate-900 mt-0.5">{{ $vm->teamA?->name ?? 'Team A' }} vs {{ $vm->teamB?->name ?? 'Team B' }}</p>
                                                 </div>
-                                                <a href="{{ $vm->canonicalUrl() }}" wire:navigate class="text-xs font-semibold text-[#22C55E] hover:underline underline-offset-4 shrink-0">Set Venue &rarr;</a>
+                                                <a href="{{ $vm->canonicalUrl() }}" wire:navigate class="text-xs font-semibold text-emerald-700 hover:underline underline-offset-4 shrink-0">Set Venue &rarr;</a>
                                             </div>
                                         @endforeach
 
                                         @foreach($personal['venuePendingOpponentMatches'] as $vm)
-                                            <div class="rounded-xl bg-[#050E1A] border border-sky-500/30 p-3.5 flex items-center justify-between gap-3">
+                                            <div class="rounded-xl bg-sky-50 border border-sky-200 p-3.5 flex items-center justify-between gap-3">
                                                 <div>
-                                                    <p class="text-xs font-bold text-sky-400">Match accepted, waiting for venue</p>
+                                                    <p class="text-xs font-bold text-sky-800">Match accepted, waiting for venue</p>
                                                     <p class="text-sm font-semibold text-slate-900 mt-0.5">{{ $vm->teamA?->name ?? 'Team A' }} vs {{ $vm->teamB?->name ?? 'Team B' }}</p>
                                                 </div>
-                                                <a href="{{ $vm->canonicalUrl() }}" wire:navigate class="text-xs font-semibold text-sky-300 hover:underline underline-offset-4 shrink-0">View &rarr;</a>
+                                                <a href="{{ $vm->canonicalUrl() }}" wire:navigate class="text-xs font-semibold text-sky-700 hover:underline underline-offset-4 shrink-0">View &rarr;</a>
                                             </div>
                                         @endforeach
 
                                         @foreach($personal['pendingChangeRequests'] as $creq)
-                                            <div class="rounded-xl bg-[#050E1A] border border-rose-500/30 p-3.5 flex flex-wrap items-center justify-between gap-3">
+                                            <div class="rounded-xl bg-rose-50 border border-rose-200 p-3.5 flex flex-wrap items-center justify-between gap-3">
                                                 <div>
-                                                    <p class="text-xs font-bold text-rose-400">Pending {{ ucfirst($creq->type) }} Request</p>
+                                                    <p class="text-xs font-bold text-rose-800">Pending {{ ucfirst($creq->type) }} Request</p>
                                                     <p class="text-sm font-semibold text-slate-900 mt-0.5">{{ $creq->localMatch?->teamA?->name }} vs {{ $creq->localMatch?->teamB?->name }}</p>
                                                 </div>
                                                 <div class="flex items-center gap-4">
-                                                    <button type="button" wire:click="approveChangeRequest({{ $creq->id }})" class="min-h-[40px] text-xs font-semibold text-[#22C55E] hover:underline underline-offset-4 bg-transparent border-0 p-0 cursor-pointer">Approve</button>
-                                                    <button type="button" wire:click="rejectChangeRequest({{ $creq->id }})" class="min-h-[40px] text-xs font-semibold text-rose-400 hover:underline underline-offset-4 bg-transparent border-0 p-0 cursor-pointer">Reject</button>
+                                                    <button type="button" wire:click="approveChangeRequest({{ $creq->id }})" class="min-h-[40px] text-xs font-semibold text-emerald-700 hover:underline underline-offset-4 bg-transparent border-0 p-0 cursor-pointer">Approve</button>
+                                                    <button type="button" wire:click="rejectChangeRequest({{ $creq->id }})" class="min-h-[40px] text-xs font-semibold text-rose-700 hover:underline underline-offset-4 bg-transparent border-0 p-0 cursor-pointer">Reject</button>
                                                 </div>
                                             </div>
                                         @endforeach
@@ -221,16 +221,16 @@
                                 @if($personal['incomingFriendRequests']->isNotEmpty() || $personal['incomingContactRequests']->isNotEmpty())
                                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                                         @if($personal['incomingFriendRequests']->isNotEmpty())
-                                            <div class="rounded-xl bg-[#050E1A] border border-white/10 p-4 space-y-3">
-                                                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300">Pending Friend Requests</h3>
+                                            <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-3">
+                                                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600">Pending Friend Requests</h3>
                                                 @foreach($personal['incomingFriendRequests'] as $freq)
-                                                    <div class="flex items-center justify-between gap-3 py-1 border-b border-white/5 last:border-0">
-                                                        <a href="{{ route('local-cricket.players.show', ['identifier' => $freq->sender?->captain_username ?: $freq->sender_id]) }}" wire:navigate class="text-sm font-semibold text-slate-900 hover:text-[#22C55E] hover:underline">
+                                                    <div class="flex items-center justify-between gap-3 py-1 border-b border-slate-200/70 last:border-0">
+                                                        <a href="{{ route('local-cricket.players.show', ['identifier' => $freq->sender?->captain_username ?: $freq->sender_id]) }}" wire:navigate class="text-sm font-semibold text-slate-900 hover:text-emerald-700 hover:underline">
                                                             {{ $freq->sender?->name ?? 'Player' }}
                                                         </a>
                                                         <div class="flex items-center gap-4">
-                                                            <button type="button" wire:click="acceptFriendRequest({{ $freq->id }})" class="min-h-[40px] text-xs font-semibold text-[#22C55E] hover:underline underline-offset-4 bg-transparent border-0 p-0 cursor-pointer">Accept</button>
-                                                            <button type="button" wire:click="declineFriendRequest({{ $freq->id }})" class="min-h-[40px] text-xs font-semibold text-slate-400 hover:text-rose-400 hover:underline underline-offset-4 bg-transparent border-0 p-0 cursor-pointer">Decline</button>
+                                                            <button type="button" wire:click="acceptFriendRequest({{ $freq->id }})" class="min-h-[40px] text-xs font-semibold text-emerald-700 hover:underline underline-offset-4 bg-transparent border-0 p-0 cursor-pointer">Accept</button>
+                                                            <button type="button" wire:click="declineFriendRequest({{ $freq->id }})" class="min-h-[40px] text-xs font-semibold text-slate-600 hover:text-rose-700 hover:underline underline-offset-4 bg-transparent border-0 p-0 cursor-pointer">Decline</button>
                                                         </div>
                                                     </div>
                                                 @endforeach
@@ -238,21 +238,21 @@
                                         @endif
 
                                         @if($personal['incomingContactRequests']->isNotEmpty())
-                                            <div class="rounded-xl bg-[#050E1A] border border-white/10 p-4 space-y-3">
-                                                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300">Contact Information Requests</h3>
+                                            <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-3">
+                                                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600">Contact Information Requests</h3>
                                                 @foreach($personal['incomingContactRequests'] as $creq)
-                                                    <div class="flex items-center justify-between gap-3 py-1 border-b border-white/5 last:border-0">
+                                                    <div class="flex items-center justify-between gap-3 py-1 border-b border-slate-200/70 last:border-0">
                                                         <div>
-                                                            <a href="{{ route('local-cricket.players.show', ['identifier' => $creq->requester?->captain_username ?: $creq->requester_id]) }}" wire:navigate class="text-sm font-semibold text-slate-900 hover:text-[#22C55E] hover:underline">
+                                                            <a href="{{ route('local-cricket.players.show', ['identifier' => $creq->requester?->captain_username ?: $creq->requester_id]) }}" wire:navigate class="text-sm font-semibold text-slate-900 hover:text-emerald-700 hover:underline">
                                                                 {{ $creq->requester?->name ?? 'Player' }}
                                                             </a>
                                                             @if($creq->message)
-                                                                <p class="text-xs text-slate-400 mt-0.5">{{ $creq->message }}</p>
+                                                                <p class="text-xs text-slate-600 mt-0.5">{{ $creq->message }}</p>
                                                             @endif
                                                         </div>
                                                         <div class="flex items-center gap-4 shrink-0">
-                                                            <button type="button" wire:click="respondContactRequest({{ $creq->id }}, 'accept')" class="min-h-[40px] text-xs font-semibold text-[#22C55E] hover:underline underline-offset-4 bg-transparent border-0 p-0 cursor-pointer">Accept</button>
-                                                            <button type="button" wire:click="respondContactRequest({{ $creq->id }}, 'reject')" class="min-h-[40px] text-xs font-semibold text-slate-400 hover:text-rose-400 hover:underline underline-offset-4 bg-transparent border-0 p-0 cursor-pointer">Reject</button>
+                                                            <button type="button" wire:click="respondContactRequest({{ $creq->id }}, 'accept')" class="min-h-[40px] text-xs font-semibold text-emerald-700 hover:underline underline-offset-4 bg-transparent border-0 p-0 cursor-pointer">Accept</button>
+                                                            <button type="button" wire:click="respondContactRequest({{ $creq->id }}, 'reject')" class="min-h-[40px] text-xs font-semibold text-slate-600 hover:text-rose-700 hover:underline underline-offset-4 bg-transparent border-0 p-0 cursor-pointer">Reject</button>
                                                         </div>
                                                     </div>
                                                 @endforeach
@@ -263,23 +263,23 @@
 
                                 @if($showPersonalDetails)
                                     {{-- Team Challenges Hub --}}
-                                    <div class="rounded-xl bg-[#050E1A] border border-white/10 p-4 space-y-3">
+                                    <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-3">
                                         <div class="flex flex-wrap items-center justify-between gap-3">
                                             <div class="flex items-center gap-5">
                                                 <h3 class="text-sm font-bold text-slate-900">Team Challenges</h3>
-                                                <button type="button" wire:click="setChallengeTab('received')" class="min-h-[40px] text-xs font-semibold pb-1 bg-transparent border-0 cursor-pointer {{ $challengeTab === 'received' ? 'text-[#22C55E] border-b-2 border-[#22C55E]' : 'text-slate-400 hover:text-slate-900' }}">
+                                                <button type="button" wire:click="setChallengeTab('received')" class="min-h-[40px] text-xs font-semibold pb-1 bg-transparent border-0 cursor-pointer {{ $challengeTab === 'received' ? 'text-emerald-700 border-b-2 border-emerald-600' : 'text-slate-600 hover:text-slate-900' }}">
                                                     Received ({{ $personal['receivedChallenges']->count() }})
                                                 </button>
-                                                <button type="button" wire:click="setChallengeTab('sent')" class="min-h-[40px] text-xs font-semibold pb-1 bg-transparent border-0 cursor-pointer {{ $challengeTab === 'sent' ? 'text-[#22C55E] border-b-2 border-[#22C55E]' : 'text-slate-400 hover:text-slate-900' }}">
+                                                <button type="button" wire:click="setChallengeTab('sent')" class="min-h-[40px] text-xs font-semibold pb-1 bg-transparent border-0 cursor-pointer {{ $challengeTab === 'sent' ? 'text-emerald-700 border-b-2 border-emerald-600' : 'text-slate-600 hover:text-slate-900' }}">
                                                     Sent ({{ $personal['sentChallenges']->count() }})
                                                 </button>
-                                                <button type="button" wire:click="setChallengeTab('upcoming')" class="min-h-[40px] text-xs font-semibold pb-1 bg-transparent border-0 cursor-pointer {{ $challengeTab === 'upcoming' ? 'text-[#22C55E] border-b-2 border-[#22C55E]' : 'text-slate-400 hover:text-slate-900' }}">
+                                                <button type="button" wire:click="setChallengeTab('upcoming')" class="min-h-[40px] text-xs font-semibold pb-1 bg-transparent border-0 cursor-pointer {{ $challengeTab === 'upcoming' ? 'text-emerald-700 border-b-2 border-emerald-600' : 'text-slate-600 hover:text-slate-900' }}">
                                                     Accepted ({{ $personal['upcomingChallenges']->count() }})
                                                 </button>
                                             </div>
                                             <div class="flex items-center gap-4 text-xs">
-                                                <a href="{{ route('local-cricket.challenges.open') }}" wire:navigate class="font-semibold text-slate-300 hover:text-slate-900 hover:underline underline-offset-4">Open Challenges &rarr;</a>
-                                                <a href="{{ route('local-cricket.challenges.create') }}" wire:navigate class="font-semibold text-[#22C55E] hover:underline underline-offset-4">Challenge a Team &rarr;</a>
+                                                <a href="{{ route('local-cricket.challenges.open') }}" wire:navigate class="font-semibold text-slate-700 hover:text-slate-900 hover:underline underline-offset-4">Open Challenges &rarr;</a>
+                                                <a href="{{ route('local-cricket.challenges.create') }}" wire:navigate class="font-semibold text-emerald-700 hover:underline underline-offset-4">Challenge a Team &rarr;</a>
                                             </div>
                                         </div>
 
@@ -291,13 +291,13 @@
                                             };
                                         @endphp
                                         @if($activeChallenges->isEmpty())
-                                            <p class="text-xs text-slate-400">No challenges in this tab yet.</p>
+                                            <p class="text-xs text-slate-500">No challenges in this tab yet.</p>
                                         @else
                                             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                                                 @foreach($activeChallenges as $ch)
-                                                    <a href="{{ route('local-cricket.challenges.show', $ch->id) }}" wire:navigate class="block rounded-lg bg-[#071626] border border-white/10 hover:border-[#22C55E]/50 p-3 transition">
+                                                    <a href="{{ route('local-cricket.challenges.show', $ch->id) }}" wire:navigate class="block rounded-lg bg-white border border-slate-200 hover:border-emerald-500 p-3 transition">
                                                         <p class="text-xs font-bold text-slate-900">{{ $ch->challengerTeam?->name ?? 'Team' }} vs {{ $ch->opponentTeam?->name ?? 'Open Challenge' }}</p>
-                                                        <p class="text-[11px] text-slate-400 mt-1">{{ ucfirst(str_replace('_', ' ', $ch->status)) }} @if($ch->match_date) &bull; {{ \Carbon\Carbon::parse($ch->match_date)->format('d M') }} @endif</p>
+                                                        <p class="text-[11px] text-slate-500 mt-1">{{ ucfirst(str_replace('_', ' ', $ch->status)) }} @if($ch->match_date) &bull; {{ \Carbon\Carbon::parse($ch->match_date)->format('d M') }} @endif</p>
                                                     </a>
                                                 @endforeach
                                             </div>
@@ -306,16 +306,16 @@
 
                                     {{-- Matches to Score --}}
                                     @if($personal['myScoringMatches']->isNotEmpty())
-                                        <div class="rounded-xl bg-[#050E1A] border border-white/10 p-4 space-y-2.5">
+                                        <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-2.5">
                                             <h3 class="text-sm font-bold text-slate-900">Matches Assigned to You for Scoring</h3>
                                             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                                                 @foreach($personal['myScoringMatches'] as $sm)
-                                                    <div class="rounded-lg bg-[#071626] border border-white/10 p-3 flex items-center justify-between gap-2">
+                                                    <div class="rounded-lg bg-white border border-slate-200 p-3 flex items-center justify-between gap-2">
                                                         <div class="min-w-0">
                                                             <p class="text-xs font-bold text-slate-900 truncate">{{ $sm->teamA?->name ?? 'Team A' }} vs {{ $sm->teamB?->name ?? 'Team B' }}</p>
-                                                            <p class="text-[11px] text-slate-400">{{ ucfirst(str_replace('_', ' ', $sm->status)) }}</p>
+                                                            <p class="text-[11px] text-slate-500">{{ ucfirst(str_replace('_', ' ', $sm->status)) }}</p>
                                                         </div>
-                                                        <a href="{{ route('local-cricket.matches.score', $sm->id) }}" wire:navigate class="text-xs font-semibold text-[#22C55E] hover:underline underline-offset-4 shrink-0">Score &rarr;</a>
+                                                        <a href="{{ route('local-cricket.matches.score', $sm->id) }}" wire:navigate class="text-xs font-semibold text-emerald-700 hover:underline underline-offset-4 shrink-0">Score &rarr;</a>
                                                     </div>
                                                 @endforeach
                                             </div>
@@ -323,10 +323,10 @@
                                     @endif
 
                                     {{-- Local Cricket Roles Selector --}}
-                                    <div class="rounded-xl bg-[#050E1A] border border-white/10 p-4 space-y-3">
+                                    <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-3">
                                         <div class="flex flex-wrap items-center justify-between gap-2">
                                             <h3 class="text-sm font-bold text-slate-900">Your Local Cricket Roles</h3>
-                                            <button type="button" wire:click="saveRoles" class="min-h-[40px] text-xs font-semibold text-[#22C55E] hover:underline underline-offset-4 bg-transparent border-0 p-0 cursor-pointer">
+                                            <button type="button" wire:click="saveRoles" class="min-h-[40px] text-xs font-semibold text-emerald-700 hover:underline underline-offset-4 bg-transparent border-0 p-0 cursor-pointer">
                                                 Save Roles &rarr;
                                             </button>
                                         </div>
@@ -336,7 +336,7 @@
                                                 <button
                                                     type="button"
                                                     wire:click="toggleRole('{{ $roleKey }}')"
-                                                    class="inline-flex items-center gap-2 min-h-[40px] text-xs font-semibold bg-transparent border-0 p-0 cursor-pointer {{ $hasR ? 'text-[#22C55E]' : 'text-slate-400 hover:text-slate-900' }}"
+                                                    class="inline-flex items-center gap-2 min-h-[40px] text-xs font-semibold bg-transparent border-0 p-0 cursor-pointer {{ $hasR ? 'text-emerald-700' : 'text-slate-600 hover:text-slate-900' }}"
                                                 >
                                                     <x-cw-icon name="{{ $hasR ? 'shield-check' : 'plus' }}" class="w-4 h-4" />
                                                     <span>{{ $roleTitle }}</span>
@@ -918,7 +918,7 @@
                                             <span class="px-2 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200">{{ ucfirst($t->ball_type) }}</span>
                                         @endif
                                         @if($t->max_overs)
-                                            <span class="px-2 py-0.5 rounded bg-purple-500/15 text-purple-300">{{ $t->max_overs }} Overs</span>
+                                            <span class="px-2 py-0.5 rounded bg-purple-50 border border-purple-200 text-purple-700 font-semibold">{{ $t->max_overs }} Overs</span>
                                         @endif
                                         @if($t->start_date)
                                             <span class="text-slate-400">Starts {{ $t->start_date->format('d M Y') }}</span>
@@ -1047,15 +1047,15 @@
 
     {{-- CHANGE LOCATION MODAL (Searchable State -> District) --}}
     @if($showLocationModal)
-        <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-xs">
-            <div class="w-full max-w-md rounded-2xl bg-[#071626] border border-white/15 p-6 text-slate-900 space-y-5 shadow-2xl">
+        <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs">
+            <div class="w-full max-w-md rounded-2xl bg-white border border-slate-200 p-6 text-slate-900 space-y-5 shadow-2xl">
                 <div class="flex items-center justify-between">
                     <h3 class="text-lg font-bold text-slate-900">Select Location</h3>
                     <button
                         type="button"
                         wire:click="$set('showLocationModal', false)"
                         aria-label="Close location modal"
-                        class="min-h-[40px] min-w-[40px] inline-flex items-center justify-center text-slate-400 hover:text-slate-900 bg-transparent border-0 p-0 cursor-pointer"
+                        class="min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 bg-transparent border-0 p-0 cursor-pointer"
                     >
                         <x-cw-icon name="x" class="w-5 h-5" />
                     </button>
@@ -1064,18 +1064,18 @@
                 <div class="space-y-4">
                     {{-- Step 1: Searchable State --}}
                     <div class="space-y-1.5">
-                        <label for="modalStateSearch" class="block text-xs font-semibold text-slate-300">State</label>
+                        <label for="modalStateSearch" class="block text-xs font-semibold text-slate-700">State</label>
                         <input
                             id="modalStateSearch"
                             type="text"
                             wire:model.live.debounce.200ms="modalStateSearch"
                             placeholder="Search state..."
-                            class="w-full rounded-lg bg-[#050E1A] border border-white/15 px-3 py-2 text-sm text-slate-900 focus:border-[#22C55E] focus:outline-none"
+                            class="w-full rounded-lg bg-slate-50 border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-emerald-600 focus:bg-white focus:outline-none"
                         >
                         <select
                             aria-label="Select state"
                             wire:change="selectModalState($event.target.value)"
-                            class="w-full rounded-lg bg-[#050E1A] border border-white/15 px-3 py-2 text-sm text-slate-900 focus:border-[#22C55E] focus:outline-none"
+                            class="w-full rounded-lg bg-slate-50 border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-emerald-600 focus:bg-white focus:outline-none"
                         >
                             <option value="">-- Select State --</option>
                             @foreach($this->filteredStates as $st)
@@ -1086,20 +1086,20 @@
 
                     {{-- Step 2: Searchable District (Disabled until State selected) --}}
                     <div class="space-y-1.5">
-                        <label for="modalDistrictSearch" class="block text-xs font-semibold text-slate-300">District / City</label>
+                        <label for="modalDistrictSearch" class="block text-xs font-semibold text-slate-700">District / City</label>
                         <input
                             id="modalDistrictSearch"
                             type="text"
                             wire:model.live.debounce.200ms="modalDistrictSearch"
                             placeholder="{{ $modalStateId ? 'Search district...' : 'Select a state first' }}"
                             @disabled(!$modalStateId)
-                            class="w-full rounded-lg bg-[#050E1A] border border-white/15 px-3 py-2 text-sm text-slate-900 disabled:opacity-50 focus:border-[#22C55E] focus:outline-none"
+                            class="w-full rounded-lg bg-slate-50 border border-slate-300 px-3 py-2 text-sm text-slate-900 disabled:opacity-50 focus:border-emerald-600 focus:bg-white focus:outline-none"
                         >
                         <select
                             aria-label="Select district"
                             wire:change="selectModalDistrict($event.target.value)"
                             @disabled(!$modalStateId)
-                            class="w-full rounded-lg bg-[#050E1A] border border-white/15 px-3 py-2 text-sm text-slate-900 disabled:opacity-50 focus:border-[#22C55E] focus:outline-none"
+                            class="w-full rounded-lg bg-slate-50 border border-slate-300 px-3 py-2 text-sm text-slate-900 disabled:opacity-50 focus:border-emerald-600 focus:bg-white focus:outline-none"
                         >
                             <option value="">-- All Districts in State --</option>
                             @foreach($this->filteredDistricts as $dist)
@@ -1109,20 +1109,20 @@
                     </div>
                 </div>
 
-                <div class="flex items-center justify-between pt-2 border-t border-white/10">
+                <div class="flex items-center justify-between pt-3 border-t border-slate-200">
                     <button
                         type="button"
                         wire:click="clearLocation"
-                        class="min-h-[40px] text-sm font-semibold text-slate-300 hover:text-slate-900 hover:underline underline-offset-4 bg-transparent border-0 p-0 cursor-pointer"
+                        class="min-h-[40px] text-sm font-semibold text-slate-600 hover:text-slate-900 hover:underline underline-offset-4 bg-transparent border-0 p-0 cursor-pointer"
                     >
                         Clear Location
                     </button>
                     <button
                         type="button"
                         wire:click="applyLocation"
-                        class="min-h-[40px] text-sm font-bold text-[#22C55E] hover:underline underline-offset-4 bg-transparent border-0 p-0 cursor-pointer"
+                        class="min-h-[40px] px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-sm font-bold text-white transition cursor-pointer"
                     >
-                        Apply Location &rarr;
+                        Apply Location
                     </button>
                 </div>
             </div>
