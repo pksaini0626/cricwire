@@ -313,7 +313,7 @@
                                 <button type="button" wire:click="pauseMatch" wire:loading.attr="disabled" class="cursor-pointer rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-[11px] font-bold text-slate-600 hover:text-slate-900">Pause</button>
                             @endif
                         </div>
-                        <button type="button" wire:click="completeMatch" wire:confirm="End this match now?" wire:loading.attr="disabled"
+                        <button type="button" wire:click="openEndMatchModal" wire:loading.attr="disabled"
                                 class="cursor-pointer rounded-lg border border-rose-300 bg-rose-50 px-3 py-1.5 text-[11px] font-bold text-rose-700 hover:bg-rose-100">
                             End Match
                         </button>
@@ -850,6 +850,22 @@
                 </div>
 
                 <div class="space-y-2">
+                    <div class="flex items-center justify-between">
+                        <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-600">Select Ticker Theme</label>
+                        <a href="{{ route('overlay.preview', ['theme' => $overlayTheme]) }}" target="_blank" class="text-[11px] font-bold text-emerald-700 hover:underline">Preview Theme ↗</a>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                        @foreach (\App\Http\Controllers\LocalMatchOverlayController::THEMES as $themeKey => $themeLabel)
+                            <button type="button"
+                                    wire:click="$set('overlayTheme', '{{ $themeKey }}')"
+                                    class="cursor-pointer rounded-lg border px-2.5 py-2 text-xs font-bold transition {{ $overlayTheme === $themeKey ? 'border-emerald-600 bg-emerald-50 text-emerald-800' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50' }}">
+                                {{ $themeLabel }}
+                            </button>
+                        @endforeach
+                    </div>
+                </div>
+
+                <div class="space-y-2">
                     <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-600">Tokenized Overlay URL</label>
                     <div class="flex gap-2">
                         <input type="text"
@@ -884,6 +900,84 @@
                         <span class="text-[11px] text-slate-500">Only the organiser can rotate the token.</span>
                     @endif
                     <button type="button" wire:click="$set('showStreamModal', false)" class="cursor-pointer rounded-xl border border-slate-300 px-4 py-2 text-xs font-bold text-slate-600">Close</button>
+                </div>
+            </div>
+        </div>
+    @endif
+
+    {{-- End Match Modal (Finished / Tied / Draw / Cancelled) --}}
+    @if ($showEndMatchModal)
+        <div class="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/60 backdrop-blur-xs p-0 sm:p-4" wire:click.self="$set('showEndMatchModal', false)">
+            <div class="w-full max-w-md rounded-t-2xl sm:rounded-2xl bg-white border border-slate-200 p-5 shadow-2xl space-y-4">
+                <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+                    <h3 class="text-base font-black text-slate-900">End Match Status</h3>
+                    <button type="button" wire:click="$set('showEndMatchModal', false)" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold cursor-pointer">×</button>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                    @foreach (['finished' => 'Finished', 'tied' => 'Tied', 'draw' => 'Draw', 'cancelled' => 'Cancelled'] as $stKey => $stLabel)
+                        <button type="button"
+                                wire:click="$set('endMatchStatus', '{{ $stKey }}')"
+                                class="min-h-[44px] rounded-xl border px-3 py-2 text-xs font-bold transition cursor-pointer {{ $endMatchStatus === $stKey ? 'bg-slate-900 border-slate-900 text-white' : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100' }}">
+                            {{ $stLabel }}
+                        </button>
+                    @endforeach
+                </div>
+
+                @if ($endMatchStatus === 'cancelled')
+                    <div class="space-y-1">
+                        <label class="block text-xs font-semibold text-slate-700">Cancellation Reason</label>
+                        <input type="text" wire:model="endMatchReason" placeholder="e.g. Rain, bad light, players unavailable..."
+                               class="w-full rounded-xl bg-slate-50 border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-rose-500 focus:outline-none">
+                    </div>
+                @endif
+
+                <div class="flex justify-end gap-2 pt-2 border-t border-slate-200">
+                    <button type="button" wire:click="$set('showEndMatchModal', false)" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 cursor-pointer">Cancel</button>
+                    <button type="button" wire:click="confirmEndMatch" wire:loading.attr="disabled"
+                            class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold cursor-pointer">
+                        Confirm &amp; End Match
+                    </button>
+                </div>
+            </div>
+        </div>
+    @endif
+
+    {{-- Declare Man of the Match Modal --}}
+    @if ($showMomModal)
+        @php
+            $momCandidates = \App\Models\LocalTeamMember::whereIn('local_team_id', [$match->team_a_id, $match->team_b_id])
+                ->orderBy('local_team_id')
+                ->orderBy('player_name')
+                ->get();
+        @endphp
+        <div class="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/60 backdrop-blur-xs p-0 sm:p-4" wire:click.self="$set('showMomModal', false)">
+            <div class="w-full max-w-md max-h-[85dvh] flex flex-col rounded-t-2xl sm:rounded-2xl bg-white border border-slate-200 shadow-2xl overflow-hidden">
+                <div class="shrink-0 flex items-center justify-between px-5 py-3.5 border-b border-slate-200">
+                    <div>
+                        <h3 class="text-base font-black text-slate-900">Declare Man of the Match</h3>
+                        <p class="text-[11px] text-slate-500">Select the top performer from either team.</p>
+                    </div>
+                    <button type="button" wire:click="$set('showMomModal', false)" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold cursor-pointer">×</button>
+                </div>
+
+                <div class="flex-1 min-h-0 overflow-y-auto p-5 space-y-3">
+                    <select wire:model="selectedMomMemberId" class="w-full min-h-[44px] rounded-xl bg-slate-50 border border-slate-300 px-3 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none">
+                        <option value="">-- Select Player --</option>
+                        @foreach ($momCandidates as $cand)
+                            <option value="{{ $cand->id }}">
+                                {{ $cand->player_name }} ({{ (int) $cand->local_team_id === (int) $match->team_a_id ? ($match->teamA?->name ?? 'Team A') : ($match->teamB?->name ?? 'Team B') }})
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div class="shrink-0 flex justify-end gap-2 px-5 py-3 border-t border-slate-200 bg-slate-50">
+                    <button type="button" wire:click="$set('showMomModal', false)" class="px-4 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-700 cursor-pointer">Skip</button>
+                    <button type="button" wire:click="saveManOfTheMatch" wire:loading.attr="disabled"
+                            class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer">
+                        Save MoM
+                    </button>
                 </div>
             </div>
         </div>

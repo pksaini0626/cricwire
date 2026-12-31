@@ -123,10 +123,14 @@ class OverlaySnapshotPublisher
 
         $teamAName = (string) ($match->teamA?->name ?? 'Team A');
         $teamBName = (string) ($match->teamB?->name ?? 'Team B');
+        $teamAShort = filled($match->teamA?->short_name) ? strtoupper(substr((string) $match->teamA->short_name, 0, 4)) : null;
+        $teamBShort = filled($match->teamB?->short_name) ? strtoupper(substr((string) $match->teamB->short_name, 0, 4)) : null;
         $maxOvers = (int) ($match->max_overs ?: $match->overs ?: 20);
 
         $battingTeam = $teamAName;
         $bowlingTeam = $teamBName;
+        $battingTeamShort = $teamAShort;
+        $bowlingTeamShort = $teamBShort;
         $score = 0;
         $wickets = 0;
         $legalBalls = 0;
@@ -144,6 +148,8 @@ class OverlaySnapshotPublisher
             $inningsNumber = (int) $current->innings_number;
             $battingTeam = (int) $current->batting_team_id === (int) $match->team_a_id ? $teamAName : $teamBName;
             $bowlingTeam = (int) $current->bowling_team_id === (int) $match->team_a_id ? $teamAName : $teamBName;
+            $battingTeamShort = (int) $current->batting_team_id === (int) $match->team_a_id ? $teamAShort : $teamBShort;
+            $bowlingTeamShort = (int) $current->bowling_team_id === (int) $match->team_a_id ? $teamAShort : $teamBShort;
             $score = (int) $current->total_runs;
             $wickets = (int) $current->wickets;
             $legalBalls = (int) $current->legal_balls;
@@ -216,9 +222,13 @@ class OverlaySnapshotPublisher
             'tournament_name' => $match->tournament?->name ? (string) $match->tournament->name : null,
             'team_a' => $teamAName,
             'team_b' => $teamBName,
+            'team_a_short' => $teamAShort,
+            'team_b_short' => $teamBShort,
             'innings_number' => $inningsNumber,
             'batting_team' => $battingTeam,
             'bowling_team' => $bowlingTeam,
+            'batting_team_short' => $battingTeamShort,
+            'bowling_team_short' => $bowlingTeamShort,
             'score' => $score,
             'wickets' => $wickets,
             'overs' => $overs,

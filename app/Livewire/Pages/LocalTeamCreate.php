@@ -21,6 +21,7 @@ class LocalTeamCreate extends Component
     use WithFileUploads;
 
     public string $name = '';
+    public string $shortName = '';
     public string $city = '';
     public string $state = '';
     public ?int $stateId = null;
@@ -54,6 +55,7 @@ class LocalTeamCreate extends Component
     {
         return [
             'name' => ['required', 'string', 'max:150'],
+            'shortName' => ['required', 'string', 'alpha', 'max:4'],
             'city' => ['nullable', 'string', 'max:100'],
             'state' => ['nullable', 'string', 'max:100'],
             'stateId' => ['nullable', 'integer', 'exists:states,id'],
@@ -95,6 +97,7 @@ class LocalTeamCreate extends Component
 
             $team = LocalTeam::create([
                 'name' => trim($this->name),
+                'short_name' => strtoupper(trim($this->shortName)),
                 'slug' => $slug,
                 'team_token' => Str::random(24),
                 'city' => trim($this->city) !== '' ? trim($this->city) : null,

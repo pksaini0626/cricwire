@@ -16,6 +16,7 @@ class LocalTeam extends Model
         'created_by_user_id',
         'admin_user_id',
         'name',
+        'short_name',
         'slug',
         'team_token',
         'city',

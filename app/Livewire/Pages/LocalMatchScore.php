@@ -105,6 +105,13 @@ class LocalMatchScore extends Component
     public string $matchUpdateType = 'rain_delay';
     public string $matchUpdateMessage = '';
 
+    // End Match Modal (Finished / Tied / Draw / Cancelled) & Man of the Match
+    public bool $showEndMatchModal = false;
+    public string $endMatchStatus = 'finished'; // finished | tied | draw | cancelled
+    public string $endMatchReason = '';
+    public bool $showMomModal = false;
+    public ?int $selectedMomMemberId = null;
+
     // Match timing & delay actions (Phase 2B)
     public bool $showTimingSheet = false;
     public string $timingForm = '';
@@ -119,6 +126,7 @@ class LocalMatchScore extends Component
     // Broadcast Overlay (PRISM Live / OBS / YouTube)
     public bool $showStreamModal = false;
     public ?string $overlayUrl = null;
+    public string $overlayTheme = 'daylight';
     public bool $canRotateOverlayToken = false;
 
     public function mount(int|LocalMatch $match): void
@@ -1026,6 +1034,119 @@ class LocalMatchScore extends Component
         session()->flash('success', 'Last ball undone and innings recalculated.');
     }
 
+    public function openEndMatchModal(): void
+    {
+        if (! $this->ensureActiveScorer()) {
+            return;
+        }
+        $this->endMatchStatus = 'finished';
+        $this->endMatchReason = '';
+        $this->showEndMatchModal = true;
+    }
+
+    public function confirmEndMatch(): void
+    {
+        if (! $this->ensureActiveScorer()) {
+            return;
+        }
+
+        if ($this->inning && in_array($this->endMatchStatus, ['finished', 'tied', 'draw'], true)) {
+            $this->inning->update(['status' => 'completed']);
+        }
+
+        if ($this->endMatchStatus === 'finished') {
+            $this->finalizeMatch();
+            $this->showEndMatchModal = false;
+            $this->selectedMomMemberId = $this->match->man_of_match_member_id;
+            $this->showMomModal = true;
+            return;
+        }
+
+        if ($this->endMatchStatus === 'tied') {
+            $this->match->update([
+                'status' => LocalMatch::STATUS_COMPLETED,
+                'winner_team_id' => null,
+                'result_text' => 'Match Tied',
+                'ended_at' => now(),
+            ]);
+            app(\App\Services\OverlaySnapshotPublisher::class)->publish($this->match->fresh());
+            $this->showEndMatchModal = false;
+            $this->selectedMomMemberId = $this->match->man_of_match_member_id;
+            $this->showMomModal = true;
+            session()->flash('success', 'Match marked as Tied.');
+            return;
+        }
+
+        if ($this->endMatchStatus === 'draw') {
+            $this->match->update([
+                'status' => LocalMatch::STATUS_COMPLETED,
+                'winner_team_id' => null,
+                'result_text' => 'Match Drawn',
+                'ended_at' => now(),
+            ]);
+            app(\App\Services\OverlaySnapshotPublisher::class)->publish($this->match->fresh());
+            $this->showEndMatchModal = false;
+            $this->selectedMomMemberId = $this->match->man_of_match_member_id;
+            $this->showMomModal = true;
+            session()->flash('success', 'Match marked as Drawn.');
+            return;
+        }
+
+        if ($this->endMatchStatus === 'cancelled') {
+            $reason = trim($this->endMatchReason) ?: 'Match cancelled by scorer';
+            $this->match->update([
+                'status' => LocalMatch::STATUS_CANCELLED,
+                'cancellation_reason' => $reason,
+                'cancelled_by_user_id' => Auth::id(),
+                'cancelled_at' => now(),
+                'result_text' => 'Match Cancelled',
+                'ended_at' => now(),
+            ]);
+            app(\App\Services\OverlaySnapshotPublisher::class)->publish($this->match->fresh());
+            $this->showEndMatchModal = false;
+            session()->flash('success', 'Match marked as Cancelled.');
+            return;
+        }
+    }
+
+    public function openMomModal(): void
+    {
+        if (! $this->ensureActiveScorer()) {
+            return;
+        }
+        $this->selectedMomMemberId = $this->match->man_of_match_member_id;
+        $this->showMomModal = true;
+    }
+
+    public function saveManOfTheMatch(): void
+    {
+        if (! $this->ensureActiveScorer()) {
+            return;
+        }
+
+        if (! $this->selectedMomMemberId) {
+            session()->flash('error', 'Please select a player for Man of the Match.');
+            return;
+        }
+
+        $member = LocalTeamMember::with('user')->find($this->selectedMomMemberId);
+        if (! $member || ! in_array((int) $member->local_team_id, [(int) $this->match->team_a_id, (int) $this->match->team_b_id], true)) {
+            session()->flash('error', 'Selected player must belong to one of the two teams.');
+            return;
+        }
+
+        $this->match->update([
+            'man_of_match_member_id' => $member->id,
+            'man_of_match_user_id' => $member->user_id,
+            'man_of_the_match_player_id' => $member->user_id,
+        ]);
+
+        $this->match->refresh();
+        $this->showMomModal = false;
+        app(\App\Services\OverlaySnapshotPublisher::class)->publish($this->match);
+        session()->flash('success', "Man of the Match declared: {$this->formatMemberName($member)}.");
+    }
+
     public function completeMatch(): void
     {
         if (! $this->ensureActiveScorer()) {
@@ -1127,9 +1248,27 @@ class LocalMatchScore extends Component
     {
         $publisher = app(\App\Services\OverlaySnapshotPublisher::class);
         $token = $publisher->ensureToken($this->match);
-        $this->overlayUrl = route('overlay.match.show', ['match' => $this->match->id, 'token' => $token]);
+        $this->overlayUrl = route('overlay.match.show', [
+            'match' => $this->match->id,
+            'token' => $token,
+            'theme' => $this->overlayTheme,
+        ]);
         $this->canRotateOverlayToken = $this->resolveAuditRole() === 'organiser';
         $this->showStreamModal = true;
+    }
+
+    public function updatedOverlayTheme(): void
+    {
+        if (! array_key_exists($this->overlayTheme, \App\Http\Controllers\LocalMatchOverlayController::THEMES)) {
+            $this->overlayTheme = 'daylight';
+        }
+        $publisher = app(\App\Services\OverlaySnapshotPublisher::class);
+        $token = $publisher->ensureToken($this->match);
+        $this->overlayUrl = route('overlay.match.show', [
+            'match' => $this->match->id,
+            'token' => $token,
+            'theme' => $this->overlayTheme,
+        ]);
     }
 
     public function regenerateOverlayToken(): void
@@ -1141,7 +1280,11 @@ class LocalMatchScore extends Component
         $publisher = app(\App\Services\OverlaySnapshotPublisher::class);
         $token = $publisher->rotateToken($this->match);
         $this->match->refresh();
-        $this->overlayUrl = route('overlay.match.show', ['match' => $this->match->id, 'token' => $token]);
+        $this->overlayUrl = route('overlay.match.show', [
+            'match' => $this->match->id,
+            'token' => $token,
+            'theme' => $this->overlayTheme,
+        ]);
         session()->flash('success', 'Overlay token rotated. Previous URL is now revoked.');
     }
 

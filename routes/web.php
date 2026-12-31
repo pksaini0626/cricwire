@@ -277,6 +277,8 @@ Route::get('/local-cricket/scorer-invite/{token}', App\Livewire\Pages\LocalScore
     ->name('local-cricket.scorer-invite');
 
 // Public Tokenized Broadcast Overlay (PRISM Live / OBS / YouTube)
+Route::get('/overlay/preview', [\App\Http\Controllers\LocalMatchOverlayController::class, 'preview'])
+    ->name('overlay.preview');
 Route::get('/overlay/matches/{match}', [\App\Http\Controllers\LocalMatchOverlayController::class, 'show'])
     ->name('overlay.match.show');
 Route::get('/overlay/matches/{match}/data', [\App\Http\Controllers\LocalMatchOverlayController::class, 'data'])

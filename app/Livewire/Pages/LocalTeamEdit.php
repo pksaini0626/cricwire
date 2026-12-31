@@ -20,6 +20,7 @@ class LocalTeamEdit extends Component
     public LocalTeam $team;
 
     public string $name = '';
+    public string $shortName = '';
     public string $city = '';
     public string $state = '';
     public ?int $stateId = null;
@@ -37,6 +38,7 @@ class LocalTeamEdit extends Component
         }
 
         $this->name = (string) $this->team->name;
+        $this->shortName = (string) ($this->team->short_name ?? '');
         $this->city = (string) ($this->team->city ?? '');
         $this->state = (string) ($this->team->state ?? '');
         $this->stateId = $this->team->state_id ? (int) $this->team->state_id : null;
@@ -67,6 +69,7 @@ class LocalTeamEdit extends Component
     {
         return [
             'name' => ['required', 'string', 'max:150'],
+            'shortName' => ['required', 'string', 'alpha', 'max:4'],
             'city' => ['nullable', 'string', 'max:100'],
             'state' => ['nullable', 'string', 'max:100'],
             'stateId' => ['nullable', 'integer', 'exists:states,id'],
@@ -109,6 +112,7 @@ class LocalTeamEdit extends Component
 
         $this->team->update([
             'name' => trim($this->name),
+            'short_name' => strtoupper(trim($this->shortName)),
             'city' => trim($this->city) !== '' ? trim($this->city) : null,
             'state' => trim($this->state) !== '' ? trim($this->state) : null,
             'state_id' => $this->stateId,

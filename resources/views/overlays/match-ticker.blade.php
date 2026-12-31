@@ -338,13 +338,138 @@
             text-transform: uppercase;
             color: #ffffff;
         }
+
+        /* Preview-only backdrop & controls (never shown on live broadcast overlay) */
+        body.is-preview {
+            background: radial-gradient(circle at 50% 35%, #1e4d3a 0%, #0f2a20 55%, #07130f 100%) !important;
+        }
+        .preview-bar {
+            position: fixed;
+            top: 14px;
+            left: 14px;
+            z-index: 50;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            border-radius: 10px;
+            background: rgba(15, 23, 42, 0.88);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            color: #e2e8f0;
+            font-size: 12px;
+            font-weight: 700;
+            pointer-events: auto;
+        }
+        .preview-btn {
+            cursor: pointer;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.08);
+            color: #f8fafc;
+            border-radius: 6px;
+            padding: 4px 10px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+        .preview-btn:hover { background: rgba(255, 255, 255, 0.18); }
+        .preview-btn.is-active {
+            background: #10b981;
+            border-color: #34d399;
+            color: #022c22;
+        }
+        .preview-sep {
+            width: 1px;
+            height: 18px;
+            background: rgba(255, 255, 255, 0.2);
+            margin: 0 2px;
+        }
+
+        /* Theme: ipl-gold (Deep Navy + Royal Gold) */
+        [data-theme="ipl-gold"] .watermark,
+        [data-theme="ipl-gold"] .ticker {
+            background: rgba(10, 22, 51, 0.94);
+            border-color: rgba(251, 191, 36, 0.35);
+        }
+        [data-theme="ipl-gold"] .watermark-dot { background: #fbbf24; }
+        [data-theme="ipl-gold"] .slot { border-right-color: rgba(251, 191, 36, 0.18); }
+        [data-theme="ipl-gold"] .slot-score {
+            background: linear-gradient(135deg, #1d3a8a 0%, #0f2557 100%);
+        }
+        [data-theme="ipl-gold"] .team-code,
+        [data-theme="ipl-gold"] .score-overs { color: #fde68a; }
+        [data-theme="ipl-gold"] .metric-value,
+        [data-theme="ipl-gold"] .batter-stat { color: #fbbf24; }
+
+        /* Theme: crimson (Carbon Black + Broadcast Red) */
+        [data-theme="crimson"] .watermark,
+        [data-theme="crimson"] .ticker {
+            background: rgba(17, 17, 19, 0.94);
+            border-color: rgba(248, 113, 113, 0.28);
+        }
+        [data-theme="crimson"] .watermark-dot { background: #ef4444; }
+        [data-theme="crimson"] .slot-score {
+            background: linear-gradient(135deg, #b91c1c 0%, #7f1d1d 100%);
+        }
+        [data-theme="crimson"] .team-code,
+        [data-theme="crimson"] .score-overs { color: #fecaca; }
+        [data-theme="crimson"] .score-sub { color: #fee2e2; }
+
+        /* Theme: ocean (Midnight Blue + Electric Cyan) */
+        [data-theme="ocean"] .watermark,
+        [data-theme="ocean"] .ticker {
+            background: rgba(6, 32, 56, 0.93);
+            border-color: rgba(56, 189, 248, 0.30);
+        }
+        [data-theme="ocean"] .watermark-dot { background: #38bdf8; }
+        [data-theme="ocean"] .slot-score {
+            background: linear-gradient(135deg, #0369a1 0%, #075985 100%);
+        }
+        [data-theme="ocean"] .team-code,
+        [data-theme="ocean"] .score-overs { color: #bae6fd; }
+        [data-theme="ocean"] .metric-value,
+        [data-theme="ocean"] .batter-stat { color: #7dd3fc; }
+
+        /* Theme: light (Daylight White Glass) */
+        [data-theme="light"] .watermark,
+        [data-theme="light"] .ticker {
+            background: rgba(248, 250, 252, 0.95);
+            border-color: rgba(15, 23, 42, 0.16);
+            color: #0f172a;
+            box-shadow: 0 12px 32px rgba(15, 23, 42, 0.28);
+        }
+        [data-theme="light"] .slot { border-right-color: rgba(15, 23, 42, 0.12); }
+        [data-theme="light"] .slot-stage,
+        [data-theme="light"] .slot-right { background: rgba(226, 232, 240, 0.55); }
+        [data-theme="light"] .stage-label { color: #334155; }
+        [data-theme="light"] .status-pill {
+            background: rgba(220, 38, 38, 0.12);
+            border-color: rgba(220, 38, 38, 0.4);
+            color: #b91c1c;
+        }
+        [data-theme="light"] .batter-row { color: #334155; }
+        [data-theme="light"] .batter-row.is-striker { color: #0f172a; }
+        [data-theme="light"] .batter-stat { color: #b45309; }
+        [data-theme="light"] .bowler-line { color: #0f172a; }
+        [data-theme="light"] .bowler-fig { color: #1d4ed8; }
+        [data-theme="light"] .metric-label { color: #475569; }
+        [data-theme="light"] .metric-value { color: #047857; }
+        [data-theme="light"] .ball-pill {
+            background: rgba(15, 23, 42, 0.08);
+            border-color: rgba(15, 23, 42, 0.16);
+            color: #0f172a;
+        }
+        [data-theme="light"] .ball-pill.is-four,
+        [data-theme="light"] .ball-pill.is-six,
+        [data-theme="light"] .ball-pill.is-wicket,
+        [data-theme="light"] .ball-pill.is-extra { color: #ffffff; }
     </style>
 </head>
-<body>
+<body class="{{ ($preview ?? false) ? 'is-preview' : '' }}">
     <div
         class="viewport"
         x-data="{
             s: @js($snapshot),
+            theme: @js($theme ?? 'daylight'),
             etag: @js('"v' . ($snapshot['version'] ?? 1) . '"'),
             pollUrl: @js($dataUrl),
             hidden: false,
@@ -355,7 +480,9 @@
             init() {
                 this.updateScale();
                 window.addEventListener('resize', () => this.updateScale());
-                this.timer = setInterval(() => this.refresh(), 2000);
+                if (this.pollUrl) {
+                    this.timer = setInterval(() => this.refresh(), 2000);
+                }
             },
             updateScale() {
                 const sx = window.innerWidth / 1920;
@@ -413,11 +540,22 @@
                 }
                 this.flashTimer = setTimeout(() => { this.flashType = null; }, 2200);
             },
-            teamCode(name) {
+            teamCode(name, shortName) {
+                if (shortName && String(shortName).trim()) {
+                    return String(shortName).trim().slice(0, 4).toUpperCase();
+                }
                 if (!name) return 'TBD';
                 const parts = String(name).trim().split(/\s+/);
                 if (parts.length === 1) return parts[0].slice(0, 4).toUpperCase();
                 return parts.map(p => p[0]).join('').slice(0, 4).toUpperCase();
+            },
+            formatPlayerName(name, fallback) {
+                if (!name || !String(name).trim()) return fallback || '';
+                const titled = String(name).trim().replace(/\S+/g, w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase());
+                if (titled.length > 15) {
+                    return titled.slice(0, 15).trimEnd() + '.';
+                }
+                return titled;
             },
             stageLabel() {
                 if (this.s.stage_label) return this.s.stage_label;
@@ -451,7 +589,7 @@
                     if (need === 0) return `Target ${this.s.target} · Won`;
                     return `Target ${this.s.target} · Need ${need} off ${left}`;
                 }
-                return `vs ${this.teamCode(this.s.bowling_team)}`;
+                return `vs ${this.teamCode(this.s.bowling_team, this.s.bowling_team_short)}`;
             },
             ballClass(b) {
                 const v = String(b || '').toUpperCase();
@@ -469,7 +607,23 @@
             }
         }"
         :style="`--cw-scale: ${scale}`"
+        :data-theme="theme"
     >
+        @if ($preview ?? false)
+            <div class="preview-bar">
+                <span style="opacity:.8;">THEME:</span>
+                @foreach (\App\Http\Controllers\LocalMatchOverlayController::THEMES as $themeKey => $themeLabel)
+                    <button type="button" class="preview-btn" :class="{ 'is-active': theme === '{{ $themeKey }}' }" @click="theme = '{{ $themeKey }}'">{{ $themeLabel }}</button>
+                @endforeach
+                <span class="preview-sep"></span>
+                <button type="button" class="preview-btn" @click="triggerFlash('4')">Flash 4</button>
+                <button type="button" class="preview-btn" @click="triggerFlash('6')">Flash 6</button>
+                <button type="button" class="preview-btn" @click="triggerFlash('W')">Flash W</button>
+                <button type="button" class="preview-btn" @click="s.status='live'; s.status_text='LIVE'">Live</button>
+                <button type="button" class="preview-btn" @click="s.status='innings_break'; s.status_text='INNINGS BREAK'">Break</button>
+                <button type="button" class="preview-btn" @click="s.status='completed'; s.status_text='COMPLETED'; s.result_text='CKSW won by 12 runs'">Done</button>
+            </div>
+        @endif
         <div class="stage" x-show="!hidden" x-cloak>
             {{-- Slot E (positioned above right edge of ticker): cricwire watermark badge (x: 1596–1856, y: 840–876) --}}
             <div class="watermark">
@@ -501,7 +655,7 @@
                 {{-- Slot B: Team & Score Block --}}
                 <div class="slot slot-score">
                     <div class="score-top">
-                        <span class="team-code" x-text="teamCode(s.batting_team)"></span>
+                        <span class="team-code" x-text="teamCode(s.batting_team, s.batting_team_short)"></span>
                         <span class="num">
                             <span class="score-main" x-text="`${s.score}/${s.wickets}`"></span>
                             <span class="score-overs" x-text="`(${s.overs})`"></span>
@@ -518,11 +672,11 @@
                     <template x-if="!isCompleted()">
                         <div style="display:flex;flex-direction:column;gap:8px;">
                             <div class="batter-row is-striker">
-                                <span class="batter-name" x-text="s.striker ? `${s.striker}*` : 'Striker TBA'"></span>
+                                <span class="batter-name" x-text="s.striker ? `${formatPlayerName(s.striker)}*` : 'Striker TBA'"></span>
                                 <span class="batter-stat num" x-show="s.striker_runs !== undefined && s.striker_runs !== null" x-text="`${s.striker_runs} (${s.striker_balls ?? 0})`"></span>
                             </div>
                             <div class="batter-row">
-                                <span class="batter-name" x-text="s.non_striker || 'Non-Striker TBA'"></span>
+                                <span class="batter-name" x-text="formatPlayerName(s.non_striker, 'Non-Striker TBA')"></span>
                                 <span class="batter-stat num" x-show="s.non_striker_runs !== undefined && s.non_striker_runs !== null" x-text="`${s.non_striker_runs} (${s.non_striker_balls ?? 0})`"></span>
                             </div>
                         </div>
@@ -538,7 +692,7 @@
                 {{-- Slot D: Bowler & Last 6 Deliveries --}}
                 <div class="slot slot-bowler">
                     <div class="bowler-line">
-                        <span class="bowler-name" x-text="s.bowler ? s.bowler : 'Bowler TBA'"></span>
+                        <span class="bowler-name" x-text="formatPlayerName(s.bowler, 'Bowler TBA')"></span>
                         <span class="bowler-fig num" x-show="s.bowler_figures" x-text="s.bowler_figures"></span>
                     </div>
                     <div class="balls-strip">

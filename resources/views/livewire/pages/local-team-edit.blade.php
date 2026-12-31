@@ -37,6 +37,14 @@
                         </div>
 
                         <div>
+                            <label class="text-xs font-bold text-slate-600 mb-1.5 block">Short Name <span class="text-red-700">*</span> <span class="text-slate-500 font-normal">(max 4 alphabets, used on scoreboard &amp; live stream)</span></label>
+                            <input type="text" wire:model="shortName" maxlength="4" pattern="[A-Za-z]{1,4}" required
+                                   class="w-full rounded-xl bg-slate-50 border border-slate-200 px-4 py-3 text-sm uppercase tracking-wider font-bold text-slate-900 placeholder:text-slate-500 placeholder:normal-case placeholder:font-normal focus:border-amber-500 focus:ring-1 focus:ring-amber-500 outline-none"
+                                   placeholder="e.g. CKSW">
+                            @error('shortName') <p class="text-xs text-red-700 mt-1">{{ $message }}</p> @enderror
+                        </div>
+
+                        <div>
                             <livewire:components.state-city-selector :state-id="$stateId" :city-id="$cityId" :required="false" />
                             @error('stateId') <p class="text-xs text-red-700 mt-1">{{ $message }}</p> @enderror
                             @error('cityId') <p class="text-xs text-red-700 mt-1">{{ $message }}</p> @enderror
