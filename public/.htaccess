@@ -57,9 +57,13 @@
         Header set Cache-Control "public, max-age=60, stale-while-revalidate=30"
         Header unset Pragma
     </FilesMatch>
-    # Immutable cache for Vite hashed build assets
-    <If "%{REQUEST_URI} =~ m#^/build/assets/#">
+    # Immutable cache for Vite hashed build assets & published Livewire assets
+    <If "%{REQUEST_URI} =~ m#^/(build/assets|vendor/livewire)/#">
         Header set Cache-Control "public, max-age=31536000, immutable"
+    </If>
+    # Long cache for Livewire JS served via route (when assets aren't published yet)
+    <If "%{REQUEST_URI} =~ m#^/livewire/livewire(\.min)?\.js#">
+        Header set Cache-Control "public, max-age=31536000"
     </If>
 </IfModule>
 
