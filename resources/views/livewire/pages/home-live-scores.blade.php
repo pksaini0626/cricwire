@@ -451,16 +451,16 @@
 
                     <div x-show="activeTab === 'upcoming'" x-cloak class="w-full min-w-0 space-y-3">
                         @if(empty($paginatedUpcomingMatches))
-                            <div class="flex flex-col items-center justify-center min-h-[200px] p-8 text-center rounded-xl border border-dashed border-[#253248] bg-white/40">
-                                <p class="text-[#94A3B8] text-sm">No upcoming fixtures scheduled right now.</p>
+                            <div class="flex flex-col items-center justify-center min-h-[200px] p-8 text-center rounded-xl border border-dashed border-slate-300 bg-white">
+                                <p class="text-slate-600 text-sm">No upcoming fixtures scheduled right now.</p>
                             </div>
                         @else
-                            <div x-data="{ viewAll: false }" class="rounded-2xl border border-[#253248] bg-[#0D1422]/80 p-3.5 space-y-3">
+                            <div x-data="{ viewAll: false }" class="rounded-2xl border border-slate-200 bg-white p-3.5 space-y-3 shadow-xs">
                                 <div class="flex items-center justify-between gap-2">
                                     <div class="flex items-center gap-2 min-w-0">
-                                        <span class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
+                                        <span class="w-2 h-2 rounded-full bg-amber-500 shrink-0"></span>
                                         <h3 class="text-xs sm:text-sm font-bold text-slate-900 truncate">Upcoming Matches</h3>
-                                        <span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-semibold shrink-0">
+                                        <span class="px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[10px] font-semibold shrink-0">
                                             {{ count($paginatedUpcomingMatches) }} Upcoming
                                         </span>
                                     </div>
@@ -482,7 +482,7 @@
                                         <button
                                             type="button"
                                             @click="viewAll = !viewAll"
-                                            class="px-2.5 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 text-[11px] font-semibold transition"
+                                            class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 text-[11px] font-semibold transition"
                                             x-text="viewAll ? 'Carousel View' : 'View All ({{ count($paginatedUpcomingMatches) }})'"
                                         ></button>
                                     </div>
@@ -507,7 +507,7 @@
 
                         {{-- Pagination Bar for Upcoming --}}
                         @if($upcomingTotalPages > 1)
-                            <div class="flex items-center justify-between gap-3 px-3 py-2.5 mt-2 bg-white rounded-xl border border-[#253248] text-xs">
+                            <div class="flex items-center justify-between gap-3 px-3 py-2.5 mt-2 bg-white rounded-xl border border-slate-200 text-xs shadow-xs">
                                 <button
                                     type="button"
                                     wire:click="prevUpcomingPage"
@@ -539,16 +539,16 @@
 
                     <div x-show="activeTab === 'finished'" x-cloak class="w-full min-w-0 space-y-3">
                         @if(empty($paginatedFinishedMatches))
-                            <div class="flex flex-col items-center justify-center min-h-[200px] p-8 text-center rounded-xl border border-dashed border-[#253248] bg-white/40">
-                                <p class="text-[#94A3B8] text-sm">No completed matches available in archive.</p>
+                            <div class="flex flex-col items-center justify-center min-h-[200px] p-8 text-center rounded-xl border border-dashed border-slate-300 bg-white">
+                                <p class="text-slate-600 text-sm">No completed matches available in archive.</p>
                             </div>
                         @else
-                            <div x-data="{ viewAll: false }" class="rounded-2xl border border-[#253248] bg-[#0D1422]/80 p-3.5 space-y-3">
+                            <div x-data="{ viewAll: false }" class="rounded-2xl border border-slate-200 bg-white p-3.5 space-y-3 shadow-xs">
                                 <div class="flex items-center justify-between gap-2">
                                     <div class="flex items-center gap-2 min-w-0">
-                                        <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+                                        <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
                                         <h3 class="text-xs sm:text-sm font-bold text-slate-900 truncate">Finished Matches</h3>
-                                        <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-semibold shrink-0">
+                                        <span class="px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[10px] font-semibold shrink-0">
                                             {{ count($paginatedFinishedMatches) }} Finished
                                         </span>
                                     </div>
@@ -570,7 +570,7 @@
                                         <button
                                             type="button"
                                             @click="viewAll = !viewAll"
-                                            class="px-2.5 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 text-[11px] font-semibold transition"
+                                            class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-[11px] font-semibold transition"
                                             x-text="viewAll ? 'Carousel View' : 'View All ({{ count($paginatedFinishedMatches) }})'"
                                         ></button>
                                     </div>
@@ -595,7 +595,7 @@
 
                         {{-- Pagination Bar for Finished --}}
                         @if($finishedTotalPages > 1)
-                            <div class="flex items-center justify-between gap-3 px-3 py-2.5 mt-2 bg-white rounded-xl border border-[#253248] text-xs">
+                            <div class="flex items-center justify-between gap-3 px-3 py-2.5 mt-2 bg-white rounded-xl border border-slate-200 text-xs shadow-xs">
                                 <button
                                     type="button"
                                     wire:click="prevFinishedPage"
@@ -1324,70 +1324,16 @@
                     </div>
                 @endif
 
-                <div class="flex gap-3 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-1">
+                <div class="flex gap-4 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-2 pt-0.5">
                     @foreach($nearbyPlayers as $player)
-                        @php
-                            $playerName = $player->name ?: ($player->captain_username ?: 'Player');
-                            $playerHandle = $player->captain_username ? '@' . ltrim($player->captain_username, '@') : ($player->city ?: 'CricWire Player');
-                            $rawRole = trim((string) ($player->playing_role ?? ''));
-                            $playerRole = $rawRole !== '' ? ucwords(str_replace(['_', '-'], ' ', $rawRole)) : 'All-Rounder';
-                            $playerAvatar = $player->avatar;
-                            $isFriend = in_array((int) $player->id, $acceptedFriendIds ?? [], true);
-                            $isPending = in_array((int) $player->id, $pendingFriendIds ?? [], true);
-                            $profileIdentifier = $player->captain_username ?: ($player->player_code ?: $player->id);
-                        @endphp
-                        <article class="w-[172px] sm:w-[188px] shrink-0 snap-start rounded-xl bg-slate-50 border border-slate-200 hover:border-brand-navy/35 p-3.5 flex flex-col items-center text-center gap-2 transition">
-                            <a href="{{ route('local-cricket.players.show', ['identifier' => $profileIdentifier]) }}" wire:navigate class="flex flex-col items-center gap-2 w-full min-w-0">
-                                @if(!empty($playerAvatar))
-                                    <img
-                                        src="{{ str_starts_with($playerAvatar, 'http') ? $playerAvatar : asset('storage/' . ltrim($playerAvatar, '/')) }}"
-                                        alt="{{ $playerName }}"
-                                        loading="lazy"
-                                        class="w-14 h-14 rounded-full object-cover border-2 border-white ring-1 ring-slate-200 bg-slate-100"
-                                        onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
-                                    />
-                                    <div style="display:none" class="w-14 h-14 rounded-full bg-brand-navy-soft text-brand-navy border-2 border-white ring-1 ring-slate-200 items-center justify-center text-lg font-black">
-                                        {{ strtoupper(substr($playerName, 0, 1)) }}
-                                    </div>
-                                @else
-                                    <div class="w-14 h-14 rounded-full bg-brand-navy-soft text-brand-navy border-2 border-white ring-1 ring-slate-200 flex items-center justify-center text-lg font-black">
-                                        {{ strtoupper(substr($playerName, 0, 1)) }}
-                                    </div>
-                                @endif
-
-                                <div class="w-full min-w-0">
-                                    <p class="text-xs sm:text-sm font-bold text-slate-900 truncate" title="{{ $playerName }}">{{ $playerName }}</p>
-                                    <p class="text-[11px] text-slate-500 truncate">{{ $playerHandle }}</p>
-                                </div>
-
-                                <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-brand-lime-soft border border-lime-300 text-brand-lime-ink text-[10px] font-bold">
-                                    {{ $playerRole }}
-                                </span>
-                            </a>
-
-                            <div class="w-full pt-1">
-                                @if($isFriend)
-                                    <span class="w-full inline-flex items-center justify-center px-2.5 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-bold">
-                                        Friends
-                                    </span>
-                                @elseif($isPending)
-                                    <span class="w-full inline-flex items-center justify-center px-2.5 py-1.5 rounded-lg bg-slate-200 text-slate-600 text-[11px] font-bold">
-                                        Pending
-                                    </span>
-                                @else
-                                    <button
-                                        type="button"
-                                        wire:click="sendFriendRequest({{ $player->id }})"
-                                        wire:loading.attr="disabled"
-                                        wire:target="sendFriendRequest({{ $player->id }})"
-                                        class="w-full inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg bg-brand-lime hover:bg-brand-lime-hover text-slate-900 text-[11px] font-bold transition disabled:opacity-60"
-                                    >
-                                        <span wire:loading.remove wire:target="sendFriendRequest({{ $player->id }})">+ Add Friend</span>
-                                        <span wire:loading wire:target="sendFriendRequest({{ $player->id }})">Sending...</span>
-                                    </button>
-                                @endif
-                            </div>
-                        </article>
+                        <x-local-player-card
+                            wire:key="home-player-card-{{ $player->id }}"
+                            :player="$player"
+                            :record="$nearbyPlayerRecords[$player->id] ?? ['played' => 0, 'won' => 0, 'lost' => 0]"
+                            :friend-state="$nearbyFriendStates[$player->id] ?? null"
+                            :return-uri="url('/')"
+                            class="w-[260px] sm:w-[276px] shrink-0 snap-start"
+                        />
                     @endforeach
                 </div>
             </div>
@@ -1509,28 +1455,6 @@
                 </div>
             </div>
         @endif
-    </section>
-
-    <!-- Write for Cricwire Guest Posting CTA Banner -->
-    <section class="max-w-[1480px] mx-auto w-full px-4 sm:px-6 pt-2 pb-4">
-        <div class="rounded-2xl bg-gradient-to-r from-brand-navy-soft via-white to-amber-50 border border-slate-200 p-4 sm:p-5 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-            <div class="min-w-0">
-                <span class="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-amber-800 bg-amber-100 border border-amber-200 px-2.5 py-0.5 rounded-full">
-                    ✍️ Guest Creators
-                </span>
-                <h2 class="text-sm sm:text-base font-bold text-brand-navy mt-2 leading-snug">
-                    Write Match Previews &amp; Analysis, Get Featured &amp; Earn 1,000 CricGems
-                </h2>
-            </div>
-            <a
-                href="{{ route('guest-post.create') }}"
-                wire:navigate
-                class="shrink-0 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-brand-lime hover:bg-brand-lime-hover text-slate-900 text-xs sm:text-sm font-bold shadow-xs transition active:scale-95"
-            >
-                <span>Write for Cricwire</span>
-                <span>→</span>
-            </a>
-        </div>
     </section>
 
     <!-- 7. Local Cricket Testimonials Section (Above Footer) -->

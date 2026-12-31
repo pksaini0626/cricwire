@@ -216,9 +216,85 @@ class LocalMatchService
      */
     public function autoAwards(LocalMatch $match): array
     {
+        try {
+            $scorecard = app(LocalMatchScorecardService::class)->buildScorecard($match);
+        } catch (\Throwable $e) {
+            return [
+                'most_runs' => null,
+                'most_wickets' => null,
+                'top_scorer' => null,
+            ];
+        }
+
+        $batters = [];
+        $bowlers = [];
+
+        foreach ($scorecard as $inning) {
+            $teamName = $inning['batting_team_name'] ?? '';
+            $bowlTeamName = $inning['bowling_team_name'] ?? '';
+
+            foreach ($inning['batting'] ?? [] as $b) {
+                $key = strtolower(trim($b['name'] ?? ''));
+                if ($key === '') {
+                    continue;
+                }
+                if (! isset($batters[$key])) {
+                    $batters[$key] = [
+                        'name' => $b['name'],
+                        'team' => $teamName,
+                        'runs' => 0,
+                        'balls' => 0,
+                        'fours' => 0,
+                        'sixes' => 0,
+                        'is_out' => (bool) ($b['is_out'] ?? false),
+                    ];
+                }
+                $batters[$key]['runs'] += (int) ($b['runs'] ?? 0);
+                $batters[$key]['balls'] += (int) ($b['balls'] ?? 0);
+                $batters[$key]['fours'] += (int) ($b['fours'] ?? 0);
+                $batters[$key]['sixes'] += (int) ($b['sixes'] ?? 0);
+                if (! ($b['is_out'] ?? false)) {
+                    $batters[$key]['is_out'] = false;
+                }
+            }
+
+            foreach ($inning['bowling'] ?? [] as $bw) {
+                $key = strtolower(trim($bw['name'] ?? ''));
+                if ($key === '') {
+                    continue;
+                }
+                if (! isset($bowlers[$key])) {
+                    $bowlers[$key] = [
+                        'name' => $bw['name'],
+                        'team' => $bowlTeamName,
+                        'wickets' => 0,
+                        'runs' => 0,
+                        'legal_balls' => 0,
+                        'overs' => $bw['overs'] ?? '0.0',
+                        'economy' => $bw['economy'] ?? '0.00',
+                    ];
+                }
+                $bowlers[$key]['wickets'] += (int) ($bw['wickets'] ?? 0);
+                $bowlers[$key]['runs'] += (int) ($bw['runs'] ?? 0);
+                $bowlers[$key]['legal_balls'] += (int) ($bw['legal_balls'] ?? 0);
+                $lb = $bowlers[$key]['legal_balls'];
+                $bowlers[$key]['overs'] = intdiv($lb, 6) . '.' . ($lb % 6);
+                $bowlers[$key]['economy'] = $lb > 0 ? number_format($bowlers[$key]['runs'] / ($lb / 6), 2) : '0.00';
+            }
+        }
+
+        usort($batters, fn ($a, $b) => ($b['runs'] <=> $a['runs']) ?: ($a['balls'] <=> $b['balls']));
+        usort($bowlers, fn ($a, $b) => ($b['wickets'] <=> $a['wickets']) ?: ($a['runs'] <=> $b['runs']));
+
+        $topBatter = (! empty($batters) && $batters[0]['runs'] > 0) ? $batters[0] : null;
+        $topBowler = (! empty($bowlers) && $bowlers[0]['wickets'] > 0) ? $bowlers[0] : null;
+
         return [
-            'most_runs' => null,
-            'most_wickets' => null,
+            'most_runs' => $topBatter,
+            'top_scorer' => $topBatter,
+            'most_wickets' => $topBowler,
+            'top_batters' => array_slice($batters, 0, 5),
+            'top_bowlers' => array_slice($bowlers, 0, 5),
         ];
     }
 

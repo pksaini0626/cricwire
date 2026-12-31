@@ -51,6 +51,12 @@ class LocalMatchScore extends Component
     public ?int $startNonStrikerId = null;
     public ?int $startBowlerId = null;
 
+    // Scorer Squad-Lock Approval modal (Step 1 Team A -> Step 2 Team B)
+    public bool $showSquadLockModal = false;
+    public string $squadLockStep = 'team_a';
+    public array $selectedTeamAMemberIds = [];
+    public array $selectedTeamBMemberIds = [];
+
     // Wicket Modal
     public bool $showWicketModal = false;
     public string $wicketType = 'Bowled';
@@ -324,11 +330,61 @@ class LocalMatchScore extends Component
         }
 
         if ($this->match->status === 'scheduled' && ! app(LocalMatchScorecardService::class)->areBothSquadsLocked($this->match)) {
-            $required = (int) ($this->match->challenge?->players_per_side ?: $this->match->players_per_side ?: 11);
-            session()->flash('error', "Both teams must lock their Playing {$required} squad before starting the match.");
+            $limit = max(1, (int) ($this->match->players_per_side ?: 11));
+            $this->selectedTeamAMemberIds = LocalTeamMember::where('local_team_id', $this->match->team_a_id)
+                ->orderBy('id')->limit($limit)->pluck('id')->map(fn ($id) => (int) $id)->all();
+            $this->selectedTeamBMemberIds = LocalTeamMember::where('local_team_id', $this->match->team_b_id)
+                ->orderBy('id')->limit($limit)->pluck('id')->map(fn ($id) => (int) $id)->all();
+            $this->squadLockStep = 'team_a';
+            $this->showSquadLockModal = true;
             return;
         }
 
+        $this->startStrikerId = null;
+        $this->startNonStrikerId = null;
+        $this->startBowlerId = null;
+        $this->showStartModal = true;
+    }
+
+    public function confirmSquadLockStep(): void
+    {
+        if (! $this->ensureActiveScorer()) {
+            return;
+        }
+
+        if ($this->squadLockStep === 'team_a') {
+            if (empty($this->selectedTeamAMemberIds)) {
+                session()->flash('error', 'Select at least 1 player for Team A.');
+                return;
+            }
+            $this->squadLockStep = 'team_b';
+            return;
+        }
+
+        if (empty($this->selectedTeamBMemberIds)) {
+            session()->flash('error', 'Select at least 1 player for Team B.');
+            return;
+        }
+
+        // Persist locked playing squads for challenge matches when source_id exists
+        if ($this->match->isChallenge() && $this->match->source_id) {
+            foreach ([[$this->match->team_a_id, $this->selectedTeamAMemberIds], [$this->match->team_b_id, $this->selectedTeamBMemberIds]] as [$teamId, $ids]) {
+                \App\Models\TeamChallengeSquad::where('team_challenge_id', $this->match->source_id)
+                    ->where('local_team_id', $teamId)
+                    ->delete();
+                foreach ($ids as $mid) {
+                    \App\Models\TeamChallengeSquad::create([
+                        'team_challenge_id' => $this->match->source_id,
+                        'local_team_id' => $teamId,
+                        'local_team_member_id' => (int) $mid,
+                        'selection_type' => \App\Models\TeamChallengeSquad::TYPE_FINAL,
+                        'is_extra' => false,
+                    ]);
+                }
+            }
+        }
+
+        $this->showSquadLockModal = false;
         $this->startStrikerId = null;
         $this->startNonStrikerId = null;
         $this->startBowlerId = null;

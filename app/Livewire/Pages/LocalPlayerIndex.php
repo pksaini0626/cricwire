@@ -7,6 +7,7 @@ use App\Models\Friendship;
 use App\Models\State;
 use App\Models\User;
 use App\Models\UserNotification;
+use App\Services\LocalPlayerStatsService;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
@@ -38,6 +39,9 @@ class LocalPlayerIndex extends Component
     #[Url]
     public string $sort = 'rating';
 
+    #[Url]
+    public int $perPage = 12;
+
     public ?string $feedback = null;
 
     public function mount(\App\Services\LocalCricketLocationService $locationService): void
@@ -58,6 +62,7 @@ class LocalPlayerIndex extends Component
     public function updatingDistrict(): void { $this->resetPage(); }
     public function updatingRole(): void { $this->resetPage(); }
     public function updatingSort(): void { $this->resetPage(); }
+    public function updatingPerPage(): void { $this->resetPage(); }
 
     #[Computed]
     public function states(): Collection
@@ -191,11 +196,16 @@ class LocalPlayerIndex extends Component
                 ->latest();
         }
 
-        $players = $query->paginate(16);
+        $perPage = in_array((int) $this->perPage, [12, 24, 48], true) ? (int) $this->perPage : 12;
+        $this->perPage = $perPage;
+
+        $players = $query->paginate($perPage);
+
+        $playerIds = $players->pluck('id')->map(fn ($id) => (int) $id)->all();
+        $playerRecords = ! empty($playerIds) ? LocalPlayerStatsService::computeMatchRecords($playerIds) : [];
 
         $friendStates = [];
-        if ($user && $players->isNotEmpty()) {
-            $playerIds = $players->pluck('id')->all();
+        if ($user && ! empty($playerIds)) {
             $friendships = Friendship::where(function ($q) use ($user, $playerIds) {
                 $q->where('sender_id', $user->id)->whereIn('receiver_id', $playerIds);
             })->orWhere(function ($q) use ($user, $playerIds) {
@@ -224,6 +234,7 @@ class LocalPlayerIndex extends Component
         return view('livewire.pages.local-player-index', [
             'seoData' => $seoData,
             'players' => $players,
+            'playerRecords' => $playerRecords,
             'friendStates' => $friendStates,
         ])->layoutData(['seoData' => $seoData]);
     }

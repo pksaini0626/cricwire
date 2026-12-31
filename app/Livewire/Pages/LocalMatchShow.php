@@ -32,7 +32,7 @@ use Livewire\Component;
 class LocalMatchShow extends Component
 {
     public LocalMatch $match;
-    public string $activeTab = 'scorecard';
+    public string $activeTab = 'live';
 
     // Venue setup fields
     public bool $showVenueForm = false;
@@ -204,7 +204,7 @@ class LocalMatchShow extends Component
 
     public function setTab(string $tab): void
     {
-        $allowed = ['live', 'commentary', 'scorecard', 'squads', 'info', 'venue', 'staff'];
+        $allowed = ['live', 'commentary', 'scorecard', 'stats', 'squads', 'info', 'venue', 'staff'];
         if ($this->match->isTournament()) {
             $allowed[] = 'points';
         }
@@ -1080,6 +1080,25 @@ class LocalMatchShow extends Component
             }
         }
 
+        // Once the match has started or finished, treat the registered squad as the locked playing squad
+        // rather than falsely displaying "Playing squad to be announced."
+        $matchStarted = in_array($this->match->status, [
+            LocalMatch::STATUS_LIVE,
+            LocalMatch::STATUS_INNINGS_BREAK,
+            LocalMatch::STATUS_INTERRUPTED,
+            LocalMatch::STATUS_PENDING_CONFIRMATION,
+            LocalMatch::STATUS_COMPLETED,
+        ], true) || $this->match->actual_start_at !== null;
+
+        if ($matchStarted && $members->isNotEmpty()) {
+            $limit = max(1, (int) ($this->match->players_per_side ?: 11));
+            return [
+                'playing' => $members->take($limit)->values(),
+                'bench' => $members->slice($limit)->values(),
+                'has_playing_selection' => true,
+            ];
+        }
+
         return [
             'playing' => collect(),
             'bench' => $members->values(),
@@ -1172,20 +1191,100 @@ class LocalMatchShow extends Component
         $liveSnapshot = $liveSnapshotService->getSnapshot($this->match);
 
         $scorecardInnings = [];
-        if ($this->activeTab === 'scorecard') {
-            $version = (int) ($liveSnapshot['version'] ?? 0);
-            $scorecardKey = "local_match:{$this->match->id}:scorecard:v{$version}";
-            $scorecardTtl = $this->match->status === LocalMatch::STATUS_COMPLETED ? 604800 : 3600;
+        if (in_array($this->activeTab, ['live', 'scorecard', 'stats', 'commentary', 'info', 'venue', 'staff'], true)) {
             try {
-                $scorecardInnings = Cache::store('redis')->remember(
-                    $scorecardKey,
-                    $scorecardTtl,
-                    fn () => app(LocalMatchScorecardService::class)->buildScorecard($this->match)
-                );
-            } catch (\Throwable $e) {
                 $scorecardInnings = app(LocalMatchScorecardService::class)->buildScorecard($this->match);
+            } catch (\Throwable $e) {
+                $scorecardInnings = [];
             }
         }
+
+        $activeInning = ! empty($scorecardInnings) ? end($scorecardInnings) : null;
+        if (! empty($scorecardInnings)) {
+            reset($scorecardInnings);
+        }
+
+        $recentBalls = LocalBall::with('inning')
+            ->where('local_match_id', $this->match->id)
+            ->orderByDesc('id')
+            ->limit(12)
+            ->get()
+            ->reverse()
+            ->values();
+
+        // Compute current partnership, CRR, projected score, and last wicket for CricHeroes Live panel
+        $liveBatters = [];
+        $liveBowlers = [];
+        $liveExtras = ['wides' => 0, 'noballs' => 0, 'byes' => 0, 'legbyes' => 0, 'total' => 0];
+        $lastWicket = null;
+        $partnership = ['runs' => 0, 'balls' => 0];
+        $currentRr = '0.00';
+        $projectedScore = null;
+        $requiredRr = null;
+        $needRuns = null;
+        $needBalls = null;
+
+        if ($activeInning) {
+            $batList = $activeInning['batting'] ?? [];
+            $notOut = array_values(array_filter($batList, fn ($b) => ! ($b['is_out'] ?? false)));
+            $liveBatters = ! empty($notOut) ? array_slice($notOut, -2) : array_slice($batList, -2);
+            $liveBowlers = array_slice(array_reverse($activeInning['bowling'] ?? []), 0, 2);
+            $liveExtras = $activeInning['extras'] ?? $liveExtras;
+            $fow = $activeInning['fall_of_wickets'] ?? [];
+            $lastWicket = ! empty($fow) ? end($fow) : null;
+
+            $lb = (int) ($activeInning['legal_balls'] ?? 0);
+            $tr = (int) ($activeInning['total_runs'] ?? 0);
+            if ($lb > 0) {
+                $crrVal = $tr / ($lb / 6);
+                $currentRr = number_format($crrVal, 2);
+                $maxOvers = max(1, (int) ($this->match->max_overs ?: $this->match->overs ?: 20));
+                $projectedScore = (int) round($crrVal * $maxOvers);
+            }
+
+            if (! empty($activeInning['target_runs'])) {
+                $maxBalls = max(6, (int) ($this->match->max_overs ?: $this->match->overs ?: 20) * 6);
+                $needRuns = max(0, (int) $activeInning['target_runs'] - $tr);
+                $needBalls = max(0, $maxBalls - $lb);
+                if ($needBalls > 0 && $needRuns > 0) {
+                    $requiredRr = number_format($needRuns / ($needBalls / 6), 2);
+                }
+            }
+
+            // Compute partnership since last wicket in active inning
+            $inningBalls = LocalBall::where('innings_id', $activeInning['id'])
+                ->orderBy('ball_number')
+                ->get();
+            $pRuns = 0;
+            $pBalls = 0;
+            foreach ($inningBalls as $ib) {
+                if ($ib->is_wicket) {
+                    $pRuns = 0;
+                    $pBalls = 0;
+                    continue;
+                }
+                $pRuns += (int) $ib->runs + (int) $ib->extras;
+                if ($ib->extra_type !== 'wide') {
+                    $pBalls++;
+                }
+            }
+            $partnership = ['runs' => $pRuns, 'balls' => $pBalls];
+        }
+
+        $liveSummary = [
+            'inning' => $activeInning,
+            'batters' => $liveBatters,
+            'bowlers' => $liveBowlers,
+            'extras' => $liveExtras,
+            'last_wicket' => $lastWicket,
+            'partnership' => $partnership,
+            'recent_balls' => $recentBalls,
+            'crr' => $currentRr,
+            'projected' => $projectedScore,
+            'rrr' => $requiredRr,
+            'need_runs' => $needRuns,
+            'need_balls' => $needBalls,
+        ];
 
         $states = Cache::remember('local_cricket_states', 86400, fn () => State::orderBy('name')->pluck('name')->all());
         $cities = $this->venue_state
@@ -1259,6 +1358,7 @@ class LocalMatchShow extends Component
             'teamBSquad' => $teamBSquad,
             'autoAwards' => $autoAwards,
             'scorecardInnings' => $scorecardInnings,
+            'liveSummary' => $liveSummary,
             'liveSnapshot' => $liveSnapshot,
             'livePreviewTimeline' => $livePreviewTimeline,
             'filteredTimeline' => $filteredTimeline,

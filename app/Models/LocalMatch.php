@@ -213,6 +213,34 @@ class LocalMatch extends Model
         return $this->belongsTo(User::class, 'last_status_updated_by_user_id');
     }
 
+    public const EDIT_WINDOW_HOURS = 24;
+
+    public function editWindowExpiresAt(): ?\Carbon\Carbon
+    {
+        if ($this->status !== self::STATUS_COMPLETED) {
+            return null;
+        }
+
+        $base = $this->ended_at ?: $this->updated_at;
+        return $base ? $base->copy()->addHours(self::EDIT_WINDOW_HOURS) : null;
+    }
+
+    public function isEditWindowExpired(): bool
+    {
+        $expiresAt = $this->editWindowExpiresAt();
+        return $expiresAt !== null && $expiresAt->isPast();
+    }
+
+    public function canScorerEditDirectly(): bool
+    {
+        return $this->status !== self::STATUS_COMPLETED;
+    }
+
+    public function requiresDualCaptainApproval(): bool
+    {
+        return $this->status === self::STATUS_COMPLETED && ! $this->isEditWindowExpired();
+    }
+
     public function isDelayedAwaitingUpdate(): bool
     {
         if ($this->status !== self::STATUS_SCHEDULED || $this->actual_start_at !== null) {

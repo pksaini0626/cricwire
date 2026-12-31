@@ -312,34 +312,64 @@ class HomeLiveScores extends Component
         $currentUserId = Auth::id();
         $userCity = $user?->city ? trim((string) $user->city) : null;
         $nearbyPlayersQuery = \App\Models\User::query()
+            ->withAvg('playerRatingsReceived', 'rating')
+            ->withCount('playerRatingsReceived')
             ->when($currentUserId, fn ($q) => $q->where('id', '!=', $currentUserId))
-            ->select(['id', 'name', 'captain_username', 'avatar', 'city', 'state', 'playing_role', 'player_code']);
+            ->where('is_local_blocked', false)
+            ->select([
+                'id',
+                'name',
+                'captain_username',
+                'avatar',
+                'banner_path',
+                'city',
+                'state',
+                'hide_district',
+                'playing_role',
+                'batting_style',
+                'bowling_style',
+                'is_verified',
+                'player_code',
+            ]);
 
         if ($userCity) {
             $nearbyPlayersQuery->orderByRaw('CASE WHEN city = ? THEN 0 ELSE 1 END', [$userCity]);
         }
         $nearbyPlayers = $nearbyPlayersQuery->latest('id')->limit(12)->get();
 
+        $nearbyPlayerIds = $nearbyPlayers->pluck('id')->map(fn ($id) => (int) $id)->all();
+        $nearbyPlayerRecords = ! empty($nearbyPlayerIds)
+            ? \App\Services\LocalPlayerStatsService::computeMatchRecords($nearbyPlayerIds)
+            : [];
+
         $acceptedFriendIds = [];
         $pendingFriendIds = $this->sentFriendRequests;
-        if ($currentUserId && $nearbyPlayers->isNotEmpty()) {
-            $playerIds = $nearbyPlayers->pluck('id')->all();
+        $nearbyFriendStates = [];
+        if ($currentUserId && ! empty($nearbyPlayerIds)) {
             $friendships = \App\Models\Friendship::query()
-                ->where(function ($q) use ($currentUserId, $playerIds) {
-                    $q->where('sender_id', $currentUserId)->whereIn('receiver_id', $playerIds);
+                ->where(function ($q) use ($currentUserId, $nearbyPlayerIds) {
+                    $q->where('sender_id', $currentUserId)->whereIn('receiver_id', $nearbyPlayerIds);
                 })
-                ->orWhere(function ($q) use ($currentUserId, $playerIds) {
-                    $q->where('receiver_id', $currentUserId)->whereIn('sender_id', $playerIds);
+                ->orWhere(function ($q) use ($currentUserId, $nearbyPlayerIds) {
+                    $q->where('receiver_id', $currentUserId)->whereIn('sender_id', $nearbyPlayerIds);
                 })
-                ->get(['sender_id', 'receiver_id', 'status']);
+                ->get(['id', 'sender_id', 'receiver_id', 'status']);
 
             foreach ($friendships as $fr) {
                 $otherId = (int) ($fr->sender_id == $currentUserId ? $fr->receiver_id : $fr->sender_id);
                 if ($fr->status === \App\Models\Friendship::STATUS_ACCEPTED) {
                     $acceptedFriendIds[] = $otherId;
+                    $nearbyFriendStates[$otherId] = ['status' => 'friends', 'id' => $fr->id];
                 } elseif ($fr->status === \App\Models\Friendship::STATUS_PENDING) {
                     $pendingFriendIds[] = $otherId;
+                    $nearbyFriendStates[$otherId] = ['status' => 'sent', 'id' => $fr->id];
                 }
+            }
+        }
+        foreach ($this->sentFriendRequests as $sentId) {
+            $sentId = (int) $sentId;
+            if (! isset($nearbyFriendStates[$sentId])) {
+                $nearbyFriendStates[$sentId] = ['status' => 'sent', 'id' => null];
             }
         }
         $acceptedFriendIds = array_values(array_unique($acceptedFriendIds));
@@ -540,6 +570,8 @@ class HomeLiveScores extends Component
             'localCount' => $localMatches->count(),
             'userCity' => $userCity,
             'nearbyPlayers' => $nearbyPlayers,
+            'nearbyPlayerRecords' => $nearbyPlayerRecords,
+            'nearbyFriendStates' => $nearbyFriendStates,
             'openMatchCarousel' => $openMatchCarousel,
             'openMatchCity' => $sidebarDistrict,
             'acceptedFriendIds' => $acceptedFriendIds,

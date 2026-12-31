@@ -362,6 +362,46 @@
     </main>
 
     {{-- Start Match / 2nd Innings Modal --}}
+    @if ($showSquadLockModal)
+        @php
+            $lockTeam = $squadLockStep === 'team_a' ? $match->teamA : $match->teamB;
+            $lockMembers = \App\Models\LocalTeamMember::with('user')->where('local_team_id', $lockTeam?->id)->orderBy('id')->get();
+            $lockModel = $squadLockStep === 'team_a' ? 'selectedTeamAMemberIds' : 'selectedTeamBMemberIds';
+        @endphp
+        <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" wire:click.self="$set('showSquadLockModal', false)">
+            <div class="w-full max-w-md max-h-[85vh] overflow-y-auto rounded-2xl bg-white border border-slate-200 p-5 space-y-4 shadow-xl">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <div class="text-[11px] font-bold uppercase tracking-wider text-teal-700">Step {{ $squadLockStep === 'team_a' ? '1 of 2' : '2 of 2' }}</div>
+                        <h3 class="text-base font-bold text-slate-900">Confirm {{ $lockTeam?->name ?? 'Team' }} Playing Squad</h3>
+                    </div>
+                    <button type="button" wire:click="$set('showSquadLockModal', false)" class="text-slate-500 hover:text-slate-900 font-bold">✕</button>
+                </div>
+                <p class="text-xs text-slate-600">Players are auto-selected. Review and confirm to lock the final playing squad.</p>
+                <div class="space-y-2">
+                    @foreach($lockMembers as $lm)
+                        @php $pName = $lm->user?->name ?: ($lm->player_name ?: 'Player'); @endphp
+                        <label class="flex items-center gap-3 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+                            <input type="checkbox" value="{{ $lm->id }}" wire:model="{{ $lockModel }}" class="w-4 h-4 rounded border-slate-300 text-teal-700">
+                            <span class="text-sm font-semibold text-slate-900 flex-1">{{ $pName }}</span>
+                            <span class="text-[11px] text-slate-500">{{ ucwords(str_replace('_', ' ', (string) ($lm->playing_role ?? 'player'))) }}</span>
+                        </label>
+                    @endforeach
+                </div>
+                <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
+                    @if($squadLockStep === 'team_b')
+                        <button type="button" wire:click="$set('squadLockStep', 'team_a')" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-700">&larr; Back</button>
+                    @else
+                        <button type="button" wire:click="$set('showSquadLockModal', false)" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-700">Cancel</button>
+                    @endif
+                    <button type="button" wire:click="confirmSquadLockStep" class="px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold">
+                        {{ $squadLockStep === 'team_a' ? 'Confirm & Next (Team B) →' : 'Lock & Start Match ✓' }}
+                    </button>
+                </div>
+            </div>
+        </div>
+    @endif
+
     @if ($showStartModal)
         <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4">
             <div class="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-5 space-y-4">

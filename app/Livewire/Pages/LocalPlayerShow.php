@@ -21,6 +21,15 @@ class LocalPlayerShow extends Component
 {
     public int $playerId;
     public string $identifier;
+    public string $activeTab = 'matches';
+
+    public function setTab(string $tab): void
+    {
+        $allowed = ['matches', 'stats', 'awards', 'badges', 'teams', 'photos', 'connections', 'profile'];
+        if (in_array($tab, $allowed, true)) {
+            $this->activeTab = $tab;
+        }
+    }
 
     // Rating form
     public int $ratingScore = 5;
@@ -428,6 +437,42 @@ class LocalPlayerShow extends Component
             })
             ->count();
 
+        // All matches (live, upcoming & completed) for the Matches tab
+        $playerMatches = LocalMatch::query()
+            ->with(['teamA', 'teamB', 'tournament', 'winnerTeam', 'innings', 'tossWinner'])
+            ->where(function ($q) use ($allPlayedMatchIds, $playerTeamIds) {
+                if (! empty($allPlayedMatchIds)) {
+                    $q->whereIn('id', $allPlayedMatchIds);
+                }
+                if (! empty($playerTeamIds)) {
+                    $q->orWhereIn('team_a_id', $playerTeamIds)
+                        ->orWhereIn('team_b_id', $playerTeamIds);
+                }
+                if (empty($allPlayedMatchIds) && empty($playerTeamIds)) {
+                    $q->whereRaw('1 = 0');
+                }
+            })
+            ->orderByRaw("CASE WHEN status IN ('live','innings_break','interrupted') THEN 0 WHEN status = 'scheduled' THEN 1 ELSE 2 END")
+            ->orderByRaw('COALESCE(ended_at, starts_at, updated_at) DESC')
+            ->limit(18)
+            ->get();
+
+        // Friends / Connections list for Connections tab
+        $acceptedFriendIds = Friendship::query()
+            ->where('status', Friendship::STATUS_ACCEPTED)
+            ->where(function ($q) use ($player) {
+                $q->where('sender_id', $player->id)->orWhere('receiver_id', $player->id);
+            })
+            ->get(['sender_id', 'receiver_id'])
+            ->map(fn ($f) => (int) $f->sender_id === (int) $player->id ? (int) $f->receiver_id : (int) $f->sender_id)
+            ->unique()
+            ->values()
+            ->all();
+
+        $connections = ! empty($acceptedFriendIds)
+            ? User::whereIn('id', $acceptedFriendIds)->select(['id', 'name', 'captain_username', 'playing_role', 'city', 'state'])->get()
+            : collect();
+
         $seoData = [
             'title' => "{$player->name} — Player Profile | CricWire",
             'description' => "View {$player->name}'s cricket profile, stats, teams, trophies and titles on CricWire.",
@@ -442,6 +487,8 @@ class LocalPlayerShow extends Component
             'friendsCount' => $friendsCount,
             'canViewPreviousMatches' => $canViewPreviousMatches,
             'previousMatches' => $previousMatches,
+            'playerMatches' => $playerMatches,
+            'connections' => $connections,
             'record' => $record,
             'teams' => $teams,
             'battingStats' => $battingStats,

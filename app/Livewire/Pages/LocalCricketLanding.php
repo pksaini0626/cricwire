@@ -21,6 +21,7 @@ use App\Models\UserNotification;
 use App\Policies\LocalMatchPolicy;
 use App\Services\LocalCricketLocationService;
 use App\Services\LocalMatchService;
+use App\Services\LocalPlayerStatsService;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
@@ -580,9 +581,10 @@ class LocalCricketLanding extends Component
 
         // 2. Players Around You (district first, then state, then All India; public profiles only)
         $playersData = $this->queryNearbyPlayers($district, $state, $user?->id);
+        $playerIds = $playersData['players']->pluck('id')->map(fn ($id) => (int) $id)->all();
+        $playerRecords = ! empty($playerIds) ? LocalPlayerStatsService::computeMatchRecords($playerIds) : [];
         $friendStates = [];
-        if ($user && $playersData['players']->isNotEmpty()) {
-            $playerIds = $playersData['players']->pluck('id')->all();
+        if ($user && ! empty($playerIds)) {
             $friendships = Friendship::where(function ($q) use ($user, $playerIds) {
                 $q->where('sender_id', $user->id)->whereIn('receiver_id', $playerIds);
             })->orWhere(function ($q) use ($user, $playerIds) {
@@ -773,6 +775,7 @@ class LocalCricketLanding extends Component
             'recentMatches' => $recentMatches['items'],
             'matchesScopeNote' => $matchesScopeNote,
             'players' => $playersData['players'],
+            'playerRecords' => $playerRecords,
             'playersScopeNote' => $playersData['note'],
             'friendStates' => $friendStates,
             'tournaments' => $tournamentsData['tournaments'],

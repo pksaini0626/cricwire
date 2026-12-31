@@ -699,95 +699,16 @@
                         <p class="text-sm text-slate-600">No public player profiles found in this area yet.</p>
                     </div>
                 @else
-                    <div class="flex gap-4 overflow-x-auto snap-x snap-mandatory pb-2 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                    <div class="flex gap-4 overflow-x-auto snap-x snap-mandatory pb-2 pt-0.5 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                         @foreach($players as $player)
-                            @php
-                                $playerIdentifier = $player->captain_username ?: $player->id;
-                                $profileUrl = route('local-cricket.players.show', ['identifier' => $playerIdentifier]);
-                                $avgRating = $player->player_ratings_received_avg_rating ? number_format((float) $player->player_ratings_received_avg_rating, 1) : null;
-                                $ratingCount = (int) ($player->player_ratings_received_count ?? 0);
-                                $placeText = $player->hide_district
-                                    ? ($player->state ?: 'India')
-                                    : (collect([$player->city, $player->state])->filter()->implode(', ') ?: 'India');
-                                $fState = $friendStates[$player->id] ?? null;
-                            @endphp
-                            <div class="snap-start shrink-0 w-[85%] sm:w-[48%] lg:w-[24%] rounded-2xl bg-slate-50 border border-slate-200 hover:border-emerald-500 p-4 flex flex-col justify-between gap-4 transition">
-                                <a href="{{ $profileUrl }}" wire:navigate class="block space-y-3 group">
-                                    <div class="flex items-center gap-3">
-                                        @if($player->avatar)
-                                            <img src="{{ $player->avatar }}" alt="{{ $player->name }}" width="48" height="48" loading="lazy" class="w-12 h-12 rounded-full object-cover border border-slate-200 shrink-0">
-                                        @else
-                                            <span class="w-12 h-12 rounded-full bg-gradient-to-br from-[#050E1A] to-emerald-600 text-slate-900 font-bold text-sm flex items-center justify-center shrink-0">
-                                                {{ $initials($player->name) }}
-                                            </span>
-                                        @endif
-                                        <div class="min-w-0">
-                                            <h3 class="text-sm font-bold text-slate-900 group-hover:text-emerald-700 truncate">{{ $player->name }}</h3>
-                                            @if($player->captain_username)
-                                                <p class="text-xs text-slate-500 truncate">{{ '@' . $player->captain_username }}</p>
-                                            @endif
-                                        </div>
-                                    </div>
-
-                                    <div class="flex flex-wrap items-center gap-2 text-xs">
-                                        <span class="px-2 py-0.5 rounded bg-blue-50 text-blue-700 font-semibold">
-                                            {{ $roleLabels[$player->playing_role] ?? ucfirst((string) $player->playing_role) }}
-                                        </span>
-                                        @if($avgRating && $ratingCount > 0)
-                                            <span class="inline-flex items-center gap-1 text-amber-600 font-bold">
-                                                <x-cw-icon name="star" class="w-3.5 h-3.5 fill-current" />
-                                                {{ $avgRating }} ({{ $ratingCount }})
-                                            </span>
-                                        @endif
-                                    </div>
-
-                                    <div class="text-xs text-slate-600 space-y-1">
-                                        <p class="truncate">{{ $placeText }}</p>
-                                        @if($player->batting_style || $player->bowling_style)
-                                            <p class="truncate text-slate-500">
-                                                {{ $battingLabels[$player->batting_style] ?? $bowlingLabels[$player->bowling_style] ?? '' }}
-                                            </p>
-                                        @endif
-                                    </div>
-                                </a>
-
-                                <div class="pt-2 border-t border-slate-200">
-                                    @guest
-                                        <a
-                                            href="{{ route('google.redirect', ['intended' => $returnUri]) }}"
-                                            class="inline-flex items-center min-h-[40px] text-xs font-semibold text-emerald-700 hover:underline underline-offset-4"
-                                        >
-                                            Send Friend Request &rarr;
-                                        </a>
-                                    @else
-                                        @if($fState && $fState['status'] === 'friends')
-                                            <span class="inline-flex items-center min-h-[40px] text-xs font-semibold text-emerald-700">
-                                                Friends &#10003;
-                                            </span>
-                                        @elseif($fState && $fState['status'] === 'sent')
-                                            <span class="inline-flex items-center min-h-[40px] text-xs font-semibold text-slate-500">
-                                                Request Sent
-                                            </span>
-                                        @elseif($fState && $fState['status'] === 'accept')
-                                            <button
-                                                type="button"
-                                                wire:click="acceptFriendRequest({{ $fState['id'] }})"
-                                                class="inline-flex items-center min-h-[40px] text-xs font-semibold text-blue-700 hover:underline underline-offset-4 bg-transparent border-0 p-0 cursor-pointer"
-                                            >
-                                                Accept Request &rarr;
-                                            </button>
-                                        @else
-                                            <button
-                                                type="button"
-                                                wire:click="sendFriendRequest({{ $player->id }})"
-                                                class="inline-flex items-center min-h-[40px] text-xs font-semibold text-emerald-700 hover:underline underline-offset-4 bg-transparent border-0 p-0 cursor-pointer"
-                                            >
-                                                Send Friend Request &rarr;
-                                            </button>
-                                        @endif
-                                    @endguest
-                                </div>
-                            </div>
+                            <x-local-player-card
+                                wire:key="landing-player-card-{{ $player->id }}"
+                                :player="$player"
+                                :record="$playerRecords[$player->id] ?? ['played' => 0, 'won' => 0, 'lost' => 0]"
+                                :friend-state="$friendStates[$player->id] ?? null"
+                                :return-uri="$returnUri"
+                                class="snap-start shrink-0 w-[82%] sm:w-[46%] lg:w-[23.8%]"
+                            />
                         @endforeach
                     </div>
                 @endif

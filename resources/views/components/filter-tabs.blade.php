@@ -41,7 +41,7 @@
     <button 
         type="button"
         @click="activeTab = 'upcoming'" 
-        :class="activeTab === 'upcoming' ? 'bg-brand-navy text-white font-bold shadow-xs' : 'text-slate-600 hover:text-slate-900 hover:bg-white font-semibold'"
+        :class="activeTab === 'upcoming' ? 'bg-amber-600 text-white font-bold shadow-xs' : 'text-slate-600 hover:text-slate-900 hover:bg-white font-semibold'"
         class="relative flex items-center justify-center gap-1.5 min-h-[44px] py-2 px-3 rounded-lg text-xs transition-all duration-100 shrink-0"
     >
         <span>Upcoming</span>

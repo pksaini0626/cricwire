@@ -34,7 +34,11 @@ class LocalMatchLiveSnapshotService
      */
     public function store(): Repository
     {
-        return Cache::store('redis');
+        if (config('cache.default') === 'redis') {
+            return Cache::store('redis');
+        }
+
+        return Cache::store();
     }
 
     public function getCurrentVersion(int $matchId): int
