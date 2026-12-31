@@ -259,6 +259,9 @@ Route::get('/local-cricket/join-team/{token}', App\Livewire\Pages\LocalTeamJoin:
 Route::get('/claim/{token}', App\Livewire\Pages\LocalPlayerClaim::class)
     ->name('local-cricket.players.claim');
 
+Route::get('/local-cricket/matches', App\Livewire\Pages\LocalMatchIndex::class)
+    ->name('local-cricket.matches.index');
+
 Route::get('/local-cricket/match/create', App\Livewire\Pages\LocalMatchCreate::class)
     ->middleware('auth')
     ->name('local-cricket.matches.create');

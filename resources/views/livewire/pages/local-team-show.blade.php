@@ -172,6 +172,11 @@
         .cw-team .team-squad .text-xs { line-height: 1.6; }
         .cw-team .team-squad .shrink-0.flex.flex-wrap { max-width: 100%; }
         .cw-team .team-squad .shrink-0.flex.flex-wrap > * { white-space: normal; }
+        .cw-team .team-squad .team-action-btn {
+            min-height: 36px;
+            padding: 6px 12px;
+            white-space: nowrap;
+        }
         @media (max-width: 639px) {
             .cw-team main { padding: 12px 12px 24px; }
             .cw-team main > * + * { margin-top: 16px; }
@@ -498,7 +503,7 @@
                                 <th scope="col" class="px-3 py-3 text-left hidden sm:table-cell">Status</th>
                                 <th scope="col" class="px-3 py-3 text-left hidden md:table-cell">Details</th>
                                 @if ($this->canManageTeam)
-                                    <th scope="col" class="py-3 pl-3 pr-5 sm:pr-4 text-right w-16">Action</th>
+                                    <th scope="col" class="py-3 pl-3 pr-5 sm:pr-4 text-right whitespace-nowrap">Action</th>
                                 @endif
                             </tr>
                         </thead>
@@ -573,91 +578,115 @@
                                     @if ($this->canManageTeam)
                                         <td class="py-3 pl-3 pr-5 sm:pr-4 text-right whitespace-nowrap">
                                             @if ($member->role_in_team !== 'captain')
-                                                <div x-data="{ open: false }" class="relative inline-block text-left">
+                                                <div
+                                                    x-data="{
+                                                        open: false,
+                                                        top: 0,
+                                                        left: 0,
+                                                        toggle(el) {
+                                                            if (this.open) { this.open = false; return; }
+                                                            const r = el.getBoundingClientRect();
+                                                            const menuW = 200;
+                                                            this.left = Math.max(8, Math.min(r.right - menuW, window.innerWidth - menuW - 8));
+                                                            const spaceBelow = window.innerHeight - r.bottom;
+                                                            this.top = spaceBelow < 220 ? Math.max(8, r.top - 180) : r.bottom + 6;
+                                                            this.open = true;
+                                                        }
+                                                    }"
+                                                    @keydown.escape.window="open = false"
+                                                    @scroll.window="open = false"
+                                                    @resize.window="open = false"
+                                                    class="relative inline-block text-left"
+                                                >
                                                     <button
                                                         type="button"
-                                                        @click="open = !open"
-                                                        @keydown.escape.window="open = false"
-                                                        class="inline-flex items-center justify-center h-8 w-8 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition"
+                                                        x-ref="trigger"
+                                                        @click.stop="toggle($refs.trigger)"
+                                                        :aria-expanded="open"
+                                                        class="team-action-btn inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 hover:border-slate-400 hover:text-slate-900 transition cursor-pointer"
                                                         aria-label="Manage {{ $displayName }}"
                                                     >
-                                                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                                                            <path d="M6 10a2 2 0 11-4 0 2 2 0 014 0zM12 10a2 2 0 11-4 0 2 2 0 014 0zM16 12a2 2 0 100-4 2 2 0 000 4z" />
+                                                        <span>Manage</span>
+                                                        <svg class="w-3.5 h-3.5 text-slate-500 transition-transform" :class="open ? 'rotate-180' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                                            <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
                                                         </svg>
                                                     </button>
 
-                                                    <div
-                                                        x-show="open"
-                                                        x-transition.opacity
-                                                        @click.outside="open = false"
-                                                        class="absolute right-0 mt-1.5 w-48 rounded-xl bg-white border border-slate-200 shadow-lg py-1.5 z-30 text-left"
-                                                        style="display: none;"
-                                                    >
-                                                        <button
-                                                            type="button"
-                                                            wire:click="transferCaptain({{ $member->id }})"
-                                                            wire:confirm="Assign {{ $displayName }} as Captain?"
-                                                            @click="open = false"
-                                                            @disabled(! $canLead)
-                                                            title="{{ $canLead ? 'Assign as Captain' : 'Only OTP-verified players can be assigned as Captain or Vice Captain' }}"
-                                                            class="w-full px-3 py-2 text-xs font-semibold flex items-center gap-2 transition {{ $canLead ? 'text-slate-800 hover:bg-amber-50 hover:text-amber-800 cursor-pointer' : 'text-slate-400 cursor-not-allowed' }}"
+                                                    <template x-teleport="body">
+                                                        <div
+                                                            x-show="open"
+                                                            x-transition.opacity.duration.120ms
+                                                            @click.outside="open = false"
+                                                            :style="`top: ${top}px; left: ${left}px;`"
+                                                            class="fixed w-[200px] rounded-xl bg-white border border-slate-200 shadow-xl py-1.5 z-50 text-left"
+                                                            style="display: none;"
                                                         >
-                                                            <x-cw-icon name="shield-check" class="h-3.5 w-3.5 shrink-0" />
-                                                            Assign Captain
-                                                        </button>
-
-                                                        @if ($member->role_in_team !== 'vice_captain')
                                                             <button
                                                                 type="button"
-                                                                wire:click="makeViceCaptain({{ $member->id }})"
+                                                                wire:click="transferCaptain({{ $member->id }})"
+                                                                wire:confirm="Assign {{ $displayName }} as Captain?"
                                                                 @click="open = false"
                                                                 @disabled(! $canLead)
-                                                                title="{{ $canLead ? 'Assign as Vice Captain' : 'Only OTP-verified players can be assigned as Captain or Vice Captain' }}"
-                                                                class="w-full px-3 py-2 text-xs font-semibold flex items-center gap-2 transition {{ $canLead ? 'text-slate-800 hover:bg-emerald-50 hover:text-emerald-800 cursor-pointer' : 'text-slate-400 cursor-not-allowed' }}"
+                                                                title="{{ $canLead ? 'Assign as Captain' : 'Only OTP-verified players can be assigned as Captain or Vice Captain' }}"
+                                                                class="w-full px-3.5 py-2 text-xs font-semibold flex items-center justify-start gap-2 transition {{ $canLead ? 'text-slate-800 hover:bg-amber-50 hover:text-amber-800 cursor-pointer' : 'text-slate-400 cursor-not-allowed' }}"
                                                             >
-                                                                <x-cw-icon name="award" class="h-3.5 w-3.5 shrink-0" />
-                                                                Assign Vice Captain
+                                                                <x-cw-icon name="shield-check" class="h-3.5 w-3.5 shrink-0" />
+                                                                <span>Assign Captain</span>
                                                             </button>
-                                                        @endif
 
-                                                        @if (! $member->user_id && $member->contact_number)
-                                                            @if ($member->invite_token && ! $member->isInviteUsed() && ! $member->isInviteExpired())
-                                                                @php($claimUrl = url('/claim/' . $member->invite_token))
-                                                                @php($waText = rawurlencode("Hi {$displayName}, you have been added to {$team->name} on Cricwire. Claim your player profile here: {$claimUrl}"))
-                                                                <a href="https://wa.me/91{{ $member->contact_number }}?text={{ $waText }}"
-                                                                   target="_blank" rel="noopener noreferrer"
-                                                                   @click="open = false"
-                                                                   class="w-full px-3 py-2 text-xs font-semibold flex items-center gap-2 text-emerald-700 hover:bg-emerald-50 transition">
-                                                                    <x-cw-icon name="phone" class="h-3.5 w-3.5 shrink-0" />
-                                                                    WhatsApp Invite
-                                                                </a>
-                                                            @else
+                                                            @if ($member->role_in_team !== 'vice_captain')
                                                                 <button
                                                                     type="button"
-                                                                    wire:click="regenerateInviteLink({{ $member->id }})"
+                                                                    wire:click="makeViceCaptain({{ $member->id }})"
                                                                     @click="open = false"
-                                                                    class="w-full px-3 py-2 text-xs font-semibold flex items-center gap-2 text-emerald-700 hover:bg-emerald-50 transition cursor-pointer"
+                                                                    @disabled(! $canLead)
+                                                                    title="{{ $canLead ? 'Assign as Vice Captain' : 'Only OTP-verified players can be assigned as Captain or Vice Captain' }}"
+                                                                    class="w-full px-3.5 py-2 text-xs font-semibold flex items-center justify-start gap-2 transition {{ $canLead ? 'text-slate-800 hover:bg-emerald-50 hover:text-emerald-800 cursor-pointer' : 'text-slate-400 cursor-not-allowed' }}"
                                                                 >
-                                                                    <x-cw-icon name="phone" class="h-3.5 w-3.5 shrink-0" />
-                                                                    New WhatsApp Invite
+                                                                    <x-cw-icon name="award" class="h-3.5 w-3.5 shrink-0" />
+                                                                    <span>Assign Vice Captain</span>
                                                                 </button>
                                                             @endif
-                                                        @endif
 
-                                                        @if (! $isAdminMember)
-                                                            <div class="my-1 border-t border-slate-100"></div>
-                                                            <button
-                                                                type="button"
-                                                                wire:click="removeMember({{ $member->id }})"
-                                                                wire:confirm="Remove {{ $displayName }} from the team?"
-                                                                @click="open = false"
-                                                                class="w-full px-3 py-2 text-xs font-semibold flex items-center gap-2 text-red-700 hover:bg-red-50 transition cursor-pointer"
-                                                            >
-                                                                <x-cw-icon name="x" class="h-3.5 w-3.5 shrink-0" />
-                                                                Remove
-                                                            </button>
-                                                        @endif
-                                                    </div>
+                                                            @if (! $member->user_id && $member->contact_number)
+                                                                @if ($member->invite_token && ! $member->isInviteUsed() && ! $member->isInviteExpired())
+                                                                    @php($claimUrl = url('/claim/' . $member->invite_token))
+                                                                    @php($waText = rawurlencode("Hi {$displayName}, you have been added to {$team->name} on Cricwire. Claim your player profile here: {$claimUrl}"))
+                                                                    <a href="https://wa.me/91{{ $member->contact_number }}?text={{ $waText }}"
+                                                                       target="_blank" rel="noopener noreferrer"
+                                                                       @click="open = false"
+                                                                       class="w-full px-3.5 py-2 text-xs font-semibold flex items-center justify-start gap-2 text-emerald-700 hover:bg-emerald-50 transition">
+                                                                        <x-cw-icon name="phone" class="h-3.5 w-3.5 shrink-0" />
+                                                                        <span>WhatsApp Invite</span>
+                                                                    </a>
+                                                                @else
+                                                                    <button
+                                                                        type="button"
+                                                                        wire:click="regenerateInviteLink({{ $member->id }})"
+                                                                        @click="open = false"
+                                                                        class="w-full px-3.5 py-2 text-xs font-semibold flex items-center justify-start gap-2 text-emerald-700 hover:bg-emerald-50 transition cursor-pointer"
+                                                                    >
+                                                                        <x-cw-icon name="phone" class="h-3.5 w-3.5 shrink-0" />
+                                                                        <span>New WhatsApp Invite</span>
+                                                                    </button>
+                                                                @endif
+                                                            @endif
+
+                                                            @if (! $isAdminMember)
+                                                                <div class="my-1 border-t border-slate-100"></div>
+                                                                <button
+                                                                    type="button"
+                                                                    wire:click="removeMember({{ $member->id }})"
+                                                                    wire:confirm="Remove {{ $displayName }} from the team?"
+                                                                    @click="open = false"
+                                                                    class="w-full px-3.5 py-2 text-xs font-semibold flex items-center justify-start gap-2 text-red-700 hover:bg-red-50 transition cursor-pointer"
+                                                                >
+                                                                    <x-cw-icon name="x" class="h-3.5 w-3.5 shrink-0" />
+                                                                    <span>Remove</span>
+                                                                </button>
+                                                            @endif
+                                                        </div>
+                                                    </template>
                                                 </div>
                                             @else
                                                 <span class="text-xs text-slate-400">—</span>

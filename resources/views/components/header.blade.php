@@ -348,31 +348,32 @@
                 <nav class="hidden lg:flex items-center space-x-1 xl:space-x-2 shrink-0" aria-label="Primary Navigation">
                     @foreach($navItems as $item)
                         @if($item['key'] === 'local')
-                            {{-- Desktop-only mega menu: opens on hover or keyboard focus, closes on mouse leave / focus out / Escape. --}}
+                            {{-- Desktop-only mega menu: opens on hover, click, or keyboard focus; closes on mouse leave / click outside / Escape. --}}
                             <div
                                 class="relative"
                                 x-data="{ open: false }"
                                 @mouseenter="open = true"
                                 @mouseleave="open = false"
+                                @click.outside="open = false"
                                 @focusin="open = true"
                                 @focusout="if (!$el.contains($event.relatedTarget)) open = false"
                                 @keydown.escape="open = false"
                             >
-                                <a
-                                    href="{{ $item['url'] }}"
-                                    wire:navigate
+                                <button
+                                    type="button"
+                                    @click="open = !open"
                                     aria-haspopup="true"
                                     :aria-expanded="open.toString()"
-                                    class="px-3 py-1.5 rounded-xl text-sm font-semibold transition-colors relative whitespace-nowrap inline-flex items-center gap-1 {{ $item['active'] ? 'text-slate-900 bg-amber-50 font-bold' : 'text-emerald-700 hover:text-emerald-800 hover:bg-emerald-50' }}"
+                                    class="px-3 py-1.5 rounded-xl text-sm font-semibold transition-colors relative whitespace-nowrap inline-flex items-center gap-1 cursor-pointer {{ $item['active'] ? 'text-slate-900 bg-amber-50 font-bold' : 'text-emerald-700 hover:text-emerald-800 hover:bg-emerald-50' }}"
                                 >
                                     {{ $item['label'] }}
-                                    <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                    <svg class="w-3 h-3 shrink-0 transition-transform duration-150" :class="open ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
                                     </svg>
                                     @if($item['active'])
                                         <span class="absolute bottom-0 left-3 right-3 h-0.5 bg-amber-600 rounded-full"></span>
                                     @endif
-                                </a>
+                                </button>
 
                                 <div
                                     x-show="open"
@@ -385,64 +386,107 @@
                                     x-transition:leave-end="opacity-0 -translate-y-1"
                                     class="absolute left-1/2 -translate-x-1/2 top-full pt-2 z-50"
                                 >
-                                    <div
-                                        class="w-[520px] rounded-2xl border shadow-xl p-4 grid grid-cols-2 gap-1"
-                                        style="background: var(--cp-panel); border-color: var(--cp-line);"
-                                    >
-                                        <div class="col-span-2 px-2 pb-2 mb-1 border-b" style="border-color: var(--cp-line);">
-                                            <p class="text-xs font-bold" style="color: var(--cp-text);">Local Cricket</p>
-                                            <p class="text-[11px]" style="color: var(--cp-muted);">Create, join and explore neighbourhood cricket</p>
+                                    <div class="w-[580px] rounded-2xl bg-white border border-slate-200 shadow-2xl p-4 grid grid-cols-2 gap-4">
+                                        {{-- Column 1: Play & Explore --}}
+                                        <div class="space-y-1">
+                                            <p class="px-2.5 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400 border-b border-slate-100">
+                                                Play &amp; Explore
+                                            </p>
+
+                                            <a href="{{ route('local-cricket.challenges.open') }}" wire:navigate @click="open = false" class="flex items-start gap-2.5 rounded-xl px-2.5 py-2 transition-colors hover:bg-slate-50">
+                                                <svg class="w-4 h-4 mt-0.5 shrink-0 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                                                </svg>
+                                                <span>
+                                                    <span class="block text-xs font-bold text-slate-900">Challenge</span>
+                                                    <span class="block text-[11px] text-slate-500">Challenge local teams near you</span>
+                                                </span>
+                                            </a>
+
+                                            <a href="{{ route('local-cricket.teams.index') }}#my-teams" wire:navigate @click="open = false" class="flex items-start gap-2.5 rounded-xl px-2.5 py-2 transition-colors hover:bg-slate-50">
+                                                <svg class="w-4 h-4 mt-0.5 shrink-0 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                                                </svg>
+                                                <span>
+                                                    <span class="block text-xs font-bold text-slate-900">My Teams</span>
+                                                    <span class="block text-[11px] text-slate-500">Manage squads you joined</span>
+                                                </span>
+                                            </a>
+
+                                            <a href="{{ route('local-cricket.teams.index') }}" wire:navigate @click="open = false" class="flex items-start gap-2.5 rounded-xl px-2.5 py-2 transition-colors hover:bg-slate-50">
+                                                <svg class="w-4 h-4 mt-0.5 shrink-0 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a4 4 0 00-3-3.87M9 20H4v-2a4 4 0 013-3.87m6 1.87a4 4 0 10-4-6.95m4 6.95a4 4 0 11-4-6.95" />
+                                                </svg>
+                                                <span>
+                                                    <span class="block text-xs font-bold text-slate-900">Teams</span>
+                                                    <span class="block text-[11px] text-slate-500">Browse all teams in your area</span>
+                                                </span>
+                                            </a>
+
+                                            <a href="{{ route('local-cricket.players.index') }}" wire:navigate @click="open = false" class="flex items-start gap-2.5 rounded-xl px-2.5 py-2 transition-colors hover:bg-slate-50">
+                                                <svg class="w-4 h-4 mt-0.5 shrink-0 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 10a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                                </svg>
+                                                <span>
+                                                    <span class="block text-xs font-bold text-slate-900">Players</span>
+                                                    <span class="block text-[11px] text-slate-500">Search by role in your district</span>
+                                                </span>
+                                            </a>
+
+                                            <a href="{{ route('local-cricket.matches.index') }}" wire:navigate @click="open = false" class="flex items-start gap-2.5 rounded-xl px-2.5 py-2 transition-colors hover:bg-slate-50">
+                                                <svg class="w-4 h-4 mt-0.5 shrink-0 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7" />
+                                                </svg>
+                                                <span>
+                                                    <span class="block text-xs font-bold text-slate-900">Local Matches</span>
+                                                    <span class="block text-[11px] text-slate-500">Matches in your district &amp; near me</span>
+                                                </span>
+                                            </a>
                                         </div>
 
-                                        <a href="{{ route('local-cricket.matches.create') }}" wire:navigate class="flex items-start gap-2.5 rounded-xl px-2.5 py-2 transition-colors hover:bg-[color:var(--cp-elevated)]">
-                                            <svg class="w-4 h-4 mt-0.5 shrink-0" style="color: var(--cp-accent);" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
-                                            </svg>
-                                            <span>
-                                                <span class="block text-xs font-semibold" style="color: var(--cp-text);">Create Match</span>
-                                                <span class="block text-[11px]" style="color: var(--cp-muted);">Start a new local match</span>
-                                            </span>
-                                        </a>
+                                        {{-- Column 2: Organiser Panel --}}
+                                        <div class="space-y-1 border-l border-slate-100 pl-4 flex flex-col justify-between">
+                                            <div class="space-y-1">
+                                                <p class="px-2.5 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400 border-b border-slate-100">
+                                                    Organiser
+                                                </p>
 
-                                        <a href="{{ route('local-cricket.tournaments.create') }}" wire:navigate class="flex items-start gap-2.5 rounded-xl px-2.5 py-2 transition-colors hover:bg-[color:var(--cp-elevated)]">
-                                            <svg class="w-4 h-4 mt-0.5 shrink-0" style="color: var(--cp-accent);" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 21h8m-4-4v4m-6-17h12v4a6 6 0 01-12 0V4zm-3 2h3v3a3 3 0 01-3-3zm18 0h-3v3a3 3 0 003-3z" />
-                                            </svg>
-                                            <span>
-                                                <span class="block text-xs font-semibold" style="color: var(--cp-text);">Create Tournament</span>
-                                                <span class="block text-[11px]" style="color: var(--cp-muted);">Organise your own competition</span>
-                                            </span>
-                                        </a>
+                                                <a href="{{ route('local-cricket.organizer.dashboard') }}" wire:navigate @click="open = false" class="flex items-start gap-2.5 rounded-xl px-2.5 py-2 transition-colors hover:bg-slate-50">
+                                                    <svg class="w-4 h-4 mt-0.5 shrink-0 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+                                                    </svg>
+                                                    <span>
+                                                        <span class="block text-xs font-bold text-slate-900">Organiser</span>
+                                                        <span class="block text-[11px] text-slate-500">Open organiser panel</span>
+                                                    </span>
+                                                </a>
 
-                                        <a href="{{ route('local-cricket.teams.index') }}" wire:navigate class="flex items-start gap-2.5 rounded-xl px-2.5 py-2 transition-colors hover:bg-[color:var(--cp-elevated)]">
-                                            <svg class="w-4 h-4 mt-0.5 shrink-0" style="color: var(--cp-accent);" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a4 4 0 00-3-3.87M9 20H4v-2a4 4 0 013-3.87m6 1.87a4 4 0 10-4-6.95m4 6.95a4 4 0 11-4-6.95" />
-                                            </svg>
-                                            <span>
-                                                <span class="block text-xs font-semibold" style="color: var(--cp-text);">Join a Team</span>
-                                                <span class="block text-[11px]" style="color: var(--cp-muted);">Find a squad near you</span>
-                                            </span>
-                                        </a>
+                                                <a href="{{ route('local-cricket.tournaments.create') }}" wire:navigate @click="open = false" class="flex items-start gap-2.5 rounded-xl px-2.5 py-2 transition-colors hover:bg-slate-50">
+                                                    <svg class="w-4 h-4 mt-0.5 shrink-0 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                                                    </svg>
+                                                    <span>
+                                                        <span class="block text-xs font-bold text-slate-900">Create Tournament</span>
+                                                        <span class="block text-[11px] text-slate-500">Switch &amp; launch tournament</span>
+                                                    </span>
+                                                </a>
 
-                                        <a href="{{ route('local-cricket.teams.index') }}" wire:navigate class="flex items-start gap-2.5 rounded-xl px-2.5 py-2 transition-colors hover:bg-[color:var(--cp-elevated)]">
-                                            <svg class="w-4 h-4 mt-0.5 shrink-0" style="color: var(--cp-accent);" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 10a7 7 0 11-14 0 7 7 0 0114 0z" />
-                                            </svg>
-                                            <span>
-                                                <span class="block text-xs font-semibold" style="color: var(--cp-text);">Search a Team</span>
-                                                <span class="block text-[11px]" style="color: var(--cp-muted);">Browse teams in your area</span>
-                                            </span>
-                                        </a>
+                                                <a href="{{ route('local-cricket.my-tournaments') }}" wire:navigate @click="open = false" class="flex items-start gap-2.5 rounded-xl px-2.5 py-2 transition-colors hover:bg-slate-50">
+                                                    <svg class="w-4 h-4 mt-0.5 shrink-0 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 21h8m-4-4v4m-6-17h12v4a6 6 0 01-12 0V4zm-3 2h3v3a3 3 0 01-3-3zm18 0h-3v3a3 3 0 003-3z" />
+                                                    </svg>
+                                                    <span>
+                                                        <span class="block text-xs font-bold text-slate-900">My Tournaments</span>
+                                                        <span class="block text-[11px] text-slate-500">Manage your tournaments</span>
+                                                    </span>
+                                                </a>
+                                            </div>
 
-                                        <a href="{{ route('local-cricket.tournaments.index') }}" wire:navigate class="flex items-start gap-2.5 rounded-xl px-2.5 py-2 transition-colors hover:bg-[color:var(--cp-elevated)]">
-                                            <svg class="w-4 h-4 mt-0.5 shrink-0" style="color: var(--cp-accent);" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 10a7 7 0 11-14 0 7 7 0 0114 0z" />
-                                            </svg>
-                                            <span>
-                                                <span class="block text-xs font-semibold" style="color: var(--cp-text);">Search a Tournament</span>
-                                                <span class="block text-[11px]" style="color: var(--cp-muted);">Find tournaments to enter</span>
-                                            </span>
-                                        </a>
+                                            <a href="{{ route('local-cricket.landing') }}" wire:navigate @click="open = false" class="mt-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-3 py-2 text-xs font-bold text-emerald-800 flex items-center justify-between transition">
+                                                <span>Open Local Cricket Hub</span>
+                                                <span aria-hidden="true">&rarr;</span>
+                                            </a>
+                                        </div>
                                     </div>
                                 </div>
                             </div>

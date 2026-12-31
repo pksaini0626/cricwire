@@ -40,6 +40,19 @@ class LocalPlayerIndex extends Component
 
     public ?string $feedback = null;
 
+    public function mount(\App\Services\LocalCricketLocationService $locationService): void
+    {
+        if (! request()->hasAny(['state', 'district', 'search'])) {
+            $resolved = $locationService->resolve(request(), Auth::user());
+            if ($this->state === '' && ! empty($resolved['state'])) {
+                $this->state = (string) $resolved['state'];
+            }
+            if ($this->district === '' && ! empty($resolved['district'])) {
+                $this->district = (string) $resolved['district'];
+            }
+        }
+    }
+
     public function updatingSearch(): void { $this->resetPage(); }
     public function updatingState(): void { $this->district = ''; $this->resetPage(); }
     public function updatingDistrict(): void { $this->resetPage(); }

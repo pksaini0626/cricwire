@@ -20,27 +20,67 @@
 
         {{-- Profile Form --}}
         <form wire:submit="saveProfile" class="space-y-5">
-            {{-- 1. Avatar & Username Editor --}}
-            <div class="flex flex-col sm:flex-row sm:items-center gap-4 p-3.5 rounded-sig bg-sig-surface border border-sig-line">
-                <div class="flex items-center gap-3.5">
-                    @if($profilePhoto)
-                        <img src="{{ $profilePhoto->temporaryUrl() }}" alt="Preview" class="w-14 h-14 rounded-full object-cover border-2 border-sig-accent shadow-sig" />
-                    @else
-                        <x-user-avatar :user="$user" size="lg" class="ring-2 ring-sig-accent/25" />
+            {{-- 1. LinkedIn-Style Banner, Avatar & Username Editor --}}
+            @php
+                $existingBannerUrl = (!$removeBanner) ? $user->bannerUrl() : null;
+            @endphp
+            <div class="rounded-sig bg-sig-surface border border-sig-line overflow-hidden">
+                {{-- Cover Banner Preview --}}
+                <div class="relative w-full h-28 sm:h-36 overflow-hidden"
+                     style="background: linear-gradient(120deg, #050E1A 0%, #132F6E 55%, #0B1F4A 100%);">
+                    @if($profileBanner)
+                        <img src="{{ $profileBanner->temporaryUrl() }}" alt="Banner preview" class="w-full h-full object-cover" />
+                    @elseif($existingBannerUrl)
+                        <img src="{{ $existingBannerUrl }}" alt="{{ $user->name }} banner" class="w-full h-full object-cover" />
                     @endif
 
-                    <div>
-                        <label class="cw-btn-secondary cursor-pointer">
-                            <span>Change photo</span>
-                            <input type="file" wire:model="profilePhoto" accept="image/png,image/jpeg,image/webp" class="sr-only" />
+                    <div class="absolute top-2.5 right-2.5 flex items-center gap-2">
+                        @if($profileBanner || $existingBannerUrl)
+                            <button
+                                type="button"
+                                wire:click="clearBanner"
+                                class="inline-flex items-center min-h-[32px] px-2.5 rounded-lg bg-slate-900/75 hover:bg-rose-700/90 text-white text-[11px] font-semibold backdrop-blur-sm transition cursor-pointer"
+                            >
+                                Remove
+                            </button>
+                        @endif
+                        <label class="inline-flex items-center min-h-[32px] px-3 rounded-lg bg-white/95 hover:bg-white text-slate-900 text-[11px] font-semibold shadow-sm cursor-pointer transition">
+                            <span>{{ ($profileBanner || $existingBannerUrl) ? 'Change banner' : 'Add banner' }}</span>
+                            <input type="file" wire:model="profileBanner" accept="image/png,image/jpeg,image/webp" class="sr-only" />
                         </label>
-                        <div class="text-[11px] text-sig-faint mt-1">JPG, PNG, WEBP up to 2MB</div>
-                        <div wire:loading wire:target="profilePhoto" class="text-[11px] text-sig-accent font-medium mt-1">Uploading preview…</div>
-                        @error('profilePhoto') <div class="text-[11px] text-sig-danger font-medium mt-1">{{ $message }}</div> @enderror
                     </div>
                 </div>
 
-                <div class="flex-1 sm:ml-2 space-y-3 min-w-0">
+                <div class="px-3.5 sm:px-4 pb-4 space-y-3.5">
+                    {{-- Overlapping Profile Photo + Banner Guideline --}}
+                    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 -mt-9 sm:-mt-10 relative">
+                        <div class="flex items-end gap-3">
+                            @if($profilePhoto)
+                                <img src="{{ $profilePhoto->temporaryUrl() }}" alt="Preview" class="w-16 h-16 sm:w-20 sm:h-20 rounded-full object-cover border-4 border-white shadow-sig bg-white shrink-0" />
+                            @else
+                                <x-user-avatar :user="$user" size="lg" class="w-16 h-16 sm:w-20 sm:h-20 border-4 border-white shadow-sig bg-white shrink-0" />
+                            @endif
+
+                            <div class="pb-1">
+                                <label class="cw-btn-secondary cursor-pointer">
+                                    <span>Change photo</span>
+                                    <input type="file" wire:model="profilePhoto" accept="image/png,image/jpeg,image/webp" class="sr-only" />
+                                </label>
+                                <div class="text-[11px] text-sig-faint mt-1">Photo: JPG, PNG, WEBP up to 2MB</div>
+                                <div wire:loading wire:target="profilePhoto" class="text-[11px] text-sig-accent font-medium mt-0.5">Uploading photo…</div>
+                                @error('profilePhoto') <div class="text-[11px] text-sig-danger font-medium mt-0.5">{{ $message }}</div> @enderror
+                            </div>
+                        </div>
+
+                        <div class="text-[11px] text-sig-faint sm:text-right pb-1">
+                            <div><strong class="text-sig-muted">Banner size:</strong> 1200 × 300 px (4:1 ratio)</div>
+                            <div>JPG, PNG, WEBP • Max <strong class="text-sig-muted">500 KB</strong></div>
+                            <div wire:loading wire:target="profileBanner" class="text-sig-accent font-medium mt-0.5">Uploading banner…</div>
+                            @error('profileBanner') <div class="text-sig-danger font-medium mt-0.5">{{ $message }}</div> @enderror
+                        </div>
+                    </div>
+
+                    <div class="space-y-3 min-w-0">
                     <div>
                         <label for="profileName" class="cw-label block mb-1">
                             Full name <span class="text-sig-danger">*</span>
@@ -101,6 +141,7 @@
                             </button>
                         </div>
                     @endif
+                    </div>
                 </div>
             </div>
 

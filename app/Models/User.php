@@ -27,6 +27,7 @@ class User extends Authenticatable implements FilamentUser
         'password',
         'google_id',
         'avatar',
+        'banner_path',
         'role',
         'last_login_at',
         'player_code',
@@ -294,6 +295,20 @@ class User extends Authenticatable implements FilamentUser
     public function avatarUrl(): string
     {
         return \App\Services\ProfileCompletionService::avatarUrl($this);
+    }
+
+    public function bannerUrl(): ?string
+    {
+        $path = trim((string) ($this->banner_path ?? ''));
+        if ($path === '') {
+            return null;
+        }
+
+        if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://')) {
+            return $path;
+        }
+
+        return \Illuminate\Support\Facades\Storage::disk('public')->url($path);
     }
 
     public function hasUploadedAvatar(): bool

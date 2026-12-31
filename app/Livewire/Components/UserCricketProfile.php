@@ -20,6 +20,8 @@ class UserCricketProfile extends Component
     use WithFileUploads;
 
     public $profilePhoto = null;
+    public $profileBanner = null;
+    public bool $removeBanner = false;
     public string $name = '';
     public string $captainUsername = '';
     public string $state = '';
@@ -250,6 +252,25 @@ class UserCricketProfile extends Component
         $this->city = $cityName ?? '';
     }
 
+    public function updatedProfileBanner(): void
+    {
+        $this->removeBanner = false;
+        $this->resetErrorBag('profileBanner');
+        $this->validateOnly('profileBanner', [
+            'profileBanner' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:500'],
+        ], [
+            'profileBanner.max' => 'Banner image must not be larger than 500 KB.',
+            'profileBanner.mimes' => 'Banner must be a JPG, PNG, or WEBP image.',
+            'profileBanner.image' => 'Banner must be a valid image file.',
+        ]);
+    }
+
+    public function clearBanner(): void
+    {
+        $this->profileBanner = null;
+        $this->removeBanner = true;
+    }
+
     public function saveProfile(): void
     {
         $this->successMessage = null;
@@ -266,6 +287,7 @@ class UserCricketProfile extends Component
 
         $validated = $this->validate([
             'profilePhoto' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'profileBanner' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:500'],
             'name' => ['required', 'string', 'min:2', 'max:100'],
             'captainUsername' => [
                 'required',
@@ -294,6 +316,9 @@ class UserCricketProfile extends Component
             'whatsappVisibility' => ['required', Rule::in(['teammates', 'hide'])],
         ], [
             'captainUsername.regex' => 'Username may only contain letters, numbers, and underscores.',
+            'profileBanner.max' => 'Banner image must not be larger than 500 KB.',
+            'profileBanner.mimes' => 'Banner must be a JPG, PNG, or WEBP image.',
+            'profileBanner.image' => 'Banner must be a valid image file.',
             'whatsappNumber.regex' => 'WhatsApp number must be a valid 10-digit number.',
             'whatsappNumber.unique' => 'This contact number is already linked to another account.',
             'age.min' => 'Age must be between 8 and 90.',
@@ -314,8 +339,26 @@ class UserCricketProfile extends Component
             $this->profilePhoto = null;
         }
 
+        $bannerPath = $user->banner_path;
+        if ($this->profileBanner) {
+            $newBannerPath = $this->profileBanner->store('player-banners', 'public');
+            if ($bannerPath && !Str::startsWith($bannerPath, ['http://', 'https://'])) {
+                Storage::disk('public')->delete($bannerPath);
+            }
+            $bannerPath = $newBannerPath;
+            $this->profileBanner = null;
+            $this->removeBanner = false;
+        } elseif ($this->removeBanner) {
+            if ($bannerPath && !Str::startsWith($bannerPath, ['http://', 'https://'])) {
+                Storage::disk('public')->delete($bannerPath);
+            }
+            $bannerPath = null;
+            $this->removeBanner = false;
+        }
+
         $user->update([
             'avatar' => $avatarPath,
+            'banner_path' => $bannerPath,
             'name' => trim($validated['name']),
             'captain_username' => $validated['captainUsername'],
             'state' => $validated['state'],

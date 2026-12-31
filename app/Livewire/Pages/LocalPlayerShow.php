@@ -2,8 +2,6 @@
 
 namespace App\Livewire\Pages;
 
-use App\Mail\ContactRequestMail;
-use App\Models\ContactRequest;
 use App\Models\Friendship;
 use App\Models\LocalBall;
 use App\Models\LocalMatch;
@@ -14,8 +12,6 @@ use App\Models\PlayerRating;
 use App\Models\User;
 use App\Models\UserNotification;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
@@ -31,10 +27,6 @@ class LocalPlayerShow extends Component
     public string $ratingReview = '';
     public ?string $ratingFeedback = null;
 
-    // Contact request form
-    public string $contactNote = '';
-    public ?string $contactFeedback = null;
-    public ?string $contactError = null;
     public ?string $friendFeedback = null;
 
     public function mount(string $identifier): void
@@ -65,7 +57,7 @@ class LocalPlayerShow extends Component
     public function submitRating(): void
     {
         $viewer = Auth::user();
-        if (!$viewer) {
+        if (! $viewer) {
             $this->redirect(route('google.redirect', ['intended' => route('local-cricket.players.show', ['identifier' => $this->identifier], false)]));
             return;
         }
@@ -101,133 +93,11 @@ class LocalPlayerShow extends Component
         $this->ratingFeedback = 'Your rating has been saved.';
     }
 
-    public function requestContactInfo(): void
-    {
-        $this->contactFeedback = null;
-        $this->contactError = null;
-
-        $viewer = Auth::user();
-        if (!$viewer) {
-            $this->redirect(route('google.redirect', ['intended' => route('local-cricket.players.show', ['identifier' => $this->identifier], false)]));
-            return;
-        }
-
-        if ($viewer->id === $this->playerId) {
-            $this->contactError = 'You cannot request contact information from yourself.';
-            return;
-        }
-
-        $rateKey = 'lc-contact-req:' . $viewer->id;
-        if (RateLimiter::tooManyAttempts($rateKey, 10)) {
-            $this->contactError = 'Too many contact requests. Please wait a few minutes.';
-            return;
-        }
-
-        $player = User::findOrFail($this->playerId);
-        if (empty($player->whatsapp_number)) {
-            $this->contactError = 'This player has not added a contact number yet.';
-            return;
-        }
-
-        $existingPending = ContactRequest::where('requester_id', $viewer->id)
-            ->where('receiver_id', $this->playerId)
-            ->where('status', ContactRequest::STATUS_PENDING)
-            ->exists();
-
-        if ($existingPending) {
-            $this->contactError = 'You already have a pending contact request for this player.';
-            return;
-        }
-
-        $existingAccepted = ContactRequest::where('requester_id', $viewer->id)
-            ->where('receiver_id', $this->playerId)
-            ->where('status', ContactRequest::STATUS_ACCEPTED)
-            ->exists();
-
-        if ($existingAccepted) {
-            $this->contactFeedback = 'Your request is already accepted.';
-            return;
-        }
-
-        $validated = $this->validate([
-            'contactNote' => ['nullable', 'string', 'max:300'],
-        ]);
-
-        RateLimiter::hit($rateKey, 600);
-
-        $note = trim((string) ($validated['contactNote'] ?? '')) ?: null;
-
-        ContactRequest::create([
-            'requester_id' => $viewer->id,
-            'receiver_id' => $this->playerId,
-            'status' => ContactRequest::STATUS_PENDING,
-            'message' => $note,
-        ]);
-
-        $profileUrl = route('local-cricket.players.show', ['identifier' => $player->captain_username ?: $player->id]);
-
-        // In-app notification
-        try {
-            UserNotification::create([
-                'user_id' => $player->id,
-                'type' => 'contact_request',
-                'title' => 'Contact Information Request',
-                'body' => "{$viewer->name} requested your contact number on CricWire.",
-                'action_url' => route('local-cricket.players.show', ['identifier' => $player->captain_username ?: $player->id], false),
-            ]);
-        } catch (\Throwable $e) {
-            Log::warning('ContactRequest in-app notification failed: ' . $e->getMessage());
-        }
-
-        // Email notification (non-blocking on failure)
-        if (!empty($player->email)) {
-            try {
-                Mail::to($player->email)->send(new ContactRequestMail($viewer, $player, $note, $profileUrl));
-            } catch (\Throwable $e) {
-                Log::warning('ContactRequestMail failed: ' . $e->getMessage());
-            }
-        }
-
-        $this->contactNote = '';
-        $this->contactFeedback = 'Contact request sent! You will be notified if accepted.';
-    }
-
-    public function respondContactRequest(int $requestId, string $decision): void
-    {
-        $viewer = Auth::user();
-        if (!$viewer || $viewer->id !== $this->playerId) {
-            abort(403);
-        }
-
-        $req = ContactRequest::where('id', $requestId)
-            ->where('receiver_id', $viewer->id)
-            ->firstOrFail();
-
-        if ($decision === 'accept' && $req->status === ContactRequest::STATUS_PENDING) {
-            $req->update(['status' => ContactRequest::STATUS_ACCEPTED, 'responded_at' => now()]);
-            try {
-                UserNotification::create([
-                    'user_id' => $req->requester_id,
-                    'type' => 'contact_request_accepted',
-                    'title' => 'Contact Request Accepted',
-                    'body' => "{$viewer->name} accepted your contact information request.",
-                    'action_url' => route('local-cricket.players.show', ['identifier' => $viewer->captain_username ?: $viewer->id], false),
-                ]);
-            } catch (\Throwable $e) {}
-            $this->contactFeedback = 'Contact request accepted.';
-        } elseif ($decision === 'reject' && $req->status === ContactRequest::STATUS_PENDING) {
-            $req->update(['status' => ContactRequest::STATUS_REJECTED, 'responded_at' => now()]);
-            $this->contactFeedback = 'Contact request rejected.';
-        } elseif ($decision === 'revoke' && $req->status === ContactRequest::STATUS_ACCEPTED) {
-            $req->update(['status' => ContactRequest::STATUS_REVOKED, 'revoked_at' => now()]);
-            $this->contactFeedback = 'Contact access revoked. Number is now hidden.';
-        }
-    }
-
     public function sendFriendRequest(): void
     {
+        $this->friendFeedback = null;
         $viewer = Auth::user();
-        if (!$viewer) {
+        if (! $viewer) {
             $this->redirect(route('google.redirect', ['intended' => route('local-cricket.players.show', ['identifier' => $this->identifier], false)]));
             return;
         }
@@ -244,9 +114,19 @@ class LocalPlayerShow extends Component
 
         $existing = Friendship::betweenUsers($viewer->id, $this->playerId)->first();
         if ($existing) {
-            if ($existing->status === Friendship::STATUS_PENDING && $existing->receiver_id === $viewer->id) {
+            if ($existing->status === Friendship::STATUS_PENDING && (int) $existing->receiver_id === (int) $viewer->id) {
                 $existing->update(['status' => Friendship::STATUS_ACCEPTED, 'accepted_at' => now()]);
-                $this->friendFeedback = 'Friend request accepted!';
+                $this->friendFeedback = 'You are now friends! Previous matches are now unlocked.';
+                try {
+                    UserNotification::create([
+                        'user_id' => $this->playerId,
+                        'type' => 'friend_request_accepted',
+                        'title' => 'Friend Request Accepted',
+                        'body' => "{$viewer->name} accepted your friend request on CricWire.",
+                        'action_url' => route('local-cricket.players.show', ['identifier' => $viewer->captain_username ?: $viewer->id], false),
+                    ]);
+                } catch (\Throwable $e) {
+                }
             } elseif ($existing->status === Friendship::STATUS_DECLINED) {
                 $existing->update([
                     'sender_id' => $viewer->id,
@@ -273,65 +153,82 @@ class LocalPlayerShow extends Component
                 'body' => "{$viewer->name} sent you a friend request on CricWire.",
                 'action_url' => route('local-cricket.landing', [], false) . '#personal-hub',
             ]);
-        } catch (\Throwable $e) {}
+        } catch (\Throwable $e) {
+        }
 
         $this->friendFeedback = 'Friend request sent!';
+    }
+
+    public function removeFriend(): void
+    {
+        $this->friendFeedback = null;
+        $viewer = Auth::user();
+        if (! $viewer || $viewer->id === $this->playerId) {
+            return;
+        }
+
+        $existing = Friendship::betweenUsers($viewer->id, $this->playerId)->first();
+        if (! $existing) {
+            return;
+        }
+
+        $wasFriends = $existing->status === Friendship::STATUS_ACCEPTED;
+        $existing->delete();
+
+        $this->friendFeedback = $wasFriends
+            ? 'Removed from your friends list.'
+            : 'Friend request removed.';
+    }
+
+    public function cancelFriendRequest(): void
+    {
+        $this->removeFriend();
+    }
+
+    private function safeExternalUrl(?string $url): ?string
+    {
+        $url = trim((string) $url);
+        if ($url === '') {
+            return null;
+        }
+
+        return preg_match('#^https?://#i', $url) ? $url : null;
     }
 
     public function render()
     {
         $player = User::findOrFail($this->playerId);
-        // Never leak sensitive fields
-        $player->makeHidden(['whatsapp_number', 'email', 'password', 'remember_token', 'google_id']);
+
+        // Strictly hide phone, email, and auth secrets from everyone (including friends)
+        $player->makeHidden(['phone', 'whatsapp_number', 'email', 'password', 'remember_token', 'google_id']);
 
         $viewer = Auth::user();
-        $isOwner = $viewer && $viewer->id === $player->id;
+        $isOwner = $viewer && (int) $viewer->id === (int) $player->id;
 
-        if ($player->hide_district && !$isOwner) {
+        if ($player->hide_district && ! $isOwner) {
             $player->makeHidden(['city', 'city_id']);
         }
 
-        // Contact Information visibility: ONLY owner or accepted requester!
-        $viewerContactRequest = null;
-        $revealedContactNumber = null;
-        $hasContactNumber = !empty($player->getAttributes()['whatsapp_number'] ?? null);
-
-        if ($isOwner) {
-            $revealedContactNumber = $player->getAttributes()['whatsapp_number'] ?? null;
-        } elseif ($viewer) {
-            $viewerContactRequest = ContactRequest::where('requester_id', $viewer->id)
-                ->where('receiver_id', $player->id)
-                ->latest()
-                ->first();
-
-            if ($viewerContactRequest && $viewerContactRequest->status === ContactRequest::STATUS_ACCEPTED) {
-                $revealedContactNumber = $player->getAttributes()['whatsapp_number'] ?? null;
-            }
-        }
-
-        $ownerContactRequests = $isOwner
-            ? ContactRequest::with('requester')
-                ->where('receiver_id', $player->id)
-                ->whereIn('status', [ContactRequest::STATUS_PENDING, ContactRequest::STATUS_ACCEPTED])
-                ->latest()
-                ->get()
-            : collect();
-
-        // Friendship status
+        // Friendship state
         $friendState = null;
-        if ($viewer && !$isOwner) {
-            $f = Friendship::betweenUsers($viewer->id, $player->id)->first();
-            if ($f) {
-                if ($f->status === Friendship::STATUS_ACCEPTED) {
+        if ($viewer && ! $isOwner) {
+            $friendship = Friendship::betweenUsers($viewer->id, $player->id)->first();
+            if ($friendship) {
+                if ($friendship->status === Friendship::STATUS_ACCEPTED) {
                     $friendState = 'friends';
-                } elseif ($f->status === Friendship::STATUS_PENDING) {
-                    $friendState = $f->sender_id === $viewer->id ? 'sent' : 'accept';
+                } elseif ($friendship->status === Friendship::STATUS_PENDING) {
+                    $friendState = (int) $friendship->sender_id === (int) $viewer->id ? 'sent' : 'accept';
                 }
             }
         }
 
-        // Teams
-        $memberIds = LocalTeamMember::where('user_id', $player->id)->pluck('id')->all();
+        $canViewPreviousMatches = $isOwner || $friendState === 'friends';
+
+        // Player's teams
+        $memberRows = LocalTeamMember::where('user_id', $player->id)->get(['id', 'local_team_id']);
+        $memberIds = $memberRows->pluck('id')->all();
+        $memberTeamIds = $memberRows->pluck('local_team_id')->unique()->values()->all();
+
         $teams = LocalTeam::query()
             ->where(function ($q) use ($player) {
                 $q->where('created_by', $player->id)
@@ -343,15 +240,102 @@ class LocalPlayerShow extends Component
             })
             ->get();
 
-        // Career Stats from LocalBall
+        $playerTeamIds = array_values(array_unique(array_merge($memberTeamIds, $teams->pluck('id')->all())));
+
+        // Gather all match IDs the player participated in
+        $ballMatchIds = [];
+        if (! empty($memberIds)) {
+            $ballMatchIds = LocalBall::query()
+                ->where(function ($q) use ($memberIds) {
+                    $q->whereIn('striker_member_id', $memberIds)
+                        ->orWhereIn('non_striker_member_id', $memberIds)
+                        ->orWhereIn('bowler_member_id', $memberIds)
+                        ->orWhereIn('dismissed_member_id', $memberIds)
+                        ->orWhereIn('fielder_member_id', $memberIds);
+                })
+                ->distinct()
+                ->pluck('local_match_id')
+                ->all();
+        }
+
+        $roleMatchIds = LocalMatch::query()
+            ->where(function ($q) use ($player, $memberIds) {
+                $q->where('team_a_captain_id', $player->id)
+                    ->orWhere('team_a_vice_captain_id', $player->id)
+                    ->orWhere('team_b_captain_id', $player->id)
+                    ->orWhere('team_b_vice_captain_id', $player->id)
+                    ->orWhere('man_of_match_user_id', $player->id)
+                    ->orWhere('man_of_the_match_player_id', $player->id);
+                if (! empty($memberIds)) {
+                    $q->orWhereIn('man_of_match_member_id', $memberIds);
+                }
+            })
+            ->pluck('id')
+            ->all();
+
+        $allPlayedMatchIds = array_values(array_unique(array_merge($ballMatchIds, $roleMatchIds)));
+
+        // Compute Played / Won / Lost record from completed/walkover matches
+        $record = [
+            'played' => 0,
+            'won' => 0,
+            'lost' => 0,
+        ];
+
+        $playedCompletedMatches = collect();
+        if (! empty($allPlayedMatchIds)) {
+            $playedCompletedMatches = LocalMatch::query()
+                ->with(['teamA', 'teamB', 'winnerTeam', 'innings'])
+                ->whereIn('id', $allPlayedMatchIds)
+                ->whereIn('status', [LocalMatch::STATUS_COMPLETED, LocalMatch::STATUS_WALKOVER])
+                ->orderByRaw('COALESCE(ended_at, starts_at, updated_at) DESC')
+                ->get();
+
+            $record['played'] = $playedCompletedMatches->count();
+
+            foreach ($playedCompletedMatches as $m) {
+                if (! $m->winner_team_id) {
+                    continue;
+                }
+
+                $myTeamId = null;
+                if ((int) $m->team_a_captain_id === (int) $player->id || (int) $m->team_a_vice_captain_id === (int) $player->id) {
+                    $myTeamId = (int) $m->team_a_id;
+                } elseif ((int) $m->team_b_captain_id === (int) $player->id || (int) $m->team_b_vice_captain_id === (int) $player->id) {
+                    $myTeamId = (int) $m->team_b_id;
+                } else {
+                    $inA = in_array((int) $m->team_a_id, $playerTeamIds, true);
+                    $inB = in_array((int) $m->team_b_id, $playerTeamIds, true);
+                    if ($inA && ! $inB) {
+                        $myTeamId = (int) $m->team_a_id;
+                    } elseif ($inB && ! $inA) {
+                        $myTeamId = (int) $m->team_b_id;
+                    }
+                }
+
+                if ($myTeamId !== null) {
+                    if ((int) $m->winner_team_id === $myTeamId) {
+                        $record['won']++;
+                    } else {
+                        $record['lost']++;
+                    }
+                }
+            }
+        }
+
+        // Previous 5 matches — ONLY exposed to friends or profile owner!
+        $previousMatches = $canViewPreviousMatches
+            ? $playedCompletedMatches->take(5)
+            : collect();
+
+        // Batting & Bowling Career Stats from LocalBall
         $battingStats = ['matches' => 0, 'runs' => 0, 'balls' => 0, 'fours' => 0, 'sixes' => 0, 'strike_rate' => 0.0];
         $bowlingStats = ['wickets' => 0, 'balls' => 0, 'runs_conceded' => 0, 'economy' => 0.0];
-        $recentMatches = collect();
 
-        if (!empty($memberIds)) {
+        if (! empty($memberIds)) {
             $batRows = LocalBall::whereIn('striker_member_id', $memberIds)->get(['local_match_id', 'runs', 'extra_type']);
             if ($batRows->isNotEmpty()) {
-                $legalBalls = $batRows->filter(fn ($b) => !in_array($b->extra_type, ['wide', 'wd'], true))->count();
+                $legalBalls = $batRows->filter(fn ($b) => ! in_array($b->extra_type, ['wide', 'wd'], true))->count();
                 $totalRuns = (int) $batRows->sum('runs');
                 $battingStats = [
                     'matches' => $batRows->pluck('local_match_id')->unique()->count(),
@@ -365,7 +349,7 @@ class LocalPlayerShow extends Component
 
             $bowlRows = LocalBall::whereIn('bowler_member_id', $memberIds)->get(['local_match_id', 'runs', 'extras', 'extra_type', 'is_wicket', 'wicket_type']);
             if ($bowlRows->isNotEmpty()) {
-                $legalBowlBalls = $bowlRows->filter(fn ($b) => !in_array($b->extra_type, ['wide', 'wd', 'no_ball', 'nb'], true))->count();
+                $legalBowlBalls = $bowlRows->filter(fn ($b) => ! in_array($b->extra_type, ['wide', 'wd', 'no_ball', 'nb'], true))->count();
                 $runsConceded = (int) $bowlRows->sum(fn ($b) => (int) $b->runs + (in_array($b->extra_type, ['wide', 'wd', 'no_ball', 'nb'], true) ? (int) $b->extras : 0));
                 $wickets = $bowlRows->where('is_wicket', true)->filter(fn ($b) => $b->wicket_type !== 'run_out')->count();
                 $bowlingStats = [
@@ -375,40 +359,56 @@ class LocalPlayerShow extends Component
                     'economy' => $legalBowlBalls > 0 ? round(($runsConceded / ($legalBowlBalls / 6)), 2) : 0.0,
                 ];
             }
-
-            $recentMatchIds = LocalBall::whereIn('striker_member_id', $memberIds)
-                ->orWhereIn('bowler_member_id', $memberIds)
-                ->distinct()
-                ->pluck('local_match_id')
-                ->take(10)
-                ->all();
-
-            if (!empty($recentMatchIds)) {
-                $recentMatches = LocalMatch::with(['teamA', 'teamB'])
-                    ->whereIn('id', $recentMatchIds)
-                    ->latest('starts_at')
-                    ->take(5)
-                    ->get();
-            }
         }
 
-        // Trophies & Awards
-        $momMatches = LocalMatch::with(['teamA', 'teamB'])
+        // Man of the Match awards
+        $momQuery = LocalMatch::with(['teamA', 'teamB'])
             ->where(function ($q) use ($player, $memberIds) {
                 $q->where('man_of_match_user_id', $player->id)
                     ->orWhere('man_of_the_match_player_id', $player->id);
-                if (!empty($memberIds)) {
+                if (! empty($memberIds)) {
                     $q->orWhereIn('man_of_match_member_id', $memberIds);
                 }
-            })
-            ->latest('ended_at')
-            ->take(10)
-            ->get();
+            });
 
+        $momCount = (clone $momQuery)->count();
+        $momMatches = $momQuery->latest('ended_at')->take(10)->get();
+
+        // Man of the Series awards
         $mosAwards = LocalTournamentAward::with('tournament')
             ->where('man_of_series_user_id', $player->id)
             ->latest()
             ->get();
+
+        // Tournament Titles (Final wins by player's teams)
+        $tournamentTitles = collect();
+        if (! empty($playerTeamIds)) {
+            $tournamentTitles = LocalMatch::with(['tournament', 'winnerTeam'])
+                ->whereNotNull('tournament_id')
+                ->where('status', LocalMatch::STATUS_COMPLETED)
+                ->whereIn('winner_team_id', $playerTeamIds)
+                ->where(function ($q) {
+                    $q->whereRaw("LOWER(COALESCE(stage_type, '')) = ?", ['final'])
+                        ->orWhere(function ($sub) {
+                            $sub->whereRaw("LOWER(COALESCE(bracket_label, '')) LIKE ?", ['%final%'])
+                                ->whereRaw("LOWER(COALESCE(bracket_label, '')) NOT LIKE ?", ['%semi%'])
+                                ->whereRaw("LOWER(COALESCE(bracket_label, '')) NOT LIKE ?", ['%quarter%']);
+                        });
+                })
+                ->latest('ended_at')
+                ->get()
+                ->unique('tournament_id')
+                ->values();
+        }
+
+        $trophiesCount = $tournamentTitles->count() + $mosAwards->count();
+
+        // Social media links (only if valid URL provided by player)
+        $socialLinks = array_filter([
+            'instagram' => $this->safeExternalUrl($player->instagram_url),
+            'youtube' => $this->safeExternalUrl($player->youtube_url),
+            'facebook' => $this->safeExternalUrl($player->facebook_url),
+        ]);
 
         // Ratings
         $ratings = PlayerRating::with('rater')
@@ -421,9 +421,16 @@ class LocalPlayerShow extends Component
             ->selectRaw('COUNT(*) as total, COALESCE(AVG(rating), 0) as avg_rating')
             ->first();
 
+        $friendsCount = Friendship::query()
+            ->where('status', Friendship::STATUS_ACCEPTED)
+            ->where(function ($q) use ($player) {
+                $q->where('sender_id', $player->id)->orWhere('receiver_id', $player->id);
+            })
+            ->count();
+
         $seoData = [
-            'title' => "{$player->name} — Local Cricket Player Profile | CricWire",
-            'description' => "View {$player->name}'s local cricket profile, career stats, teams, trophies and player ratings on CricWire.",
+            'title' => "{$player->name} — Player Profile | CricWire",
+            'description' => "View {$player->name}'s cricket profile, stats, teams, trophies and titles on CricWire.",
             'canonical' => route('local-cricket.players.show', ['identifier' => $player->captain_username ?: $player->id]),
         ];
 
@@ -431,17 +438,20 @@ class LocalPlayerShow extends Component
             'seoData' => $seoData,
             'player' => $player,
             'isOwner' => $isOwner,
-            'hasContactNumber' => $hasContactNumber,
-            'revealedContactNumber' => $revealedContactNumber,
-            'viewerContactRequest' => $viewerContactRequest,
-            'ownerContactRequests' => $ownerContactRequests,
             'friendState' => $friendState,
+            'friendsCount' => $friendsCount,
+            'canViewPreviousMatches' => $canViewPreviousMatches,
+            'previousMatches' => $previousMatches,
+            'record' => $record,
             'teams' => $teams,
             'battingStats' => $battingStats,
             'bowlingStats' => $bowlingStats,
-            'recentMatches' => $recentMatches,
+            'momCount' => $momCount,
             'momMatches' => $momMatches,
             'mosAwards' => $mosAwards,
+            'tournamentTitles' => $tournamentTitles,
+            'trophiesCount' => $trophiesCount,
+            'socialLinks' => $socialLinks,
             'ratings' => $ratings,
             'ratingCount' => (int) ($ratingSummary->total ?? 0),
             'ratingAvg' => round((float) ($ratingSummary->avg_rating ?? 0), 1),
