@@ -1,7 +1,7 @@
 @php
-    $returnUri = route('local-cricket.players.show', ['identifier' => $identifier], false);
+    $profileUrl = $player->playerProfileUrl();
+    $returnUri = parse_url($profileUrl, PHP_URL_PATH) ?: '/';
     $loginUrl = route('google.redirect', ['intended' => $returnUri]);
-    $profileUrl = route('local-cricket.players.show', ['identifier' => $player->captain_username ?: $player->id]);
 
     $roleLabels = \App\Livewire\Components\UserCricketProfile::PLAYING_ROLES;
     $battingLabels = \App\Livewire\Components\UserCricketProfile::BATTING_STYLES;
@@ -409,7 +409,7 @@
                     @if($connections->isNotEmpty())
                         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                             @foreach($connections as $conn)
-                                <a href="{{ route('local-cricket.players.show', ['identifier' => $conn->captain_username ?: $conn->id]) }}" class="bg-white border border-slate-200 rounded-xl p-4 flex items-center gap-3 shadow-sm shadow-slate-900/5 hover:shadow-md hover:border-slate-300 hover:-translate-y-0.5 transition duration-200">
+                                <a href="{{ $conn->playerProfileUrl() }}" class="bg-white border border-slate-200 rounded-xl p-4 flex items-center gap-3 shadow-sm shadow-slate-900/5 hover:shadow-md hover:border-slate-300 hover:-translate-y-0.5 transition duration-200">
                                     <div class="w-10 h-10 rounded-full bg-slate-100 text-slate-700 flex items-center justify-center text-xs font-medium shrink-0">
                                         {{ strtoupper(substr($conn->name, 0, 2)) }}
                                     </div>

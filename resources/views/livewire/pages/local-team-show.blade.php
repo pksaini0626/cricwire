@@ -532,13 +532,9 @@
                                             </div>
                                             <div class="min-w-0">
                                                 <div class="font-bold text-slate-900 truncate">
-                                                    @if($member->user_id)
-                                                        <a href="{{ route('local-cricket.players.show', ['identifier' => $member->user?->captain_username ?: $member->user_id]) }}" wire:navigate class="hover:text-emerald-700 hover:underline underline-offset-4">
-                                                            {{ $displayName }}
-                                                        </a>
-                                                    @else
+                                                    <a href="{{ $member->playerProfileUrl() }}" wire:navigate class="hover:text-emerald-700 hover:underline underline-offset-4">
                                                         {{ $displayName }}
-                                                    @endif
+                                                    </a>
                                                 </div>
                                                 @if ($handle || $member->age)
                                                     <div class="text-xs text-slate-500 truncate">

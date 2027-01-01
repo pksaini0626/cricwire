@@ -19,8 +19,10 @@ use Livewire\Component;
 #[Layout('layouts.app')]
 class LocalPlayerShow extends Component
 {
-    public int $playerId;
-    public string $identifier;
+    public int $playerId = 0;
+    public ?int $memberId = null;
+    public bool $isUnverified = false;
+    public string $identifier = '';
     public string $activeTab = 'matches';
 
     public function setTab(string $tab): void
@@ -38,19 +40,72 @@ class LocalPlayerShow extends Component
 
     public ?string $friendFeedback = null;
 
-    public function mount(string $identifier): void
+    public function mount(?string $identifier = null, ?string $district = null, ?string $playername = null, ?string $id = null): void
     {
-        $this->identifier = $identifier;
+        if ($id !== null) {
+            // Unverified player profile: /local-cricket/{district}/{playername}/m{member_id}
+            if (str_starts_with($id, 'm') && ctype_digit(substr($id, 1))) {
+                $member = LocalTeamMember::with(['team', 'user'])->findOrFail((int) substr($id, 1));
+                if ($member->user) {
+                    $this->redirect($member->user->playerProfileUrl(), navigate: false);
+                    return;
+                }
 
-        $player = User::query()
-            ->when(
-                ctype_digit($identifier),
-                fn ($q) => $q->where('id', (int) $identifier),
-                fn ($q) => $q->where('captain_username', $identifier)
-            )
-            ->firstOrFail();
+                $expectedDistrict = $member->playerDistrictSlug();
+                $expectedName = $member->playerNameSlug();
+                if ($district !== $expectedDistrict || $playername !== $expectedName) {
+                    $this->redirect($member->playerProfileUrl(), navigate: false);
+                    return;
+                }
+
+                $this->isUnverified = true;
+                $this->memberId = $member->id;
+                $this->identifier = 'm' . $member->id;
+                return;
+            }
+
+            // Verified player profile: /local-cricket/{district}/{playername}/{user_id}
+            if (! ctype_digit($id)) {
+                abort(404);
+            }
+            $player = User::findOrFail((int) $id);
+            $expectedDistrict = $player->playerDistrictSlug();
+            $expectedName = $player->playerNameSlug();
+
+            if ($district !== $expectedDistrict || $playername !== $expectedName) {
+                $this->redirect($player->playerProfileUrl(), navigate: false);
+                return;
+            }
+        } else {
+            $identifier = (string) $identifier;
+            $player = User::query()
+                ->when(
+                    ctype_digit($identifier),
+                    fn ($q) => $q->where('id', (int) $identifier),
+                    fn ($q) => $q->where('captain_username', $identifier)
+                )
+                ->first();
+
+            // Fallback: unverified players (local_team_members.id) should open too instead of 404
+            if (! $player && ctype_digit($identifier)) {
+                $member = LocalTeamMember::with(['team', 'user'])->find((int) $identifier);
+                if ($member) {
+                    $this->redirect($member->playerProfileUrl(), navigate: false);
+                    return;
+                }
+            }
+
+            if (! $player) {
+                abort(404);
+            }
+
+            // Redirect legacy /local-cricket/player/{identifier} to canonical SEO URL
+            $this->redirect($player->playerProfileUrl(), navigate: false);
+            return;
+        }
 
         $this->playerId = $player->id;
+        $this->identifier = (string) $player->id;
 
         if ($viewer = Auth::user()) {
             $existingRating = PlayerRating::where('rater_id', $viewer->id)
@@ -67,7 +122,9 @@ class LocalPlayerShow extends Component
     {
         $viewer = Auth::user();
         if (! $viewer) {
-            $this->redirect(route('google.redirect', ['intended' => route('local-cricket.players.show', ['identifier' => $this->identifier], false)]));
+            $player = User::find($this->playerId);
+            $intended = $player ? parse_url($player->playerProfileUrl(), PHP_URL_PATH) : route('local-cricket.players.index', [], false);
+            $this->redirect(route('google.redirect', ['intended' => $intended]));
             return;
         }
 
@@ -107,7 +164,9 @@ class LocalPlayerShow extends Component
         $this->friendFeedback = null;
         $viewer = Auth::user();
         if (! $viewer) {
-            $this->redirect(route('google.redirect', ['intended' => route('local-cricket.players.show', ['identifier' => $this->identifier], false)]));
+            $player = User::find($this->playerId);
+            $intended = $player ? parse_url($player->playerProfileUrl(), PHP_URL_PATH) : route('local-cricket.players.index', [], false);
+            $this->redirect(route('google.redirect', ['intended' => $intended]));
             return;
         }
         if ($viewer->id === $this->playerId) {
@@ -132,7 +191,7 @@ class LocalPlayerShow extends Component
                         'type' => 'friend_request_accepted',
                         'title' => 'Friend Request Accepted',
                         'body' => "{$viewer->name} accepted your friend request on CricWire.",
-                        'action_url' => route('local-cricket.players.show', ['identifier' => $viewer->captain_username ?: $viewer->id], false),
+                        'action_url' => $viewer->playerProfileUrl(),
                     ]);
                 } catch (\Throwable $e) {
                 }
@@ -206,6 +265,62 @@ class LocalPlayerShow extends Component
 
     public function render()
     {
+        if ($this->isUnverified && $this->memberId) {
+            $member = LocalTeamMember::with('team')->findOrFail($this->memberId);
+
+            $batRow = LocalBall::query()
+                ->where('striker_member_id', $member->id)
+                ->selectRaw('COALESCE(SUM(CASE WHEN extra_type IS NULL OR extra_type = "noball" THEN runs ELSE 0 END), 0) as runs')
+                ->selectRaw('COALESCE(SUM(CASE WHEN runs = 4 AND (extra_type IS NULL OR extra_type = "noball") THEN 1 ELSE 0 END), 0) as fours')
+                ->selectRaw('COALESCE(SUM(CASE WHEN runs = 6 AND (extra_type IS NULL OR extra_type = "noball") THEN 1 ELSE 0 END), 0) as sixes')
+                ->first();
+
+            $wickets = LocalBall::query()
+                ->where('bowler_member_id', $member->id)
+                ->where('is_wicket', true)
+                ->where(function ($q) {
+                    $q->whereNull('wicket_type')
+                        ->orWhereNotIn('wicket_type', ['Run Out', 'run_out', 'Retired Hurt', 'retired_hurt']);
+                })
+                ->count();
+
+            $matchIds = LocalBall::query()
+                ->where('striker_member_id', $member->id)
+                ->orWhere('non_striker_member_id', $member->id)
+                ->orWhere('bowler_member_id', $member->id)
+                ->distinct()
+                ->pluck('local_match_id');
+
+            $unverifiedMatches = $matchIds->isNotEmpty()
+                ? LocalMatch::with(['teamA', 'teamB', 'tournament'])
+                    ->whereIn('id', $matchIds)
+                    ->orderByDesc('starts_at')
+                    ->orderByDesc('id')
+                    ->limit(30)
+                    ->get()
+                : collect();
+
+            $profileUrl = $member->playerProfileUrl();
+            $seoData = [
+                'title' => ($member->player_name ?: 'Player') . ' — Player Profile | CricWire',
+                'description' => 'View ' . ($member->player_name ?: 'player') . ' cricket stats and matches on CricWire.',
+                'canonical' => $profileUrl,
+            ];
+
+            return view('livewire.pages.local-player-unverified', [
+                'member' => $member,
+                'profileUrl' => $profileUrl,
+                'unverifiedStats' => [
+                    'matches' => $matchIds->count(),
+                    'runs' => (int) ($batRow->runs ?? 0),
+                    'wickets' => (int) $wickets,
+                    'fours' => (int) ($batRow->fours ?? 0),
+                    'sixes' => (int) ($batRow->sixes ?? 0),
+                ],
+                'unverifiedMatches' => $unverifiedMatches,
+            ])->title($seoData['title'])->layoutData(['seoData' => $seoData]);
+        }
+
         $player = User::findOrFail($this->playerId);
 
         // Strictly hide phone, email, and auth secrets from everyone (including friends)
@@ -476,7 +591,7 @@ class LocalPlayerShow extends Component
         $seoData = [
             'title' => "{$player->name} — Player Profile | CricWire",
             'description' => "View {$player->name}'s cricket profile, stats, teams, trophies and titles on CricWire.",
-            'canonical' => route('local-cricket.players.show', ['identifier' => $player->captain_username ?: $player->id]),
+            'canonical' => $player->playerProfileUrl(),
         ];
 
         return view('livewire.pages.local-player-show', [

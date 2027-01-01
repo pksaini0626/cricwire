@@ -276,6 +276,34 @@ class User extends Authenticatable implements FilamentUser
         return \Illuminate\Support\Facades\Storage::disk('public')->url($path);
     }
 
+    public function playerDistrictSlug(): string
+    {
+        return \Illuminate\Support\Str::slug($this->city ?: 'india') ?: 'india';
+    }
+
+    public function playerNameSlug(): string
+    {
+        return \Illuminate\Support\Str::slug($this->name ?: 'player') ?: 'player';
+    }
+
+    public function playerProfileUrl(): string
+    {
+        return route('local-cricket.players.show.seo', [
+            'district' => $this->playerDistrictSlug(),
+            'playername' => $this->playerNameSlug(),
+            'id' => $this->id,
+        ]);
+    }
+
+    public function scorerProfileUrl(): string
+    {
+        return route('local-cricket.scorer.show.seo', [
+            'district' => $this->playerDistrictSlug(),
+            'scorername' => $this->playerNameSlug(),
+            'id' => $this->id,
+        ]);
+    }
+
     public function hasUploadedAvatar(): bool
     {
         return \App\Services\ProfileCompletionService::hasUploadedPhoto($this);

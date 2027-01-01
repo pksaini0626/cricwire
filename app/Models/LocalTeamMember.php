@@ -61,4 +61,31 @@ class LocalTeamMember extends Model
     {
         return $this->belongsTo(User::class, 'user_id');
     }
+
+    public function playerDistrictSlug(): string
+    {
+        $city = $this->user?->city ?: ($this->team?->city ?: 'india');
+
+        return \Illuminate\Support\Str::slug($city) ?: 'india';
+    }
+
+    public function playerNameSlug(): string
+    {
+        $name = $this->user?->name ?: ($this->player_name ?: 'player');
+
+        return \Illuminate\Support\Str::slug($name) ?: 'player';
+    }
+
+    public function playerProfileUrl(): string
+    {
+        if ($this->user) {
+            return $this->user->playerProfileUrl();
+        }
+
+        return route('local-cricket.players.show.seo', [
+            'district' => $this->playerDistrictSlug(),
+            'playername' => $this->playerNameSlug(),
+            'id' => 'm' . $this->id,
+        ]);
+    }
 }

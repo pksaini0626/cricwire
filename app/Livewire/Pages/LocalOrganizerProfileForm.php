@@ -36,6 +36,8 @@ class LocalOrganizerProfileForm extends Component
     public string $facebook_url = '';
     public $avatarPhoto = null;
     public ?string $existingAvatar = null;
+    public $bannerPhoto = null;
+    public ?string $existingBanner = null;
 
     public function mount(): void
     {
@@ -62,6 +64,7 @@ class LocalOrganizerProfileForm extends Component
             $this->youtube_url = (string) ($profile->youtube_url ?? '');
             $this->facebook_url = (string) ($profile->facebook_url ?? '');
             $this->existingAvatar = $profile->avatar;
+            $this->existingBanner = $profile->banner_path;
         } else {
             $this->display_name = (string) $user->name;
         }
@@ -99,6 +102,7 @@ class LocalOrganizerProfileForm extends Component
             'youtube_url' => ['nullable', 'url', 'max:255'],
             'facebook_url' => ['nullable', 'url', 'max:255'],
             'avatarPhoto' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'bannerPhoto' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
         ], [
             'username.unique' => 'This username is already taken. Please choose another.',
             'username.regex' => 'Username can only contain letters, numbers and underscores.',
@@ -120,13 +124,24 @@ class LocalOrganizerProfileForm extends Component
             $this->avatarPhoto = null;
         }
 
+        $bannerPath = $profile?->banner_path;
+        if ($this->bannerPhoto) {
+            $newBannerPath = $this->bannerPhoto->store('organizer-banners', 'public');
+            if ($bannerPath && !Str::startsWith($bannerPath, ['http://', 'https://'])) {
+                Storage::disk('public')->delete($bannerPath);
+            }
+            $bannerPath = $newBannerPath;
+            $this->bannerPhoto = null;
+        }
+
         $data = [
             'username' => $username,
             'display_name' => trim($this->display_name),
             'avatar' => $avatar,
+            'banner_path' => $bannerPath,
             'state_id' => $this->stateId,
             'city_id' => $this->cityId,
-            'show_district' => $this->show_district,
+            'show_district' => true,
             'about' => $this->about !== '' ? trim($this->about) : null,
             'contact_number' => $this->contact_number !== '' ? trim($this->contact_number) : null,
             'whatsapp_number' => $this->whatsapp_number !== '' ? trim($this->whatsapp_number) : null,

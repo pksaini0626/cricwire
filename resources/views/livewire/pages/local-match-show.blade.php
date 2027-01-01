@@ -26,9 +26,20 @@
     }
 
     $istDate = $match->starts_at ? $match->starts_at->copy()->timezone('Asia/Kolkata') : null;
-    $formattedDateShort = $istDate ? $istDate->format('d M Y, h:i A') : 'Date TBA';
+    $nowIst = now()->timezone('Asia/Kolkata');
+    if ($istDate) {
+        if ($istDate->isSameDay($nowIst)) {
+            $formattedDateShort = 'Today, ' . $istDate->format('h:i A');
+        } elseif ($istDate->isSameDay($nowIst->copy()->subDay())) {
+            $formattedDateShort = 'Yesterday, ' . $istDate->format('h:i A');
+        } else {
+            $formattedDateShort = $istDate->format('d M Y, h:i A');
+        }
+    } else {
+        $formattedDateShort = 'Date TBA';
+    }
     $formattedDateFull = $istDate ? ($istDate->format('D, d M Y') . ' · ' . $istDate->format('h:i A') . ' IST') : 'TBA';
-    $locationShort = collect([$match->ground_name, $match->city])->filter()->implode(', ') ?: 'Venue TBA';
+    $locationShort = $match->city ?: ($match->ground_city ?: 'Venue TBA');
     $cityState = collect([$match->city, $match->state])->filter()->unique()->implode(', ') ?: 'TBA';
 
     $isTossDone = $match->toss_status === \App\Models\LocalMatch::TOSS_COMPLETED && $match->toss_winner_team_id;
@@ -74,8 +85,17 @@
         return ['label' => (string) $r, 'class' => 'bg-slate-100 text-slate-800 border border-slate-200'];
     };
 
-    $activeScorerName = $match->scorer?->name ?? ($match->scorers->first()?->user?->name ?? null);
-    $organiserName = $match->organizer?->name ?? $match->creator?->name ?? null;
+    $activeScorerUser = $match->scorer ?? ($match->scorers->first()?->user ?? null);
+    $activeScorerName = $activeScorerUser?->name ?? null;
+    $activeScorerUrl = $activeScorerUser?->scorerProfileUrl() ?? null;
+    $organiserUser = $match->organizer ?? $match->creator ?? null;
+    $organiserProfile = $organiserUser?->organizerProfile;
+    $organiserName = ($organiserProfile && $organiserProfile->is_active)
+        ? ($organiserProfile->display_name ?: $organiserUser?->name)
+        : ($organiserUser?->name ?? null);
+    $organiserUrl = ($organiserProfile && $organiserProfile->is_active)
+        ? $organiserProfile->publicUrl()
+        : ($organiserUser?->playerProfileUrl() ?? null);
     $allMatchMembers = collect($match->teamA?->members ?? [])->concat($match->teamB?->members ?? []);
     $playerUrl = function (?string $playerName) use ($allMatchMembers): ?string {
         $needle = strtolower(trim((string) $playerName));
@@ -85,9 +105,7 @@
             $n2 = strtolower(trim((string) ($m->user?->name ?? '')));
             return $n1 === $needle || $n2 === $needle;
         });
-        if (! $member) return null;
-        $identifier = $member->user?->username ?: ($member->user_id ?: $member->id);
-        return $identifier ? route('local-cricket.players.show', ['identifier' => $identifier]) : null;
+        return $member ? $member->playerProfileUrl() : null;
     };
     $authUser = auth()->user();
     $isAssignedScorer = $authUser && (
@@ -97,11 +115,11 @@
     $canManageScorer = $this->canEditVenue;
 
     $officials = collect([
-        ['name' => $activeScorerName, 'role' => 'Scorer'],
-        ['name' => $match->umpire_1, 'role' => 'Umpire 1'],
-        ['name' => $match->umpire_2, 'role' => 'Umpire 2'],
-        ['name' => $match->reserve_umpire, 'role' => 'Reserve Umpire'],
-        ['name' => $organiserName, 'role' => 'Organiser'],
+        ['name' => $activeScorerName, 'role' => 'Scorer', 'url' => $activeScorerUrl],
+        ['name' => $match->umpire_1, 'role' => 'Umpire 1', 'url' => null],
+        ['name' => $match->umpire_2, 'role' => 'Umpire 2', 'url' => null],
+        ['name' => $match->reserve_umpire, 'role' => 'Reserve Umpire', 'url' => null],
+        ['name' => $organiserName, 'role' => 'Organiser', 'url' => $organiserUrl],
     ])->filter(fn ($o) => filled($o['name']))->values();
 @endphp
 
@@ -262,12 +280,38 @@
 
                 {{-- 1. CLEAN WHITE SCORE HEADER CARD (CricHeroes Style) --}}
                 <section class="bg-white border border-slate-200 rounded-2xl shadow-xs overflow-hidden">
-                    <div class="p-4 sm:p-5 space-y-3">
+                    <div class="relative overflow-hidden bg-gradient-to-br from-emerald-50/60 via-white to-teal-50/50">
+                        {{-- Subtle light cricket background watermark --}}
+                        <div class="pointer-events-none absolute inset-0 overflow-hidden select-none" aria-hidden="true">
+                            <svg class="absolute -right-8 -top-10 w-80 h-80 text-emerald-700 opacity-[0.07]" viewBox="0 0 320 320" fill="none" stroke="currentColor">
+                                {{-- Outfield & 30-yard circle --}}
+                                <ellipse cx="185" cy="175" rx="132" ry="102" stroke-width="2" />
+                                <ellipse cx="185" cy="175" rx="84" ry="62" stroke-width="1.5" stroke-dasharray="6 6" />
+                                {{-- Pitch strip --}}
+                                <rect x="171" y="138" width="28" height="74" rx="2" stroke-width="1.5" fill="currentColor" fill-opacity="0.18" />
+                                <line x1="164" y1="146" x2="206" y2="146" stroke-width="1.5" />
+                                <line x1="164" y1="204" x2="206" y2="204" stroke-width="1.5" />
+                            </svg>
+                            <svg class="absolute right-4 bottom-0 w-28 h-28 text-teal-800 opacity-[0.06]" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                                {{-- Stumps & bails --}}
+                                <line x1="68" y1="36" x2="68" y2="108" stroke-width="4" />
+                                <line x1="82" y1="36" x2="82" y2="108" stroke-width="4" />
+                                <line x1="96" y1="36" x2="96" y2="108" stroke-width="4" />
+                                <line x1="66" y1="33" x2="82" y2="33" stroke-width="3" />
+                                <line x1="82" y1="33" x2="98" y2="33" stroke-width="3" />
+                                {{-- Cricket ball & trajectory arc --}}
+                                <path d="M12 96 Q 38 48 64 42" stroke-width="2" stroke-dasharray="4 4" />
+                                <circle cx="38" cy="78" r="11" fill="currentColor" fill-opacity="0.22" stroke-width="2.5" />
+                                <path d="M31 71 Q 38 78 45 85" stroke-width="1.5" stroke-dasharray="2.5 2.5" />
+                            </svg>
+                        </div>
+
+                        <div class="relative z-10 p-4 sm:p-5 space-y-3">
                         {{-- Series / Ground / Status / Share Icon --}}
                         <div class="flex items-start justify-between gap-3">
                             <div class="min-w-0 space-y-1">
                                 <div class="flex items-center flex-wrap gap-x-2 gap-y-1">
-                                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-teal-700">
+                                    <span class="text-[10px] font-bold uppercase tracking-wider text-teal-700 leading-tight">
                                         @if($match->isTournament())
                                             {{ $match->tournament?->name ?? 'Tournament Match' }}
                                         @else
@@ -292,12 +336,12 @@
 
                             <div class="flex items-center gap-2 shrink-0" x-data="{ copied: false }">
                                 @if($isLiveNow)
-                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-600 text-white text-[11px] font-bold uppercase tracking-wide">
+                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-bold uppercase tracking-wide leading-tight">
                                         <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>
                                         Live
                                     </span>
                                 @elseif($isCompleted)
-                                    <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-emerald-600 text-white text-[11px] font-bold uppercase tracking-wide">
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-bold uppercase tracking-wide leading-tight">
                                         Completed
                                     </span>
                                 @else
@@ -323,10 +367,13 @@
                             </div>
                         </div>
 
-                        {{-- Toss / Delay Line (hide toss result on header once live scoring starts; shown in Info tab) --}}
-                        @if((!$isLiveNow && ($isTossDone || $match->status === \App\Models\LocalMatch::STATUS_SCHEDULED)) || $delayLine)
+                        {{-- Toss / Delay Line (hide toss result on header once live or completed; shown in Info tab) --}}
+                        @php
+                            $showTossInHeader = ! $isLiveNow && ! $isCompleted;
+                        @endphp
+                        @if(($showTossInHeader && ($isTossDone || $match->status === \App\Models\LocalMatch::STATUS_SCHEDULED)) || $delayLine)
                             <div class="text-xs text-slate-600">
-                                @if(!$isLiveNow)
+                                @if($showTossInHeader)
                                     @if($isTossDone)
                                         <span>Toss: <span class="font-semibold text-slate-800">{{ $tossWinnerName }}</span> won the toss and opted to {{ $tossDecisionLabel }}.</span>
                                     @elseif($match->status === \App\Models\LocalMatch::STATUS_SCHEDULED)
@@ -334,7 +381,7 @@
                                     @endif
                                 @endif
                                 @if($delayLine)
-                                    <span class="block {{ !$isLiveNow ? 'mt-1' : '' }} text-amber-700 font-medium">{{ $delayLine }}</span>
+                                    <span class="block {{ $showTossInHeader ? 'mt-1' : '' }} text-amber-700 font-medium">{{ $delayLine }}</span>
                                 @endif
                             </div>
                         @endif
@@ -348,9 +395,16 @@
                             {{-- Team A --}}
                             <div class="flex items-center justify-between gap-3">
                                 <div class="flex items-center gap-2.5 min-w-0">
-                                    <div class="w-8 h-8 rounded-full bg-slate-900 text-white text-[11px] font-bold flex items-center justify-center shrink-0">
-                                        {{ strtoupper(substr($match->teamA?->name ?? 'A', 0, 2)) }}
-                                    </div>
+                                    @if(!empty($match->teamA?->logo_path))
+                                        <img src="{{ asset('storage/' . ltrim($match->teamA->logo_path, '/')) }}"
+                                             alt="{{ $match->teamA?->name ?? 'Team A' }}"
+                                             class="w-8 h-8 rounded-full object-cover border border-slate-200 bg-white shrink-0"
+                                             loading="lazy">
+                                    @else
+                                        <div class="w-8 h-8 rounded-full bg-slate-900 text-white text-[11px] font-bold flex items-center justify-center shrink-0">
+                                            {{ strtoupper(substr($match->teamA?->name ?? 'A', 0, 2)) }}
+                                        </div>
+                                    @endif
                                     <span class="text-base sm:text-lg font-semibold truncate {{ $bWon ? 'text-slate-500' : 'text-slate-900' }}">
                                         {{ $match->teamA?->name ?? 'Team A' }}
                                     </span>
@@ -372,9 +426,16 @@
                             {{-- Team B --}}
                             <div class="flex items-center justify-between gap-3">
                                 <div class="flex items-center gap-2.5 min-w-0">
-                                    <div class="w-8 h-8 rounded-full bg-teal-700 text-white text-[11px] font-bold flex items-center justify-center shrink-0">
-                                        {{ strtoupper(substr($match->teamB?->name ?? 'B', 0, 2)) }}
-                                    </div>
+                                    @if(!empty($match->teamB?->logo_path))
+                                        <img src="{{ asset('storage/' . ltrim($match->teamB->logo_path, '/')) }}"
+                                             alt="{{ $match->teamB?->name ?? 'Team B' }}"
+                                             class="w-8 h-8 rounded-full object-cover border border-slate-200 bg-white shrink-0"
+                                             loading="lazy">
+                                    @else
+                                        <div class="w-8 h-8 rounded-full bg-teal-700 text-white text-[11px] font-bold flex items-center justify-center shrink-0">
+                                            {{ strtoupper(substr($match->teamB?->name ?? 'B', 0, 2)) }}
+                                        </div>
+                                    @endif
                                     <span class="text-base sm:text-lg font-semibold truncate {{ $aWon ? 'text-slate-500' : 'text-slate-900' }}">
                                         {{ $match->teamB?->name ?? 'Team B' }}
                                     </span>
@@ -409,6 +470,7 @@
                                 Match starting soon &middot; {{ $tossWinnerName }} to {{ $match->toss_decision === 'bowl' ? 'bowl' : 'bat' }} first.
                             </div>
                         @endif
+                        </div>
                     </div>
 
                     {{-- Underline Navigation Tabs (Attached to header, CricHeroes style) --}}
@@ -1157,22 +1219,36 @@
 
                 {{-- 2. Match Officials Card (CricHeroes style with avatars) --}}
                 <section class="bg-white border border-slate-200 rounded-2xl shadow-xs overflow-hidden">
-                    <div class="px-4 py-3 border-b border-slate-200 text-sm font-bold text-slate-900">Match Officials</div>
+                    <div class="px-4 py-3 border-b border-slate-200 text-sm font-medium text-slate-900">Match Officials</div>
                     <div class="divide-y divide-slate-100">
                         @forelse($officials as $off)
                             @php
                                 $oParts = preg_split('/\s+/', trim($off['name']));
                                 $oInit = strtoupper(substr($oParts[0] ?? 'O', 0, 1) . (isset($oParts[1]) ? substr($oParts[1], 0, 1) : ''));
+                                $offUrl = $off['url'] ?? null;
                             @endphp
-                            <div class="px-4 py-2.5 flex items-center gap-3">
-                                <div class="w-9 h-9 rounded-full bg-slate-900 text-white text-xs font-bold flex items-center justify-center shrink-0">
-                                    {{ $oInit }}
+                            @if($offUrl)
+                                <a href="{{ $offUrl }}" wire:navigate class="px-4 py-2.5 flex items-center gap-3 hover:bg-slate-50 transition group">
+                                    <div class="w-9 h-9 rounded-full bg-slate-900 text-white text-xs font-medium flex items-center justify-center shrink-0">
+                                        {{ $oInit }}
+                                    </div>
+                                    <div class="min-w-0 flex-1">
+                                        <div class="text-sm font-normal text-slate-900 group-hover:text-teal-700 truncate transition">{{ $off['name'] }}</div>
+                                        <div class="text-xs font-normal text-slate-500">{{ $off['role'] }}</div>
+                                    </div>
+                                    <svg class="w-4 h-4 text-slate-400 group-hover:text-teal-700 shrink-0 transition" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                                </a>
+                            @else
+                                <div class="px-4 py-2.5 flex items-center gap-3">
+                                    <div class="w-9 h-9 rounded-full bg-slate-900 text-white text-xs font-medium flex items-center justify-center shrink-0">
+                                        {{ $oInit }}
+                                    </div>
+                                    <div class="min-w-0">
+                                        <div class="text-sm font-normal text-slate-900 truncate">{{ $off['name'] }}</div>
+                                        <div class="text-xs font-normal text-slate-500">{{ $off['role'] }}</div>
+                                    </div>
                                 </div>
-                                <div class="min-w-0">
-                                    <div class="text-sm font-bold text-slate-900 truncate">{{ $off['name'] }}</div>
-                                    <div class="text-xs text-slate-500">{{ $off['role'] }}</div>
-                                </div>
-                            </div>
+                            @endif
                         @empty
                             <div class="px-4 py-4 text-xs text-slate-500">Officials to be announced.</div>
                         @endforelse

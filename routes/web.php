@@ -163,7 +163,7 @@ Route::get('/local-cricket/dashboard', function (\Illuminate\Http\Request $reque
     return redirect()->to($target, 302);
 })->name('local-cricket.dashboard');
 
-// Public Players Directory & Profile
+// Public Players Directory & Profile (legacy route redirects to canonical /local-cricket/{district}/{playername}/{id})
 Route::get('/local-cricket/players', App\Livewire\Pages\LocalPlayerIndex::class)
     ->name('local-cricket.players.index');
 Route::get('/local-cricket/player/{identifier}', App\Livewire\Pages\LocalPlayerShow::class)
@@ -233,8 +233,16 @@ Route::get('/local-cricket/organizer/edit', App\Livewire\Pages\LocalOrganizerPro
     ->middleware('auth')
     ->name('local-cricket.organizer.edit');
 
+Route::get('/local-cricket/organizer/{district}/{organizerName}/{id}', App\Livewire\Pages\LocalOrganizerShow::class)
+    ->where('id', '\d+')
+    ->name('local-cricket.organizer.show.seo');
+
 Route::get('/local-cricket/organizer/{username}', App\Livewire\Pages\LocalOrganizerShow::class)
     ->name('local-cricket.organizer.show');
+
+Route::get('/local-cricket/scorer/{district}/{scorername}/{id}', App\Livewire\Pages\LocalScorerShow::class)
+    ->where('id', '\d+')
+    ->name('local-cricket.scorer.show.seo');
 
 Route::get('/local-cricket/join-team/{token}', App\Livewire\Pages\LocalTeamJoin::class)
     ->middleware('auth')
@@ -280,6 +288,12 @@ Route::get('/local-cricket/scorer-preview', function () {
         ->view('local-cricket.scorer-preview')
         ->header('X-Robots-Tag', 'noindex, nofollow');
 })->name('local-cricket.scorer-preview');
+
+// Canonical SEO Player Profile URL (verified user id or unverified member m{id})
+// Must remain below all fixed 3-segment /local-cricket/... routes.
+Route::get('/local-cricket/{district}/{playername}/{id}', App\Livewire\Pages\LocalPlayerShow::class)
+    ->where('id', '(\d+|m\d+)')
+    ->name('local-cricket.players.show.seo');
 
 // Legal & Informational Pages
 Route::view('/privacy-policy', 'legal.privacy', ['title' => 'Privacy Policy & Disclaimers | Cricwire'])->name('privacy.policy');

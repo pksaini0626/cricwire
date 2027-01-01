@@ -158,8 +158,8 @@ class LocalMatchShow extends Component
     {
         return LocalMatch::with([
             'tournament.teams',
-            'organizer',
-            'creator',
+            'organizer.organizerProfile',
+            'creator.organizerProfile',
             'teamA.members.user',
             'teamB.members.user',
             'teamACaptain',

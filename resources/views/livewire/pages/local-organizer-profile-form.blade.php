@@ -7,6 +7,23 @@
         </div>
 
         <form wire:submit="save" class="bg-white border border-slate-200 rounded-xl shadow-sm p-5 space-y-5">
+            {{-- Banner photo --}}
+            <div class="space-y-2">
+                <label class="block text-xs font-medium text-slate-700">Profile banner</label>
+                <div class="relative h-32 sm:h-40 rounded-xl overflow-hidden border border-slate-200 bg-slate-100">
+                    @if($bannerPhoto)
+                        <img src="{{ $bannerPhoto->temporaryUrl() }}" alt="Banner preview" class="w-full h-full object-cover" />
+                    @elseif($existingBanner)
+                        <img src="{{ \Illuminate\Support\Str::startsWith($existingBanner, ['http://', 'https://']) ? $existingBanner : \Illuminate\Support\Facades\Storage::disk('public')->url($existingBanner) }}" alt="Current banner" class="w-full h-full object-cover" />
+                    @else
+                        <img src="{{ asset('images/local-cricket/default-player-banner.jpg') }}" alt="Default banner" class="w-full h-full object-cover opacity-80" />
+                    @endif
+                </div>
+                <input type="file" wire:model="bannerPhoto" accept="image/jpeg,image/png,image/webp" class="block w-full text-sm text-slate-600" />
+                <div wire:loading wire:target="bannerPhoto" class="text-xs text-slate-500">Uploading banner...</div>
+                @error('bannerPhoto') <div class="text-xs text-red-600">{{ $message }}</div> @enderror
+            </div>
+
             <div class="flex items-center gap-4">
                 @if($avatarPhoto)
                     <img src="{{ $avatarPhoto->temporaryUrl() }}" alt="Avatar preview" class="w-16 h-16 rounded-full object-cover border border-slate-200" />
@@ -42,12 +59,9 @@
             </div>
 
             <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Location</label>
+                <label class="block text-xs font-medium text-slate-700 mb-1">Location (State &amp; District)</label>
                 <livewire:components.state-city-selector :stateId="$stateId" :cityId="$cityId" :required="false" />
-                <label class="inline-flex items-center gap-2 mt-3 text-sm text-slate-700">
-                    <input type="checkbox" wire:model="show_district" class="rounded border-slate-300" />
-                    Show district (city) on public profile
-                </label>
+                <p class="mt-2 text-xs text-slate-500">Your state and district are shown publicly on your organizer profile so local players and scorers can find you.</p>
             </div>
 
             <div>
