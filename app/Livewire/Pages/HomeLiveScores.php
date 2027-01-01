@@ -565,19 +565,30 @@ class HomeLiveScores extends Component
         });
 
         $myActiveChallenges = collect();
+        $myChallengeMatches = [];
         if (Auth::check()) {
             $myActiveChallenges = \App\Models\TeamChallenge::query()
-                ->with(['fromTeam', 'toTeam', 'localMatch'])
+                ->with(['challengerTeam', 'opponentTeam'])
                 ->where('created_by_user_id', Auth::id())
                 ->whereIn('status', ['open', 'pending', 'accepted'])
                 ->orderByDesc('updated_at')
                 ->limit(3)
                 ->get();
+
+            if ($myActiveChallenges->isNotEmpty()) {
+                $myChallengeMatches = \App\Models\LocalMatch::query()
+                    ->where('source_type', \App\Models\LocalMatch::SOURCE_CHALLENGE)
+                    ->whereIn('source_id', $myActiveChallenges->pluck('id')->all())
+                    ->get()
+                    ->keyBy('source_id')
+                    ->all();
+            }
         }
 
         return view('livewire.pages.home-live-scores', [
             'activeTab' => $this->activeTab,
             'myActiveChallenges' => $myActiveChallenges,
+            'myChallengeMatches' => $myChallengeMatches,
             'liveCount' => count($liveMatches),
             'localCount' => $localMatches->count(),
             'userCity' => $userCity,

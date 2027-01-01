@@ -316,10 +316,10 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
                     @foreach($myActiveChallenges as $ch)
                         @php
-                            $linkedMatch = $ch->localMatch;
+                            $linkedMatch = ($myChallengeMatches ?? [])[$ch->id] ?? null;
                             $targetUrl = $linkedMatch
-                                ? route('local-cricket.matches.show', $linkedMatch)
-                                : route('local-cricket.challenges.show', $ch);
+                                ? route('local-cricket.matches.show', $linkedMatch->id)
+                                : route('local-cricket.challenges.show', $ch->id);
                             $nextLabel = $linkedMatch ? 'Go to Match →' : 'Open Challenge →';
                             $statusBadge = match($ch->status) {
                                 'accepted' => 'bg-emerald-600 text-white',
@@ -336,7 +336,7 @@
                                     @endif
                                 </div>
                                 <div class="mt-1 text-xs font-bold text-slate-900 truncate">
-                                    {{ $ch->fromTeam?->name ?? 'Your Team' }} vs {{ $ch->toTeam?->name ?? 'Open Opponent' }}
+                                    {{ $ch->challengerTeam?->name ?? 'Your Team' }} vs {{ $ch->opponentTeam?->name ?? 'Open Opponent' }}
                                 </div>
                             </div>
                             <a href="{{ $targetUrl }}" wire:navigate class="shrink-0 rounded-lg bg-emerald-600 hover:bg-emerald-700 px-3 py-1.5 text-[11px] font-bold text-white transition">
