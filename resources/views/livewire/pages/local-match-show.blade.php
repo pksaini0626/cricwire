@@ -1242,6 +1242,12 @@
                             <input type="time" wire:model="venue_time" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
                             @error('venue_time') <span class="text-[11px] text-rose-600">{{ $message }}</span> @enderror
                         </div>
+                        <div class="col-span-2">
+                            <button type="button" wire:click="setVenueInstant" wire:loading.attr="disabled"
+                                    class="w-full rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 px-3 py-2 text-xs font-bold text-emerald-800 transition cursor-pointer">
+                                ⚡ Start Instant (Set Current Date &amp; Time)
+                            </button>
+                        </div>
                         <div>
                             <label class="block text-xs text-slate-600 mb-1">Ground Name *</label>
                             <input type="text" wire:model="ground_name" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">

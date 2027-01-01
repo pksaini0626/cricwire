@@ -553,6 +553,14 @@ class LocalMatchShow extends Component
         }
     }
 
+    public function setVenueInstant(): void
+    {
+        $now = Carbon::now('Asia/Kolkata')->addMinutes(2);
+        $this->venue_date = $now->format('Y-m-d');
+        $this->venue_time = $now->format('H:i');
+        $this->resetErrorBag(['venue_date', 'venue_time']);
+    }
+
     public function saveVenue(): void
     {
         abort_unless($this->canEditVenue, 403);
@@ -575,7 +583,7 @@ class LocalMatchShow extends Component
 
         $startsAtIst = Carbon::parse($this->venue_date . ' ' . $this->venue_time, 'Asia/Kolkata');
 
-        if ($this->match->status === LocalMatch::STATUS_VENUE_PENDING && $startsAtIst->lt(Carbon::now('Asia/Kolkata'))) {
+        if ($this->match->status === LocalMatch::STATUS_VENUE_PENDING && $startsAtIst->lt(Carbon::now('Asia/Kolkata')->subMinutes(5))) {
             throw ValidationException::withMessages([
                 'venue_date' => 'Match date and time cannot be in the past.',
             ]);

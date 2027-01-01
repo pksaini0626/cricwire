@@ -260,7 +260,8 @@
     @php
         $districtLabel = trim((string) ($openMatchCity ?? $userCity ?? ''));
         $liveDistrictMatches = ($localMatches ?? collect())->filter(function ($lm) {
-            return strtolower((string) ($lm->status ?? '')) === 'live';
+            $st = strtolower((string) ($lm->status ?? ''));
+            return $st === 'live' || ($st === 'scheduled' && ($lm->toss_status ?? '') === 'completed');
         })->values();
     @endphp
     @if($liveDistrictMatches->isNotEmpty())
@@ -272,12 +273,23 @@
                 </span>
                 @foreach($liveDistrictMatches as $lm)
                     @php
-                        $lmInning = $lm->innings?->sortByDesc('innings_number')->first();
-                        $lmScore = $lmInning ? ($lmInning->total_runs . '/' . $lmInning->wickets . ' (' . $lmInning->overs_display . ')') : 'Live';
+                        $lmIsLive = strtolower((string) ($lm->status ?? '')) === 'live';
+                        $lmInning = $lmIsLive ? $lm->innings?->sortByDesc('innings_number')->first() : null;
+                        if ($lmIsLive && $lmInning) {
+                            $lmBadge = $lmInning->total_runs . '/' . $lmInning->wickets . ' (' . $lmInning->overs_display . ')';
+                        } elseif (($lm->toss_status ?? '') === 'completed') {
+                            $tw = (int) $lm->toss_winner_team_id === (int) $lm->team_a_id
+                                ? ($lm->teamA?->short_name ?? $lm->teamA?->name ?? 'Team A')
+                                : ($lm->teamB?->short_name ?? $lm->teamB?->name ?? 'Team B');
+                            $td = ($lm->toss_decision ?? 'bat') === 'bowl' ? 'bowl' : 'bat';
+                            $lmBadge = "Toss: {$tw} ({$td})";
+                        } else {
+                            $lmBadge = 'Live';
+                        }
                     @endphp
                     <a href="{{ route('local-cricket.matches.show', $lm->id) }}" wire:navigate class="inline-flex items-center gap-2 hover:text-emerald-300 transition shrink-0">
                         <span class="font-bold">{{ $lm->teamA?->name ?? 'Team A' }} vs {{ $lm->teamB?->name ?? 'Team B' }}</span>
-                        <span class="text-emerald-400 font-mono font-bold">{{ $lmScore }}</span>
+                        <span class="{{ $lmIsLive ? 'text-emerald-400' : 'text-amber-300' }} font-mono font-bold">{{ $lmBadge }}</span>
                         @if(!$loop->last)
                             <span class="text-slate-600">•</span>
                         @endif
