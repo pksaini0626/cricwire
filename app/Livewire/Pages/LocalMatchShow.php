@@ -406,7 +406,12 @@ class LocalMatchShow extends Component
 
     public function saveTossResult(): void
     {
-        abort_unless($this->canEditVenue, 403);
+        $user = Auth::user();
+        $isAssignedScorer = $user && (
+            (int) $this->match->scorer_id === (int) $user->id
+            || $this->match->scorers()->where('user_id', $user->id)->exists()
+        );
+        abort_unless($this->canEditVenue || $isAssignedScorer, 403);
 
         $this->validate([
             'toss_winner_team_id' => ['required', 'integer', 'in:' . implode(',', array_filter([$this->match->team_a_id, $this->match->team_b_id]))],

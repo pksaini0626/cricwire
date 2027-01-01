@@ -257,6 +257,36 @@
         };
     @endphp
 
+    @php
+        $districtLabel = trim((string) ($openMatchCity ?? $userCity ?? ''));
+        $liveDistrictMatches = ($localMatches ?? collect())->filter(function ($lm) {
+            return strtolower((string) ($lm->status ?? '')) === 'live';
+        })->values();
+    @endphp
+    @if($liveDistrictMatches->isNotEmpty())
+        <div class="bg-slate-900 text-white border-b border-emerald-500/40 overflow-hidden">
+            <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2 flex items-center gap-3 overflow-x-auto whitespace-nowrap text-xs">
+                <span class="inline-flex items-center gap-1.5 rounded-full bg-rose-600 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider shrink-0">
+                    <span class="h-1.5 w-1.5 rounded-full bg-white animate-pulse"></span>
+                    Live{{ $districtLabel !== '' ? ' in ' . $districtLabel : '' }}
+                </span>
+                @foreach($liveDistrictMatches as $lm)
+                    @php
+                        $lmInning = $lm->innings?->sortByDesc('innings_number')->first();
+                        $lmScore = $lmInning ? ($lmInning->total_runs . '/' . $lmInning->wickets . ' (' . $lmInning->overs_display . ')') : 'Live';
+                    @endphp
+                    <a href="{{ route('local-cricket.matches.show', $lm->id) }}" wire:navigate class="inline-flex items-center gap-2 hover:text-emerald-300 transition shrink-0">
+                        <span class="font-bold">{{ $lm->teamA?->name ?? 'Team A' }} vs {{ $lm->teamB?->name ?? 'Team B' }}</span>
+                        <span class="text-emerald-400 font-mono font-bold">{{ $lmScore }}</span>
+                        @if(!$loop->last)
+                            <span class="text-slate-600">•</span>
+                        @endif
+                    </a>
+                @endforeach
+            </div>
+        </div>
+    @endif
+
     @include('partials.home.hero')
 
     @if(auth()->check() && isset($myActiveChallenges) && $myActiveChallenges->isNotEmpty())

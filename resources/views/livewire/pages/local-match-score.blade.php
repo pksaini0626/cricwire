@@ -588,6 +588,76 @@
         </div>
     @endif
 
+    {{-- First Declare Toss Blocking Modal (Prevents scoring before toss/start) --}}
+    @if ($match->status === 'scheduled' && $match->toss_status !== 'completed')
+        <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
+            <div class="w-full max-w-md rounded-2xl border border-amber-300 bg-white p-5 space-y-4 shadow-2xl">
+                <div>
+                    <span class="inline-block rounded-full bg-amber-100 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-800">Step 1 of 2</span>
+                    <h3 class="mt-1.5 text-lg font-black text-slate-900">Declare Toss to Start Match</h3>
+                    <p class="mt-1 text-xs text-slate-600">{{ $match->teamA?->name }} vs {{ $match->teamB?->name }} — Toss declare kiye bina scoring start nahi ho sakti.</p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Toss Winner</label>
+                        <select wire:model="tossWinnerTeamId" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm text-slate-900">
+                            <option value="{{ $match->team_a_id }}">{{ $match->teamA?->name }}</option>
+                            <option value="{{ $match->team_b_id }}">{{ $match->teamB?->name }}</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Decision</label>
+                        <select wire:model="tossDecision" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm text-slate-900">
+                            <option value="bat">Bat First</option>
+                            <option value="bowl">Bowl First</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button type="button" wire:click="saveToss" wire:loading.attr="disabled"
+                        class="w-full cursor-pointer rounded-xl bg-emerald-600 px-4 py-3 text-sm font-black text-white hover:bg-emerald-700 transition">
+                    Save Toss &amp; Continue to Start Match
+                </button>
+            </div>
+        </div>
+    @endif
+
+    {{-- First Declare Toss Blocking Modal (Prevents scoring before toss/start) --}}
+    @if ($match->status === 'scheduled' && $match->toss_status !== 'completed')
+        <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
+            <div class="w-full max-w-md rounded-2xl border border-amber-300 bg-white p-5 space-y-4 shadow-2xl">
+                <div>
+                    <span class="inline-block rounded-full bg-amber-100 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-800">Step 1 of 2</span>
+                    <h3 class="mt-1.5 text-lg font-black text-slate-900">Declare Toss to Start Match</h3>
+                    <p class="mt-1 text-xs text-slate-600">{{ $match->teamA?->name }} vs {{ $match->teamB?->name }} — Toss declare kiye bina scoring start nahi ho sakti.</p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Toss Winner</label>
+                        <select wire:model="tossWinnerTeamId" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm text-slate-900">
+                            <option value="{{ $match->team_a_id }}">{{ $match->teamA?->name }}</option>
+                            <option value="{{ $match->team_b_id }}">{{ $match->teamB?->name }}</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Decision</label>
+                        <select wire:model="tossDecision" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm text-slate-900">
+                            <option value="bat">Bat First</option>
+                            <option value="bowl">Bowl First</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button type="button" wire:click="saveToss" wire:loading.attr="disabled"
+                        class="w-full cursor-pointer rounded-xl bg-emerald-600 px-4 py-3 text-sm font-black text-white hover:bg-emerald-700 transition">
+                    Save Toss &amp; Continue to Start Match
+                </button>
+            </div>
+        </div>
+    @endif
+
     {{-- More Actions Bottom-Sheet --}}
     @if ($showMoreSheet)
         <div class="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 p-0 sm:p-4" wire:click.self="$set('showMoreSheet', false)">
@@ -599,17 +669,17 @@
 
                 <div class="space-y-2">
                     <button type="button" wire:click="openMatchUpdateModal()" class="w-full text-left px-4 py-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-sm font-bold text-emerald-700 transition">
-                        ðŸ“¢ Add Match Update
+                        📢 Add Match Update
                         <span class="block text-[11px] font-normal text-slate-600">Rain, light issue, injury, innings break or general info</span>
                     </button>
 
                     <button type="button" wire:click="$set('showMidOverBowlerModal', true); $set('showMoreSheet', false)" class="w-full text-left px-4 py-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-sm font-bold text-slate-900 transition">
-                        ðŸ”„ Bowler Change (Mid-Over)
+                        🔄 Bowler Change (Mid-Over)
                         <span class="block text-[11px] font-normal text-slate-600">Replace current bowler without losing balls bowled</span>
                     </button>
 
                     <button type="button" wire:click="setLiveBreakStatus('innings_break')" class="w-full text-left px-4 py-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-sm font-bold text-amber-700 transition">
-                        â¸ï¸ Innings Break
+                        ⏸️ Innings Break
                     </button>
 
                     <button type="button" wire:click="setLiveBreakStatus('rain_delay')" class="w-full text-left px-4 py-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-sm font-bold text-sky-700 transition">

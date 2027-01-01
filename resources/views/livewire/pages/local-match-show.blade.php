@@ -454,12 +454,27 @@
                                 Manage Scorer
                             </button>
                         @endif
+                        @if(($this->canEditVenue || $isAssignedScorer) && !$isTossDone && in_array($match->status, [\App\Models\LocalMatch::STATUS_SCHEDULED, \App\Models\LocalMatch::STATUS_VENUE_PENDING], true))
+                            <button type="button" wire:click="$set('showTossForm', true)" class="px-3.5 py-2 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold transition cursor-pointer">
+                                Record Toss
+                            </button>
+                        @endif
                         @if(($this->timingPermissions['start_late'] ?? false))
                             <button type="button" wire:click="startMatch" wire:loading.attr="disabled" class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
                                 Start Match
                             </button>
                         @endif
                     </section>
+                    @if($actionError)
+                        <div role="alert" class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs font-semibold text-rose-700">
+                            {{ $actionError }}
+                        </div>
+                    @endif
+                    @if($actionSuccess)
+                        <div role="status" class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-semibold text-emerald-700">
+                            {{ $actionSuccess }}
+                        </div>
+                    @endif
                 @endif
 
                 {{-- 2. TAB CONTENTS --}}
@@ -1164,6 +1179,45 @@
     </main>
 
     {{-- Preserved Modals: Venue Form, Scorer Panel, Ball Note Modal, Match Update Modal --}}
+    @if($showTossForm)
+        <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" wire:click.self="$set('showTossForm', false)">
+            <div class="w-full max-w-md rounded-2xl bg-white border border-slate-200 p-5 space-y-4 shadow-xl">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-base font-bold text-slate-900">Record Toss</h3>
+                    <button type="button" wire:click="$set('showTossForm', false)" class="text-slate-500 hover:text-slate-900 font-bold">✕</button>
+                </div>
+                <form wire:submit="saveTossResult" class="space-y-3 text-sm">
+                    @if($errors->any())
+                        <div class="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700">
+                            {{ $errors->first() }}
+                        </div>
+                    @endif
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Toss Winner</label>
+                        <select wire:model="toss_winner_team_id" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                            <option value="">Select team</option>
+                            <option value="{{ $match->team_a_id }}">{{ $match->teamA?->name }}</option>
+                            <option value="{{ $match->team_b_id }}">{{ $match->teamB?->name }}</option>
+                        </select>
+                        @error('toss_winner_team_id') <span class="text-[11px] text-rose-600">{{ $message }}</span> @enderror
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Decision</label>
+                        <select wire:model="toss_decision" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                            <option value="bat">Bat First</option>
+                            <option value="bowl">Bowl First</option>
+                        </select>
+                        @error('toss_decision') <span class="text-[11px] text-rose-600">{{ $message }}</span> @enderror
+                    </div>
+                    <div class="flex justify-end gap-2 pt-2">
+                        <button type="button" wire:click="$set('showTossForm', false)" class="px-4 py-2 rounded-lg border border-slate-300 text-xs font-semibold text-slate-700">Cancel</button>
+                        <button type="submit" wire:loading.attr="disabled" class="px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold cursor-pointer">Save Toss</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    @endif
+
     @if($showVenueForm)
         <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" wire:click.self="$set('showVenueForm', false)">
             <div class="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl bg-white border border-slate-200 p-5 space-y-3 shadow-xl">
@@ -1172,14 +1226,41 @@
                     <button type="button" wire:click="$set('showVenueForm', false)" class="text-slate-500 hover:text-slate-900 font-bold">✕</button>
                 </div>
                 <form wire:submit="saveVenue" class="space-y-3 text-sm">
+                    @if($errors->any())
+                        <div class="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700">
+                            {{ $errors->first() }}
+                        </div>
+                    @endif
                     <div class="grid grid-cols-2 gap-3">
                         <div>
-                            <label class="block text-xs text-slate-600 mb-1">Ground Name</label>
-                            <input type="text" wire:model="ground_name" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                            <label class="block text-xs text-slate-600 mb-1">Match Date *</label>
+                            <input type="date" wire:model="venue_date" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                            @error('venue_date') <span class="text-[11px] text-rose-600">{{ $message }}</span> @enderror
                         </div>
                         <div>
-                            <label class="block text-xs text-slate-600 mb-1">Ground Address</label>
+                            <label class="block text-xs text-slate-600 mb-1">Match Time *</label>
+                            <input type="time" wire:model="venue_time" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                            @error('venue_time') <span class="text-[11px] text-rose-600">{{ $message }}</span> @enderror
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-600 mb-1">Ground Name *</label>
+                            <input type="text" wire:model="ground_name" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                            @error('ground_name') <span class="text-[11px] text-rose-600">{{ $message }}</span> @enderror
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-600 mb-1">Ground Address *</label>
                             <input type="text" wire:model="ground_address" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                            @error('ground_address') <span class="text-[11px] text-rose-600">{{ $message }}</span> @enderror
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-600 mb-1">State *</label>
+                            <input type="text" wire:model="venue_state" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                            @error('venue_state') <span class="text-[11px] text-rose-600">{{ $message }}</span> @enderror
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-600 mb-1">City *</label>
+                            <input type="text" wire:model="venue_city" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                            @error('venue_city') <span class="text-[11px] text-rose-600">{{ $message }}</span> @enderror
                         </div>
                         <div>
                             <label class="block text-xs text-slate-600 mb-1">Umpire 1</label>
@@ -1192,7 +1273,7 @@
                     </div>
                     <div class="flex justify-end gap-2 pt-2">
                         <button type="button" wire:click="$set('showVenueForm', false)" class="px-4 py-2 rounded-lg border border-slate-300 text-xs font-semibold text-slate-700">Cancel</button>
-                        <button type="submit" class="px-4 py-2 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold">Save Venue</button>
+                        <button type="submit" wire:loading.attr="disabled" class="px-4 py-2 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold cursor-pointer">Save Venue</button>
                     </div>
                 </form>
             </div>
