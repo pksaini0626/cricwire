@@ -164,7 +164,10 @@ class LocalCricketNoteService
             ]);
         });
 
-        return $ball->fresh();
+        $fresh = $ball->fresh();
+        app(LocalMatchLiveSnapshotService::class)->publishLiveUpdate($match->fresh(), 'ball_note');
+
+        return $fresh;
     }
 
     public function deleteBallNote(LocalMatch $match, LocalBall $ball, User $user, bool $preferScorer = true): LocalBall
@@ -204,7 +207,10 @@ class LocalCricketNoteService
             }
         });
 
-        return $ball->fresh();
+        $fresh = $ball->fresh();
+        app(LocalMatchLiveSnapshotService::class)->publishLiveUpdate($match->fresh(), 'ball_note');
+
+        return $fresh;
     }
 
     public function saveMatchUpdate(LocalMatch $match, User $user, string $type, ?string $rawMessage, ?int $editingUpdateId = null, bool $preferScorer = true): LocalMatchUpdate
@@ -246,14 +252,17 @@ class LocalCricketNoteService
                 ]);
             });
 
-            return $update->fresh();
+            $fresh = $update->fresh();
+            app(LocalMatchLiveSnapshotService::class)->publishLiveUpdate($match->fresh(), 'match_update');
+
+            return $fresh;
         }
 
         $lastBallId = LocalBall::where('local_match_id', $match->id)
             ->orderByDesc('id')
             ->value('id');
 
-        return DB::transaction(function () use ($match, $user, $role, $type, $cleanMessage, $lastBallId, $typeLabel) {
+        $created = DB::transaction(function () use ($match, $user, $role, $type, $cleanMessage, $lastBallId, $typeLabel) {
             $update = LocalMatchUpdate::create([
                 'local_match_id' => $match->id,
                 'type' => $type,
@@ -272,6 +281,10 @@ class LocalCricketNoteService
 
             return $update;
         });
+
+        app(LocalMatchLiveSnapshotService::class)->publishLiveUpdate($match->fresh(), 'match_update');
+
+        return $created;
     }
 
     public function deleteMatchUpdate(LocalMatch $match, LocalMatchUpdate $update, User $user, bool $preferScorer = true): void
@@ -304,6 +317,8 @@ class LocalCricketNoteService
                 'created_at' => now(),
             ]);
         });
+
+        app(LocalMatchLiveSnapshotService::class)->publishLiveUpdate($match->fresh(), 'match_update');
     }
 
     /**

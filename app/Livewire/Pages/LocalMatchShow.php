@@ -137,6 +137,12 @@ class LocalMatchShow extends Component
             }
         } else {
             $this->match = $this->loadMatchQuery()->findOrFail($id);
+
+            // Redirect plain /local-cricket/match/{id} to the SEO-friendly canonical URL when available.
+            if ($this->match->public_id) {
+                $this->redirect($this->match->canonicalUrl(), navigate: false);
+                return;
+            }
         }
 
         $this->match = app(LocalMatchScorecardService::class)->lazyAutoConfirmIfElapsed($this->match);

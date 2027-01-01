@@ -196,7 +196,33 @@ class LocalMatchScore extends Component
             $this->strikerName = str_replace(' (Unverified)', '', $lastBall->striker_name ?: 'Striker');
             $this->nonStrikerName = str_replace(' (Unverified)', '', $lastBall->non_striker_name ?: 'Non-Striker');
             $this->bowlerName = str_replace(' (Unverified)', '', $lastBall->bowler_name ?: 'Bowler');
+
+            // Apply post-ball strike rotation so page refresh keeps the correct batter on strike.
+            $isLegalLastBall = ! in_array($lastBall->extra_type, ['wide', 'noball'], true);
+            $isOverEnd = $isLegalLastBall && (int) $lastBall->ball_in_over === 6;
+
+            if ($this->shouldSwapStrikeAfterBall((int) $lastBall->runs, $lastBall->extra_type, $isOverEnd)) {
+                [$this->strikerMemberId, $this->nonStrikerMemberId] = [$this->nonStrikerMemberId, $this->strikerMemberId];
+                [$this->strikerName, $this->nonStrikerName] = [$this->nonStrikerName, $this->strikerName];
+            }
+
+            if ($isOverEnd) {
+                $this->lastOverBowlerMemberId = $lastBall->bowler_member_id;
+            }
         }
+    }
+
+    /**
+     * Cricket strike rotation rules engine:
+     * - Odd runs scored (1, 3, 5... including additional runs on WD/NB and runs on B/LB) rotate strike.
+     * - Even runs (0, 2, 4, 6... including WD+0, WD+2, NB+0, NB+2, B+2, LB+2) do NOT rotate strike.
+     * - At end of a legal over (ball 6), batters also switch ends (cancels out an odd-run swap on ball 6).
+     */
+    private function shouldSwapStrikeAfterBall(int $runs, ?string $extraType, bool $isOverEnd): bool
+    {
+        $oddRunSwap = ($runs % 2) === 1;
+
+        return $isOverEnd ? ! $oddRunSwap : $oddRunSwap;
     }
 
     public function heartbeat(): void
@@ -591,6 +617,14 @@ class LocalMatchScore extends Component
         }
 
         if (
+            $this->isMemberDismissedInCurrentInnings((int) $this->selectStrikerId)
+            || $this->isMemberDismissedInCurrentInnings((int) $this->selectNonStrikerId)
+        ) {
+            session()->flash('error', 'A dismissed batter cannot be selected to bat again in this innings.');
+            return;
+        }
+
+        if (
             ! $this->isMemberAllowedForTeam((int) $this->selectStrikerId, (int) $this->inning->batting_team_id)
             || ! $this->isMemberAllowedForTeam((int) $this->selectNonStrikerId, (int) $this->inning->batting_team_id)
             || ! $this->isMemberAllowedForTeam((int) $this->selectBowlerId, (int) $this->inning->bowling_team_id)
@@ -668,6 +702,17 @@ class LocalMatchScore extends Component
             }
             if ((int) $this->newBatsmanMemberId === (int) $dismissedId) {
                 session()->flash('error', 'Next batter cannot be the same as the dismissed batter.');
+                return;
+            }
+            $otherEndId = ($this->outPlayer === 'non_striker' && $this->wicketType === 'Run Out')
+                ? $this->strikerMemberId
+                : $this->nonStrikerMemberId;
+            if ($otherEndId && (int) $this->newBatsmanMemberId === (int) $otherEndId) {
+                session()->flash('error', 'This batter is already batting at the other end.');
+                return;
+            }
+            if ($this->inning && $this->isMemberDismissedInCurrentInnings((int) $this->newBatsmanMemberId)) {
+                session()->flash('error', 'This batter is already out in this innings. Select a fresh batter.');
                 return;
             }
             if ($this->inning && ! $this->isMemberAllowedForTeam((int) $this->newBatsmanMemberId, (int) $this->inning->batting_team_id)) {
@@ -780,6 +825,10 @@ class LocalMatchScore extends Component
             'updated_at' => now()->toIso8601String(),
         ], now()->addHours(12));
 
+        $this->match->update(['is_paused' => true]);
+        $this->match->refresh();
+        app(\App\Services\LocalMatchLiveSnapshotService::class)->publishLiveUpdate($this->match, 'status');
+
         $this->showMoreSheet = false;
         $this->showInjuryOptions = false;
         session()->flash('success', "Status updated: {$label}");
@@ -798,6 +847,14 @@ class LocalMatchScore extends Component
             return;
         }
 
+        if ($this->inning && $this->isMemberDismissedInCurrentInnings((int) $this->retireReplacementMemberId)) {
+            session()->flash('error', 'A dismissed batter cannot replace a retired batter.');
+            return;
+        }
+        if (in_array((int) $this->retireReplacementMemberId, array_filter([(int) $this->strikerMemberId, (int) $this->nonStrikerMemberId]), true)) {
+            session()->flash('error', 'Selected player is already batting.');
+            return;
+        }
         if ($this->inning && ! $this->isMemberAllowedForTeam((int) $this->retireReplacementMemberId, (int) $this->inning->batting_team_id)) {
             session()->flash('error', 'Replacement batter must belong to the locked Playing Squad.');
             return;
@@ -825,8 +882,14 @@ class LocalMatchScore extends Component
         }
 
         $this->match->update(['is_paused' => true]);
+        Cache::put("local_match_live_status:{$this->match->id}", [
+            'type' => 'paused',
+            'label' => 'Match Paused',
+            'updated_at' => now()->toIso8601String(),
+        ], now()->addHours(12));
         $this->match->refresh();
-        session()->flash('success', 'Match paused (Rain/Drinks).');
+        app(\App\Services\LocalMatchLiveSnapshotService::class)->publishLiveUpdate($this->match, 'status');
+        session()->flash('success', 'Match paused (Rain/Drinks/Injury).');
     }
 
     public function resumeMatch(): void
@@ -835,8 +898,10 @@ class LocalMatchScore extends Component
             return;
         }
 
+        $this->match->update(['is_paused' => false]);
         Cache::forget("local_match_live_status:{$this->match->id}");
         $this->match->refresh();
+        app(\App\Services\LocalMatchLiveSnapshotService::class)->publishLiveUpdate($this->match, 'status');
         session()->flash('success', 'Match resumed.');
     }
 
@@ -951,8 +1016,11 @@ class LocalMatchScore extends Component
         app(\App\Services\LocalMatchLiveSnapshotService::class)->publishLiveUpdate($freshMatch, 'ball');
         $this->dispatch('ball-scored');
 
-        // Auto strike rotation on odd runs
-        if ($runs % 2 === 1) {
+        // Apply cricket strike-rotation rules engine (runs + extras + over end)
+        $isOverEnd = $isLegal && $this->inning->legal_balls > 0 && ($this->inning->legal_balls % 6) === 0;
+        $shouldSwap = $this->shouldSwapStrikeAfterBall($runs, $extraType, $isOverEnd);
+
+        if ($shouldSwap) {
             $this->swapStrike();
         }
 
@@ -974,11 +1042,13 @@ class LocalMatchScore extends Component
             return;
         }
 
-        // Over end: swap strike & prompt for next bowler
-        if ($isLegal && $this->inning->legal_balls > 0 && $this->inning->legal_balls % 6 === 0) {
+        // Over end: prompt for next bowler
+        if ($isOverEnd) {
             $this->lastOverBowlerMemberId = $this->bowlerMemberId;
-            $this->swapStrike();
             $this->showBowlerModal = true;
+            session()->flash('success', "Over complete! Strike: {$this->strikerName} *");
+        } elseif ($shouldSwap) {
+            session()->flash('success', "↻ Strike rotated — {$this->strikerName} * now on strike");
         }
     }
 
@@ -1499,6 +1569,18 @@ class LocalMatchScore extends Component
         return 'scorer';
     }
 
+    private function isMemberDismissedInCurrentInnings(int $memberId): bool
+    {
+        if (! $this->inning) {
+            return false;
+        }
+
+        return LocalBall::where('innings_id', $this->inning->id)
+            ->where('is_wicket', true)
+            ->where('dismissed_member_id', $memberId)
+            ->exists();
+    }
+
     private function isMemberAllowedForTeam(int $memberId, int $teamId): bool
     {
         $lockedIds = app(LocalMatchScorecardService::class)->lockedPlayingSquadIds($this->match, $teamId);
@@ -1827,6 +1909,17 @@ class LocalMatchScore extends Component
         $canManageNotes = Auth::check() && app(LocalCricketNoteService::class)->canManageNotes(Auth::user(), $this->match);
         $lastBall = $recentBalls->first();
 
+        $dismissedMemberIds = $this->inning
+            ? LocalBall::where('innings_id', $this->inning->id)
+                ->where('is_wicket', true)
+                ->whereNotNull('dismissed_member_id')
+                ->pluck('dismissed_member_id')
+                ->map(fn ($id) => (int) $id)
+                ->unique()
+                ->values()
+                ->all()
+            : [];
+
         $requiredPlayers = max(1, (int) ($this->match->challenge?->players_per_side ?: $this->match->players_per_side ?: 11));
         $needsSetup = ! $this->inning && in_array($this->match->status, ['scheduled', 'live'], true);
         $needsPlayers = (bool) ($this->inning && (! $this->strikerMemberId || ! $this->nonStrikerMemberId || ! $this->bowlerMemberId));
@@ -1834,6 +1927,7 @@ class LocalMatchScore extends Component
         return view('livewire.pages.local-match-score', [
             'activeScorer' => $activeScorer,
             'isActive' => $isActive,
+            'dismissedMemberIds' => $dismissedMemberIds,
             'needsSetup' => $needsSetup,
             'needsPlayers' => $needsPlayers,
             'requiredPlayers' => $requiredPlayers,

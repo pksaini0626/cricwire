@@ -505,7 +505,10 @@
                         <select wire:model="selectStrikerId" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-900">
                             <option value="">-- Select Striker --</option>
                             @foreach ($battingSquad as $m)
-                                <option value="{{ $m->id }}">{{ $m->player_name ?: $m->user?->name }}</option>
+                                @php $isOut = in_array((int) $m->id, $dismissedMemberIds ?? [], true); @endphp
+                                <option value="{{ $m->id }}" @disabled($isOut) class="{{ $isOut ? 'text-slate-400 bg-slate-100' : '' }}">
+                                    {{ $m->player_name ?: $m->user?->name }}{{ $isOut ? ' (Out)' : '' }}
+                                </option>
                             @endforeach
                         </select>
                     </div>
@@ -514,7 +517,10 @@
                         <select wire:model="selectNonStrikerId" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-900">
                             <option value="">-- Select Non-Striker --</option>
                             @foreach ($battingSquad as $m)
-                                <option value="{{ $m->id }}">{{ $m->player_name ?: $m->user?->name }}</option>
+                                @php $isOut = in_array((int) $m->id, $dismissedMemberIds ?? [], true); @endphp
+                                <option value="{{ $m->id }}" @disabled($isOut) class="{{ $isOut ? 'text-slate-400 bg-slate-100' : '' }}">
+                                    {{ $m->player_name ?: $m->user?->name }}{{ $isOut ? ' (Out)' : '' }}
+                                </option>
                             @endforeach
                         </select>
                     </div>
@@ -583,10 +589,27 @@
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-600 mb-1">New Batter {{ $willBeAllOutModal ? '(All Out)' : '*' }}</label>
+                    @php
+                        $wicketDismissedId = ($outPlayer === 'non_striker' && $wicketType === 'Run Out')
+                            ? (int) $nonStrikerMemberId
+                            : (int) $strikerMemberId;
+                        $otherBattingId = ($outPlayer === 'non_striker' && $wicketType === 'Run Out')
+                            ? (int) $strikerMemberId
+                            : (int) $nonStrikerMemberId;
+                    @endphp
                     <select wire:model.live="newBatsmanMemberId" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-900">
                         <option value="">-- Select Next Batter --</option>
                         @foreach ($battingSquad as $m)
-                            <option value="{{ $m->id }}">{{ $m->player_name ?: $m->user?->name }}</option>
+                            @php
+                                $mId = (int) $m->id;
+                                $mName = $m->player_name ?: $m->user?->name;
+                                $isAlreadyOut = in_array($mId, $dismissedMemberIds ?? [], true) || $mId === $wicketDismissedId;
+                                $isCurrentlyBatting = $mId === $otherBattingId;
+                                $isUnavailable = $isAlreadyOut || $isCurrentlyBatting;
+                            @endphp
+                            <option value="{{ $m->id }}" @disabled($isUnavailable) class="{{ $isUnavailable ? 'text-slate-400 bg-slate-100' : '' }}">
+                                {{ $mName }}{{ $isAlreadyOut ? ' (Out)' : ($isCurrentlyBatting ? ' (Batting)' : '') }}
+                            </option>
                         @endforeach
                     </select>
                 </div>

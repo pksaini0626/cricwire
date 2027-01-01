@@ -226,6 +226,21 @@
             </div>
         @endif
 
+        @php
+            $liveBreakStatus = \Illuminate\Support\Facades\Cache::get("local_match_live_status:{$match->id}");
+            $isMatchPaused = $match->status === \App\Models\LocalMatch::STATUS_LIVE && ($match->is_paused || is_array($liveBreakStatus));
+            $pausedLabel = is_array($liveBreakStatus) ? ($liveBreakStatus['label'] ?? 'Match Paused') : 'Match Paused';
+        @endphp
+        @if($isMatchPaused)
+            <div role="status" class="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 flex items-center gap-2.5 text-amber-900 shadow-xs">
+                <span class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-amber-200 text-amber-900 text-sm font-black">⏸</span>
+                <div class="min-w-0">
+                    <div class="text-xs sm:text-sm font-extrabold">{{ $pausedLabel }} — Play temporarily stopped</div>
+                    <div class="text-[11px] text-amber-800">Scoring will resume shortly. This page updates automatically.</div>
+                </div>
+            </div>
+        @endif
+
         @if($this->showUrgentStartBanner)
             <div class="rounded-xl border border-amber-300 bg-amber-50 p-3 flex flex-col sm:flex-row sm:items-center gap-3">
                 <p class="text-xs sm:text-sm text-amber-900 flex-1">This match has not started and there is no recent update. Post a delay update or start the match.</p>
@@ -252,14 +267,13 @@
                         <div class="flex items-start justify-between gap-3">
                             <div class="min-w-0 space-y-1">
                                 <div class="flex items-center flex-wrap gap-x-2 gap-y-1">
-                                    <span class="text-sm font-bold text-teal-700">
+                                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-teal-700">
                                         @if($match->isTournament())
                                             {{ $match->tournament?->name ?? 'Tournament Match' }}
                                         @else
                                             Challenge Match
                                         @endif
                                     </span>
-                                    <span class="text-xs text-slate-400">({{ $match->match_type ?: ($match->overs . ' Ov') }})</span>
                                 </div>
                                 <div class="flex items-center flex-wrap gap-x-3 gap-y-1 text-xs text-slate-500">
                                     <span class="inline-flex items-center gap-1">
@@ -309,17 +323,21 @@
                             </div>
                         </div>
 
-                        {{-- Toss / Delay Line --}}
-                        <div class="text-xs text-slate-600">
-                            @if($isTossDone)
-                                <span>Toss: <span class="font-semibold text-slate-800">{{ $tossWinnerName }}</span> won the toss and opted to {{ $tossDecisionLabel }}.</span>
-                            @elseif($match->status === \App\Models\LocalMatch::STATUS_SCHEDULED)
-                                <span class="font-semibold text-amber-700">Toss is pending.</span>
-                            @endif
-                            @if($delayLine)
-                                <span class="block mt-1 text-amber-700 font-medium">{{ $delayLine }}</span>
-                            @endif
-                        </div>
+                        {{-- Toss / Delay Line (hide toss result on header once live scoring starts; shown in Info tab) --}}
+                        @if((!$isLiveNow && ($isTossDone || $match->status === \App\Models\LocalMatch::STATUS_SCHEDULED)) || $delayLine)
+                            <div class="text-xs text-slate-600">
+                                @if(!$isLiveNow)
+                                    @if($isTossDone)
+                                        <span>Toss: <span class="font-semibold text-slate-800">{{ $tossWinnerName }}</span> won the toss and opted to {{ $tossDecisionLabel }}.</span>
+                                    @elseif($match->status === \App\Models\LocalMatch::STATUS_SCHEDULED)
+                                        <span class="font-semibold text-amber-700">Toss is pending.</span>
+                                    @endif
+                                @endif
+                                @if($delayLine)
+                                    <span class="block {{ !$isLiveNow ? 'mt-1' : '' }} text-amber-700 font-medium">{{ $delayLine }}</span>
+                                @endif
+                            </div>
+                        @endif
 
                         {{-- Team Score Rows (CricHeroes Big Bold Style) --}}
                         <div class="pt-1 space-y-2.5">
@@ -423,22 +441,39 @@
                     </nav>
                 </section>
 
-                {{-- Result Pending Confirmation Strip (for captains) --}}
+                {{-- Direct Result Banner + Scorecard Verification Window (both captains approval kept for scorecard changes) --}}
                 @if($match->status === \App\Models\LocalMatch::STATUS_PENDING_CONFIRMATION)
-                    <section class="bg-amber-50 border border-amber-200 rounded-2xl p-4 space-y-2.5">
-                        <div class="text-sm font-bold text-amber-900">Result Pending Confirmation</div>
-                        <div class="text-xs text-amber-800">
-                            Captain A: {{ $match->captain_a_confirmed_at ? 'Confirmed' : 'Pending' }} &middot;
-                            Captain B: {{ $match->captain_b_confirmed_at ? 'Confirmed' : 'Pending' }}
+                    <section class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 space-y-2.5">
+                        <div class="flex items-start justify-between gap-3">
+                            <div>
+                                <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Match Result</div>
+                                <div class="mt-0.5 text-sm sm:text-base font-extrabold text-emerald-950">
+                                    {{ $match->result_text ?: 'Match Finished' }}
+                                </div>
+                            </div>
+                            <span class="shrink-0 rounded-full bg-amber-100 border border-amber-300 px-2.5 py-0.5 text-[10px] font-bold text-amber-800">
+                                Scorecard Review Open
+                            </span>
                         </div>
                         @if($this->canConfirmOrDispute)
-                            <div class="flex flex-wrap gap-2 pt-1">
-                                <button type="button" wire:click="confirmResult" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
-                                    Confirm Result
-                                </button>
-                                <button type="button" wire:click="$toggle('showDisputeForm')" class="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">
-                                    Dispute Result
-                                </button>
+                            <div class="pt-2 border-t border-emerald-200/80 space-y-2">
+                                <div class="text-xs text-slate-700">
+                                    Scorecard verification —
+                                    Captain A: <strong class="{{ $match->captain_a_confirmed_at ? 'text-emerald-700' : 'text-amber-700' }}">{{ $match->captain_a_confirmed_at ? 'Approved' : 'Pending' }}</strong> &middot;
+                                    Captain B: <strong class="{{ $match->captain_b_confirmed_at ? 'text-emerald-700' : 'text-amber-700' }}">{{ $match->captain_b_confirmed_at ? 'Approved' : 'Pending' }}</strong>
+                                </div>
+                                <div class="flex flex-wrap gap-2">
+                                    <button type="button" wire:click="confirmResult" class="cursor-pointer px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
+                                        Approve Scorecard
+                                    </button>
+                                    <button type="button" wire:click="$toggle('showDisputeForm')" class="cursor-pointer px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">
+                                        Request Correction / Dispute
+                                    </button>
+                                </div>
+                            </div>
+                        @else
+                            <div class="text-[11px] text-emerald-800/80">
+                                Both captains can review or request scorecard corrections during this window.
                             </div>
                         @endif
                     </section>
