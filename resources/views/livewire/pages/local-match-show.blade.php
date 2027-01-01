@@ -279,7 +279,7 @@
             <div class="lg:col-span-8 space-y-4 min-w-0">
 
                 {{-- 1. CLEAN WHITE SCORE HEADER CARD (CricHeroes Style) --}}
-                <section class="bg-white border border-slate-200 rounded-2xl shadow-xs overflow-hidden">
+                <section class="bg-white border border-slate-200/90 rounded-2xl shadow-md shadow-slate-900/5 overflow-hidden">
                     <div class="relative overflow-hidden bg-gradient-to-br from-emerald-50/60 via-white to-teal-50/50">
                         {{-- Subtle light cricket background watermark --}}
                         <div class="pointer-events-none absolute inset-0 overflow-hidden select-none" aria-hidden="true">
@@ -306,7 +306,7 @@
                             </svg>
                         </div>
 
-                        <div class="relative z-10 p-4 sm:p-5 space-y-3">
+                        <div class="relative z-10 p-5 sm:p-6 space-y-4">
                         {{-- Series / Ground / Status / Share Icon --}}
                         <div class="flex items-start justify-between gap-3">
                             <div class="min-w-0 space-y-1">
@@ -367,22 +367,10 @@
                             </div>
                         </div>
 
-                        {{-- Toss / Delay Line (hide toss result on header once live or completed; shown in Info tab) --}}
-                        @php
-                            $showTossInHeader = ! $isLiveNow && ! $isCompleted;
-                        @endphp
-                        @if(($showTossInHeader && ($isTossDone || $match->status === \App\Models\LocalMatch::STATUS_SCHEDULED)) || $delayLine)
-                            <div class="text-xs text-slate-600">
-                                @if($showTossInHeader)
-                                    @if($isTossDone)
-                                        <span>Toss: <span class="font-semibold text-slate-800">{{ $tossWinnerName }}</span> won the toss and opted to {{ $tossDecisionLabel }}.</span>
-                                    @elseif($match->status === \App\Models\LocalMatch::STATUS_SCHEDULED)
-                                        <span class="font-semibold text-amber-700">Toss is pending.</span>
-                                    @endif
-                                @endif
-                                @if($delayLine)
-                                    <span class="block {{ $showTossInHeader ? 'mt-1' : '' }} text-amber-700 font-medium">{{ $delayLine }}</span>
-                                @endif
+                        {{-- Delay Line only (toss result is never shown inside this card) --}}
+                        @if($delayLine)
+                            <div class="text-xs text-amber-700 font-medium">
+                                {{ $delayLine }}
                             </div>
                         @endif
 
@@ -502,6 +490,13 @@
                         @endif
                     </nav>
                 </section>
+
+                {{-- Show toss result outside the score card once the match has started (hidden when completed) --}}
+                @if($isLiveNow && $isTossDone)
+                    <div class="px-4 py-2.5 rounded-xl bg-white border border-slate-200/80 shadow-xs text-xs text-slate-600">
+                        Toss: <span class="font-medium text-slate-800">{{ $tossWinnerName }}</span> won the toss and opted to {{ $tossDecisionLabel }}.
+                    </div>
+                @endif
 
                 {{-- Direct Result Banner + Scorecard Verification Window (both captains approval kept for scorecard changes) --}}
                 @if($match->status === \App\Models\LocalMatch::STATUS_PENDING_CONFIRMATION)

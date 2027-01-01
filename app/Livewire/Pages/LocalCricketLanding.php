@@ -38,6 +38,9 @@ class LocalCricketLanding extends Component
 {
     // Match & Personal Tabs
     public string $matchTab = 'live';
+    public string $matchSearch = '';
+    public ?int $matchStateId = null;
+    public ?int $matchCityId = null;
     public string $challengeTab = 'received';
     public bool $showPersonalDetails = false;
     public bool $showRoleSelector = false;
@@ -105,6 +108,28 @@ class LocalCricketLanding extends Component
         if (in_array($tab, ['live', 'upcoming', 'recent'], true)) {
             $this->matchTab = $tab;
         }
+    }
+
+    public function updatedMatchStateId(): void
+    {
+        $this->matchCityId = null;
+    }
+
+    public function clearMatchFilters(): void
+    {
+        $this->matchSearch = '';
+        $this->matchStateId = null;
+        $this->matchCityId = null;
+    }
+
+    #[Computed]
+    public function matchCities(): Collection
+    {
+        if (! $this->matchStateId) {
+            return collect();
+        }
+
+        return City::cachedForState($this->matchStateId);
     }
 
     public function setChallengeTab(string $tab): void
@@ -543,40 +568,62 @@ class LocalCricketLanding extends Component
         $district = $this->locationDistrict;
         $state = $this->locationState;
 
-        // 1. Matches Near You (same district -> same state -> All India)
-        $matchesScopeNote = null;
-        $liveMatches = $this->queryMatchesByStatus([LocalMatch::STATUS_LIVE, LocalMatch::STATUS_INNINGS_BREAK, LocalMatch::STATUS_INTERRUPTED], $district, $state, 'desc', function ($w) {
-            $w->orWhere(function ($q) {
-                $q->where('status', LocalMatch::STATUS_SCHEDULED)
-                    ->where('toss_status', LocalMatch::TOSS_COMPLETED)
-                    ->whereNull('actual_start_at');
-            });
-        });
-        $upcomingMatches = $this->queryMatchesByStatus([LocalMatch::STATUS_SCHEDULED, LocalMatch::STATUS_VENUE_PENDING, 'upcoming'], $district, $state, 'asc');
-        $upcomingMatches['items'] = collect($upcomingMatches['items'])
-            ->reject(fn ($m) => $m->isTossDoneStartPending() || $m->isDelayedAwaitingUpdate() || $m->isHiddenFromListings())
-            ->values();
-        $delayedMatches = $this->queryMatchesByStatus([LocalMatch::STATUS_SCHEDULED], $district, $state);
-        $delayedMatches['items'] = collect($delayedMatches['items'])
-            ->filter(fn ($m) => $m->isDelayedAwaitingUpdate() && ! $m->isHiddenFromListings())
-            ->values();
-        $recentMatches = $this->queryMatchesByStatus([
-            LocalMatch::STATUS_COMPLETED,
-            LocalMatch::STATUS_CANCELLED,
-            LocalMatch::STATUS_WALKOVER,
-            LocalMatch::STATUS_NO_RESULT,
-            LocalMatch::STATUS_ABANDONED,
-            LocalMatch::STATUS_EXPIRED,
-        ], $district, $state);
+        // 1. All-India Matches (Live -> Upcoming -> Recent) with Search, State & City filters
+        $filterStateName = $this->matchStateId
+            ? State::cachedAll()->firstWhere('id', (int) $this->matchStateId)?->name
+            : null;
+        $filterCityName = ($this->matchStateId && $this->matchCityId)
+            ? City::cachedForState((int) $this->matchStateId)->firstWhere('id', (int) $this->matchCityId)?->name
+            : null;
 
-        $totalDistrictCount = $liveMatches['exact_count'] + $upcomingMatches['exact_count'] + $recentMatches['exact_count'];
-        if ($district && $totalDistrictCount === 0) {
-            $stateFallbackTotal = $liveMatches['state_count'] + $upcomingMatches['state_count'] + $recentMatches['state_count'];
-            if ($state && $stateFallbackTotal > 0) {
-                $matchesScopeNote = "No matches found in {$district}. Showing matches from {$state}.";
-            } else {
-                $matchesScopeNote = "No matches found in {$this->locationLabel}. Showing matches across India.";
+        $liveMatchesList = $this->queryAllIndiaMatches(
+            [LocalMatch::STATUS_LIVE, LocalMatch::STATUS_INNINGS_BREAK, LocalMatch::STATUS_INTERRUPTED],
+            'starts_at',
+            'desc',
+            $filterStateName,
+            $filterCityName,
+            function ($w) {
+                $w->orWhere(function ($q) {
+                    $q->where('status', LocalMatch::STATUS_SCHEDULED)
+                        ->where('toss_status', LocalMatch::TOSS_COMPLETED)
+                        ->whereNull('actual_start_at');
+                });
             }
+        );
+
+        $upcomingMatchesList = $this->queryAllIndiaMatches(
+            [LocalMatch::STATUS_SCHEDULED, LocalMatch::STATUS_VENUE_PENDING, 'upcoming'],
+            'starts_at',
+            'asc',
+            $filterStateName,
+            $filterCityName
+        )->reject(fn ($m) => $m->isTossDoneStartPending() || $m->isHiddenFromListings())->values();
+
+        $recentMatchesList = $this->queryAllIndiaMatches(
+            [
+                LocalMatch::STATUS_COMPLETED,
+                LocalMatch::STATUS_CANCELLED,
+                LocalMatch::STATUS_WALKOVER,
+                LocalMatch::STATUS_NO_RESULT,
+                LocalMatch::STATUS_ABANDONED,
+                LocalMatch::STATUS_EXPIRED,
+            ],
+            'ended_at',
+            'desc',
+            $filterStateName,
+            $filterCityName
+        );
+
+        $liveMatches = ['items' => $liveMatchesList, 'exact_count' => $liveMatchesList->count(), 'state_count' => $liveMatchesList->count()];
+        $upcomingMatches = ['items' => $upcomingMatchesList, 'exact_count' => $upcomingMatchesList->count(), 'state_count' => $upcomingMatchesList->count()];
+        $delayedMatches = ['items' => collect(), 'exact_count' => 0, 'state_count' => 0];
+        $recentMatches = ['items' => $recentMatchesList, 'exact_count' => $recentMatchesList->count(), 'state_count' => $recentMatchesList->count()];
+
+        $matchesScopeNote = null;
+        if ($filterCityName && $filterStateName) {
+            $matchesScopeNote = "Showing matches in {$filterCityName}, {$filterStateName}.";
+        } elseif ($filterStateName) {
+            $matchesScopeNote = "Showing matches in {$filterStateName}.";
         }
 
         // 2. Players Around You (district first, then state, then All India; public profiles only)
@@ -783,6 +830,50 @@ class LocalCricketLanding extends Component
             'personal' => $personal,
             'testimonials' => $testimonials,
         ])->layoutData(['seoData' => $seoData]);
+    }
+
+    private function queryAllIndiaMatches(
+        array $statuses,
+        string $orderCol,
+        string $dir,
+        ?string $filterStateName,
+        ?string $filterCityName,
+        ?callable $extraWhere = null
+    ): Collection {
+        $search = trim($this->matchSearch);
+
+        $query = LocalMatch::with(['teamA', 'teamB', 'tournament', 'innings'])
+            ->where(function ($w) use ($statuses, $extraWhere) {
+                $w->whereIn('status', $statuses);
+                if ($extraWhere) {
+                    $extraWhere($w);
+                }
+            });
+
+        if ($filterStateName) {
+            $query->where('state', $filterStateName);
+        }
+
+        if ($filterCityName) {
+            $query->where(function ($w) use ($filterCityName) {
+                $w->where('city', $filterCityName)->orWhere('ground_city', $filterCityName);
+            });
+        }
+
+        if ($search !== '') {
+            $like = '%' . $search . '%';
+            $query->where(function ($w) use ($like) {
+                $w->where('ground_name', 'like', $like)
+                    ->orWhere('city', 'like', $like)
+                    ->orWhere('ground_city', 'like', $like)
+                    ->orWhere('state', 'like', $like)
+                    ->orWhereHas('teamA', fn ($tq) => $tq->where('name', 'like', $like))
+                    ->orWhereHas('teamB', fn ($tq) => $tq->where('name', 'like', $like))
+                    ->orWhereHas('tournament', fn ($tq) => $tq->where('name', 'like', $like));
+            });
+        }
+
+        return $query->orderBy($orderCol, $dir)->orderByDesc('id')->take(60)->get();
     }
 
     private function queryMatchesByStatus(array $statuses, ?string $district, ?string $state, string $dir = 'desc', ?callable $extraWhere = null): array
