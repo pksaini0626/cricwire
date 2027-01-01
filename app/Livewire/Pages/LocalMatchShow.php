@@ -810,9 +810,16 @@ class LocalMatchShow extends Component
 
         $this->validate(['assign_scorer_username' => ['required', 'string']]);
 
-        $scorer = User::where('captain_username', trim($this->assign_scorer_username))->first();
-        if (! $scorer || ! $scorer->hasRole('scorer')) {
-            $this->actionError = 'Enter a valid username with the scorer role.';
+        $identifier = trim($this->assign_scorer_username);
+        $scorer = User::where('captain_username', $identifier)
+            ->orWhere('email', $identifier)
+            ->first();
+        if (! $scorer) {
+            $this->actionError = 'No user found with that username or email.';
+            return;
+        }
+        if (! $scorer->hasRole('scorer')) {
+            $this->actionError = 'This user does not have the scorer role. Use the Invite Link with PIN instead.';
             return;
         }
 

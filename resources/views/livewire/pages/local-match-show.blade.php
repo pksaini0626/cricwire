@@ -1199,22 +1199,149 @@
         </div>
     @endif
 
-    @if($showScorerPanel)
-        <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" wire:click.self="$set('showScorerPanel', false)">
-            <div class="w-full max-w-md rounded-2xl bg-white border border-slate-200 p-5 space-y-3 shadow-xl">
-                <div class="flex items-center justify-between">
-                    <h3 class="text-base font-bold text-slate-900">Manage Scorer</h3>
-                    <button type="button" wire:click="$set('showScorerPanel', false)" class="text-slate-500 hover:text-slate-900 font-bold">✕</button>
+    @if($showScorerPanel && $this->canEditVenue)
+        <div
+            x-data="{
+                init() { document.body.classList.add('overflow-hidden'); },
+                destroy() { document.body.classList.remove('overflow-hidden'); }
+            }"
+            wire:click.self="$set('showScorerPanel', false)"
+            @keydown.escape.window="$wire.set('showScorerPanel', false)"
+            class="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/60 backdrop-blur-xs p-0 sm:p-4"
+        >
+            <div class="w-full max-w-lg max-h-[90vh] flex flex-col rounded-t-2xl sm:rounded-2xl bg-white border border-slate-200 shadow-2xl overflow-hidden">
+                {{-- Header --}}
+                <div class="shrink-0 flex items-center justify-between px-4 sm:px-5 py-3.5 border-b border-slate-200 bg-slate-50">
+                    <div class="flex items-center gap-2">
+                        <h3 class="text-base font-bold text-slate-900">Manage Scorer</h3>
+                        <span class="rounded-full bg-emerald-100 text-emerald-800 px-2 py-0.5 text-[11px] font-bold">
+                            {{ $match->scorers->count() }} / 2
+                        </span>
+                    </div>
+                    <button type="button" wire:click="$set('showScorerPanel', false)" aria-label="Close"
+                            class="w-9 h-9 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 flex items-center justify-center text-lg font-bold cursor-pointer">
+                        ×
+                    </button>
                 </div>
-                <div class="text-xs text-slate-600">
-                    Current Scorer: <strong class="text-slate-900">{{ $activeScorerName ?: 'None assigned' }}</strong>
+
+                {{-- Body --}}
+                <div class="flex-1 overflow-y-auto px-4 sm:px-5 py-4 space-y-4">
+                    @if($actionError)
+                        <div class="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700">
+                            {{ $actionError }}
+                        </div>
+                    @endif
+                    @if($actionSuccess)
+                        <div class="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700">
+                            {{ $actionSuccess }}
+                        </div>
+                    @endif
+
+                    {{-- Self Assign Option --}}
+                    <label class="flex items-center gap-2.5 text-sm text-slate-700 cursor-pointer select-none rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5">
+                        <input type="checkbox" wire:model="assignSelfAsScorer" wire:click="toggleSelfAsScorer" class="rounded border-slate-400 bg-white text-emerald-600 focus:ring-emerald-500">
+                        <span class="font-semibold">Assign yourself as a scorer</span>
+                    </label>
+
+                    {{-- Currently Assigned Scorers --}}
+                    <div class="space-y-2">
+                        <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Assigned Scorers</div>
+                        @forelse($match->scorers as $sc)
+                            <div class="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm">
+                                <div class="min-w-0">
+                                    <div class="font-semibold text-slate-900 truncate">{{ $sc->user?->name ?? 'Unknown' }}</div>
+                                    <div class="text-[11px] text-slate-500">{{ ucfirst($sc->scorer_role ?? 'scorer') }}{{ $sc->user?->email ? ' • ' . $sc->user->email : '' }}</div>
+                                </div>
+                                <button type="button" wire:click="removeScorer({{ $sc->id }})" wire:loading.attr="disabled"
+                                        class="shrink-0 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-700 hover:bg-rose-100 cursor-pointer">
+                                    Remove
+                                </button>
+                            </div>
+                        @empty
+                            <div class="rounded-xl border border-dashed border-slate-300 bg-slate-50 px-3 py-2.5 text-xs text-slate-500">
+                                No scorer assigned yet.
+                            </div>
+                        @endforelse
+                    </div>
+
+                    {{-- Assign by Username or Email --}}
+                    <div class="space-y-1.5 border-t border-slate-200 pt-3">
+                        <label class="block text-xs font-bold text-slate-700">Assign by Username or Email</label>
+                        <div class="flex gap-2">
+                            <input type="text" wire:model="assign_scorer_username" placeholder="Username or email" class="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                            <button type="button" wire:click="assignScorer" wire:loading.attr="disabled" class="px-4 py-2 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold cursor-pointer">
+                                Assign
+                            </button>
+                        </div>
+                        @error('assign_scorer_username') <span class="text-xs text-rose-700">{{ $message }}</span> @enderror
+                    </div>
+
+                    {{-- Invite Link & 4-Digit PIN + WhatsApp Share --}}
+                    <div class="space-y-2.5 border-t border-slate-200 pt-3">
+                        <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Invite Link &amp; WhatsApp Share</div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                            <div>
+                                <label class="block text-xs text-slate-600 mb-1">4-Digit Secret PIN (optional)</label>
+                                <input type="text" maxlength="4" wire:model="scorer_invite_pin" placeholder="e.g. 4829" class="w-full rounded-lg bg-slate-50 border border-slate-300 px-3 py-2 text-sm text-slate-900 tracking-widest">
+                                @error('scorer_invite_pin') <span class="text-xs text-rose-700">{{ $message }}</span> @enderror
+                            </div>
+                            <div class="sm:col-span-2 flex flex-wrap items-end gap-2">
+                                <button type="button" wire:click="generateScorerInvite" wire:loading.attr="disabled" class="w-full sm:w-auto px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-bold transition cursor-pointer">
+                                    {{ $match->scorer_invite_token ? 'Update PIN / Invite Link' : 'Generate Scorer Invite Link' }}
+                                </button>
+                                @if($match->scorer_invite_pin)
+                                    <button type="button" wire:click="regenerateScorerPin" wire:loading.attr="disabled" class="w-full sm:w-auto px-4 py-2 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-slate-900 text-sm font-semibold transition cursor-pointer">
+                                        Regenerate PIN
+                                    </button>
+                                @endif
+                            </div>
+                        </div>
+
+                        @if($match->scorer_invite_token && $match->scorer_invite_pin)
+                            @php
+                                $inviteUrl = route('local-cricket.scorer-invite', ['token' => $match->scorer_invite_token]);
+                                $waText = urlencode("You are invited to be a Scorer for {$match->teamA?->name} vs {$match->teamB?->name} on CricWire.\nOpen Link: {$inviteUrl}\n4-Digit Secret PIN: {$match->scorer_invite_pin}");
+                            @endphp
+                            <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-2" x-data="{ copied: false }">
+                                <div class="text-xs text-slate-600 break-all">
+                                    <span class="font-semibold text-slate-700">Invite Link:</span> {{ $inviteUrl }}
+                                </div>
+                                <div class="text-xs text-slate-600">
+                                    4-Digit Secret PIN: <span class="text-amber-700 font-bold tracking-widest text-sm">{{ $match->scorer_invite_pin }}</span>
+                                </div>
+                                @if($match->scorer_pin_expires_at)
+                                    <div class="text-[11px] text-slate-500">
+                                        Expires: {{ $match->scorer_pin_expires_at->format('d M Y, h:i A') }}
+                                    </div>
+                                @endif
+                                <div class="flex flex-wrap gap-2 pt-1">
+                                    <button
+                                        type="button"
+                                        x-on:click="navigator.clipboard.writeText(@js("Scorer Invite: {$inviteUrl} | PIN: {$match->scorer_invite_pin}")); copied = true; setTimeout(() => copied = false, 2000)"
+                                        class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-slate-900 text-xs font-semibold transition cursor-pointer"
+                                    >
+                                        <span x-text="copied ? 'Copied!' : 'Copy Link & PIN'"></span>
+                                    </button>
+                                    <a
+                                        href="https://wa.me/?text={{ $waText }}"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition inline-flex items-center gap-1"
+                                    >
+                                        Share on WhatsApp
+                                    </a>
+                                </div>
+                            </div>
+                        @endif
+                    </div>
                 </div>
-                <div class="flex gap-2">
-                    <input type="text" wire:model="assign_scorer_username" placeholder="Username or email" class="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm">
-                    <button type="button" wire:click="assignScorer" class="px-4 py-2 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold">Assign</button>
-                </div>
-                <div class="flex justify-end pt-2">
-                    <button type="button" wire:click="$set('showScorerPanel', false)" class="px-4 py-2 rounded-lg border border-slate-300 text-xs font-semibold text-slate-700">Close</button>
+
+                {{-- Sticky Footer --}}
+                <div class="shrink-0 flex items-center justify-end gap-2 px-4 sm:px-5 py-3 border-t border-slate-200 bg-slate-50">
+                    <button type="button" wire:click="$set('showScorerPanel', false)"
+                            class="min-h-[40px] px-5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition cursor-pointer">
+                        Done
+                    </button>
                 </div>
             </div>
         </div>

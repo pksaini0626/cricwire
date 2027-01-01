@@ -259,6 +259,54 @@
 
     @include('partials.home.hero')
 
+    @if(auth()->check() && isset($myActiveChallenges) && $myActiveChallenges->isNotEmpty())
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-4">
+            <div class="rounded-2xl border border-emerald-200 bg-emerald-50/70 px-4 py-3 shadow-sm">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                    <div class="flex items-center gap-2">
+                        <span class="inline-flex h-2 w-2 rounded-full bg-emerald-500"></span>
+                        <h2 class="text-xs font-extrabold uppercase tracking-wider text-emerald-900">Your Active Challenges</h2>
+                    </div>
+                    <a href="{{ route('local-cricket.challenges.my') }}" wire:navigate class="text-xs font-bold text-emerald-700 hover:text-emerald-900 hover:underline">
+                        View All My Challenges →
+                    </a>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                    @foreach($myActiveChallenges as $ch)
+                        @php
+                            $linkedMatch = $ch->localMatch;
+                            $targetUrl = $linkedMatch
+                                ? route('local-cricket.matches.show', $linkedMatch)
+                                : route('local-cricket.challenges.show', $ch);
+                            $nextLabel = $linkedMatch ? 'Go to Match →' : 'Open Challenge →';
+                            $statusBadge = match($ch->status) {
+                                'accepted' => 'bg-emerald-600 text-white',
+                                'open' => 'bg-amber-100 text-amber-800 border border-amber-300',
+                                default => 'bg-slate-200 text-slate-700',
+                            };
+                        @endphp
+                        <div class="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5">
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="rounded-full px-2 py-0.5 text-[10px] font-bold uppercase {{ $statusBadge }}">{{ $ch->status }}</span>
+                                    @if($linkedMatch)
+                                        <span class="text-[10px] font-semibold text-slate-500">Match Ready</span>
+                                    @endif
+                                </div>
+                                <div class="mt-1 text-xs font-bold text-slate-900 truncate">
+                                    {{ $ch->fromTeam?->name ?? 'Your Team' }} vs {{ $ch->toTeam?->name ?? 'Open Opponent' }}
+                                </div>
+                            </div>
+                            <a href="{{ $targetUrl }}" wire:navigate class="shrink-0 rounded-lg bg-emerald-600 hover:bg-emerald-700 px-3 py-1.5 text-[11px] font-bold text-white transition">
+                                {{ $nextLabel }}
+                            </a>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+        </section>
+    @endif
+
     <!-- Main Application Shell -->
     <div class="cricket-shell pb-28 md:pb-16">
 
@@ -267,30 +315,6 @@
 
             <!-- MAIN COLUMN: Match Stage (Left, 8-cols on desktop) -->
             <main class="cricket-stage">
-
-                @if(app()->environment('local') || (auth()->check() && (auth()->user()->is_admin ?? false)))
-                <!-- Local Mode Banner (Debug/Admin only) -->
-                <div 
-                    x-show="isLocal && !hasAutoPollParam" 
-                    x-cloak 
-                    class="cricket-hero-bar"
-                >
-                    <div class="flex items-center gap-2.5">
-                        <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-amber-500/15 border border-amber-500/30 text-amber-300">
-                            Developer Mode
-                        </span>
-                        <span class="text-xs text-[#94A3B8]">Auto-polling paused locally to preserve API quota. Click Sync to fetch live data.</span>
-                    </div>
-                    <button 
-                        type="button" 
-                        @click="refreshOnce()" 
-                        :disabled="isRefreshing" 
-                        class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-medium text-xs shadow-sm hover:shadow-md transition active:scale-95 disabled:opacity-50 shrink-0"
-                    >
-                        <span x-text="isRefreshing ? 'Refreshing...' : 'Refresh Once'">Refresh Once</span>
-                    </button>
-                </div>
-                @endif
 
                 <!-- Match Feed Hub Header + Segmented Filter Tabs -->
                 <div id="matches-hub" class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 bg-white p-2.5 sm:p-3 rounded-xl border border-slate-200 shadow-xs">
