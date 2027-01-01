@@ -6,9 +6,6 @@
 <section class="rounded-2xl bg-white border border-slate-200/90 shadow-sm overflow-hidden" x-data="{ tab: 't20' }">
     <div class="flex items-center justify-between gap-2 px-4 py-3 border-b border-slate-100 bg-slate-50/70">
         <h2 class="text-sm font-extrabold text-brand-navy tracking-tight">International Pulse</h2>
-        <a href="{{ route('rankings') }}" wire:navigate class="shrink-0 text-xs font-semibold text-brand-navy hover:text-amber-600 transition-colors">
-            View All
-        </a>
     </div>
     <div class="p-4 space-y-3">
         @if($nextIndiaMatch)

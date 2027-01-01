@@ -204,7 +204,6 @@
                 <ul class="cw-links-list">
                     <li><a href="{{ url('/live-scores') }}">Live Scores</a></li>
                     <li><a href="{{ url('/cricket-schedule') }}">Schedule</a></li>
-                    <li><a href="{{ url('/cricket-rankings') }}">Rankings</a></li>
                     <li><a href="{{ url('/cricket-news') }}">Cricket News</a></li>
                     <li><a href="{{ url('/local-cricket') }}">Local Cricket</a></li>
                 </ul>

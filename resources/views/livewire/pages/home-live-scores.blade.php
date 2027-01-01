@@ -743,7 +743,16 @@
                         return $mCity !== '' && strcasecmp($mCity, $activeDistrict) === 0;
                     })->values();
 
-                    $featuredMatch = $liveLocalMatch ?? $upcomingLocalMatches->first();
+                    $completedTodayCityMatches = collect($todayCompletedLocalMatches ?? [])->filter(function ($lm) use ($hasDistrict, $activeDistrict, $normalizeCity) {
+                        if (! $hasDistrict) {
+                            return true;
+                        }
+                        $mCity = $normalizeCity($lm->city ?: ($lm->ground_city ?: ''));
+
+                        return $mCity !== '' && strcasecmp($mCity, $activeDistrict) === 0;
+                    })->take(3)->values();
+
+                    $featuredMatch = $liveLocalMatch ?? $upcomingLocalMatches->first() ?? $completedTodayCityMatches->first();
 
                     if ($featuredMatch) {
                         $featuredTeamA = $featuredMatch->teamA?->name ?? 'Gandhinagar Club';
@@ -1027,7 +1036,7 @@
                                         </article>
                                     @endforeach
                                 </div>
-                            @elseif($upcomingLocalMatches->isEmpty())
+                            @elseif($upcomingLocalMatches->isEmpty() && $completedTodayCityMatches->isEmpty())
                                 <div class="rounded-2xl bg-white border border-slate-200 shadow-xs p-6 sm:p-8 text-center space-y-3">
                                     <div class="w-11 h-11 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center mx-auto">
                                         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1059,7 +1068,7 @@
                                         </a>
                                     </div>
                                 </div>
-                            @else
+                            @elseif($upcomingLocalMatches->isNotEmpty())
                                 @php
                                     $singleMatch = $upcomingLocalMatches->first();
                                     $cardCity = $singleMatch ? $normalizeCity($singleMatch->city ?: ($singleMatch->ground_city ?: 'Yamunanagar')) : 'Yamunanagar';
@@ -1145,6 +1154,93 @@
                                     </div>
                                 </article>
                             @endif
+
+                            @if($completedTodayCityMatches->isNotEmpty())
+                                <div class="mt-3.5 space-y-2.5">
+                                    <div class="flex items-center justify-between gap-2 px-1">
+                                        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                                            Today's Results in {{ $districtDisplay }}
+                                        </span>
+                                    </div>
+                                    <div class="grid grid-cols-1 {{ $completedTodayCityMatches->count() > 1 ? 'sm:grid-cols-2' : '' }} gap-3.5">
+                                        @foreach($completedTodayCityMatches as $lm)
+                                            @php
+                                                $cityLabel = $normalizeCity($lm->city ?: ($lm->ground_city ?: $districtDisplay));
+                                                $venueLabel = $normalizeCity($lm->ground_name ?: $cityLabel);
+                                                $teamAName = $lm->teamA?->name ?? 'Team A';
+                                                $teamBName = $lm->teamB?->name ?? 'Team B';
+                                                $inningsByTeam = collect($lm->innings ?? [])->keyBy('batting_team_id');
+                                                $innA = $inningsByTeam->get($lm->team_a_id);
+                                                $innB = $inningsByTeam->get($lm->team_b_id);
+                                            @endphp
+                                            <article class="group relative rounded-2xl bg-white border border-slate-200 hover:border-emerald-500/45 p-4 shadow-[0_8px_24px_-12px_rgba(0,0,0,0.45)] transition-colors focus-within:ring-2 focus-within:ring-emerald-400 flex flex-col justify-between gap-3">
+                                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                                    <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                                        {{ $cityLabel }} &middot; Today
+                                                    </span>
+                                                    <div class="flex items-center gap-1.5">
+                                                        <span class="px-2 py-0.5 rounded-full bg-slate-100 border border-slate-300 text-slate-800 text-[11px] font-medium">
+                                                            {{ $lm->overs }} Overs
+                                                        </span>
+                                                        <span class="{{ $lm->displayStatusBadgeClasses() }}">
+                                                            {{ $lm->displayStatusLabel() }}
+                                                        </span>
+                                                    </div>
+                                                </div>
+
+                                                <div class="space-y-1.5">
+                                                    <div class="flex items-center justify-between gap-2 text-sm">
+                                                        <span class="font-semibold text-slate-900 truncate">{{ $teamAName }}</span>
+                                                        <span class="font-bold text-slate-900 tabular-nums shrink-0">
+                                                            @if($innA)
+                                                                {{ $innA->total_runs }}/{{ $innA->wickets }} <span class="text-[11px] font-normal text-slate-500">({{ $innA->overs_display }})</span>
+                                                            @else
+                                                                <span class="text-xs font-normal text-slate-400">-</span>
+                                                            @endif
+                                                        </span>
+                                                    </div>
+                                                    <div class="flex items-center justify-between gap-2 text-sm">
+                                                        <span class="font-semibold text-slate-900 truncate">{{ $teamBName }}</span>
+                                                        <span class="font-bold text-slate-900 tabular-nums shrink-0">
+                                                            @if($innB)
+                                                                {{ $innB->total_runs }}/{{ $innB->wickets }} <span class="text-[11px] font-normal text-slate-500">({{ $innB->overs_display }})</span>
+                                                            @else
+                                                                <span class="text-xs font-normal text-slate-400">-</span>
+                                                            @endif
+                                                        </span>
+                                                    </div>
+                                                    @if(!empty($lm->result_text))
+                                                        <p class="text-xs font-semibold text-emerald-700 pt-1">
+                                                            {{ $lm->result_text }}
+                                                        </p>
+                                                    @endif
+                                                </div>
+
+                                                <div class="flex items-center justify-between gap-2 pt-3 border-t border-slate-200/80">
+                                                    <div class="flex items-center gap-1.5 text-xs text-slate-700 min-w-0">
+                                                        <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                            <path d="M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10Z" />
+                                                            <circle cx="12" cy="11" r="2.2" />
+                                                        </svg>
+                                                        <span class="truncate">{{ $venueLabel }}</span>
+                                                    </div>
+                                                    <a
+                                                        href="{{ $lm->canonicalUrl() }}"
+                                                        wire:navigate
+                                                        aria-label="View scorecard for {{ $teamAName }} vs {{ $teamBName }}"
+                                                        class="inline-flex items-center gap-1 text-xs font-semibold text-emerald-600 hover:text-emerald-700 transition-colors shrink-0 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 after:absolute after:inset-0"
+                                                    >
+                                                        <span>Scorecard</span>
+                                                        <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                                            <path fill-rule="evenodd" d="M3 10a.75.75 0 0 1 .75-.75h10.638L10.23 5.29a.75.75 0 1 1 1.04-1.08l5.5 5.25a.75.75 0 0 1 0 1.08l-5.5 5.25a.75.75 0 1 1-1.04-1.08l4.158-3.96H3.75A.75.75 0 0 1 3 10Z" clip-rule="evenodd" />
+                                                        </svg>
+                                                    </a>
+                                                </div>
+                                            </article>
+                                        @endforeach
+                                    </div>
+                                </div>
+                            @endif
                         </div>
                     </div>
 
@@ -1162,18 +1258,10 @@
                     <a href="{{ route('series.index') }}" wire:navigate class="shrink-0 px-3 py-1.5 rounded-full bg-[var(--cp-panel)] border border-[var(--cp-line)] hover:border-amber-400/50 text-xs font-medium text-[var(--cp-text)] transition-colors">
                         Points Table
                     </a>
-                    <a href="{{ route('rankings') }}" wire:navigate class="shrink-0 px-3 py-1.5 rounded-full bg-[var(--cp-panel)] border border-[var(--cp-line)] hover:border-amber-400/50 text-xs font-medium text-[var(--cp-text)] transition-colors">
-                        Rankings
-                    </a>
                     <a href="{{ route('local-cricket.landing') }}" wire:navigate class="shrink-0 px-3 py-1.5 rounded-full bg-[var(--cp-panel)] border border-[var(--cp-line)] hover:border-amber-400/50 text-xs font-medium text-[var(--cp-text)] transition-colors">
                         Stats
                     </a>
                 </nav>
-
-                <!-- Fan Polls Slider (Max 3 Active Polls, Before News Blog Section) -->
-                <div class="mt-2">
-                    <livewire:components.fan-poll-widget variant="slider" :limit="3" />
-                </div>
 
                 <!-- 6. City Top Performers Strip (Local Engagement) -->
                 @php
@@ -1349,9 +1437,6 @@
                     :next-india-match="$sidebarNextIndiaMatch ?? null"
                     :rankings="$sidebarRankings ?? []"
                 />
-
-                {{-- 7. Poll of the Day (Sticky below header) --}}
-                <x-sidebar.poll-of-the-day :poll="$activePoll ?? null" />
             </aside>
 
         </div>

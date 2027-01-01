@@ -1,6 +1,5 @@
 <?php
 
-use App\Jobs\SyncPollVotesToDatabaseJob;
 use App\Jobs\SyncSchedulesAndSeriesJob;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
@@ -21,12 +20,6 @@ Schedule::job(new SyncSchedulesAndSeriesJob)->everySixHours();
 
 // Sync official ICC rankings daily at 05:30 IST into Redis (4 categories x 3 formats = 12 calls/day)
 Schedule::command('cricket:sync-rankings')->dailyAt('05:30')->timezone('Asia/Kolkata')->withoutOverlapping();
-
-// Sync high-frequency Redis poll votes down to MySQL every 60 seconds
-Schedule::job(new SyncPollVotesToDatabaseJob)->everyMinute();
-
-// Delete images from expired polls and deactivate them every hour
-Schedule::command('polls:cleanup-expired')->hourly()->withoutOverlapping();
 
 // Expire overdue team challenges and send pending reminders every 15 minutes
 Schedule::command('challenges:expire-and-remind')->everyFifteenMinutes()->withoutOverlapping();

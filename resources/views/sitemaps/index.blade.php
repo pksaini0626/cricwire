@@ -16,19 +16,9 @@
         <priority>0.8</priority>
     </url>
     <url>
-        <loc>{{ url('/cricket-rankings') }}</loc>
-        <changefreq>daily</changefreq>
-        <priority>0.8</priority>
-    </url>
-    <url>
         <loc>{{ url('/cricket-news') }}</loc>
         <changefreq>hourly</changefreq>
         <priority>0.8</priority>
-    </url>
-    <url>
-        <loc>{{ url('/polls') }}</loc>
-        <changefreq>daily</changefreq>
-        <priority>0.7</priority>
     </url>
 
     @foreach($matches as $match)

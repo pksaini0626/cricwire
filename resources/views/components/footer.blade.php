@@ -128,7 +128,6 @@
                     <li><a href="{{ route('schedule') }}" wire:navigate class="hover:text-slate-900 hover:underline underline-offset-4 transition">Schedule</a></li>
                     <li><a href="{{ route('series.index') }}" wire:navigate class="hover:text-slate-900 hover:underline underline-offset-4 transition">Series</a></li>
                     <li><a href="{{ route('news.index') }}" wire:navigate class="hover:text-slate-900 hover:underline underline-offset-4 transition">News</a></li>
-                    <li><a href="{{ route('polls') }}" wire:navigate class="hover:text-slate-900 hover:underline underline-offset-4 transition">Polls</a></li>
                 </ul>
             </div>
 

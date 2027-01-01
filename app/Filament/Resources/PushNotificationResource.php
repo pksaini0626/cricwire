@@ -53,7 +53,7 @@ class PushNotificationResource extends Resource
 
                         Forms\Components\TextInput::make('target_url')
                             ->nullable()
-                            ->helperText('Relative path like /polls or full URL e.g. /match-detail/ipl-2025/live-line/csk-vs-mi'),
+                            ->helperText('Relative path like /cricket-news or full URL e.g. /match-detail/ipl-2025/live-line/csk-vs-mi'),
 
                         Forms\Components\FileUpload::make('image_url')
                             ->label('Banner Image')

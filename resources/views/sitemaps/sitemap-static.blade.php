@@ -31,16 +31,6 @@
         <priority>0.9</priority>
     </url>
     <url>
-        <loc>{{ url('/cricket-rankings') }}</loc>
-        <changefreq>daily</changefreq>
-        <priority>0.8</priority>
-    </url>
-    <url>
-        <loc>{{ url('/polls') }}</loc>
-        <changefreq>daily</changefreq>
-        <priority>0.7</priority>
-    </url>
-    <url>
         <loc>{{ url('/about-us') }}</loc>
         <changefreq>monthly</changefreq>
         <priority>0.5</priority>

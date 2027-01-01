@@ -669,10 +669,6 @@
                                 <span class="text-[13px] font-medium text-sig-ink">Series &amp; points table</span>
                                 <svg class="w-4 h-4 text-sig-faint shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ $chevron }}"/></svg>
                             </a>
-                            <a href="{{ route('rankings') }}" wire:navigate class="cw-row">
-                                <span class="text-[13px] font-medium text-sig-ink">Rankings</span>
-                                <svg class="w-4 h-4 text-sig-faint shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ $chevron }}"/></svg>
-                            </a>
                             <a href="{{ route('news.index') }}" wire:navigate class="cw-row">
                                 <span class="text-[13px] font-medium text-sig-ink">Cricket news</span>
                                 <svg class="w-4 h-4 text-sig-faint shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ $chevron }}"/></svg>
@@ -683,10 +679,6 @@
                     <div class="cw-card overflow-hidden">
                         <div class="px-4 pt-3 pb-1 text-[12px] font-semibold text-sig-heading">Explore</div>
                         <div class="divide-y divide-sig-line">
-                            <a href="{{ route('polls') }}" wire:navigate class="cw-row">
-                                <span class="text-[13px] font-medium text-sig-ink">Fan polls</span>
-                                <svg class="w-4 h-4 text-sig-faint shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ $chevron }}"/></svg>
-                            </a>
                             <a href="{{ route('guest-post.create') }}" wire:navigate class="cw-row">
                                 <span class="text-[13px] font-medium text-sig-ink">Write for CricWire</span>
                                 <svg class="w-4 h-4 text-sig-faint shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ $chevron }}"/></svg>

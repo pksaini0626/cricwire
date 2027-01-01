@@ -72,20 +72,10 @@ Route::get('/cricket-series/{seriesSlug}/{tab?}', \App\Livewire\Pages\SeriesDeta
     ->where('tab', 'matches|points-table|news|squads')
     ->name('series.detail');
 
-Route::get('/cricket-rankings/{category?}/{format?}', App\Livewire\Pages\RankingsPage::class)
-    ->whereIn('category', ['batting', 'bowling', 'allrounder', 'teams'])
-    ->whereIn('format', ['t20', 'odi', 'test'])
-    ->name('rankings');
-
-Route::get('/cricket-rankings/{gender}', fn () => redirect()->route('rankings', [], 301))
-    ->whereIn('gender', ['men', 'women'])
-    ->name('rankings.legacy');
-
 // Editorial & Fan Engagement
 Route::get('/cricket-news', App\Livewire\Pages\NewsIndex::class)->name('news.index');
 Route::get('/cricket-news/{article:slug}', App\Livewire\Pages\NewsShow::class)->name('news.show');
 Route::get('/write-for-us', \App\Livewire\Pages\WriteForUsPage::class)->name('guest-post.create');
-Route::get('/polls', App\Livewire\Pages\PollsPage::class)->name('polls');
 
 // User Settings & More Hub (Formerly Profile)
 Route::get('/more', App\Livewire\Pages\MorePage::class)->name('more');

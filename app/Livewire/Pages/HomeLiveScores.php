@@ -245,17 +245,6 @@ class HomeLiveScores extends Component
                 ->get();
         });
 
-        $activePoll = Cache::remember('home:active_poll:v1', 120, function () {
-            return \App\Models\Poll::where('is_active', true)
-                ->where('question', 'not like', '%Team A and Team B%')
-                ->where('option_a', '!=', 'Team A')
-                ->where('option_b', '!=', 'Team B')
-                ->where('question', 'not like', '%TBD%')
-                ->where('question', 'not like', '%TBA%')
-                ->latest()
-                ->first();
-        });
-
         $seoData = class_exists(\App\Services\Seo\CricketSeoService::class)
             ? \App\Services\Seo\CricketSeoService::forHome()
             : [
@@ -274,6 +263,26 @@ class HomeLiveScores extends Component
             ->get()
             ->filter(fn ($m) => $m->isDelayedAwaitingUpdate() && ! $m->isHiddenFromListings())
             ->take(3)
+            ->values();
+
+        $istNow = now('Asia/Kolkata');
+        $todayStartUtc = $istNow->copy()->startOfDay()->utc();
+        $todayEndUtc = $istNow->copy()->endOfDay()->utc();
+
+        $todayCompletedLocalMatches = \App\Models\LocalMatch::recentLocal()
+            ->where(function ($q) use ($todayStartUtc, $todayEndUtc) {
+                $q->whereBetween('ended_at', [$todayStartUtc, $todayEndUtc])
+                    ->orWhere(function ($sub) use ($todayStartUtc, $todayEndUtc) {
+                        $sub->whereNull('ended_at')
+                            ->where(function ($inner) use ($todayStartUtc, $todayEndUtc) {
+                                $inner->whereBetween('starts_at', [$todayStartUtc, $todayEndUtc])
+                                    ->orWhereBetween('updated_at', [$todayStartUtc, $todayEndUtc]);
+                            });
+                    });
+            })
+            ->take(12)
+            ->get()
+            ->reject(fn ($m) => $m->isHiddenFromListings())
             ->values();
 
         if ($allLiveLocal->isNotEmpty()) {
@@ -616,9 +625,9 @@ class HomeLiveScores extends Component
             'localMatches' => $localMatches,
             'localMatchesMode' => $localMatchesMode,
             'delayedLocalMatches' => $delayedLocalMatches,
+            'todayCompletedLocalMatches' => $todayCompletedLocalMatches,
             'featuredNews' => $featuredNews,
             'recentNews' => $recentNews,
-            'activePoll' => $activePoll,
             'seoData' => $seoData,
             'sidebarUserTeam' => $sidebarUserTeam,
             'sidebarNextMatch' => $sidebarNextMatch,

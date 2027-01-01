@@ -1065,7 +1065,6 @@
                                 ['label' => 'Teams', 'icon' => 'users', 'url' => auth()->check() ? route('local-cricket.teams.index') : route('google.redirect', ['intended' => route('local-cricket.teams.index', [], false)]), 'active' => str_starts_with((string) $currentRoute, 'local-cricket.teams.')],
                                 ['label' => 'Tournaments', 'icon' => 'trophy', 'url' => route('local-cricket.tournaments.index'), 'active' => str_starts_with((string) $currentRoute, 'local-cricket.tournaments.') || $currentRoute === 'local-cricket.my-tournaments'],
                                 ['label' => 'Friends', 'icon' => 'user-plus', 'url' => auth()->check() ? route('local-cricket.players.index') : route('google.redirect', ['intended' => route('local-cricket.players.index', [], false)]), 'active' => str_starts_with((string) $currentRoute, 'local-cricket.players.')],
-                                ['label' => 'Leaderboard', 'icon' => 'award', 'url' => route('rankings'), 'active' => $currentRoute === 'rankings'],
                             ];
                         @endphp
                         @foreach($myCricketItems as $item)
