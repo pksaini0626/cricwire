@@ -717,7 +717,19 @@ class LocalMatchShow extends Component
 
     public function startMatch(): void
     {
-        $this->runTimingAction(fn ($s) => $s->startMatchLate($this->match, Auth::user()), 'Match started.');
+        $user = Auth::user();
+        $isAssignedScorer = $user && (
+            (int) $this->match->scorer_id === (int) $user->id
+            || $this->match->scorers()->where('user_id', $user->id)->exists()
+        );
+
+        // Route scorers to the Scorer Panel so Toss -> Squad Lock -> Opening Players -> Innings 1 are properly initialized.
+        if ($isAssignedScorer && ! $this->match->innings()->exists()) {
+            $this->redirect(route('local-cricket.matches.score', $this->match->id));
+            return;
+        }
+
+        $this->runTimingAction(fn ($s) => $s->startMatchLate($this->match, $user), 'Match started.');
     }
 
     public function saveDelayUpdate(): void

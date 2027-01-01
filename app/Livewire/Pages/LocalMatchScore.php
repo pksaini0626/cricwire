@@ -57,6 +57,12 @@ class LocalMatchScore extends Component
     public array $selectedTeamAMemberIds = [];
     public array $selectedTeamBMemberIds = [];
 
+    // Active player selector modal (change/pick striker, non-striker, bowler anytime)
+    public bool $showPlayerSelectModal = false;
+    public ?int $selectStrikerId = null;
+    public ?int $selectNonStrikerId = null;
+    public ?int $selectBowlerId = null;
+
     // Wicket Modal
     public bool $showWicketModal = false;
     public string $wicketType = 'Bowled';
@@ -271,8 +277,8 @@ class LocalMatchScore extends Component
             return;
         }
 
-        if ($this->match->status !== 'scheduled') {
-            session()->flash('error', 'Toss can only be recorded before the match starts.');
+        if ($this->inning || ! in_array($this->match->status, ['scheduled', 'live'], true)) {
+            session()->flash('error', 'Toss can only be recorded before the first ball/innings starts.');
             return;
         }
 
@@ -293,7 +299,7 @@ class LocalMatchScore extends Component
         ]);
 
         $this->match->refresh();
-        session()->flash('success', 'Toss recorded! You can now start the match.');
+        session()->flash('success', 'Toss recorded! Now select opening players to start the match.');
     }
 
     public function undoToss(): void
@@ -303,8 +309,8 @@ class LocalMatchScore extends Component
         }
 
         $ballsCount = LocalBall::where('local_match_id', $this->match->id)->count();
-        if ($ballsCount > 0 || $this->match->status !== 'scheduled') {
-            session()->flash('error', 'Toss cannot be undone after balls have been bowled.');
+        if ($ballsCount > 0 || $this->inning || ! in_array($this->match->status, ['scheduled', 'live'], true)) {
+            session()->flash('error', 'Toss cannot be undone after the innings has started.');
             return;
         }
 
@@ -324,16 +330,20 @@ class LocalMatchScore extends Component
             return;
         }
 
-        if ($this->match->status === 'scheduled' && $this->match->toss_status !== 'completed') {
-            session()->flash('error', 'Please record the Toss before starting the match.');
+        $isPreInnings = ! $this->inning && in_array($this->match->status, ['scheduled', 'live'], true);
+
+        if ($isPreInnings && $this->match->toss_status !== 'completed') {
+            session()->flash('error', 'Please declare the Toss before starting the match.');
             return;
         }
 
-        if ($this->match->status === 'scheduled' && ! app(LocalMatchScorecardService::class)->areBothSquadsLocked($this->match)) {
-            $limit = max(1, (int) ($this->match->players_per_side ?: 11));
+        if ($isPreInnings && ! app(LocalMatchScorecardService::class)->areBothSquadsLocked($this->match)) {
+            $limit = max(1, (int) ($this->match->challenge?->players_per_side ?: $this->match->players_per_side ?: 11));
             $this->selectedTeamAMemberIds = LocalTeamMember::where('local_team_id', $this->match->team_a_id)
+                ->where('status', 'active')
                 ->orderBy('id')->limit($limit)->pluck('id')->map(fn ($id) => (int) $id)->all();
             $this->selectedTeamBMemberIds = LocalTeamMember::where('local_team_id', $this->match->team_b_id)
+                ->where('status', 'active')
                 ->orderBy('id')->limit($limit)->pluck('id')->map(fn ($id) => (int) $id)->all();
             $this->squadLockStep = 'team_a';
             $this->showSquadLockModal = true;
@@ -352,36 +362,83 @@ class LocalMatchScore extends Component
             return;
         }
 
+        $required = max(1, (int) ($this->match->challenge?->players_per_side ?: $this->match->players_per_side ?: 11));
+
         if ($this->squadLockStep === 'team_a') {
-            if (empty($this->selectedTeamAMemberIds)) {
-                session()->flash('error', 'Select at least 1 player for Team A.');
+            $activeCountA = LocalTeamMember::where('local_team_id', $this->match->team_a_id)->where('status', 'active')->count();
+            $expectedA = min($required, $activeCountA);
+            $selectedA = array_values(array_unique(array_map('intval', $this->selectedTeamAMemberIds)));
+            if (empty($selectedA)) {
+                session()->flash('error', 'Select players for ' . ($this->match->teamA?->name ?: 'Team A') . '.');
                 return;
             }
+            if ($activeCountA >= $required && count($selectedA) !== $required) {
+                session()->flash('error', "Please select exactly {$required} players for " . ($this->match->teamA?->name ?: 'Team A') . '.');
+                return;
+            }
+            if (count($selectedA) < $expectedA) {
+                session()->flash('error', "Please select {$expectedA} players for " . ($this->match->teamA?->name ?: 'Team A') . '.');
+                return;
+            }
+            $this->selectedTeamAMemberIds = $selectedA;
             $this->squadLockStep = 'team_b';
             return;
         }
 
-        if (empty($this->selectedTeamBMemberIds)) {
-            session()->flash('error', 'Select at least 1 player for Team B.');
+        $activeCountB = LocalTeamMember::where('local_team_id', $this->match->team_b_id)->where('status', 'active')->count();
+        $expectedB = min($required, $activeCountB);
+        $selectedB = array_values(array_unique(array_map('intval', $this->selectedTeamBMemberIds)));
+        if (empty($selectedB)) {
+            session()->flash('error', 'Select players for ' . ($this->match->teamB?->name ?: 'Team B') . '.');
             return;
         }
+        if ($activeCountB >= $required && count($selectedB) !== $required) {
+            session()->flash('error', "Please select exactly {$required} players for " . ($this->match->teamB?->name ?: 'Team B') . '.');
+            return;
+        }
+        if (count($selectedB) < $expectedB) {
+            session()->flash('error', "Please select {$expectedB} players for " . ($this->match->teamB?->name ?: 'Team B') . '.');
+            return;
+        }
+        $this->selectedTeamBMemberIds = $selectedB;
 
         // Persist locked playing squads for challenge matches when source_id exists
         if ($this->match->isChallenge() && $this->match->source_id) {
-            foreach ([[$this->match->team_a_id, $this->selectedTeamAMemberIds], [$this->match->team_b_id, $this->selectedTeamBMemberIds]] as [$teamId, $ids]) {
-                \App\Models\TeamChallengeSquad::where('team_challenge_id', $this->match->source_id)
-                    ->where('local_team_id', $teamId)
-                    ->delete();
-                foreach ($ids as $mid) {
-                    \App\Models\TeamChallengeSquad::create([
-                        'team_challenge_id' => $this->match->source_id,
-                        'local_team_id' => $teamId,
-                        'local_team_member_id' => (int) $mid,
-                        'selection_type' => \App\Models\TeamChallengeSquad::TYPE_FINAL,
-                        'is_extra' => false,
-                    ]);
+            $lockedAt = now();
+            DB::transaction(function () use ($lockedAt) {
+                $challenge = \App\Models\TeamChallenge::find($this->match->source_id);
+
+                foreach ([[$this->match->team_a_id, $this->selectedTeamAMemberIds], [$this->match->team_b_id, $this->selectedTeamBMemberIds]] as [$teamId, $ids]) {
+                    \App\Models\TeamChallengeSquad::where('team_challenge_id', $this->match->source_id)
+                        ->where('local_team_id', $teamId)
+                        ->delete();
+
+                    foreach ($ids as $mid) {
+                        \App\Models\TeamChallengeSquad::create([
+                            'team_challenge_id' => $this->match->source_id,
+                            'local_team_id' => $teamId,
+                            'local_team_member_id' => (int) $mid,
+                            'selection_type' => \App\Models\TeamChallengeSquad::TYPE_FINAL,
+                            'is_extra' => false,
+                            'locked_at' => $lockedAt,
+                        ]);
+                    }
+
+                    if ($challenge) {
+                        if ((int) $challenge->challenger_team_id === (int) $teamId) {
+                            $challenge->challenger_squad_locked_at = $lockedAt;
+                        } elseif ((int) $challenge->opponent_team_id === (int) $teamId) {
+                            $challenge->opponent_squad_locked_at = $lockedAt;
+                        }
+                    }
                 }
-            }
+
+                if ($challenge) {
+                    $challenge->save();
+                }
+            });
+
+            $this->match->unsetRelation('challenge');
         }
 
         $this->showSquadLockModal = false;
@@ -450,7 +507,10 @@ class LocalMatchScore extends Component
                 ]
             );
 
-            $this->match->update(['status' => 'live']);
+            $this->match->update([
+                'status' => 'live',
+                'actual_start_at' => $this->match->actual_start_at ?: now(),
+            ]);
         });
 
         $this->strikerMemberId = $striker->id;
@@ -489,6 +549,74 @@ class LocalMatchScore extends Component
         }
 
         return [$firstBattingTeamId, $firstBowlingTeamId, 1, null];
+    }
+
+    public function openPlayerSelectModal(): void
+    {
+        if (! $this->ensureActiveScorer()) {
+            return;
+        }
+
+        if (! $this->inning) {
+            $this->openStartMatchModal();
+            return;
+        }
+
+        $this->selectStrikerId = $this->strikerMemberId;
+        $this->selectNonStrikerId = $this->nonStrikerMemberId;
+        $this->selectBowlerId = $this->bowlerMemberId;
+        $this->showPlayerSelectModal = true;
+    }
+
+    public function confirmActivePlayers(): void
+    {
+        if (! $this->ensureActiveScorer()) {
+            return;
+        }
+
+        if (! $this->inning) {
+            $this->showPlayerSelectModal = false;
+            $this->openStartMatchModal();
+            return;
+        }
+
+        if (! $this->selectStrikerId || ! $this->selectNonStrikerId || ! $this->selectBowlerId) {
+            session()->flash('error', 'Please select Striker, Non-Striker, and Bowler.');
+            return;
+        }
+
+        if ((int) $this->selectStrikerId === (int) $this->selectNonStrikerId) {
+            session()->flash('error', 'Striker and Non-Striker must be different players.');
+            return;
+        }
+
+        if (
+            ! $this->isMemberAllowedForTeam((int) $this->selectStrikerId, (int) $this->inning->batting_team_id)
+            || ! $this->isMemberAllowedForTeam((int) $this->selectNonStrikerId, (int) $this->inning->batting_team_id)
+            || ! $this->isMemberAllowedForTeam((int) $this->selectBowlerId, (int) $this->inning->bowling_team_id)
+        ) {
+            session()->flash('error', 'Selected players must belong to each team\'s Playing Squad.');
+            return;
+        }
+
+        $striker = LocalTeamMember::find($this->selectStrikerId);
+        $nonStriker = LocalTeamMember::find($this->selectNonStrikerId);
+        $bowler = LocalTeamMember::find($this->selectBowlerId);
+
+        if (! $striker || ! $nonStriker || ! $bowler) {
+            session()->flash('error', 'Invalid player selection.');
+            return;
+        }
+
+        $this->strikerMemberId = $striker->id;
+        $this->nonStrikerMemberId = $nonStriker->id;
+        $this->bowlerMemberId = $bowler->id;
+        $this->strikerName = $this->formatMemberName($striker);
+        $this->nonStrikerName = $this->formatMemberName($nonStriker);
+        $this->bowlerName = $this->formatMemberName($bowler);
+
+        $this->showPlayerSelectModal = false;
+        session()->flash('success', 'Active players updated.');
     }
 
     public function swapStrike(): void
@@ -723,8 +851,20 @@ class LocalMatchScore extends Component
             return;
         }
 
-        if (! $this->inning || $this->match->status !== 'live') {
+        if (! $this->inning) {
+            session()->flash('error', 'Please complete Toss, lock squads, and select opening players to start scoring.');
+            $this->openStartMatchModal();
+            return;
+        }
+
+        if ($this->match->status !== 'live') {
             session()->flash('error', 'Match must be live to score.');
+            return;
+        }
+
+        if (! $this->strikerMemberId || ! $this->nonStrikerMemberId || ! $this->bowlerMemberId) {
+            session()->flash('error', 'Please select Striker, Non-Striker, and Bowler before scoring.');
+            $this->openPlayerSelectModal();
             return;
         }
 
@@ -1687,9 +1827,16 @@ class LocalMatchScore extends Component
         $canManageNotes = Auth::check() && app(LocalCricketNoteService::class)->canManageNotes(Auth::user(), $this->match);
         $lastBall = $recentBalls->first();
 
+        $requiredPlayers = max(1, (int) ($this->match->challenge?->players_per_side ?: $this->match->players_per_side ?: 11));
+        $needsSetup = ! $this->inning && in_array($this->match->status, ['scheduled', 'live'], true);
+        $needsPlayers = (bool) ($this->inning && (! $this->strikerMemberId || ! $this->nonStrikerMemberId || ! $this->bowlerMemberId));
+
         return view('livewire.pages.local-match-score', [
             'activeScorer' => $activeScorer,
             'isActive' => $isActive,
+            'needsSetup' => $needsSetup,
+            'needsPlayers' => $needsPlayers,
+            'requiredPlayers' => $requiredPlayers,
             'battingSquad' => $battingSquad,
             'bowlingSquad' => $bowlingSquad,
             'recentBalls' => $recentBalls,

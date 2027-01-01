@@ -4,10 +4,12 @@
         <div class="mx-auto max-w-6xl flex flex-wrap items-center justify-between gap-2">
             <div class="min-w-0">
                 <div class="flex items-center gap-2 text-xs text-slate-600">
-                    <span class="font-mono font-bold text-emerald-700">#{{ $match->public_match_id }}</span>
-                    <span>•</span>
+                    @if (filled($match->public_match_id))
+                        <span class="font-mono font-bold text-emerald-700">#{{ $match->public_match_id }}</span>
+                        <span>•</span>
+                    @endif
                     <span class="truncate">{{ $match->teamA?->name }} vs {{ $match->teamB?->name }}</span>
-                    <span class="rounded-full bg-white px-2 py-0.5 text-[10px] font-bold uppercase text-slate-700">{{ str_replace('_', ' ', $match->status) }}</span>
+                    <span class="rounded-full bg-white px-2 py-0.5 text-[10px] font-bold uppercase text-slate-700">{{ str_replace('_', ' ', $needsSetup ? 'setup_pending' : $match->status) }}</span>
                 </div>
                 @if ($inning)
                     <div class="mt-1 flex items-baseline gap-3">
@@ -89,11 +91,18 @@
     <main class="mx-auto w-full max-w-6xl flex-1 flex flex-col md:grid md:grid-cols-12 gap-3 p-3 sm:p-5 overflow-hidden">
         {{-- Left Column (Mobile Full / Tablet 7 cols): Pre-match, Active Strip, & Keypad --}}
         <section class="md:col-span-7 flex flex-col justify-between gap-3 h-full">
-            @if ($match->status === 'scheduled')
-                {{-- Pre-Match Toss & Start --}}
+            @if ($needsSetup)
+                {{-- Pre-Match Setup: Step 1 Toss -> Step 2 Squad Lock (if needed) & Opening Players --}}
                 <div class="rounded-2xl border border-slate-200 bg-white p-4 space-y-4">
-                    <div class="flex items-center justify-between">
-                        <h2 class="text-base font-black text-slate-900">Pre-Match Toss</h2>
+                    <div class="flex items-center justify-between gap-2">
+                        <div>
+                            <span class="inline-block rounded-full bg-amber-100 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-800">
+                                {{ $match->toss_status === 'completed' ? 'Step 2 of 2 • Ready to Start' : 'Step 1 of 2 • Toss Pending' }}
+                            </span>
+                            <h2 class="mt-1 text-base font-black text-slate-900">
+                                {{ $match->toss_status === 'completed' ? 'Start Match & Select Opening Players' : 'Pre-Match Toss' }}
+                            </h2>
+                        </div>
                         @if ($match->toss_status === 'completed' && $ballsCount === 0)
                             <button type="button" wire:click="undoToss" wire:loading.attr="disabled"
                                     class="cursor-pointer rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-1 text-xs font-bold text-amber-700 hover:bg-amber-500/20">
@@ -101,6 +110,12 @@
                             </button>
                         @endif
                     </div>
+
+                    @if ($match->status === 'live' && ! $inning)
+                        <div class="rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-900">
+                            Match start pending: 1st innings has not been initialized yet. Complete the steps below to start live ball-by-ball scoring.
+                        </div>
+                    @endif
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
@@ -122,13 +137,13 @@
                     <div class="flex flex-wrap gap-2">
                         @if ($match->toss_status !== 'completed')
                             <button type="button" wire:click="saveToss" wire:loading.attr="disabled"
-                                    class="cursor-pointer rounded-xl bg-emerald-500 px-4 py-2.5 text-sm font-black text-slate-950 hover:bg-emerald-400">
-                                Save Toss
+                                    class="cursor-pointer rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-black text-white hover:bg-emerald-700">
+                                Save Toss &amp; Continue
                             </button>
                         @else
                             <button type="button" wire:click="openStartMatchModal" wire:loading.attr="disabled"
-                                    class="cursor-pointer rounded-xl bg-emerald-500 px-5 py-2.5 text-sm font-black text-slate-950 hover:bg-emerald-400">
-                                Start Match
+                                    class="cursor-pointer rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-black text-white hover:bg-emerald-700">
+                                Select Squad / Opening Players &amp; Start Match
                             </button>
                         @endif
                     </div>
@@ -246,41 +261,54 @@
                     </div>
                 @endif
 
-                {{-- Active Players Strip --}}
-                <div class="rounded-2xl border border-slate-200 bg-white p-3 grid grid-cols-3 gap-2 text-xs">
-                    <button type="button" wire:click="swapStrike" wire:loading.attr="disabled" title="Tap to swap strike"
-                            class="text-left rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-2.5 hover:bg-emerald-500/15">
-                        <div class="text-[10px] font-bold uppercase text-emerald-700">Striker *</div>
-                        <div class="mt-0.5 flex items-center gap-1 min-w-0 font-black text-slate-900">
-                            <span class="truncate">{{ $strikerName }}</span>
-                            @if ($strikerVerified)
-                                <span title="Verified Player" class="inline-flex items-center justify-center w-4 h-4 rounded-full bg-emerald-500/20 text-emerald-700 shrink-0">
-                                    <svg class="w-3 h-3" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
-                                </span>
-                            @endif
-                        </div>
-                    </button>
-                    <div class="rounded-xl border border-slate-200 bg-slate-50 p-2.5">
-                        <div class="text-[10px] font-bold uppercase text-slate-600">Non-Striker</div>
-                        <div class="mt-0.5 flex items-center gap-1 min-w-0 font-bold text-slate-700">
-                            <span class="truncate">{{ $nonStrikerName }}</span>
-                            @if ($nonStrikerVerified)
-                                <span title="Verified Player" class="inline-flex items-center justify-center w-4 h-4 rounded-full bg-emerald-500/20 text-emerald-700 shrink-0">
-                                    <svg class="w-3 h-3" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
-                                </span>
-                            @endif
-                        </div>
+                {{-- Active Players Strip (Tap any card or button to select/change Striker, Non-Striker, Bowler) --}}
+                <div class="rounded-2xl border {{ $needsPlayers ? 'border-amber-400 bg-amber-50/40' : 'border-slate-200 bg-white' }} p-3 space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[10px] font-bold uppercase tracking-wider {{ $needsPlayers ? 'text-amber-800' : 'text-slate-500' }}">
+                            {{ $needsPlayers ? '⚠ Select Striker, Non-Striker & Bowler' : 'Active Players' }}
+                        </span>
+                        <button type="button" wire:click="openPlayerSelectModal" wire:loading.attr="disabled"
+                                class="cursor-pointer rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 px-2.5 py-1 text-[10px] font-bold text-emerald-800 transition">
+                            {{ $needsPlayers ? 'Select Players' : 'Change Players' }}
+                        </button>
                     </div>
-                    <div class="rounded-xl border border-slate-200 bg-slate-50 p-2.5">
-                        <div class="text-[10px] font-bold uppercase text-slate-600">Bowler</div>
-                        <div class="mt-0.5 flex items-center gap-1 min-w-0 font-bold text-amber-700">
-                            <span class="truncate">{{ $bowlerName }}</span>
-                            @if ($bowlerVerified)
-                                <span title="Verified Player" class="inline-flex items-center justify-center w-4 h-4 rounded-full bg-emerald-500/20 text-emerald-700 shrink-0">
-                                    <svg class="w-3 h-3" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
-                                </span>
-                            @endif
-                        </div>
+                    <div class="grid grid-cols-3 gap-2 text-xs">
+                        <button type="button" wire:click="openPlayerSelectModal" wire:loading.attr="disabled" title="Tap to select/change Striker"
+                                class="cursor-pointer text-left rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-2.5 hover:bg-emerald-500/15 transition">
+                            <div class="text-[10px] font-bold uppercase text-emerald-700">Striker *</div>
+                            <div class="mt-0.5 flex items-center gap-1 min-w-0 font-black {{ $strikerMemberId ? 'text-slate-900' : 'text-amber-700' }}">
+                                <span class="truncate">{{ $strikerMemberId ? $strikerName : 'Tap to select' }}</span>
+                                @if ($strikerVerified)
+                                    <span title="Verified Player" class="inline-flex items-center justify-center w-4 h-4 rounded-full bg-emerald-500/20 text-emerald-700 shrink-0">
+                                        <svg class="w-3 h-3" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                                    </span>
+                                @endif
+                            </div>
+                        </button>
+                        <button type="button" wire:click="openPlayerSelectModal" wire:loading.attr="disabled" title="Tap to select/change Non-Striker"
+                                class="cursor-pointer text-left rounded-xl border border-slate-200 bg-slate-50 p-2.5 hover:bg-slate-100 transition">
+                            <div class="text-[10px] font-bold uppercase text-slate-600">Non-Striker</div>
+                            <div class="mt-0.5 flex items-center gap-1 min-w-0 font-bold {{ $nonStrikerMemberId ? 'text-slate-700' : 'text-amber-700' }}">
+                                <span class="truncate">{{ $nonStrikerMemberId ? $nonStrikerName : 'Tap to select' }}</span>
+                                @if ($nonStrikerVerified)
+                                    <span title="Verified Player" class="inline-flex items-center justify-center w-4 h-4 rounded-full bg-emerald-500/20 text-emerald-700 shrink-0">
+                                        <svg class="w-3 h-3" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                                    </span>
+                                @endif
+                            </div>
+                        </button>
+                        <button type="button" wire:click="openPlayerSelectModal" wire:loading.attr="disabled" title="Tap to select/change Bowler"
+                                class="cursor-pointer text-left rounded-xl border border-slate-200 bg-slate-50 p-2.5 hover:bg-slate-100 transition">
+                            <div class="text-[10px] font-bold uppercase text-slate-600">Bowler</div>
+                            <div class="mt-0.5 flex items-center gap-1 min-w-0 font-bold text-amber-700">
+                                <span class="truncate">{{ $bowlerMemberId ? $bowlerName : 'Tap to select' }}</span>
+                                @if ($bowlerVerified)
+                                    <span title="Verified Player" class="inline-flex items-center justify-center w-4 h-4 rounded-full bg-emerald-500/20 text-emerald-700 shrink-0">
+                                        <svg class="w-3 h-3" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                                    </span>
+                                @endif
+                            </div>
+                        </button>
                     </div>
                 </div>
 
@@ -365,8 +393,14 @@
     @if ($showSquadLockModal)
         @php
             $lockTeam = $squadLockStep === 'team_a' ? $match->teamA : $match->teamB;
-            $lockMembers = \App\Models\LocalTeamMember::with('user')->where('local_team_id', $lockTeam?->id)->orderBy('id')->get();
+            $lockMembers = \App\Models\LocalTeamMember::with('user')
+                ->where('local_team_id', $lockTeam?->id)
+                ->where('status', 'active')
+                ->orderBy('id')
+                ->get();
             $lockModel = $squadLockStep === 'team_a' ? 'selectedTeamAMemberIds' : 'selectedTeamBMemberIds';
+            $lockSelectedCount = count($squadLockStep === 'team_a' ? $selectedTeamAMemberIds : $selectedTeamBMemberIds);
+            $lockExpectedCount = min($requiredPlayers, $lockMembers->count());
         @endphp
         <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" wire:click.self="$set('showSquadLockModal', false)">
             <div class="w-full max-w-md max-h-[85vh] overflow-y-auto rounded-2xl bg-white border border-slate-200 p-5 space-y-4 shadow-xl">
@@ -377,12 +411,20 @@
                     </div>
                     <button type="button" wire:click="$set('showSquadLockModal', false)" class="text-slate-500 hover:text-slate-900 font-bold">✕</button>
                 </div>
-                <p class="text-xs text-slate-600">Players are auto-selected. Review and confirm to lock the final playing squad.</p>
+                @if (session('error'))
+                    <div class="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700">{{ session('error') }}</div>
+                @endif
+                <div class="flex items-center justify-between text-xs text-slate-600">
+                    <span>Select playing squad to lock (captains haven't locked yet).</span>
+                    <span class="shrink-0 rounded-full px-2 py-0.5 font-bold {{ $lockSelectedCount === $lockExpectedCount ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800' }}">
+                        {{ $lockSelectedCount }} / {{ $lockExpectedCount }}
+                    </span>
+                </div>
                 <div class="space-y-2">
                     @foreach($lockMembers as $lm)
                         @php $pName = $lm->user?->name ?: ($lm->player_name ?: 'Player'); @endphp
                         <label class="flex items-center gap-3 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
-                            <input type="checkbox" value="{{ $lm->id }}" wire:model="{{ $lockModel }}" class="w-4 h-4 rounded border-slate-300 text-teal-700">
+                            <input type="checkbox" value="{{ $lm->id }}" wire:model.live="{{ $lockModel }}" class="w-4 h-4 rounded border-slate-300 text-teal-700">
                             <span class="text-sm font-semibold text-slate-900 flex-1">{{ $pName }}</span>
                             <span class="text-[11px] text-slate-500">{{ ucwords(str_replace('_', ' ', (string) ($lm->playing_role ?? 'player'))) }}</span>
                         </label>
@@ -394,8 +436,8 @@
                     @else
                         <button type="button" wire:click="$set('showSquadLockModal', false)" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-700">Cancel</button>
                     @endif
-                    <button type="button" wire:click="confirmSquadLockStep" class="px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold">
-                        {{ $squadLockStep === 'team_a' ? 'Confirm & Next (Team B) →' : 'Lock & Start Match ✓' }}
+                    <button type="button" wire:click="confirmSquadLockStep" wire:loading.attr="disabled" class="cursor-pointer px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold">
+                        {{ $squadLockStep === 'team_a' ? 'Confirm & Next (Team B) →' : 'Lock Squads & Continue →' }}
                     </button>
                 </div>
             </div>
@@ -406,6 +448,9 @@
         <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4">
             <div class="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-5 space-y-4">
                 <h3 class="text-base font-black text-slate-900">Select Opening Players</h3>
+                @if (session('error'))
+                    <div class="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700">{{ session('error') }}</div>
+                @endif
                 <div class="space-y-3">
                     <div>
                         <label class="block text-xs font-bold text-slate-600 mb-1">Striker</label>
@@ -436,8 +481,56 @@
                     </div>
                 </div>
                 <div class="flex justify-end gap-2">
-                    <button type="button" wire:click="$set('showStartModal', false)" class="rounded-xl border border-slate-300 px-4 py-2 text-xs font-bold text-slate-600">Cancel</button>
-                    <button type="button" wire:click="confirmStartInnings" class="rounded-xl bg-emerald-500 px-4 py-2 text-xs font-black text-slate-950">Start</button>
+                    <button type="button" wire:click="$set('showStartModal', false)" class="cursor-pointer rounded-xl border border-slate-300 px-4 py-2 text-xs font-bold text-slate-600">Cancel</button>
+                    <button type="button" wire:click="confirmStartInnings" wire:loading.attr="disabled" class="cursor-pointer rounded-xl bg-emerald-600 hover:bg-emerald-700 px-4 py-2 text-xs font-black text-white">Start Match</button>
+                </div>
+            </div>
+        </div>
+    @endif
+
+    {{-- Select / Change Active Players Modal --}}
+    @if ($showPlayerSelectModal)
+        <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4" wire:click.self="$set('showPlayerSelectModal', false)">
+            <div class="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-5 space-y-4 shadow-xl">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-base font-black text-slate-900">Select Active Players</h3>
+                    <button type="button" wire:click="$set('showPlayerSelectModal', false)" class="text-slate-500 hover:text-slate-900 font-bold">✕</button>
+                </div>
+                @if (session('error'))
+                    <div class="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700">{{ session('error') }}</div>
+                @endif
+                <div class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Striker *</label>
+                        <select wire:model="selectStrikerId" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-900">
+                            <option value="">-- Select Striker --</option>
+                            @foreach ($battingSquad as $m)
+                                <option value="{{ $m->id }}">{{ $m->player_name ?: $m->user?->name }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Non-Striker *</label>
+                        <select wire:model="selectNonStrikerId" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-900">
+                            <option value="">-- Select Non-Striker --</option>
+                            @foreach ($battingSquad as $m)
+                                <option value="{{ $m->id }}">{{ $m->player_name ?: $m->user?->name }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Bowler *</label>
+                        <select wire:model="selectBowlerId" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-900">
+                            <option value="">-- Select Bowler --</option>
+                            @foreach ($bowlingSquad as $m)
+                                <option value="{{ $m->id }}">{{ $m->player_name ?: $m->user?->name }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2">
+                    <button type="button" wire:click="$set('showPlayerSelectModal', false)" class="cursor-pointer rounded-xl border border-slate-300 px-4 py-2 text-xs font-bold text-slate-600">Cancel</button>
+                    <button type="button" wire:click="confirmActivePlayers" wire:loading.attr="disabled" class="cursor-pointer rounded-xl bg-emerald-600 hover:bg-emerald-700 px-4 py-2 text-xs font-black text-white">Save Players</button>
                 </div>
             </div>
         </div>
@@ -588,43 +681,8 @@
         </div>
     @endif
 
-    {{-- First Declare Toss Blocking Modal (Prevents scoring before toss/start) --}}
-    @if ($match->status === 'scheduled' && $match->toss_status !== 'completed')
-        <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
-            <div class="w-full max-w-md rounded-2xl border border-amber-300 bg-white p-5 space-y-4 shadow-2xl">
-                <div>
-                    <span class="inline-block rounded-full bg-amber-100 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-800">Step 1 of 2</span>
-                    <h3 class="mt-1.5 text-lg font-black text-slate-900">Declare Toss to Start Match</h3>
-                    <p class="mt-1 text-xs text-slate-600">{{ $match->teamA?->name }} vs {{ $match->teamB?->name }} — Toss declare kiye bina scoring start nahi ho sakti.</p>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1">Toss Winner</label>
-                        <select wire:model="tossWinnerTeamId" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm text-slate-900">
-                            <option value="{{ $match->team_a_id }}">{{ $match->teamA?->name }}</option>
-                            <option value="{{ $match->team_b_id }}">{{ $match->teamB?->name }}</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1">Decision</label>
-                        <select wire:model="tossDecision" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm text-slate-900">
-                            <option value="bat">Bat First</option>
-                            <option value="bowl">Bowl First</option>
-                        </select>
-                    </div>
-                </div>
-
-                <button type="button" wire:click="saveToss" wire:loading.attr="disabled"
-                        class="w-full cursor-pointer rounded-xl bg-emerald-600 px-4 py-3 text-sm font-black text-white hover:bg-emerald-700 transition">
-                    Save Toss &amp; Continue to Start Match
-                </button>
-            </div>
-        </div>
-    @endif
-
-    {{-- First Declare Toss Blocking Modal (Prevents scoring before toss/start) --}}
-    @if ($match->status === 'scheduled' && $match->toss_status !== 'completed')
+    {{-- First Declare Toss Blocking Modal (Prevents scoring before toss/start, incl. zombie-live matches) --}}
+    @if ($needsSetup && $match->toss_status !== 'completed')
         <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
             <div class="w-full max-w-md rounded-2xl border border-amber-300 bg-white p-5 space-y-4 shadow-2xl">
                 <div>
