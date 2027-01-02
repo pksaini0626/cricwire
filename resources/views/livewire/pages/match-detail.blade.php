@@ -493,7 +493,10 @@
                         @foreach(array_slice($commentaryData, 0, $commentaryLimit) as $comm)
                             @php
                                 if (!is_array($comm)) continue;
-                                $cOver = $comm['over'] ?? $comm['overs'] ?? $comm['ball'] ?? '';
+                                $cOver = trim((string) ($comm['over'] ?? $comm['overs'] ?? $comm['ball'] ?? ''));
+                                if (preg_match('/^(\d+)\.0$/', $cOver, $om) && (int) $om[1] > 0) {
+                                    $cOver = ((int) $om[1] - 1) . '.6';
+                                }
                                 $cText = trim(strip_tags((string) ($comm['commentary'] ?? $comm['comm'] ?? $comm['text'] ?? $comm['post'] ?? '')));
                                 $cRun = trim((string) ($comm['runs'] ?? $comm['run'] ?? $comm['event'] ?? ''));
                                 $isWicket = !empty($comm['is_wicket']);
