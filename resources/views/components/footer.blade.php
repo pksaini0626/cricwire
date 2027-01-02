@@ -33,7 +33,7 @@
                     <x-cricwire-logo size="small" class="h-7 w-auto" />
                 </a>
                 <p class="text-sm text-slate-600 leading-relaxed max-w-[320px]">
-                    Daylight-ready cricket scores, ball-by-ball analytics, series coverage, and grassroots match scoring built for players and fans across India.
+                    We bring India's grassroots cricket to life, giving local matches the experience and excitement of international cricket.
                 </p>
                 @if($footerCity !== '')
                     <p class="text-xs text-slate-600">
@@ -43,35 +43,16 @@
                 @endif
             </div>
 
-            <!-- Col 2: GET THE APP ON -->
+            <!-- Col 2: LOCAL CRICKET -->
             <div class="space-y-3.5">
-                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-900">Get the App On</h3>
-                <div class="flex flex-col gap-2.5">
-                    <a
-                        href="{{ url('/#install') }}"
-                        class="inline-flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 hover:border-slate-400 text-slate-900 shadow-xs transition"
-                    >
-                        <svg class="w-5 h-5 text-emerald-600 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                            <path d="M3.609 1.814L13.792 12 3.61 22.186a2.372 2.372 0 01-.497-1.466V3.28c0-.544.184-1.053.496-1.466zm10.89 10.893l2.302 2.302-10.937 6.333 8.635-8.635zm3.199-3.198l2.807 1.626a1 1 0 010 1.73l-2.808 1.626L15.206 12l2.492-2.491zM5.864 2.658L16.8 8.99l-2.302 2.302-8.634-8.634z"/>
-                        </svg>
-                        <span class="leading-tight">
-                            <span class="block text-[10px] font-medium text-slate-500">GET IT ON</span>
-                            <span class="block text-xs font-bold text-slate-900">Google Play</span>
-                        </span>
-                    </a>
-                    <a
-                        href="{{ url('/#install') }}"
-                        class="inline-flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 hover:border-slate-400 text-slate-900 shadow-xs transition"
-                    >
-                        <svg class="w-5 h-5 text-slate-900 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                            <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.96 6.33c.68-.83 1.14-1.99 1.01-3.15-.98.04-2.18.66-2.88 1.48-.63.73-1.18 1.91-1.03 3.04 1.1.09 2.22-.55 2.9-1.37z"/>
-                        </svg>
-                        <span class="leading-tight">
-                            <span class="block text-[10px] font-medium text-slate-500">DOWNLOAD ON THE</span>
-                            <span class="block text-xs font-bold text-slate-900">App Store</span>
-                        </span>
-                    </a>
-                </div>
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-900">Grassroots</h3>
+                <ul class="space-y-2.5 text-sm text-slate-600">
+                    <li><a href="{{ route('local-cricket.organise') }}" wire:navigate class="hover:text-slate-900 hover:underline underline-offset-4 transition">Organizers</a></li>
+                    <li><a href="{{ route('local-cricket.tournaments.index') }}" wire:navigate class="hover:text-slate-900 hover:underline underline-offset-4 transition">Tournaments</a></li>
+                    <li><a href="{{ route('local-cricket.landing') }}" wire:navigate class="hover:text-slate-900 hover:underline underline-offset-4 transition">Local Cricket</a></li>
+                    <li><a href="{{ route('guest-post.create') }}" wire:navigate class="hover:text-slate-900 hover:underline underline-offset-4 transition">Write for Us</a></li>
+                    <li><a href="{{ route('local-cricket.quick-create', ['type' => 'match']) }}" class="hover:text-slate-900 hover:underline underline-offset-4 transition">Start a Match</a></li>
+                </ul>
             </div>
 
             <!-- Col 3: FOLLOW US ON -->
@@ -138,8 +119,6 @@
             <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-3">
                 <div class="flex items-center flex-wrap gap-x-3 gap-y-1">
                     <span class="font-medium text-slate-700">&copy; {{ date('Y') }} CricWire. All rights reserved.</span>
-                    <span class="text-slate-400">&bull;</span>
-                    <span class="font-mono text-[10px] text-slate-500">Version 1.0.4</span>
                 </div>
                 <div class="flex items-center flex-wrap gap-x-4 gap-y-1 font-medium">
                     <a href="{{ url('/about-us') }}" wire:navigate class="hover:text-slate-900 transition">About Us</a>
@@ -148,9 +127,6 @@
                     <a href="{{ url('/privacy-policy#grievance') }}" wire:navigate class="hover:text-slate-900 transition">Grievance</a>
                 </div>
             </div>
-            <p class="text-[11px] text-slate-500 leading-relaxed max-w-4xl">
-                Cricwire does not promote or support real-money betting, gambling, or speculative markets. Match updates are informational (third-party APIs), and third-party ads are outside our endorsement.
-            </p>
         </div>
     </div>
 </footer>

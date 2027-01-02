@@ -374,11 +374,19 @@ class MatchDetail extends Component
             $currentInnings = $innNo !== '' ? $innNo : (string) count($inningsList);
         }
 
-        // Recent balls (last 12 balls, oldest to newest, grouped by over with separators & hollow circles)
+        // Recent balls (prefer comments.Live from live API payload, showing runs directly)
         $recentBalls = [];
         $newestBall = null;
         try {
-            if (!empty($commentaryData)) {
+            $liveComments = is_array($match['comments']['Live'] ?? null)
+                ? $match['comments']['Live']
+                : [];
+
+            if (!empty($liveComments)) {
+                $recentBalls = MatchStateNormalizer::buildRecentBallsGrouped($liveComments, 12, null, $scorecardData, $match);
+                $newestFirst = MatchStateNormalizer::extractRecentBallsFromCommentary($liveComments, 1);
+                $newestBall = $newestFirst[0] ?? null;
+            } elseif (!empty($commentaryData)) {
                 $filteredCommentary = MatchStateNormalizer::filterCommentaryToCurrentInnings($commentaryData, $currentInnings, $scorecardData, $match);
                 $recentBalls = MatchStateNormalizer::buildRecentBallsGrouped($filteredCommentary, 12, $currentInnings, $scorecardData, $match);
                 $newestFirst = MatchStateNormalizer::extractRecentBallsFromCommentary($filteredCommentary, 1);
@@ -401,12 +409,17 @@ class MatchDetail extends Component
         }
         $this->recentBalls = $recentBalls;
 
-        // Last ball & No-ball free hit detection
+        // Last ball & No-ball free hit detection (show runs value only, never overs)
         $lastBallLabel = '•';
         if ($newestBall !== null) {
-            $lastBallLabel = is_array($newestBall)
-                ? trim((string) ($newestBall['display'] ?? $newestBall['label'] ?? $newestBall['raw_label'] ?? $newestBall['value'] ?? $newestBall['run'] ?? $newestBall['runs'] ?? '•'))
-                : trim((string) $newestBall);
+            if (is_array($newestBall)) {
+                $rawRuns = isset($newestBall['runs']) && trim((string) $newestBall['runs']) !== ''
+                    ? trim((string) $newestBall['runs'])
+                    : null;
+                $lastBallLabel = $rawRuns ?? trim((string) ($newestBall['display'] ?? $newestBall['label'] ?? $newestBall['raw_label'] ?? $newestBall['value'] ?? $newestBall['run'] ?? '•'));
+            } else {
+                $lastBallLabel = trim((string) $newestBall);
+            }
             if ($lastBallLabel === '') {
                 $lastBallLabel = '•';
             }

@@ -1263,51 +1263,6 @@
                     </a>
                 </nav>
 
-                <!-- 6. City Top Performers Strip (Local Engagement) -->
-                @php
-                    $topBatter = $topLocalBatter ?? null;
-                    $topBowler = $topLocalBowler ?? null;
-                @endphp
-                <section class="space-y-2 mt-2">
-                    <div class="flex items-center justify-between px-0.5">
-                        <h2 class="text-xs sm:text-sm font-semibold text-[var(--cp-text)]">City Top Performers</h2>
-                        <a href="{{ route('local-cricket.landing') }}" wire:navigate class="text-xs font-medium text-emerald-400 hover:text-emerald-300 transition-colors">
-                            Leaderboard &rsaquo;
-                        </a>
-                    </div>
-                    <div class="flex overflow-x-auto snap-x snap-mandatory gap-3 no-scrollbar md:grid md:grid-cols-2 md:overflow-visible">
-                        <div class="w-[78%] sm:w-[48%] md:w-auto shrink-0 snap-start rounded-xl bg-[var(--cp-panel)] border border-[var(--cp-line)] p-3 flex items-center gap-3">
-                            <div class="w-10 h-10 rounded-full bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-sm shrink-0">
-                                🏏
-                            </div>
-                            <div class="min-w-0 flex-1">
-                                <div class="text-[10px] font-medium uppercase tracking-wider text-amber-400">Top Run-Scorer</div>
-                                <div class="text-xs sm:text-sm font-semibold text-[var(--cp-text)] truncate">
-                                    {{ $topBatter['name'] ?? 'Season Opening Soon' }}
-                                </div>
-                                <div class="text-[11px] text-[var(--cp-muted)] truncate">
-                                    {{ isset($topBatter['runs']) ? $topBatter['runs'] . ' Runs • ' . ($topBatter['city'] ?? 'Local') : 'Score local matches to rank' }}
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="w-[78%] sm:w-[48%] md:w-auto shrink-0 snap-start rounded-xl bg-[var(--cp-panel)] border border-[var(--cp-line)] p-3 flex items-center gap-3">
-                            <div class="w-10 h-10 rounded-full bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-sm shrink-0">
-                                🎯
-                            </div>
-                            <div class="min-w-0 flex-1">
-                                <div class="text-[10px] font-medium uppercase tracking-wider text-emerald-400">Top Wicket-Taker</div>
-                                <div class="text-xs sm:text-sm font-semibold text-[var(--cp-text)] truncate">
-                                    {{ $topBowler['name'] ?? 'Season Opening Soon' }}
-                                </div>
-                                <div class="text-[11px] text-[var(--cp-muted)] truncate">
-                                    {{ isset($topBowler['wickets']) ? $topBowler['wickets'] . ' Wkts • ' . ($topBowler['city'] ?? 'Local') : 'Bowl in local leagues to rank' }}
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </section>
-
                 <!-- 5. Top Cricket News Section -->
                 @if(($featuredNews ?? collect())->isNotEmpty() || ($recentNews ?? collect())->isNotEmpty())
                     @php

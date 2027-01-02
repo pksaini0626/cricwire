@@ -322,7 +322,7 @@ class LocalCricketNoteService
     }
 
     /**
-     * Return max 6 Hinglish quick chips for a ball: event chips first, then general chips.
+     * Return max 6 English quick chips for a ball: event chips first, then general chips.
      *
      * @return array<int, string>
      */
@@ -331,19 +331,19 @@ class LocalCricketNoteService
         $eventChips = [];
         if ($ball) {
             if ($ball->is_wicket) {
-                $eventChips = ['Kya catch hai', 'Bowled kar diya', 'Zor ki appeal'];
+                $eventChips = ['Great catch', 'Clean bowled', 'Loud appeal'];
             } elseif (in_array($ball->extra_type, ['wide', 'noball'], true)) {
-                $eventChips = ['Extra run mil gaya', 'Bowler par pressure'];
+                $eventChips = ['Extra run conceded', 'Pressure on bowler'];
             } elseif (! $ball->extra_type && (int) $ball->runs === 4) {
-                $eventChips = ['Kya shot hai', 'Misfield ho gaya', 'Edge lag ke chauka'];
+                $eventChips = ['What a shot', 'Misfield', 'Edged for four'];
             } elseif (! $ball->extra_type && (int) $ball->runs === 6) {
-                $eventChips = ['Lamba chhakka', 'Kya shot hai', 'Catch ke upar se gaya'];
+                $eventChips = ['Massive six', 'What a shot', 'Over the fielder'];
             } elseif (! $ball->extra_type && (int) $ball->runs === 0) {
-                $eventChips = ['Ball beat ho gayi', 'Badhiya yorker', 'Zor ki appeal'];
+                $eventChips = ['Beaten outside off', 'Great yorker', 'Loud appeal'];
             }
         }
 
-        $generalChips = ['Catch chhut gaya', 'Player ko chot lagi', 'Ball kho gayi'];
+        $generalChips = ['Catch dropped', 'Player injured', 'Ball lost'];
 
         return array_slice(array_values(array_unique(array_merge($eventChips, $generalChips))), 0, 6);
     }

@@ -1357,6 +1357,15 @@ class MatchStateNormalizer
 
         $curRuns = (int) ($currentInning['runs'] ?? $match['current_runs'] ?? 0);
         $curOvers = (string) ($currentInning['overs'] ?? $match['current_overs'] ?? '');
+        if ($curRuns === 0) {
+            $fallbackScore = trim((string) ($match['score_b'] ?? $match['score_a'] ?? ''));
+            if (preg_match('/(\d+)\s*\/\s*\d+/', $fallbackScore, $rm)) {
+                $curRuns = (int) $rm[1];
+            }
+            if ($curOvers === '' && preg_match('/\(\s*([\d.]+)\s*(?:ov|overs?)?\s*\)/i', $fallbackScore, $om)) {
+                $curOvers = $om[1];
+            }
+        }
         $curBalls = self::oversToBalls($curOvers);
 
         $wicketsCount = (int) ($currentInning['wickets'] ?? 0);

@@ -111,7 +111,7 @@
                     <span class="text-xs font-semibold text-amber-700">Delayed</span>
                 @elseif($eventStatusLower === 'in progress' || $isLive)
                     <div class="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700">
-                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
                         <span>Live</span>
                     </div>
                 @elseif($isFinished)
